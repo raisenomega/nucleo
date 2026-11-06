@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { currentHost } from "@shared/seo/host";
+import { jsonForScript } from "@shared/lib/json-for-script";
 import { getCampaignPage } from "@campaigns/infrastructure/campaigns-public.repository";
 import { campaignJsonLd } from "@campaigns/infrastructure/campaign-jsonld";
 import { CampaignPageView } from "@campaigns/presentation/CampaignPageView";
@@ -27,7 +28,7 @@ function campaignHead(ld: LD | undefined) {
   ];
   if (img) { meta.push({ property: "og:image", content: img }); meta.push({ name: "twitter:image", content: img }); }
   // JSON-LD (FAQPage + Service) para SEO/AEO/GEO — solo si la página está publicada (no filtrar borradores).
-  const scripts = p.isPublished ? campaignJsonLd(ld.data, ld.host).map((s) => ({ type: "application/ld+json", children: JSON.stringify(s) })) : [];
+  const scripts = p.isPublished ? campaignJsonLd(ld.data, ld.host).map((s) => ({ type: "application/ld+json", children: jsonForScript(s) })) : [];
   return { meta, links: [{ rel: "canonical", href: canonical }], scripts };
 }
 
