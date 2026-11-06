@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useAuth } from "@identity/application/useAuth.hook";
 import { supabaseAuthAdapter } from "@identity/infrastructure/supabase-auth.adapter";
-import { PasswordInput } from "@shared/components/PasswordInput";
+import { LoginFields } from "@identity/presentation/LoginFields";
 import { useHostBrand } from "@shared/providers/HostBrandProvider";
 
 export const Route = createFileRoute("/login")({
@@ -34,22 +34,7 @@ function Login() {
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4">
         <Link to="/" className="block text-center text-sm text-muted-foreground hover:text-foreground">← Volver al inicio</Link>
         <h1 className="font-display text-3xl font-bold text-foreground text-center">{hostBrand?.display_name ?? ""}</h1>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="correo"
-          autoComplete="email"
-          className="w-full rounded-lg bg-secondary text-foreground p-3 font-body"
-        />
-        <PasswordInput
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="contraseña"
-          autoComplete="current-password"
-          className="w-full rounded-lg bg-secondary text-foreground p-3 font-body"
-        />
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        <LoginFields email={email} password={password} error={error} setEmail={setEmail} setPassword={setPassword} />
         <button
           type="submit"
           disabled={busy}
