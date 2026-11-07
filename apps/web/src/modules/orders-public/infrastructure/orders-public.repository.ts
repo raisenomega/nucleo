@@ -47,9 +47,9 @@ export const ordersPublicRepository = {
       taxPct: tax?.percentage ?? 0, shipping: ship?.amount ?? 0,
     };
   },
-  async create(input: CreateOrderInput): Promise<{ status?: string; code?: string; order_number?: string; order_id?: string; public_token?: string; errors?: { field: string; error: string }[] } | null> {
+  async create(input: CreateOrderInput & { idempotencyKey: string }): Promise<{ status?: string; code?: string; order_number?: string; order_id?: string; public_token?: string; errors?: { field: string; error: string }[] } | null> {
     const payload = {
-      form_id: input.formId, idempotency_key: crypto.randomUUID(), items: input.items,
+      form_id: input.formId, idempotency_key: input.idempotencyKey, items: input.items,
       custom_fields: input.customFields, payment_method_key: input.paymentMethodKey,
       coupon_code: input.couponCode ?? undefined, client_total: input.clientTotal, offer_id: input.offerId ?? undefined,
       user_agent: navigator.userAgent, referrer: document.referrer || undefined,
