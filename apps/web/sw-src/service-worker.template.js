@@ -38,7 +38,10 @@ self.addEventListener("fetch", (event) => {
 });
 
 // --- GPS Background Sync (Chrome/Android): descarga el buffer offline aunque la app esté cerrada. ---
-const GPS_DB = "nucleo_gps", GPS_STORE = "gps_offline_buffer";
+// La página deja en "auth" un espejo mínimo de la sesión {access_token, expires_at, user_id} (nunca el refresh_token)
+// y en "cfg" el endpoint público {url, key}. El SW no se fía: solo usa un token con >60 s de vida y NUNCA refresca.
+// Vencido, de forma vieja o rechazado (401) → no envía, conserva los puntos (los vacía la página) y borra la copia.
+const GPS_DB = "nucleo_gps", GPS_STORE = "gps_offline_buffer", GPS_TOKEN_MARGIN_MS = 60000;
 function gpsIdb(key, mode, action) {
   return new Promise((resolve) => {
     const o = indexedDB.open(GPS_DB, 1);
@@ -57,13 +60,17 @@ async function flushGpsBuffer() {
   const pts = await gpsIdb("all", "readonly", (s, k) => s.get(k));
   const auth = await gpsIdb("auth", "readonly", (s, k) => s.get(k));
   if (!pts || !pts.length || !auth) return;
-  const res = await fetch(`${auth.url}/rest/v1/rpc/batch_insert_gps_logs`, {
+  const cfg = await gpsIdb("cfg", "readonly", (s, k) => s.get(k));
+  const dropAuth = () => gpsIdb("auth", "readwrite", (s, k) => s.delete(k));
+  if (!cfg || !auth.access_token || !(auth.expires_at * 1000 > Date.now() + GPS_TOKEN_MARGIN_MS)) return dropAuth();
+  const res = await fetch(`${cfg.url}/rest/v1/rpc/batch_insert_gps_logs`, {
     method: "POST",
-    headers: { apikey: auth.key, Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
+    headers: { apikey: cfg.key, Authorization: `Bearer ${auth.access_token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ p_logs: pts }),
   });
   if (res.ok) await gpsIdb("all", "readwrite", (s, k) => s.delete(k));
-  else throw new Error("gps sync retry"); // token vencido/red: el browser reintenta luego
+  else if (res.status === 401) await dropAuth(); // token rechazado: no reintenta; la cola queda para la página
+  else throw new Error("gps sync retry"); // red/5xx: el browser reintenta luego
 }
 self.addEventListener("sync", (event) => {
   if (event.tag === "gps-sync") event.waitUntil(flushGpsBuffer());
