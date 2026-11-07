@@ -1,5 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
-import { bufferPoints, putAuth, registerGpsSync, readBuffer, clearBuffer } from "@shared/gps/gps-offline";
+import { bufferPoints, registerGpsSync, readBuffer, clearBuffer } from "@shared/gps/gps-offline";
+import { stashAuth } from "@shared/gps/gps-auth-stash";
 
 // Punto GPS listo para el RPC batch (una sola llamada con los puntos acumulados).
 export interface GpsPointInput {
@@ -13,11 +14,11 @@ async function rawFlush(logs: GpsPointInput[]): Promise<boolean> {
   return !error;
 }
 
-// Guarda credenciales para que el Service Worker (Background Sync) pueda descargar el buffer con la app cerrada.
-async function stashAuth(): Promise<void> {
+// Espejo MÍNIMO de la sesión ({access_token, expires_at, user_id}) para que el Service Worker (Background Sync)
+// descargue el buffer con la app cerrada. Sin sesión borra la copia previa (ver gps-auth-stash).
+async function stashForSync(): Promise<void> {
   const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  if (token) await putAuth({ url: import.meta.env.VITE_SUPABASE_URL as string, key: import.meta.env.VITE_SUPABASE_ANON_KEY as string, token });
+  await stashAuth(data.session, { url: import.meta.env.VITE_SUPABASE_URL as string, key: import.meta.env.VITE_SUPABASE_ANON_KEY as string });
 }
 
 // Descarga en lote. Éxito online = comportamiento original. Si falla (sin internet/error): buffer IndexedDB + background sync.
@@ -25,7 +26,7 @@ export async function flushGpsLogs(logs: GpsPointInput[]): Promise<boolean> {
   if (logs.length === 0) return true;
   let ok = false;
   try { ok = typeof navigator !== "undefined" && navigator.onLine && (await rawFlush(logs)); } catch { ok = false; }
-  if (!ok) { await bufferPoints(logs); await stashAuth(); void registerGpsSync(); }
+  if (!ok) { await bufferPoints(logs); await stashForSync(); void registerGpsSync(); }
   return ok;
 }
 
