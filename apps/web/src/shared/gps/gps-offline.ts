@@ -3,10 +3,11 @@ import type { GpsPointInput } from "@shared/gps/gps.repository";
 // Buffer offline en IndexedDB (async, soporta miles de puntos; NO localStorage). No pierde puntos sin internet.
 const DB = "nucleo_gps", STORE = "gps_offline_buffer", MAX = 10000;
 
-function withStore<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
+// create=false: si la DB aún no existe aborta el upgrade en vez de crearla (el espejo de auth no amplía la huella).
+function withStore<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest, create = true): Promise<T> {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open(DB, 1);
-    open.onupgradeneeded = () => open.result.createObjectStore(STORE);
+    open.onupgradeneeded = () => { if (create) open.result.createObjectStore(STORE); else open.transaction?.abort(); };
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const req = fn(open.result.transaction(STORE, mode).objectStore(STORE));
@@ -25,8 +26,15 @@ export async function bufferPoints(pts: GpsPointInput[]): Promise<void> {
 export async function clearBuffer(): Promise<void> {
   try { await withStore("readwrite", (s) => s.delete("all")); } catch { /* noop */ }
 }
-export async function putAuth(auth: { url: string; key: string; token: string }): Promise<void> {
-  try { await withStore("readwrite", (s) => s.put(auth, "auth")); } catch { /* noop */ }
+// get/put/delete mínimos para el espejo de auth del SW (gps-auth-stash). Nunca crean la DB: solo existe si hay cola.
+export async function idbGet<T>(key: string): Promise<T | undefined> {
+  try { return await withStore<T | undefined>("readonly", (s) => s.get(key), false); } catch { return undefined; }
+}
+export async function idbPut(key: string, value: unknown): Promise<void> {
+  try { await withStore("readwrite", (s) => s.put(value, key), false); } catch { /* noop */ }
+}
+export async function idbDelete(key: string): Promise<void> {
+  try { await withStore("readwrite", (s) => s.delete(key), false); } catch { /* noop */ }
 }
 
 // Registra Background Sync (Chrome/Android). En Safari/iOS no existe la API → no-op silencioso.

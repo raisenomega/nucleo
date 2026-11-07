@@ -5,6 +5,7 @@ import { ThemeToggle } from "@shared/components/ThemeToggle";
 import { DemoPinModal } from "@shared/components/DemoPinModal";
 import { useI18n } from "@shared/i18n";
 import { supabase } from "@shared/lib/supabase";
+import { clearAuthStash } from "@shared/gps/gps-auth-stash";
 import { hostKind } from "@shared/seo/host";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useBrand } from "@shared/providers/brand-context";
@@ -27,6 +28,7 @@ export function SidebarUser() {
     setLoggingOut(true);
     void supabase.rpc("log_logout"); // fire-and-forget mientras hay sesión (el builder resuelve con {error}, no rechaza)
     await supabase.auth.signOut();
+    await clearAuthStash(); // la copia de auth del SW GPS muere con la sesión, también offline (sin SIGNED_OUT)
     window.location.replace(hostKind() === "panel" ? "/login" : "/");
   }
   return (
