@@ -18,6 +18,7 @@
 //     NO reintenta → un pago cobrado cuya orden nunca se marca como pagada se perdía para siempre.
 import Stripe from "https://esm.sh/stripe@14?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { handleOnce } from "./event-claim.ts";
 
 type Sb = ReturnType<typeof createClient>;
 
@@ -67,47 +68,18 @@ Deno.serve(async (req) => {
     return new Response("Invalid signature", { status: 400 });
   }
 
-  // IDEMPOTENCIA REAL. `id` es la PK y ahora se rellena con el id del evento de Stripe; además la migr 353
-  // creó un índice único sobre stripe_event_id.
+  // IDEMPOTENCIA REAL, por evento y DESPUÉS de verificar la firma (antes, cualquiera podría bloquear ids
+  // reales). `id` es la PK y se rellena con el id del evento de Stripe; la migr 353 añadió además un índice
+  // único sobre stripe_event_id.
   //
-  // El de-duplicado es por PROCESAMIENTO COMPLETADO, no por recepción. Si dedujéramos por recepción, el
-  // 500 de más abajo sería inútil: Stripe reintentaría, el INSERT chocaría con 23505 y responderíamos
-  // "ya procesado" sin haberlo procesado nunca — justo el agujero que este cambio viene a cerrar.
-  // Por eso, ante un duplicado se mira `processed`: si está a true se corta; si está a false es un
-  // reintento de algo que falló y hay que volver a intentarlo.
-  const { error: insErr } = await supabase.from("stripe_webhook_events")
-    .insert({ id: event.id, tenant_id: tenantId, stripe_event_id: event.id, event_type: event.type, payload: event });
-  if (insErr) {
-    if (insErr.code !== "23505") {
-      await audit(supabase, tenantId, "stripe_webhook_insert_failed",
-        { stripe_event_id: event.id, event_type: event.type, code: insErr.code, error: insErr.message }, "critical");
-      return new Response("Event log failed", { status: 500 });
-    }
-    const { data: prev } = await supabase.from("stripe_webhook_events")
-      .select("processed").eq("id", event.id).maybeSingle();
-    if (prev?.processed) return new Response("Already processed", { status: 200 });
-    // Reintento de un evento que quedó a medias: se limpia el error previo y se reprocesa.
-    await supabase.from("stripe_webhook_events").update({ processing_error: null }).eq("id", event.id);
-  }
-
-  let failure: string | null = null;
-  try {
-    failure = await process(supabase, tenantId, event);
-  } catch (e) {
-    failure = String(e);
-  }
-
-  if (failure) {
-    await supabase.from("stripe_webhook_events")
-      .update({ processing_error: failure }).eq("id", event.id);
-    await audit(supabase, tenantId, "stripe_webhook_processing_failed",
-      { stripe_event_id: event.id, event_type: event.type, error: failure }, "critical");
-    // 500 a propósito: Stripe reintenta. Antes se devolvía 200 y el cobro se perdía sin rastro.
-    // El reintento es seguro porque el evento quedó registrado y el 23505 lo cortará si ya se procesó.
-    return new Response("Processing failed", { status: 500 });
-  }
-
-  await supabase.from("stripe_webhook_events")
-    .update({ processed: true, processed_at: new Date().toISOString() }).eq("id", event.id);
-  return new Response("OK", { status: 200 });
+  // El de-duplicado es por PROCESAMIENTO COMPLETADO: lo hecho responde 200, un fallo sigue respondiendo 500
+  // para que Stripe reintente y el reintento reclame el evento, y una entrega concurrente recibe 409 en vez
+  // de reprocesar el cobro. El claim (event-claim.ts) tiene dueño y caduca: si la BD cae al liberarlo o se
+  // pierde una respuesta, el evento no se queda bloqueado, y cada paso anómalo deja traza en audit_log.
+  const reply = await handleOnce(supabase,
+    { id: event.id, tenant_id: tenantId, stripe_event_id: event.id, event_type: event.type, payload: event },
+    () => process(supabase, tenantId, event),
+    (what, detail) => audit(supabase, tenantId, `stripe_webhook_${what}`,
+      { stripe_event_id: event.id, event_type: event.type, ...detail }, what === "in_flight" ? "medium" : "critical"));
+  return new Response(reply.body, { status: reply.status });
 });
