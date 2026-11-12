@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Check } from "lucide-react";
+import { LayoutDashboard, Check, Bot } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useBrand } from "@shared/providers/BrandProvider";
 import { useSession } from "@shared/providers/SessionProvider";
@@ -57,7 +57,7 @@ export function Sidebar({ expanded, onClose, onToggle }: { expanded: boolean; on
           {expanded && <span className="font-display text-lg font-bold text-foreground">{brand.displayName || brand.legalName || "Mi Negocio"}</span>}
         </button>
         <nav className="no-scrollbar flex-1 space-y-1 overflow-y-auto p-2">
-          {!isSuperAdmin && <Link to="/dashboard" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${panelActive ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><LayoutDashboard className="h-5 w-5" />{expanded && <span>{t("panel")}</span>}{expanded && panelActive && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}
+          {!isSuperAdmin && <Link to="/dashboard" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${panelActive ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><LayoutDashboard className="h-5 w-5" />{expanded && <span>{t("panel")}</span>}{expanded && panelActive && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}{!isSuperAdmin && <Link to="/agentes" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${pathname.startsWith("/agentes") ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><Bot className="h-5 w-5" />{expanded && <span>{t("agentes")}</span>}{expanded && pathname.startsWith("/agentes") && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}
           {!isSuperAdmin && <SidebarPinned expanded={expanded} pathname={pathname} ordersBadge={unseenOrders} onNavigate={onNavigate} />}
           {!isSuperAdmin && <div className="my-1 border-b border-border" />}
           {sections.map((s) => (
