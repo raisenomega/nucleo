@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 import { ScreenModal } from "@shared/components/ScreenModal";
-import { acctTouch } from "@shared/lib/accounting-lock";
+import { acctSetSession } from "@shared/lib/accounting-lock";
 
 type PinState = { has_pin?: boolean; must_change?: boolean } | null;
 
-// Candado de Contabilidad (step-up): razón + propósito + PIN. Primer uso / sin PIN → obliga a crear el PIN
-// propio (set_my_pin). Al pasar: registra el acceso (log_accounting_access) y desbloquea la sesión.
+// Candado de áreas financieras (step-up): razón + propósito + PIN. Primer uso / sin PIN → obliga a crear el PIN
+// propio (set_my_pin). Al pasar: abre la sesión (acctSetSession) y desbloquea; el logueo en bitácora lo hace
+// FinancialGate por sección (dedup).
 export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: () => void; onCancel: () => void; entity: string }) {
   const [reason, setReason] = useState(""); const [purpose, setPurpose] = useState("");
   const [pin, setPin] = useState(""); const [np, setNp] = useState(""); const [np2, setNp2] = useState("");
@@ -17,9 +18,8 @@ export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: (
   const fld = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   const btn = "w-full rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50";
 
-  async function finish() {
-    try { await supabase.rpc("log_accounting_access", { p_entity: entity, p_reason: reason.trim(), p_purpose: purpose.trim() }); } catch { /* no bloquear el acceso si el registro falla */ }
-    acctTouch();
+  function finish() {
+    acctSetSession(reason.trim(), purpose.trim());
     onUnlock();
   }
   async function submit() {
@@ -38,7 +38,7 @@ export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: (
   return (
     <ScreenModal onClose={onCancel}>
       <div className="space-y-3 p-5">
-        <h2 className="font-display text-lg font-bold text-foreground">Acceso a Contabilidad</h2>
+        <h2 className="font-display text-lg font-bold text-foreground">Acceso a {entity}</h2>
         <p className="text-xs text-muted-foreground">Para proteger los números, registra tu acceso: razón, propósito y PIN.</p>
         <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Razón del acceso" rows={2} className={fld} />
         <textarea value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="Propósito declarado" rows={2} className={fld} />
