@@ -18,7 +18,7 @@ export function AccountingLockGate({ onUnlock, onCancel }: { onUnlock: () => voi
   const btn = "w-full rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50";
 
   async function finish() {
-    void supabase.rpc("log_accounting_access", { p_entity: "accounting", p_reason: reason.trim(), p_purpose: purpose.trim() });
+    try { await supabase.rpc("log_accounting_access", { p_entity: "accounting", p_reason: reason.trim(), p_purpose: purpose.trim() }); } catch { /* no bloquear el acceso si el registro falla */ }
     acctTouch();
     onUnlock();
   }
