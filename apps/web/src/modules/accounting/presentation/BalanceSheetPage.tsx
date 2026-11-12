@@ -7,14 +7,16 @@ import { supabaseFinancialStatementsRepository } from "@accounting/infrastructur
 import { BalanceSheetReport } from "@accounting/presentation/BalanceSheetReport";
 import { FileText } from "lucide-react";
 import { printReport } from "@shared/lib/report-print";
+import { usePdfBrand } from "@shared/hooks/usePdfBrand";
 
 export function BalanceSheetPage() {
   const { t } = useI18n();
   const [asOf, setAsOf] = useState(() => new Date().toISOString().slice(0, 10));
   const { sheet, loading, error } = useBalanceSheet(supabaseFinancialStatementsRepository, asOf);
   const printRef = useRef<HTMLDivElement>(null);
+  const brand = usePdfBrand();
   const empty = sheet && sheet.summary.totalAssets === 0 && sheet.summary.totalLiabilities === 0 && sheet.summary.totalEquity === 0;
-  const genPdf = () => printReport(printRef.current, t("balanceSheet"));
+  const genPdf = () => printReport(printRef.current, t("balanceSheet"), brand);
   const kpi = (label: string, val: string, cls = "") => (
     <div className="rounded-xl border border-border bg-card p-4"><div className="text-xs font-bold text-muted-foreground">{label}</div><p className={`mt-1 font-display text-xl font-bold ${cls}`}>{val}</p></div>
   );

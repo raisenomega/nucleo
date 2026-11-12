@@ -7,6 +7,7 @@ import { supabaseFinancialStatementsRepository } from "@accounting/infrastructur
 import { IncomeStatementReport } from "@accounting/presentation/IncomeStatementReport";
 import { FileText } from "lucide-react";
 import { printReport } from "@shared/lib/report-print";
+import { usePdfBrand } from "@shared/hooks/usePdfBrand";
 import type { StatementFilters } from "@accounting/domain/financial-statements.types";
 
 const M = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -15,12 +16,13 @@ export function IncomeStatementPage() {
   const [f, setF] = useState<StatementFilters>(() => { const d = new Date(); return { year: d.getFullYear(), monthFrom: d.getMonth() + 1, monthTo: d.getMonth() + 1 }; });
   const { statement, loading, error } = useFinancialStatements(supabaseFinancialStatementsRepository, f);
   const printRef = useRef<HTMLDivElement>(null);
+  const brand = usePdfBrand();
   const upd = (p: Partial<StatementFilters>) => setF((s) => ({ ...s, ...p }));
   const s = statement?.summary;
   const empty = statement && statement.revenue.length === 0 && statement.cogs.length === 0 && statement.opex.length === 0 && statement.nonop.length === 0;
   const sel = "rounded-lg border border-border bg-background p-2 text-sm", qb = "rounded-lg bg-secondary px-3 py-2 text-xs font-bold";
   const period = f.monthFrom === f.monthTo ? `${String(f.monthFrom).padStart(2, "0")}/${f.year}` : `${String(f.monthFrom).padStart(2, "0")}–${String(f.monthTo).padStart(2, "0")}/${f.year}`;
-  const genPdf = () => printReport(printRef.current, t("incomeStatement"));
+  const genPdf = () => printReport(printRef.current, t("incomeStatement"), brand);
   const kpi = (label: string, val: string, sub: string, cls: string) => (
     <div className="rounded-xl border border-border bg-card p-4"><div className="text-xs font-bold text-muted-foreground">{label}</div><p className={`mt-1 font-display text-xl font-bold ${cls}`}>{val}</p><p className="text-xs text-muted-foreground">{sub}</p></div>
   );
