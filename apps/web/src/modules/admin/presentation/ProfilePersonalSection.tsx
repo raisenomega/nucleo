@@ -1,5 +1,6 @@
 import { useI18n } from "@shared/i18n";
 import type { TeamMemberDetail } from "@admin/domain/admin.types";
+import { POSITIONS } from "@admin/presentation/positions.catalog";
 
 export function ProfilePersonalSection({ member, form, onChange, canEdit }: {
   member: TeamMemberDetail; form: { fullName: string; phone: string; position: string };
@@ -22,7 +23,8 @@ export function ProfilePersonalSection({ member, form, onChange, canEdit }: {
         <label className="space-y-1"><span className={lbl}>{t("phone")}</span>
           <input value={form.phone} disabled={!canEdit} onChange={(e) => onChange("phone", e.target.value)} className={field} /></label>
         <label className="space-y-1"><span className={lbl}>{t("position")}</span>
-          <input value={form.position} disabled={!canEdit} onChange={(e) => onChange("position", e.target.value)} className={field} /></label>
+          <input value={form.position} list="position-list" disabled={!canEdit} onChange={(e) => onChange("position", e.target.value)} className={field} />
+          <datalist id="position-list">{POSITIONS.map((p) => <option key={p} value={p} />)}</datalist></label>
       </div>
       <dl className="space-y-1 text-sm">
         {row(t("status"), member.status)}
