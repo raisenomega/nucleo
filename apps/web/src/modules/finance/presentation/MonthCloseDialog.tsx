@@ -31,7 +31,7 @@ export function MonthCloseDialog({ label, status, loadPreview, onConfirm, onClos
         )}
         {status && status.unmatched > 0 && (
           <p className="rounded-lg bg-amber-500/10 p-2 text-xs font-medium text-amber-700 dark:text-amber-400">
-            ⚠️ Hay {status.unmatched} línea(s) bancaria(s) sin conciliar en este mes ({formatCurrency(status.unmatchedAmount)}). Podés cerrar igualmente; la diferencia quedará registrada en el cierre.
+            ⚠️ Hay {status.unmatched} línea(s) bancaria(s) sin conciliar ({formatCurrency(status.unmatchedAmount)}). El cierre se rechazará si la conciliación del mes no cuadra (diferencia ≠ 0); concíliala antes de cerrar.
           </p>)}
         <p className="rounded-lg bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
           Al cerrar, no se podrán crear, editar ni eliminar transacciones (ingresos, gastos, nómina, extraordinarios) con fecha en este mes. Podrás reabrirlo cuando necesites hacer ajustes.
