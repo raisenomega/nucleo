@@ -9,7 +9,7 @@ export interface ReportPdfBody {
   charts: never[];
 }
 
-const $ = (n: number) => `$${n.toFixed(2)}`;
+const $ = (n: number | null | undefined) => (n == null ? "—" : `$${n.toFixed(2)}`);
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 export function buildReportBody(tab: string, s: ReportSeries, emp: EmployeePerformance[], from: string, to: string, title: string): ReportPdfBody {
