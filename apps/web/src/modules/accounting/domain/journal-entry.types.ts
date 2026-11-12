@@ -29,7 +29,7 @@ export interface JournalFilters {
 }
 
 export interface IJournalEntryRepository {
-  list(filters: JournalFilters): Promise<JournalEntry[]>;
+  list(filters: JournalFilters): Promise<Result<JournalEntry[], string>>;
   // Result y no un array: un [] no distinguía «balance vacío» de «la RPC falló» (auditoría E2E §13).
   trialBalance(year: number, month: number | null): Promise<Result<AccountBalance[], string>>;
 }

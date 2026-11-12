@@ -37,7 +37,7 @@ export const NORMAL_BALANCE: Record<AccountType, NormalBalance> = {
 };
 
 export interface IChartOfAccountsRepository {
-  list(): Promise<ChartAccount[]>;
+  list(): Promise<Result<ChartAccount[], string>>;
   create(data: AccountFormData): Promise<Result<ChartAccount, string>>;
   update(id: string, data: Partial<AccountFormData>): Promise<Result<ChartAccount, string>>;
   toggleActive(id: string, active: boolean): Promise<Result<null, string>>;

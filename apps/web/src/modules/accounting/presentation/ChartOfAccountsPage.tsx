@@ -43,6 +43,7 @@ export function ChartOfAccountsPage() {
           {can("accounting", "create") && <button type="button" onClick={() => setEditing("new")} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" />{t("createAccount")}</button>}
         </div>
         {coa.loading ? <p className="text-sm text-muted-foreground">…</p>
+          : coa.error ? <p className="rounded-lg border border-destructive p-4 text-sm text-destructive">{coa.error}</p>
           : <AccountTree nodes={coa.tree} showInactive={showInactive} canEdit={can("accounting", "edit")} onEdit={setEditing} onToggle={toggle} />}
       </> : <CategoryAccountMapping accounts={coa.accounts} tenantId={brand.tenantId ?? ""} canEdit={can("accounting", "edit")} />}
       {editing && <AccountFormModal initial={editing === "new" ? undefined : editing} headers={coa.headers}

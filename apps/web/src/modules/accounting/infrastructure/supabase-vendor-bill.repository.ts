@@ -32,7 +32,7 @@ const ok = <T>(value: T): Result<T, string> => ({ ok: true, value });
 const fail = (e: { message?: string } | null): Result<never, string> => ({ ok: false, error: e?.message ?? "Error" });
 
 export const vendorBillRepository: IVendorBillRepository = {
-  async list() { const { data } = await supabase.from("vendor_bills").select(LIST).is("deleted_at", null).order("created_at", { ascending: false }); return ((data as Row[]) ?? []).map(toBill); },
+  async list() { const { data, error } = await supabase.from("vendor_bills").select(LIST).is("deleted_at", null).order("created_at", { ascending: false }); return error ? fail(error) : ok(((data as Row[]) ?? []).map(toBill)); },
   async getById(id) { const { data } = await supabase.from("vendor_bills").select(DETAIL).eq("id", id).is("deleted_at", null).maybeSingle(); return data ? toBill(data as unknown as Row) : null; },
   async create(d: BillFormData) { const { data, error } = await supabase.rpc("create_vendor_bill", { p_supplier_id: d.supplierId, p_bill_number: d.billNumber, p_bill_date: d.billDate, p_due_date: d.dueDate, p_purchase_order_id: d.purchaseOrderId, p_notes: d.notes, p_lines: d.lines.map((l) => ({ description: l.description, quantity: l.quantity, unit_price: l.unitPrice, tax_pct: l.taxPct, item_id: l.itemId ?? null, category_id: l.categoryId ?? null })) }); return error ? fail(error) : ok(data as string); },
   async createFromPo(poId, billNumber, billDate, dueDate) { const { data, error } = await supabase.rpc("create_vendor_bill_from_po", { p_purchase_order_id: poId, p_bill_number: billNumber, p_bill_date: billDate, p_due_date: dueDate }); return error ? fail(error) : ok(data as string); },

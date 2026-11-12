@@ -6,8 +6,9 @@ export function useVendorBills(repo: IVendorBillRepository) {
   const [bills, setBills] = useState<VendorBill[]>([]);
   const [selected, setSelected] = useState<VendorBill | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => { setBills(await repo.list()); setLoading(false); }, [repo]);
+  const refresh = useCallback(async () => { const r = await repo.list(); setBills(r.ok ? r.value : []); setError(r.ok ? null : r.error); setLoading(false); }, [repo]);
   useEffect(() => { void refresh(); }, [refresh]);
 
   const select = useCallback(async (id: string | null) => { setSelected(id ? await repo.getById(id) : null); }, [repo]);
@@ -20,5 +21,5 @@ export function useVendorBills(repo: IVendorBillRepository) {
   const voidPayment = useCallback(async (billId: string, pid: string, reason: string) => { const r = await repo.voidPayment(pid, reason); if (r.ok) await reselect(billId); return r; }, [repo, reselect]);
   const voidBill = useCallback(async (id: string) => { const r = await repo.voidBill(id); if (r.ok) { await refresh(); setSelected(null); } return r; }, [repo, refresh]);
 
-  return { bills, selected, loading, refresh, select, create, createFromPo, approve, recordPayment, voidPayment, voidBill };
+  return { bills, selected, loading, error, refresh, select, create, createFromPo, approve, recordPayment, voidPayment, voidBill };
 }

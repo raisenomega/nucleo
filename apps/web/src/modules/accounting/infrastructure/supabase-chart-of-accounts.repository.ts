@@ -19,9 +19,9 @@ const toRow = (d: AccountFormData) => ({
 });
 
 export const supabaseChartOfAccountsRepository: IChartOfAccountsRepository = {
-  async list(): Promise<ChartAccount[]> {
-    const { data } = await supabase.from("chart_of_accounts").select(SELECT).order("account_code");
-    return ((data as Row[] | null) ?? []).map(toAccount);
+  async list(): Promise<Result<ChartAccount[], string>> {
+    const { data, error } = await supabase.from("chart_of_accounts").select(SELECT).order("account_code");
+    return error ? { ok: false, error: error.message } : { ok: true, value: ((data as Row[] | null) ?? []).map(toAccount) };
   },
   async create(d): Promise<Result<ChartAccount, string>> {
     const { data, error } = await supabase.from("chart_of_accounts").insert(toRow(d)).select(SELECT).single();

@@ -6,7 +6,8 @@ import { buildAccountTree } from "@accounting/domain/build-account-tree";
 export function useChartOfAccounts(repo: IChartOfAccountsRepository) {
   const [accounts, setAccounts] = useState<ChartAccount[]>([]);
   const [loading, setLoading] = useState(true);
-  const refresh = useCallback(async () => { setAccounts(await repo.list()); setLoading(false); }, [repo]);
+  const [error, setError] = useState<string | null>(null);
+  const refresh = useCallback(async () => { const r = await repo.list(); setAccounts(r.ok ? r.value : []); setError(r.ok ? null : r.error); setLoading(false); }, [repo]);
   useEffect(() => { void refresh(); }, [refresh]);
 
   const tree = useMemo(() => buildAccountTree(accounts), [accounts]);
@@ -16,5 +17,5 @@ export function useChartOfAccounts(repo: IChartOfAccountsRepository) {
   const update = useCallback(async (id: string, d: Partial<AccountFormData>) => { const r = await repo.update(id, d); if (r.ok) await refresh(); return r; }, [repo, refresh]);
   const toggleActive = useCallback(async (id: string, active: boolean) => { const r = await repo.toggleActive(id, active); if (r.ok) await refresh(); return r; }, [repo, refresh]);
 
-  return { accounts, tree, headers, loading, create, update, toggleActive, refresh };
+  return { accounts, tree, headers, loading, error, create, update, toggleActive, refresh };
 }
