@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, FileText } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useBrand } from "@shared/providers/BrandProvider";
@@ -10,6 +10,10 @@ import { AccountTree } from "@accounting/presentation/AccountTree";
 import { AccountFormModal } from "@accounting/presentation/AccountFormModal";
 import { CategoryAccountMapping } from "@accounting/presentation/CategoryAccountMapping";
 import type { ChartAccount, AccountFormData } from "@accounting/domain/chart-of-accounts.types";
+import { usePdfExport } from "@shared/hooks/usePdfExport";
+import { usePdfBrand } from "@shared/hooks/usePdfBrand";
+import { reportDoc } from "@finance/presentation/pdf/report-doc";
+import { buildChartOfAccountsBody } from "@accounting/presentation/chart-of-accounts-pdf";
 
 export function ChartOfAccountsPage() {
   const { t } = useI18n();
@@ -17,6 +21,9 @@ export function ChartOfAccountsPage() {
   const brand = useBrand();
   const toast = useToast();
   const coa = useChartOfAccounts(supabaseChartOfAccountsRepository);
+  const { generating, exportPdf: runPdf } = usePdfExport();
+  const pdfBrand = usePdfBrand();
+  const genPdf = () => { if (coa.accounts.length) void runPdf(() => reportDoc(buildChartOfAccountsBody(coa.accounts, t("chartOfAccounts")), pdfBrand)); };
   const [view, setView] = useState<"accounts" | "mapping">("accounts");
   const [showInactive, setShowInactive] = useState(false);
   const [editing, setEditing] = useState<ChartAccount | "new" | null>(null);
@@ -32,6 +39,7 @@ export function ChartOfAccountsPage() {
       {view === "accounts" ? <>
         <div className="flex items-center justify-end gap-3">
           <label className="flex items-center gap-1 text-xs text-muted-foreground"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />{t("inactiveAccounts")}</label>
+          <button type="button" onClick={genPdf} disabled={generating || coa.loading || coa.accounts.length === 0} className="flex items-center gap-1 rounded-lg bg-secondary px-3 py-2 text-sm font-bold disabled:opacity-50"><FileText className="h-4 w-4" />{generating ? t("generatingPdf") : t("generateReport")}</button>
           {can("accounting", "create") && <button type="button" onClick={() => setEditing("new")} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" />{t("createAccount")}</button>}
         </div>
         {coa.loading ? <p className="text-sm text-muted-foreground">…</p>
