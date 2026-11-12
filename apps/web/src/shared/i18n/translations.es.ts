@@ -11,7 +11,7 @@ export const es = {
   paymentMethod: "Método de pago", save: "Guardar", cancel: "Cancelar",
   edit: "Editar", delete: "Eliminar", noRecords: "No hay registros", createdBy: "Creado por",
   actions: "Acciones", total: "Total", dashboard: "Panel", balance: "Balance",
-  expenses: "Gastos", monthSummary: "Resumen del mes", panel: "Panel", payroll: "Nómina",
+  expenses: "Gastos", monthSummary: "Resumen del mes", panel: "Panel", agentes: "Agentes", cogSubtitle: "Catálogo de agentes de NÚCLEO — qué hacen y su estado real.", payroll: "Nómina",
   routes: "Rutas", inventory: "Inventario", leads: "Leads", marketing: "Marketing",
   reports: "Reportes", settings: "Configuración", comingSoon: "Próximamente",
   operations: "Operaciones", finance: "Finanzas", salesCrm: "Ventas y CRM", management: "Gestión", navClientes: "Clientes", navOrdersWeb: "Órdenes Web",
