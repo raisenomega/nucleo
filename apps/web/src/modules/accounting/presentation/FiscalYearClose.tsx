@@ -22,7 +22,7 @@ export function FiscalYearClose() {
     const net = is.value.summary.netIncome;
     if (!window.confirm(`${t("closeYearConfirm")} ${y}\n${t("netIncomeToClose")}: ${formatCurrency(net)}`)) return;
     const r = await repo.closeFiscalYear(y);
-    if (r.ok) { toast.success(t("fiscalYearClosed")); void load(); } else toast.error(r.error);
+    if (r.ok) { toast.success(t("fiscalYearClosed")); void load(); } else toast.error(stmtErr(r.error, t));
   };
   const reopen = async (y: number) => {
     if (!window.confirm(`${t("reopenConfirm")} ${y}`)) return;
