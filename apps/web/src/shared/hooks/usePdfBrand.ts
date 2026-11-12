@@ -9,7 +9,7 @@ export function usePdfBrand(): PdfBrand {
   const [logo, setLogo] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    if (brand.logoUrl) void imgToDataUri(brand.logoUrl).then((d) => { if (alive) setLogo(d); });
+    if (brand.logoUrl) void imgToDataUri(brand.logoUrl, 240).then((d) => { if (alive) setLogo(d); });
     else setLogo(null);
     return () => { alive = false; };
   }, [brand.logoUrl]);
