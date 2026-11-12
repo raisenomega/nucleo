@@ -38,7 +38,10 @@ export function MonthClosurePanel() {
     if (!dialog) return;
     const r = await m.close(dialog.y, dialog.mo);
     setDialog(null);
-    r.ok ? toast.success("Mes cerrado ✓") : toast.error(r.error);
+    if (r.ok) { toast.success("Mes cerrado ✓"); return; }
+    toast.error(/NOT_RECONCILED/i.test(r.error)
+      ? "No se puede cerrar: la conciliación bancaria del mes tiene una diferencia pendiente. Concíliala o ajústala hasta que la diferencia sea 0 y vuelve a intentar."
+      : r.error);
   };
 
   return (
