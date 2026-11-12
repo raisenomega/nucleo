@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 import { ScreenModal } from "@shared/components/ScreenModal";
+import { acctTouch } from "@shared/lib/accounting-lock";
 
 type PinState = { has_pin?: boolean; must_change?: boolean } | null;
 
@@ -18,7 +19,7 @@ export function AccountingLockGate({ onUnlock, onCancel }: { onUnlock: () => voi
 
   async function finish() {
     void supabase.rpc("log_accounting_access", { p_entity: "accounting", p_reason: reason.trim(), p_purpose: purpose.trim() });
-    try { sessionStorage.setItem("acct_unlocked", "1"); } catch { /* ignore */ }
+    acctTouch();
     onUnlock();
   }
   async function submit() {
