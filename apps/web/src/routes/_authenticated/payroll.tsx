@@ -19,6 +19,7 @@ import { ExternalWorkersTable } from "@finance/presentation/ExternalWorkersTable
 import { ExternalWorkerDetail } from "@finance/presentation/ExternalWorkerDetail";
 import type { PayrollFormData } from "@finance/domain/payroll.types";
 import type { ExternalWorker } from "@finance/domain/external-worker.types";
+import { FinancialGate } from "@accounting/presentation/FinancialGate";
 
 export const Route = createFileRoute("/_authenticated/payroll")({ component: PayrollPage });
 
@@ -47,13 +48,12 @@ function PayrollPage() {
     const r = editing && editing !== "new" ? await update(editing, d) : await create(d);
     if (r.ok) setEditing(null); else window.alert(r.error);
   }
-
   if (!can("payroll", "view")) return <Navigate to="/dashboard" />;
   const viewItem = items.find((i) => i.id === viewing);
   const viewWorker = workers.items.find((w) => w.id === viewing);
   const onEdit = can("payroll", "edit") ? setEditing : undefined;
   const onDelete = can("payroll", "delete") ? (id: string) => { if (window.confirm(`${t("delete")}?`)) void remove(id); } : undefined;
-  return (
+  return (<FinancialGate section="Nómina">
     <div className="space-y-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("payroll")}</h1>
@@ -70,6 +70,6 @@ function PayrollPage() {
       {viewItem && <PayrollDetail item={viewItem} onClose={() => setViewing(null)} />}
       {viewWorker && <ExternalWorkerDetail worker={viewWorker} payments={items.filter((i) => i.externalWorkerId === viewWorker.id)} onClose={() => setViewing(null)} />}
       {managing && <ExternalWorkersModal editId={managing === "new" ? undefined : managing} initial={managing === "new" ? undefined : workers.items.find((w) => w.id === managing)} onClose={() => setManaging(null)} onSaved={() => { setManaging(null); void workers.refresh(); }} onWorkerCreated={onWorkerCreated} />}
-    </div>
+    </div></FinancialGate>
   );
 }

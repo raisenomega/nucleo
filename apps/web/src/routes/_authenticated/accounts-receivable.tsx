@@ -14,6 +14,7 @@ import { AccountsReceivableTable } from "@finance/presentation/AccountsReceivabl
 import { AccountsReceivableCollectForm } from "@finance/presentation/AccountsReceivableCollectForm";
 import { NotaGestionForm } from "@finance/presentation/NotaGestionForm";
 import type { AccountReceivable } from "@finance/domain/accounts-receivable.types";
+import { FinancialGate } from "@accounting/presentation/FinancialGate";
 
 export const Route = createFileRoute("/_authenticated/accounts-receivable")({ component: ARPage });
 
@@ -45,7 +46,7 @@ function ARPage() {
     if (noting) void m.addNote(noting.stopId, text).then((res) => { window.alert(res.ok ? t("noteSaved") : res.error); });
     setNoting(null);
   };
-  return (
+  return (<FinancialGate section="Cuentas por Cobrar">
     <div className="space-y-6 p-4 md:p-8">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -67,6 +68,6 @@ function ARPage() {
         onForgive={canAct ? forgive : undefined} onNote={canAct ? setNoting : undefined} />
       {collecting && <AccountsReceivableCollectForm item={collecting} onClose={() => setCollecting(null)} onSubmit={collect} />}
       {noting && <NotaGestionForm clientName={noting.clientName} onClose={() => setNoting(null)} onSubmit={saveNote} />}
-    </div>
+    </div></FinancialGate>
   );
 }

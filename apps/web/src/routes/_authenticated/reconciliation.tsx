@@ -20,6 +20,7 @@ import { BankDepositForm } from "@finance/presentation/BankDepositForm";
 import { BankBalanceForm } from "@finance/presentation/BankBalanceForm";
 import { BankImportSection } from "@finance/presentation/BankImportSection";
 import type { RepoResult } from "@finance/domain/bank-account.types";
+import { FinancialGate } from "@accounting/presentation/FinancialGate";
 
 export const Route = createFileRoute("/_authenticated/reconciliation")({ component: ReconciliationPage });
 type Modal = "account" | "deposit" | "balance" | null;
@@ -36,8 +37,7 @@ function ReconciliationPage() {
   };
 
   if (!can("reconciliation", "view")) return <Navigate to="/dashboard" />;
-
-  return (
+  return (<FinancialGate section="Conciliación">
     <div className="space-y-6 p-4 md:p-8">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -70,6 +70,6 @@ function ReconciliationPage() {
       {modal === "account" && <BankAccountForm onCancel={close} onSubmit={(d) => void submit(m.addAccount(d))} />}
       {modal === "deposit" && <BankDepositForm accounts={m.bankAccounts} onCancel={close} onSubmit={(d) => void submit(m.addBankDeposit(d))} />}
       {modal === "balance" && <BankBalanceForm accounts={m.bankAccounts} onCancel={close} onSubmit={(d) => void submit(m.upsertBankBalance(d))} />}
-    </div>
+    </div></FinancialGate>
   );
 }
