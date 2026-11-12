@@ -7,7 +7,7 @@ type PinState = { has_pin?: boolean; must_change?: boolean } | null;
 
 // Candado de Contabilidad (step-up): razón + propósito + PIN. Primer uso / sin PIN → obliga a crear el PIN
 // propio (set_my_pin). Al pasar: registra el acceso (log_accounting_access) y desbloquea la sesión.
-export function AccountingLockGate({ onUnlock, onCancel }: { onUnlock: () => void; onCancel: () => void }) {
+export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: () => void; onCancel: () => void; entity: string }) {
   const [reason, setReason] = useState(""); const [purpose, setPurpose] = useState("");
   const [pin, setPin] = useState(""); const [np, setNp] = useState(""); const [np2, setNp2] = useState("");
   const [needNew, setNeedNew] = useState(false);
@@ -18,7 +18,7 @@ export function AccountingLockGate({ onUnlock, onCancel }: { onUnlock: () => voi
   const btn = "w-full rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50";
 
   async function finish() {
-    try { await supabase.rpc("log_accounting_access", { p_entity: "accounting", p_reason: reason.trim(), p_purpose: purpose.trim() }); } catch { /* no bloquear el acceso si el registro falla */ }
+    try { await supabase.rpc("log_accounting_access", { p_entity: entity, p_reason: reason.trim(), p_purpose: purpose.trim() }); } catch { /* no bloquear el acceso si el registro falla */ }
     acctTouch();
     onUnlock();
   }
