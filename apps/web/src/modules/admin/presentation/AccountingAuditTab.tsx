@@ -30,7 +30,7 @@ export function AccountingAuditTab() {
               <tr key={i} className="border-t border-border">
                 <td className={`${td} whitespace-nowrap text-muted-foreground`}>{r.created_at.slice(0, 16).replace("T", " ")}</td>
                 <td className={`${td} font-semibold text-foreground`}>{r.user_name ?? "—"}</td>
-                <td className={`${td} text-foreground`}>{!r.entity_type || r.entity_type === "accounting" ? "General" : r.entity_type}</td>
+                <td className={`${td} text-foreground`}>{!r.entity_type || r.entity_type === "accounting" ? "Contabilidad" : r.entity_type}</td>
                 <td className={td}>{r.reason ?? "—"}</td>
                 <td className={td}>{r.purpose ?? "—"}</td>
               </tr>))}
