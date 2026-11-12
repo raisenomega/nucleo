@@ -19,12 +19,12 @@ function toEntry(r: Row): JournalEntry {
 }
 
 export const journalRepository: IJournalEntryRepository = {
-  async list(f: JournalFilters): Promise<JournalEntry[]> {
+  async list(f: JournalFilters) {
     let ids: string[] | null = null;
     if (f.accountId) {
       const { data } = await supabase.from("journal_entry_lines").select("entry_id").eq("account_id", f.accountId);
       ids = [...new Set(((data as { entry_id: string }[] | null) ?? []).map((x) => x.entry_id))];
-      if (ids.length === 0) return [];
+      if (ids.length === 0) return { ok: true as const, value: [] as JournalEntry[] };
     }
     let q = supabase.from("journal_entries").select(SELECT).eq("period_year", f.periodYear).order("entry_date", { ascending: false }).order("entry_number", { ascending: false });
     if (f.periodMonth != null) q = q.eq("period_month", f.periodMonth);
@@ -33,8 +33,9 @@ export const journalRepository: IJournalEntryRepository = {
     if (ids) q = q.in("id", ids);
     const s = f.search.trim();
     if (s) q = q.or(`description.ilike.%${s}%,entry_number.ilike.%${s}%`);
-    const { data } = await q;
-    return ((data as Row[] | null) ?? []).map(toEntry);
+    const { data, error } = await q;
+    if (error) return { ok: false as const, error: error.message };
+    return { ok: true as const, value: ((data as Row[] | null) ?? []).map(toEntry) };
   },
   async trialBalance(year: number, month: number | null) {
     const { data, error } = await supabase.rpc("get_trial_balance", { p_year: year, p_month: month });

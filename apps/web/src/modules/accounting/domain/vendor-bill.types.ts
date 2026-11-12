@@ -32,7 +32,7 @@ export interface ApAgingBucket {
   readonly b1_30: number; readonly b31_60: number; readonly b61_90: number; readonly b90_plus: number; readonly total: number;
 }
 export interface IVendorBillRepository {
-  list(): Promise<VendorBill[]>;
+  list(): Promise<Result<VendorBill[], string>>;
   getById(id: string): Promise<VendorBill | null>;
   create(data: BillFormData): Promise<Result<string, string>>;
   createFromPo(poId: string, billNumber: string, billDate: string, dueDate: string): Promise<Result<string, string>>;

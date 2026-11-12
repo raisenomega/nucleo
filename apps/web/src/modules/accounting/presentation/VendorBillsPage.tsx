@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, FileInput, FileText } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useSession } from "@shared/providers/SessionProvider";
+import { useToast } from "@shared/providers/toast-context";
 import { useVendorBills } from "@accounting/application/useVendorBills.hook";
 import { vendorBillRepository } from "@accounting/infrastructure/supabase-vendor-bill.repository";
 import { VendorBillsTable } from "@accounting/presentation/VendorBillsTable";
@@ -18,6 +19,7 @@ import { buildVendorBillsBody, buildApAgingBody } from "@accounting/presentation
 
 export function VendorBillsPage() {
   const { t } = useI18n();
+  const toast = useToast();
   const { session } = useSession();
   const isCeo = session?.role === "ceo" || session?.role === "superadmin";
   const v = useVendorBills(vendorBillRepository);
@@ -51,11 +53,12 @@ export function VendorBillsPage() {
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("search")} className={`${inp} flex-1`} />
       </div>}
       {v.loading ? <p className="text-sm text-muted-foreground">…</p>
+        : v.error ? <p className="rounded-lg border border-destructive p-4 text-sm text-destructive">{v.error}</p>
         : view === "bills" ? <VendorBillsTable bills={filtered} onSelect={(id) => void v.select(id)} />
         : <ApAgingTable bills={v.bills} onSupplier={(id) => { setView("bills"); setSearch(v.bills.find((b) => b.supplierId === id)?.supplierName ?? ""); }} />}
-      {sel && <VendorBillDetail bill={sel} canEdit={isCeo} onApprove={() => void v.approve(sel.id)} onPayClick={() => setModal("pay")}
-        onVoidBill={() => { if (window.confirm(`${t("voidBill")}?`)) void v.voidBill(sel.id); }}
-        onVoidPayment={(pid) => void v.voidPayment(sel.id, pid, "Anulado")} onClose={() => void v.select(null)} />}
+      {sel && <VendorBillDetail bill={sel} canEdit={isCeo} onApprove={async () => { const r = await v.approve(sel.id); if (!r.ok) toast.error(r.error); }} onPayClick={() => setModal("pay")}
+        onVoidBill={async () => { if (window.confirm(`${t("voidBill")}?`)) { const r = await v.voidBill(sel.id); if (!r.ok) toast.error(r.error); } }}
+        onVoidPayment={async (pid) => { const r = await v.voidPayment(sel.id, pid, "Anulado"); if (!r.ok) toast.error(r.error); }} onClose={() => void v.select(null)} />}
       {modal === "form" && <VendorBillFormModal onCreate={v.create} onClose={() => setModal(null)} />}
       {modal === "fromPo" && <CreateFromPoModal onCreate={v.createFromPo} onClose={() => setModal(null)} />}
       {modal === "pay" && sel && <BillPaymentModal bill={sel} onClose={() => setModal(null)} onPay={(amt, date, m, ref, notes) => v.recordPayment(sel.id, amt, date, m, ref, notes)} />}

@@ -7,7 +7,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([typ
 // null = dejar que el navegador mueva el foco con normalidad. Puro → testeable sin DOM.
 export function focusWrapTarget<T>(items: readonly T[], active: T | null, shift: boolean): T | null {
   if (items.length === 0) return null;
-  const first = items[0], last = items[items.length - 1];
+  const first = items[0]!, last = items[items.length - 1]!;
   const i = active === null ? -1 : items.indexOf(active);
   if (shift) return i <= 0 ? last : null;
   return i === -1 || i === items.length - 1 ? first : null;

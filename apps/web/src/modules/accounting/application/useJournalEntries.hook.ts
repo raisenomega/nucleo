@@ -10,7 +10,7 @@ export function useJournalEntries(repo: IJournalEntryRepository, filters: Journa
   const { periodYear, periodMonth, accountId, sourceType, status, search } = filters;
   const load = useCallback(async () => {
     setLoading(true);
-    if (view === "entries") { setEntries(await repo.list(filters)); setError(null); }
+    if (view === "entries") { const r = await repo.list(filters); setEntries(r.ok ? r.value : []); setError(r.ok ? null : r.error); }
     else { const r = await repo.trialBalance(periodYear, periodMonth); setTrial(r.ok ? r.value : []); setError(r.ok ? null : r.error); }
     setLoading(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
