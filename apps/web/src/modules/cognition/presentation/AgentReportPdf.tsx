@@ -4,6 +4,7 @@ import type { PdfBrand } from "@shared/pdf/pdf-brand";
 import type { Artifact, ReportSpec, ReportTable, ChartSpec } from "@cognition/domain/agent-artifacts";
 import { AgentChartPdf } from "@cognition/presentation/AgentChartPdf";
 import { AgentMetricsPdf } from "@cognition/presentation/AgentMetricsPdf";
+import { artifactTable } from "@cognition/presentation/agent-artifact-table";
 
 const B = "1 solid rgb(185,185,185)";
 const chartTable = (c: ChartSpec): ReportTable => ({
@@ -54,6 +55,7 @@ export function AgentReportPdf({ artifact, brand, charts = [] }: { artifact: Art
       {a.kind === "metrics" && <AgentMetricsPdf spec={a.spec} />}
       {a.kind === "table" && <Table t={{ cols: a.spec.cols, rows: a.spec.rows }} />}
       {a.kind === "report" && <Report spec={a.spec} />}
+      {artifactTable(a) && <Table t={artifactTable(a)!} />}
     </PdfDocument>
   );
 }

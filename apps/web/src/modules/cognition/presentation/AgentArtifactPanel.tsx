@@ -4,14 +4,9 @@ import { usePdfExport } from "@shared/hooks/usePdfExport";
 import { usePdfBrand } from "@shared/hooks/usePdfBrand";
 import type { Artifact } from "@cognition/domain/agent-artifacts";
 import { capturePngs } from "@cognition/presentation/agent-capture";
-import { AgentChartView } from "@cognition/presentation/AgentChartView";
-import { AgentReportView } from "@cognition/presentation/AgentReportView";
-import { AgentMetricsView } from "@cognition/presentation/AgentMetricsView";
-import { AgentTableView } from "@cognition/presentation/AgentTableView";
-import { Agent3DChart } from "@cognition/presentation/Agent3DChart";
+import { AgentArtifactBody } from "@cognition/presentation/AgentArtifactBody";
 
-// Panel derecho del artifact: gráfica/3D/viñeta/tabla/reporte, expandible + Descargar PDF (captura la
-// gráfica de pantalla a PNG para que el PDF se vea igual; @react-pdf por import dinámico).
+// Panel derecho del artifact: expandible + Descargar PDF (captura el canvas 3D; 2D se redibuja nativo).
 export function AgentArtifactPanel({ artifact, expanded, onExpand, onClose }: {
   artifact: Artifact; expanded: boolean; onExpand: () => void; onClose: () => void;
 }) {
@@ -32,13 +27,7 @@ export function AgentArtifactPanel({ artifact, expanded, onExpand, onClose }: {
         <button type="button" onClick={onExpand} title="Expandir" className="rounded p-1 text-muted-foreground hover:bg-secondary">{expanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
         <button type="button" onClick={onClose} title="Cerrar" className="rounded p-1 text-muted-foreground hover:bg-secondary"><X className="h-4 w-4" /></button>
       </div>
-      <div ref={ref} className="min-h-0 flex-1 overflow-y-auto p-4">
-        {a.kind === "chart" ? <div className="rounded-lg border border-border p-3"><p className="mb-2 font-display text-sm font-bold text-foreground">{a.spec.title}</p><AgentChartView spec={a.spec} /></div>
-          : a.kind === "chart3d" ? <div><h2 className="mb-2 font-display text-xl font-bold text-foreground">{a.spec.title}</h2><Agent3DChart spec={a.spec} /></div>
-          : a.kind === "metrics" ? <AgentMetricsView spec={a.spec} />
-          : a.kind === "table" ? <AgentTableView spec={a.spec} />
-          : <AgentReportView spec={a.spec} />}
-      </div>
+      <div ref={ref} className="min-h-0 flex-1 overflow-y-auto p-4"><AgentArtifactBody a={a} /></div>
     </aside>
   );
 }
