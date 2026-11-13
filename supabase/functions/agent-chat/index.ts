@@ -38,6 +38,35 @@ type ToolResultMsg = { type: string; tool_use_id: string | undefined; content: s
 const textOf = (content: Block[] | undefined): string =>
   (content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
 
+// A2A: agentes que el COO puede consultar. La llamada es anidada y el target NO tiene ask_agent
+// (toolsFor sólo lo da al COO), así que no hay recursión. Corre con el mismo JWT del usuario (RLS).
+const ORCHESTRATABLE = new Set(["cfo_virtual", "oficial_rentas", "contralor", "benchmark", "treasury", "collector"]);
+async function askAgent(sb: ReturnType<typeof createClient>, code: string, question: string, today: string, country: string): Promise<unknown> {
+  if (!ORCHESTRATABLE.has(code) || !question) return { error: "agente no disponible para consulta" };
+  const system = `${personaFor(code, { name: code, description: "", persona: "" })}\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}.`;
+  const tools = toolsFor(code) ?? [];
+  const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
+  const messages: { role: string; content: unknown }[] = [{ role: "user", content: question }];
+  for (let i = 0; i < 4; i++) {
+    const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 1500, system, messages };
+    if (tools.length > 0) payload.tools = tools;
+    const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
+    if (!ai.ok) return { agent: code, error: `ia_${ai.status}` };
+    const data = await ai.json() as Resp;
+    const reply = textOf(data.content);
+    if (data.stop_reason !== "tool_use") return { agent: code, answer: reply };
+    messages.push({ role: "assistant", content: data.content });
+    const results: ToolResultMsg[] = [];
+    for (const b of data.content ?? []) {
+      if (b.type !== "tool_use") continue;
+      const t = await runTool(sb, b.name ?? "", b.input ?? {}, code);
+      results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(t.error ? { error: t.error.message } : (t.data ?? null)) });
+    }
+    messages.push({ role: "user", content: results });
+  }
+  return { agent: code, answer: "(sin respuesta)" };
+}
+
 Deno.serve(async (req) => {
   const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -90,10 +119,16 @@ Deno.serve(async (req) => {
       messages.push({ role: "assistant", content: data.content });
       const results: ToolResultMsg[] = [];
       for (const b of data.content ?? []) {
-        if (b.type === "tool_use") {
-          const r = await runTool(sb, b.name ?? "", b.input ?? {}, body.agent_code);
-          results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(r.error ? { error: r.error.message } : (r.data ?? null)) });
+        if (b.type !== "tool_use") continue;
+        let out: unknown;
+        if (b.name === "ask_agent") {
+          const inp = b.input ?? {};
+          out = await askAgent(sb, String(inp.agent_code ?? ""), String(inp.question ?? ""), today, country);
+        } else {
+          const t = await runTool(sb, b.name ?? "", b.input ?? {}, body.agent_code);
+          out = t.error ? { error: t.error.message } : (t.data ?? null);
         }
+        results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
       }
       messages.push({ role: "user", content: results });
     }
