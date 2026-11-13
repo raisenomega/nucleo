@@ -9,12 +9,13 @@ const MESAS: AgentMesa[] = ["finanzas_fiscal", "comercial", "operaciones", "comp
 
 // Sidebar: agentes por mesa; el agente activo seleccionado despliega sus hilos y carpetas.
 export function AgentSidebar({ agents, active, selected, open, sessions, folders, session,
-  onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove }: {
+  onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove, onPin }: {
   agents: readonly CatalogAgent[]; active: Set<string>; selected: string; open: boolean;
   sessions: readonly AgentSession[]; folders: readonly AgentFolder[]; session: string | null;
   onPick: (code: string) => void; onResume: (id: string) => void; onNew: () => void;
   onRename: (id: string, title: string) => void; onDelete: (id: string) => void;
   onCreateFolder: (name: string) => void; onMove: (id: string, f: string | null) => void;
+  onPin: (id: string, pinned: boolean) => void;
 }) {
   const { locale } = useI18n();
   const mesa = (m: AgentMesa) => (locale === "en" ? MESA_LABEL_EN[m] : MESA_LABEL[m]);
@@ -31,7 +32,7 @@ export function AgentSidebar({ agents, active, selected, open, sessions, folders
                 <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => onPick(a.code)} />
                 {selected === a.code && active.has(a.code) &&
                   <AgentThreads sessions={sessions} folders={folders} current={session} onResume={onResume}
-                    onNew={onNew} onRename={onRename} onDelete={onDelete} onCreateFolder={onCreateFolder} onMove={onMove} />}
+                    onNew={onNew} onRename={onRename} onDelete={onDelete} onCreateFolder={onCreateFolder} onMove={onMove} onPin={onPin} />}
               </div>
             ))}
           </div>

@@ -23,11 +23,12 @@ export function AgentCenterPage() {
   const del = (id: string) => { void chat.deleteSession(id).then(() => { if (sessionId === id) setSessionId(null); refresh(); }); };
   const createFolder = (name: string) => { void chat.createFolder(code, name).then(refresh); };
   const move = (id: string, folderId: string | null) => { void chat.moveSession(id, folderId).then(refresh); };
+  const pin = (id: string, pinned: boolean) => { void chat.togglePin(id, pinned).then(refresh); };
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden">
       <AgentSidebar agents={agents} active={active} selected={code} open={open} sessions={sessions} folders={folders}
         session={sessionId} onPick={pick} onResume={setSessionId} onNew={() => setSessionId(null)}
-        onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} />
+        onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} onPin={pin} />
       <div className="min-w-0 flex-1 bg-card">
         {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
           : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId}

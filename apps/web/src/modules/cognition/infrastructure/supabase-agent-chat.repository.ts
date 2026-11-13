@@ -1,44 +1,35 @@
 import { supabase } from "@shared/lib/supabase";
 import type { AgentChatRepo, ChatResult, AgentSession, AgentFolder, ChatMsg } from "@cognition/domain/agent-chat.types";
 
-type SRow = { id: string; title: string | null; last_active_at: string; folder_id: string | null };
+type SRow = { id: string; title: string | null; last_active_at: string; folder_id: string | null; pinned: boolean };
+type MRow = { id: string; role: "user" | "assistant"; content: string | null; feedback: number | null };
 
-// Invoca la Edge Function + lee/escribe hilos y carpetas (RLS por tenant). Nunca lanza.
 export const supabaseAgentChatRepository: AgentChatRepo = {
   async send(agentCode, sessionId, text): Promise<ChatResult> {
-    const { data, error } = await supabase.functions.invoke("agent-chat", {
-      body: { agent_code: agentCode, session_id: sessionId, text },
-    });
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { agent_code: agentCode, session_id: sessionId, text } });
     if (error) return { ok: false, error: error.message };
-    const d = (data ?? {}) as { session_id?: string; reply?: string; error?: string };
+    const d = (data ?? {}) as { session_id?: string; reply?: string; message_id?: string; error?: string };
     if (d.error || !d.session_id) return { ok: false, error: d.error ?? "sin respuesta" };
-    return { ok: true, sessionId: d.session_id, reply: d.reply ?? "" };
+    return { ok: true, sessionId: d.session_id, reply: d.reply ?? "", messageId: d.message_id ?? null };
   },
   async listSessions(agentCode): Promise<AgentSession[]> {
-    const { data } = await supabase.from("agent_sessions").select("id,title,last_active_at,folder_id")
-      .eq("agent_code", agentCode).eq("archived", false).order("last_active_at", { ascending: false }).limit(50);
-    return ((data as SRow[] | null) ?? []).map((r) => ({ id: r.id, title: r.title, lastActiveAt: r.last_active_at, folderId: r.folder_id }));
+    const { data } = await supabase.from("agent_sessions").select("id,title,last_active_at,folder_id,pinned")
+      .eq("agent_code", agentCode).eq("archived", false).order("pinned", { ascending: false }).order("last_active_at", { ascending: false }).limit(50);
+    return ((data as SRow[] | null) ?? []).map((r) => ({ id: r.id, title: r.title, lastActiveAt: r.last_active_at, folderId: r.folder_id, pinned: r.pinned }));
   },
   async loadMessages(sessionId): Promise<ChatMsg[]> {
-    const { data } = await supabase.from("agent_messages").select("role,content")
+    const { data } = await supabase.from("agent_messages").select("id,role,content,feedback")
       .eq("session_id", sessionId).in("role", ["user", "assistant"]).order("created_at");
-    return ((data as { role: "user" | "assistant"; content: string | null }[] | null) ?? [])
-      .map((r) => ({ role: r.role, content: r.content ?? "" }));
+    return ((data as MRow[] | null) ?? []).map((r) => ({ role: r.role, content: r.content ?? "", id: r.id, feedback: r.feedback }));
   },
-  async renameSession(sessionId, title): Promise<void> {
-    await supabase.rpc("agent_rename_session", { p_session_id: sessionId, p_title: title });
-  },
-  async deleteSession(sessionId): Promise<void> {
-    await supabase.rpc("agent_delete_session", { p_session_id: sessionId });
-  },
+  async renameSession(sessionId, title): Promise<void> { await supabase.rpc("agent_rename_session", { p_session_id: sessionId, p_title: title }); },
+  async deleteSession(sessionId): Promise<void> { await supabase.rpc("agent_delete_session", { p_session_id: sessionId }); },
+  async togglePin(sessionId, pinned): Promise<void> { await supabase.rpc("agent_toggle_pin", { p_session_id: sessionId, p_pinned: pinned }); },
   async listFolders(agentCode): Promise<AgentFolder[]> {
     const { data } = await supabase.from("agent_folders").select("id,name").eq("agent_code", agentCode).order("name");
     return ((data as AgentFolder[] | null) ?? []);
   },
-  async createFolder(agentCode, name): Promise<void> {
-    await supabase.rpc("agent_create_folder", { p_agent_code: agentCode, p_name: name });
-  },
-  async moveSession(sessionId, folderId): Promise<void> {
-    await supabase.rpc("agent_move_session", { p_session_id: sessionId, p_folder_id: folderId });
-  },
+  async createFolder(agentCode, name): Promise<void> { await supabase.rpc("agent_create_folder", { p_agent_code: agentCode, p_name: name }); },
+  async moveSession(sessionId, folderId): Promise<void> { await supabase.rpc("agent_move_session", { p_session_id: sessionId, p_folder_id: folderId }); },
+  async feedback(messageId, value): Promise<void> { await supabase.rpc("agent_feedback", { p_message_id: messageId, p_value: value }); },
 };
