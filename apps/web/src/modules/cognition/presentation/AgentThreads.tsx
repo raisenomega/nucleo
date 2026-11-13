@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, FolderPlus, Check } from "lucide-react";
 import type { AgentSession, AgentFolder } from "@cognition/domain/agent-chat.types";
 import { AgentThreadRow } from "@cognition/presentation/AgentThreadRow";
+import { AgentFolderGroup } from "@cognition/presentation/AgentFolderGroup";
 
 // Hilos del agente: nuevo chat + nueva carpeta (inline, máx 25) + grupos por carpeta + hilos sueltos.
 export function AgentThreads({ sessions, folders, current, onResume, onNew, onRename, onDelete, onCreateFolder, onMove, onPin }: {
@@ -36,10 +37,7 @@ export function AgentThreads({ sessions, folders, current, onResume, onNew, onRe
         </div>
       )}
       {folders.map((f) => (
-        <div key={f.id}>
-          <p className="truncate px-2 pt-1 text-[10px] font-bold uppercase text-muted-foreground">{f.name}</p>
-          {sessions.filter((s) => s.folderId === f.id).map(row)}
-        </div>
+        <AgentFolderGroup key={f.id} folder={f} sessions={sessions} renderRow={row} />
       ))}
       {sessions.filter((s) => !s.folderId).map(row)}
     </div>

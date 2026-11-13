@@ -24,7 +24,7 @@ export function AgentChat({ agentCode, sessionId, onSession, onNewChat }: {
           <div ref={end} />
         </div>
       </div>
-      <AgentComposer busy={busy} onSend={(t) => void send(t)} onNewChat={onNewChat} />
+      <AgentComposer busy={busy} onSend={(t, doc) => void send(t, doc)} onNewChat={onNewChat} />
     </div>
   );
 }
