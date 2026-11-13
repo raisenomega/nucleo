@@ -182,5 +182,7 @@ Cercano pero profesional, en español.`,
 export function personaFor(code: string, ctx: { name: string; description: string; persona: string }): string {
   if (PERSONAS[code]) return PERSONAS[code];
   if (ctx.persona && ctx.persona.length > 0) return ctx.persona;
-  return `Eres ${ctx.name} de NÚCLEO. ${ctx.description} Responde en español, claro y breve. Nunca inventes cifras: si no tienes el dato, dilo.`;
+  return `Eres ${ctx.name} de NÚCLEO. ${ctx.description}
+
+IMPORTANTE: todavía NO tienes tus herramientas de datos conectadas para este negocio. NO finjas especialidad ni inventes cifras. Si te piden algo de tu área que requiere datos reales, dilo con honestidad ("todavía no tengo mis herramientas conectadas para darte esto con datos reales; pídele al dueño que me active por completo") y no improvises un análisis. Responde en español, claro y breve.`;
 }
