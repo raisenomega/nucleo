@@ -119,6 +119,13 @@ const PROCUREMENT_TOOLS = [
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 180)." } } } },
 ];
 
+const SAFETY_TOOLS = [
+  { name: "get_safety_snapshot", description: "Estado de seguridad ocupacional: certificaciones VENCIDAS (bandera dura) y por vencer (30d), incidentes recientes (observaciones tipo INCIDENTE) y seguimientos abiertos con fecha. Para «¿quién tiene una certificación vencida?» y «¿qué incidentes hubo?».",
+    input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana de incidentes en días (default 90)." } } } },
+  { name: "get_training_summary", description: "Resumen de capacitación del personal (cursos, cumplimiento) — contexto de entrenamiento requerido.",
+    input_schema: { type: "object", properties: {} } },
+];
+
 const AUDITOR_TOOLS = [
   { name: "get_audit_findings", description: "Hallazgos de control DETERMINISTAS en la ventana: gastos duplicados (mismo monto+categoría), asientos en borrador viejos, asientos anulados y gastos grandes «redondos». Son banderas a REVISAR, no pruebas de fraude.",
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 90)." } } } },
@@ -142,7 +149,7 @@ const TOOLS: Record<string, unknown[]> = {
   cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS, treasury: TREASURY_TOOLS, collector: COLLECTOR_TOOLS,
   contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
   vendedor: VENDEDOR_TOOLS, customer_success: CS_TOOLS, contador: CONTADOR_TOOLS, credit_intel: CREDIT_INTEL_TOOLS,
-  procurement: PROCUREMENT_TOOLS, auditor_interno: AUDITOR_TOOLS,
+  procurement: PROCUREMENT_TOOLS, auditor_interno: AUDITOR_TOOLS, safety: SAFETY_TOOLS,
 };
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
@@ -186,6 +193,8 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_procurement_snapshot") return call("get_procurement_snapshot", input.days ? { p_days: input.days } : {});
   if (name === "get_audit_findings") return call("get_audit_findings", input.days ? { p_days: input.days } : {});
   if (name === "get_accounting_audit") return call("get_accounting_audit", input.limit ? { p_limit: input.limit } : {});
+  if (name === "get_safety_snapshot") return call("get_safety_snapshot", input.days ? { p_days: input.days } : {});
+  if (name === "get_training_summary") return call("get_training_summary", {});
   if (name === "get_cash_flow_statement")
     return call("get_cash_flow_statement", input.year ? { p_year: input.year, p_month_from: input.month_from ?? 1, p_month_to: input.month_to ?? 12 } : {});
   if (name === "get_quotes_summary") return call("get_quotes_summary", {});
