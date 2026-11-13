@@ -112,11 +112,18 @@ const CREDIT_INTEL_TOOLS = [
     input_schema: { type: "object", properties: {} } },
 ];
 
+const PROCUREMENT_TOOLS = [
+  { name: "generate_reorder_suggestions", description: "Qué reordenar AHORA: ítems con stock bajo el punto de reorden, con cantidad sugerida, proveedor y costo unitario.",
+    input_schema: { type: "object", properties: {} } },
+  { name: "get_procurement_snapshot", description: "Panorama de compras: gasto por proveedor, órdenes de compra abiertas (y su total) y alertas de precio (ítems cuyo último costo subió vs su promedio histórico). Para «¿dónde estoy pagando de más?» y «¿a qué proveedor le compro más?».",
+    input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 180)." } } } },
+];
+
 // Dejar nota/recordatorio en la agenda del dueño (con la identidad del agente). Primera ESCRITURA.
 const NOTE_TOOL = { name: "leave_agenda_note",
   description: "Deja un recordatorio en la agenda del dueño, con tu identidad, para una fecha. Úsalo cuando detectes algo con fecha de tu área que no debe dejar pasar (un vencimiento, un seguimiento). No lo uses para cosas sin fecha.",
   input_schema: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, title: { type: "string" }, detail: { type: "string" }, time: { type: "string", description: "HH:MM opcional" } }, required: ["date", "title"] } };
-const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual", "inventario", "vendedor", "customer_success", "contador", "credit_intel"]);
+const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual", "inventario", "vendedor", "customer_success", "contador", "credit_intel", "procurement"]);
 
 // A2A: el COO consulta a otro agente especialista y usa su respuesta (la ejecución anidada vive en index.ts).
 const ASK_AGENT_TOOL = { name: "ask_agent",
@@ -128,6 +135,7 @@ const TOOLS: Record<string, unknown[]> = {
   cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS, treasury: TREASURY_TOOLS, collector: COLLECTOR_TOOLS,
   contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
   vendedor: VENDEDOR_TOOLS, customer_success: CS_TOOLS, contador: CONTADOR_TOOLS, credit_intel: CREDIT_INTEL_TOOLS,
+  procurement: PROCUREMENT_TOOLS,
 };
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
@@ -167,6 +175,8 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_fiscal_calendar") return call("get_fiscal_calendar", {});
   if (name === "get_official_forms") return call("get_official_forms", input.jurisdiction ? { p_jurisdiction: input.jurisdiction } : {});
   if (name === "get_credit_profile") return call("get_credit_profile", input.customer_id ? { p_customer_id: input.customer_id } : {});
+  if (name === "generate_reorder_suggestions") return call("generate_reorder_suggestions", {});
+  if (name === "get_procurement_snapshot") return call("get_procurement_snapshot", input.days ? { p_days: input.days } : {});
   if (name === "get_cash_flow_statement")
     return call("get_cash_flow_statement", input.year ? { p_year: input.year, p_month_from: input.month_from ?? 1, p_month_to: input.month_to ?? 12 } : {});
   if (name === "get_quotes_summary") return call("get_quotes_summary", {});
