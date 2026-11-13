@@ -24,7 +24,7 @@ export function AgentHireModal({ agent, onClose }: { agent: CatalogAgent; onClos
         </div>
         <p className="mt-3 font-display text-xl font-bold text-foreground">{p.persona}</p>
         <p className="text-sm text-muted-foreground">{en ? agent.nameEn : agent.name} · {en ? p.taglineEn : p.taglineEs}</p>
-        <p className="mt-3 text-sm leading-relaxed text-foreground">{agent.description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-foreground">{en ? agent.descriptionEn : agent.description}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
           <span className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">{en ? ctl.en : ctl.es}</span>
           <JurisdictionFlags code={agent.code} />

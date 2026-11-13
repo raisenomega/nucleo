@@ -8,7 +8,8 @@ export interface CatalogAgent {
   readonly name: string; // name_es
   readonly nameEn: string;
   readonly mesa: AgentMesa;
-  readonly description: string;
+  readonly description: string; // description_es
+  readonly descriptionEn: string;
   readonly modelTier: AgentTier;
   readonly pricingMonthly: number;
   readonly icon: string; // nombre de icono lucide (PascalCase), nunca emoji
