@@ -1,6 +1,6 @@
 // Instrucción de formato para los agentes de análisis. El modelo DEBE sacar los números de sus
 // herramientas (reales); si no tiene datos suficientes, omite el bloque y lo dice.
-const ARTIFACT_AGENTS = new Set(["cfo_virtual", "contralor", "benchmark", "ma_valuation", "coo_virtual"]);
+const ARTIFACT_AGENTS = new Set(["cfo_virtual", "contralor", "benchmark", "ma_valuation", "coo_virtual", "contador"]);
 
 const S: Record<string, string> = {
   chart: '```chart {"type":"bar|line|area|pie","title":"...","xKey":"<ejeX>","series":[{"key":"<campo>","label":"<rótulo>"}],"data":[{"<ejeX>":"Ago","<campo>":14865}]}',
