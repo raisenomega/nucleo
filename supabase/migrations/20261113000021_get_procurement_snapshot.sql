@@ -42,7 +42,7 @@ begin
         'avg_cost', avg_cost, 'increase_pct', round((latest_cost / nullif(avg_cost, 0) - 1) * 100))
         order by (latest_cost / nullif(avg_cost, 0)) desc), '[]'::jsonb)
         from price where n >= 2 and latest_cost > avg_cost * 1.05)
-    );
+    ));
   end;
 $$;
 revoke all on function public.get_procurement_snapshot(int) from public, anon;
