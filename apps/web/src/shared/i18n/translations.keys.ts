@@ -9,7 +9,7 @@ export type TranslationKey =
   | "settings" | "comingSoon" | "operations" | "finance" | "salesCrm" | "management"
   | "agenda" | "extraordinary" | "reconciliation" | "orders" | "quotes" | "evaluations"
   | "training" | "support" | "incomeSubtitle" | "hr" | "signature" | "clearSignature" | "validityMonths"
-  | "assets" | "billing" | "portal" | "documents" | "notifications" | "menu" | "agentsTeam"
+  | "assets" | "billing" | "portal" | "documents" | "notifications" | "menu" | "agentsTeam" | "officialForms" | "officialFormsSubtitle" | "newForm"
   | "addEvidence" | "viewDetail"
   | "expenseList" | "newExpense" | "expenseSubtitle" | "expenseDetail"
   | "recentIncome" | "recentExpenses" | "noData"

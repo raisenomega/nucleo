@@ -101,6 +101,8 @@ const CONTADOR_TOOLS = [
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD." } } } },
   { name: "get_fiscal_calendar", description: "Qué planillas/formularios tocan y CUÁNDO según la jurisdicción del negocio (próximo vencimiento calculado). Úsalo para saber qué hay que preparar este periodo.",
     input_schema: { type: "object", properties: {} } },
+  { name: "get_official_forms", description: "Catálogo oficial de formularios/planillas (PR/USA/…): código, nombre, autoridad, frecuencia, fuente oficial y si es rellenable. Úsalo para identificar el formulario oficial correcto antes de preparar un borrador.",
+    input_schema: { type: "object", properties: { jurisdiction: { type: "string", description: "PR | US | …; omite para todas." } } } },
 ];
 
 // Dejar nota/recordatorio en la agenda del dueño (con la identidad del agente). Primera ESCRITURA.
@@ -156,6 +158,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_crm_snapshot") return call("get_crm_snapshot", input.month ? { p_month: input.month } : {});
   if (name === "get_retention_snapshot") return call("get_retention_snapshot", input.days ? { p_days: input.days } : {});
   if (name === "get_fiscal_calendar") return call("get_fiscal_calendar", {});
+  if (name === "get_official_forms") return call("get_official_forms", input.jurisdiction ? { p_jurisdiction: input.jurisdiction } : {});
   if (name === "get_cash_flow_statement")
     return call("get_cash_flow_statement", input.year ? { p_year: input.year, p_month_from: input.month_from ?? 1, p_month_to: input.month_to ?? 12 } : {});
   if (name === "get_quotes_summary") return call("get_quotes_summary", {});
