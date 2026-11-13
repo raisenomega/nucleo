@@ -5,13 +5,15 @@ import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supaba
 import { supabaseAgentChatRepository as chat } from "@cognition/infrastructure/supabase-agent-chat.repository";
 import { AgentSidebar } from "@cognition/presentation/AgentSidebar";
 import { AgentCenterDetail } from "@cognition/presentation/AgentCenterDetail";
+import { AgentContextBar } from "@cognition/presentation/AgentContextBar";
 
-// Agent Center estilo claude.ai: sidebar (agentes + hilos + carpetas) con toggle + chat a pantalla completa.
+// Agent Center estilo claude.ai: sidebar (agentes + hilos + carpetas) + chat + barra de contexto.
 export function AgentCenterPage() {
   const { agents, active, loading } = useAgentCenter(supabaseAgentCatalogRepository);
   const [sel, setSel] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
+  const [ctx, setCtx] = useState(false);
   const selected = useMemo(() => agents.find((a) => a.code === sel) ?? agents[0], [agents, sel]);
   const code = selected?.code ?? "";
   const { sessions, folders, refresh } = useAgentSessions(chat, code);
@@ -28,10 +30,12 @@ export function AgentCenterPage() {
         onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} />
       <div className="min-w-0 flex-1 bg-card">
         {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
-          : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)}
-              sessionId={sessionId} onSession={onSession} onToggle={() => setOpen((v) => !v)} />
+          : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId}
+              onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
+              onNewChat={() => setSessionId(null)} />
           : <p className="p-6 text-sm text-muted-foreground">Sin agentes en el catálogo.</p>}
       </div>
+      {selected && <AgentContextBar agent={selected} open={ctx} />}
     </div>
   );
 }
