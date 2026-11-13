@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { AlertTriangle } from "lucide-react";
 import { useAgentChat } from "@cognition/application/useAgentChat.hook";
 import { supabaseAgentChatRepository } from "@cognition/infrastructure/supabase-agent-chat.repository";
 import { AgentReply } from "@cognition/presentation/AgentReply";
@@ -20,7 +21,7 @@ export function AgentChat({ agentCode, sessionId, onSession, onNewChat }: {
             ? <div key={i} className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-lg border border-foreground bg-background px-3 py-2 text-sm text-foreground">{m.content}</div></div>
             : <AgentReply key={i} m={m} onFeedback={(v) => { if (m.id) setFeedback(m.id, v); }} />))}
           {busy && <p className="text-xs text-muted-foreground">Pensando…</p>}
-          {error !== "" && <p className="text-xs text-destructive">{error}</p>}
+          {error !== "" && <div className="flex items-start gap-2 rounded-lg border border-destructive bg-card px-3 py-2 text-xs text-destructive"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span></div>}
           <div ref={end} />
         </div>
       </div>

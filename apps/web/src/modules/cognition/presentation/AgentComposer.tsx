@@ -1,49 +1,60 @@
 import { useRef, useState } from "react";
-import { X } from "lucide-react";
 import type { AgentDoc } from "@cognition/domain/agent-chat.types";
 import { AgentPlusMenu } from "@cognition/presentation/AgentPlusMenu";
+import { AgentAttachChip } from "@cognition/presentation/AgentAttachChip";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const toBase64 = (f: File) => new Promise<string>((res) => {
+const toBase64 = (f: File) => new Promise<string>((res, rej) => {
   const r = new FileReader();
   r.onload = () => res(String(r.result).split(",")[1] ?? "");
+  r.onerror = () => rej(new Error("read"));
   r.readAsDataURL(f);
 });
+type Attached = { name: string; kind: "pdf" | "text"; data: string; text: string };
 
-// Input multilínea + "+" (nuevo chat / adjuntar documento). Texto (.md/.txt/.csv) va inline;
-// el PDF se envía como documento base64 para que el agente lo lea (Claude document block).
+// Input multilínea + "+" (nuevo chat / adjuntar). El documento se LEE al adjuntar (checkmark ✓);
+// PDF viaja como Claude document block (base64), el texto plano va inline. Límite 5 MB.
 export function AgentComposer({ busy, onSend, onNewChat }: { busy: boolean; onSend: (t: string, doc?: AgentDoc) => void; onNewChat: () => void }) {
   const [text, setText] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [att, setAtt] = useState<Attached | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
   const ta = useRef<HTMLTextAreaElement>(null);
   const fi = useRef<HTMLInputElement>(null);
   const grow = () => { const el = ta.current; if (el) { el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 200)}px`; } };
-  const pick = (f: File | null) => { if (f && f.size > MAX_BYTES) { window.alert("El documento supera 5 MB."); return; } setFile(f); };
-  async function submit() {
+  async function pick(f: File | null) {
+    setErr(""); setAtt(null); if (!f) return;
+    if (f.size > MAX_BYTES) { setErr(`"${f.name}" supera 5 MB.`); return; }
+    setLoading(true);
+    try {
+      if (/\.pdf$/i.test(f.name)) setAtt({ name: f.name, kind: "pdf", data: await toBase64(f), text: "" });
+      else setAtt({ name: f.name, kind: "text", data: "", text: (await f.text()).slice(0, 20000) });
+    } catch { setErr(`No pude leer "${f.name}".`); }
+    setLoading(false);
+  }
+  function submit() {
+    if (loading) return;
     let payload = text.trim();
     let doc: AgentDoc | undefined;
-    if (file) {
-      if (/\.pdf$/i.test(file.name)) { doc = { name: file.name, mediaType: "application/pdf", data: await toBase64(file) }; payload += `\n\n[Documento adjunto: ${file.name}]`; }
-      else payload += `\n\n[Documento: ${file.name}]\n${(await file.text()).slice(0, 20000)}`;
-      setFile(null);
-    }
+    if (att?.kind === "pdf") { doc = { name: att.name, mediaType: "application/pdf", data: att.data }; payload += `\n\n[Documento adjunto: ${att.name}]`; }
+    else if (att) payload += `\n\n[Documento: ${att.name}]\n${att.text}`;
     if (payload.trim() === "") return;
-    setText(""); if (ta.current) ta.current.style.height = "auto"; onSend(payload, doc);
+    setAtt(null); setText(""); if (ta.current) ta.current.style.height = "auto"; onSend(payload, doc);
   }
   return (
     <div className="shrink-0 px-4 py-3">
       <div className="mx-auto w-full max-w-3xl">
-        {file && <div className="mb-2 flex items-center gap-1 text-xs text-muted-foreground"><span className="truncate rounded border border-border px-2 py-0.5">{file.name}</span><button type="button" onClick={() => setFile(null)}><X className="h-3 w-3" /></button></div>}
+        <AgentAttachChip name={att?.name ?? null} loading={loading} error={err} onClear={() => setAtt(null)} />
         <div className="flex items-end gap-2">
           <AgentPlusMenu onNewChat={onNewChat} onAttach={() => fi.current?.click()} />
           <textarea ref={ta} value={text} rows={1}
             onChange={(e) => { setText(e.target.value); grow(); }}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); } }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
             placeholder="Escribí tu mensaje… (Shift+Enter para salto)"
             className="max-h-52 flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
-          <button type="button" onClick={() => void submit()} disabled={busy} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">Enviar</button>
+          <button type="button" onClick={submit} disabled={busy || loading} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">Enviar</button>
         </div>
-        <input ref={fi} type="file" accept=".pdf,.md,.txt,.csv" className="hidden" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+        <input ref={fi} type="file" accept=".pdf,.md,.txt,.csv" className="hidden" onChange={(e) => { void pick(e.target.files?.[0] ?? null); if (fi.current) fi.current.value = ""; }} />
       </div>
     </div>
   );
