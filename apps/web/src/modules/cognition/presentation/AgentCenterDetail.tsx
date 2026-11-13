@@ -1,6 +1,7 @@
 import { Lock } from "lucide-react";
 import type { CatalogAgent } from "@cognition/domain/agent-catalog.types";
 import { agentIcon } from "@cognition/presentation/agent-icon";
+import { AgentChat } from "@cognition/presentation/AgentChat";
 
 // Columna central: detalle del agente + chat (placeholder) o CTA de activación si no está activo.
 export function AgentCenterDetail({ agent, active }: { agent: CatalogAgent; active: boolean }) {
@@ -16,9 +17,7 @@ export function AgentCenterDetail({ agent, active }: { agent: CatalogAgent; acti
       </div>
       <p className="py-4 text-sm text-foreground">{agent.description}</p>
       {active ? (
-        <div className="mt-auto rounded-lg border border-border bg-background p-4 text-center text-sm text-muted-foreground">
-          El chat con este agente llega en una próxima rodaja.
-        </div>
+        <AgentChat key={agent.code} agentCode={agent.code} />
       ) : (
         <div className="mt-auto rounded-lg border border-border bg-secondary p-4 text-center">
           <Lock className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />
