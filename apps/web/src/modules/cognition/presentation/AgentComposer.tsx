@@ -3,6 +3,7 @@ import type { AgentDoc } from "@cognition/domain/agent-chat.types";
 import { AgentPlusMenu } from "@cognition/presentation/AgentPlusMenu";
 import { AgentAttachChip } from "@cognition/presentation/AgentAttachChip";
 import { AgentComposerChips } from "@cognition/presentation/AgentComposerChips";
+import { AgentGlossaryModal } from "@cognition/presentation/AgentGlossaryModal";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const toBase64 = (f: File) => new Promise<string>((res, rej) => {
@@ -14,10 +15,11 @@ const toBase64 = (f: File) => new Promise<string>((res, rej) => {
 type Attached = { name: string; kind: "pdf" | "text"; data: string; text: string };
 
 // Input multilínea + "+" (adjuntar) + chips (formato del artifact / Websearch). mode = text|chart|…; search = web.
-export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, searchCapable }: {
-  busy: boolean; onSend: (t: string, doc?: AgentDoc, mode?: string, search?: boolean) => void; onNewChat: () => void; artifactCapable: boolean; searchCapable: boolean;
+export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, searchCapable, agentCode, agentName }: {
+  busy: boolean; onSend: (t: string, doc?: AgentDoc, mode?: string, search?: boolean) => void; onNewChat: () => void; artifactCapable: boolean; searchCapable: boolean; agentCode: string; agentName: string;
 }) {
   const [text, setText] = useState("");
+  const [glossary, setGlossary] = useState(false);
   const [att, setAtt] = useState<Attached | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
@@ -51,7 +53,7 @@ export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, search
         <AgentComposerChips artifact={artifactCapable} search={searchCapable} mode={mode} searchOn={search} onMode={setMode} onSearch={() => setSearch((s) => !s)} />
         <AgentAttachChip name={att?.name ?? null} loading={loading} error={err} onClear={() => setAtt(null)} />
         <div className="flex items-end gap-2">
-          <AgentPlusMenu onNewChat={onNewChat} onAttach={() => fi.current?.click()} />
+          <AgentPlusMenu onNewChat={onNewChat} onAttach={() => fi.current?.click()} onGlossary={() => setGlossary(true)} />
           <textarea ref={ta} value={text} rows={1}
             onChange={(e) => { setText(e.target.value); grow(); }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
@@ -61,6 +63,9 @@ export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, search
         </div>
         <input ref={fi} type="file" accept=".pdf,.md,.txt,.csv" className="hidden" onChange={(e) => { void pick(e.target.files?.[0] ?? null); if (fi.current) fi.current.value = ""; }} />
       </div>
+      {glossary && <AgentGlossaryModal code={agentCode} name={agentName}
+        onPick={(q) => { setText(q); setGlossary(false); setTimeout(() => { ta.current?.focus(); grow(); }, 0); }}
+        onClose={() => setGlossary(false)} />}
     </div>
   );
 }

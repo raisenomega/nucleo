@@ -11,8 +11,8 @@ import { AgentComposer } from "@cognition/presentation/AgentComposer";
 const SEE: Record<string, string> = { chart: "Ver gráfica", chart3d: "Ver gráfica 3D", metrics: "Ver viñeta", table: "Ver tabla", report: "Ver reporte" };
 
 // Chat: respuesta renderizada + 👍/👎 + artifact (gráfica/reporte) al panel derecho. Pregunta en burbuja.
-export function AgentChat({ agentCode, sessionId, onSession, onNewChat, onArtifact }: {
-  agentCode: string; sessionId: string | null; onSession: (id: string) => void; onNewChat: () => void; onArtifact: (a: Artifact) => void;
+export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewChat, onArtifact }: {
+  agentCode: string; agentName: string; sessionId: string | null; onSession: (id: string) => void; onNewChat: () => void; onArtifact: (a: Artifact) => void;
 }) {
   const { msgs, busy, error, send, setFeedback } = useAgentChat(supabaseAgentChatRepository, agentCode, sessionId, onSession);
   const end = useRef<HTMLDivElement>(null);
@@ -45,7 +45,7 @@ export function AgentChat({ agentCode, sessionId, onSession, onNewChat, onArtifa
           <div ref={end} />
         </div>
       </div>
-      <AgentComposer busy={busy} onSend={(t, doc, mode, search) => void send(t, doc, mode, search)} onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} searchCapable={canWebSearch(agentCode)} />
+      <AgentComposer busy={busy} onSend={(t, doc, mode, search) => void send(t, doc, mode, search)} onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} searchCapable={canWebSearch(agentCode)} agentCode={agentCode} agentName={agentName} />
     </div>
   );
 }
