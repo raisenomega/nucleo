@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { AgentDoc } from "@cognition/domain/agent-chat.types";
+import { useI18n } from "@shared/i18n";
 import { AgentPlusMenu } from "@cognition/presentation/AgentPlusMenu";
 import { AgentAttachChip } from "@cognition/presentation/AgentAttachChip";
 import { AgentComposerChips } from "@cognition/presentation/AgentComposerChips";
@@ -18,6 +19,7 @@ type Attached = { name: string; kind: "pdf" | "text"; data: string; text: string
 export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, searchCapable, agentCode, agentName }: {
   busy: boolean; onSend: (t: string, doc?: AgentDoc, mode?: string, search?: boolean) => void; onNewChat: () => void; artifactCapable: boolean; searchCapable: boolean; agentCode: string; agentName: string;
 }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [glossary, setGlossary] = useState(false);
   const [att, setAtt] = useState<Attached | null>(null);
@@ -57,9 +59,9 @@ export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, search
           <textarea ref={ta} value={text} rows={1}
             onChange={(e) => { setText(e.target.value); grow(); }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-            placeholder="Escribí tu mensaje… (Shift+Enter para salto)"
+            placeholder={t("agPlaceholder")}
             className="max-h-52 flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
-          <button type="button" onClick={submit} disabled={busy || loading} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">Enviar</button>
+          <button type="button" onClick={submit} disabled={busy || loading} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{t("agSend")}</button>
         </div>
         <input ref={fi} type="file" accept=".pdf,.md,.txt,.csv" className="hidden" onChange={(e) => { void pick(e.target.files?.[0] ?? null); if (fi.current) fi.current.value = ""; }} />
       </div>

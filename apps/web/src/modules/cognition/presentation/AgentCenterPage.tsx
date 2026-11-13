@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useI18n } from "@shared/i18n";
 import { useAgentCenter } from "@cognition/application/useAgentCenter.hook";
 import { useAgentSessions } from "@cognition/application/useAgentSessions.hook";
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
@@ -11,6 +12,7 @@ import { AgentArtifactPanel } from "@cognition/presentation/AgentArtifactPanel";
 
 // Agent Center estilo claude.ai: sidebar + chat + (panel de artifact a la derecha | barra de contexto).
 export function AgentCenterPage() {
+  const { t } = useI18n();
   const { agents, active, loading } = useAgentCenter(supabaseAgentCatalogRepository);
   const [sel, setSel] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export function AgentCenterPage() {
             : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId}
                 onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
                 onNewChat={() => setSessionId(null)} onArtifact={(a) => { setArtifact(a); setExpanded(false); }} />
-            : <p className="p-6 text-sm text-muted-foreground">Sin agentes en el catálogo.</p>}
+            : <p className="p-6 text-sm text-muted-foreground">{t("agNoCatalog")}</p>}
         </div>
       )}
       {artifact
