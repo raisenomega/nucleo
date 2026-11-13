@@ -79,11 +79,18 @@ const VENDEDOR_TOOLS = [
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
 ];
 
+const CS_TOOLS = [
+  { name: "get_retention_snapshot", description: "Retención real por cliente (desde la actividad de rutas): clientes top por ingreso y los EN RIESGO por inactividad (sin visita en N días), con días inactivo e ingreso. Para «¿quién está por dejarnos?» y «¿quiénes son mis mejores clientes?».",
+    input_schema: { type: "object", properties: { days: { type: "integer", description: "Días de inactividad para marcar en riesgo (default 60)." } } } },
+  { name: "get_crm_snapshot", description: "Base convertida y pipeline del mes (clientes nuevos, conversión) — contexto de adquisición.",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+];
+
 // Dejar nota/recordatorio en la agenda del dueño (con la identidad del agente). Primera ESCRITURA.
 const NOTE_TOOL = { name: "leave_agenda_note",
   description: "Deja un recordatorio en la agenda del dueño, con tu identidad, para una fecha. Úsalo cuando detectes algo con fecha de tu área que no debe dejar pasar (un vencimiento, un seguimiento). No lo uses para cosas sin fecha.",
   input_schema: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, title: { type: "string" }, detail: { type: "string" }, time: { type: "string", description: "HH:MM opcional" } }, required: ["date", "title"] } };
-const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual", "inventario", "vendedor"]);
+const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual", "inventario", "vendedor", "customer_success"]);
 
 // A2A: el COO consulta a otro agente especialista y usa su respuesta (la ejecución anidada vive en index.ts).
 const ASK_AGENT_TOOL = { name: "ask_agent",
@@ -94,7 +101,7 @@ const A2A_AGENTS = new Set(["coo_virtual"]);
 const TOOLS: Record<string, unknown[]> = {
   cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS, treasury: TREASURY_TOOLS, collector: COLLECTOR_TOOLS,
   contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
-  vendedor: VENDEDOR_TOOLS,
+  vendedor: VENDEDOR_TOOLS, customer_success: CS_TOOLS,
 };
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
@@ -130,6 +137,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_ops_dashboard") return call("get_ops_dashboard", {});
   if (name === "get_fleet_positions") return call("get_fleet_positions", {});
   if (name === "get_crm_snapshot") return call("get_crm_snapshot", input.month ? { p_month: input.month } : {});
+  if (name === "get_retention_snapshot") return call("get_retention_snapshot", input.days ? { p_days: input.days } : {});
   if (name === "get_quotes_summary") return call("get_quotes_summary", {});
   if (name === "get_marketing_snapshot") return call("get_marketing_snapshot", input.month ? { p_month: input.month } : {});
   if (name === "leave_agenda_note")
