@@ -137,7 +137,7 @@ const AUDITOR_TOOLS = [
 const NOTE_TOOL = { name: "leave_agenda_note",
   description: "Deja un recordatorio en la agenda del dueño, con tu identidad, para una fecha. Úsalo cuando detectes algo con fecha de tu área que no debe dejar pasar (un vencimiento, un seguimiento). No lo uses para cosas sin fecha.",
   input_schema: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, title: { type: "string" }, detail: { type: "string" }, time: { type: "string", description: "HH:MM opcional" } }, required: ["date", "title"] } };
-const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual", "inventario", "vendedor", "customer_success", "contador", "credit_intel", "procurement", "auditor_interno"]);
+const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual", "inventario", "vendedor", "customer_success", "contador", "credit_intel", "procurement", "auditor_interno", "aduanas_pr"]);
 
 // A2A: el COO consulta a otro agente especialista y usa su respuesta (la ejecución anidada vive en index.ts).
 const ASK_AGENT_TOOL = { name: "ask_agent",
