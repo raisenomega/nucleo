@@ -16,10 +16,13 @@ export function AgentCenterPage() {
   const { sessions, refresh } = useAgentSessions(supabaseAgentChatRepository, selected?.code ?? "");
   const pick = (code: string) => { setSel(code); setSessionId(null); };
   const onSession = (id: string) => { setSessionId(id); refresh(); };
+  const rename = (id: string, title: string) => { void supabaseAgentChatRepository.renameSession(id, title).then(refresh); };
+  const del = (id: string) => { void supabaseAgentChatRepository.deleteSession(id).then(() => { if (sessionId === id) setSessionId(null); refresh(); }); };
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden">
       <AgentSidebar agents={agents} active={active} selected={selected?.code ?? ""} open={open}
-        sessions={sessions} session={sessionId} onPick={pick} onResume={setSessionId} onNew={() => setSessionId(null)} />
+        sessions={sessions} session={sessionId} onPick={pick} onResume={setSessionId}
+        onNew={() => setSessionId(null)} onRename={rename} onDelete={del} />
       <div className="min-w-0 flex-1 bg-card">
         {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
           : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)}

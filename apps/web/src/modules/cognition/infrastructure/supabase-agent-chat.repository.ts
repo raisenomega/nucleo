@@ -24,4 +24,10 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
     return ((data as { role: "user" | "assistant"; content: string | null }[] | null) ?? [])
       .map((r) => ({ role: r.role, content: r.content ?? "" }));
   },
+  async renameSession(sessionId, title): Promise<void> {
+    await supabase.rpc("agent_rename_session", { p_session_id: sessionId, p_title: title });
+  },
+  async deleteSession(sessionId): Promise<void> {
+    await supabase.rpc("agent_delete_session", { p_session_id: sessionId });
+  },
 };
