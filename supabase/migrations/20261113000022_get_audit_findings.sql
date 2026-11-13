@@ -8,10 +8,10 @@ declare _t uuid := current_tenant(); _res jsonb;
 begin
   if not public.can_access_module('accounting', 'view') then raise exception 'NOT_AUTHORIZED'; end if;
   with dup as (
-    select c.name as category, e.amount, count(*) as n, round(sum(e.amount), 2) as total, min(e.expense_date) as since
+    select c.label as category, e.amount, count(*) as n, round(sum(e.amount), 2) as total, min(e.expense_date) as since
     from public.expenses e left join public.categories c on c.id = e.category_id
     where e.tenant_id = _t and e.deleted_at is null and e.expense_date >= current_date - p_days
-    group by c.name, e.amount
+    group by c.label, e.amount
     having count(*) > 1
   ),
   drafts as (
@@ -24,7 +24,7 @@ begin
     where tenant_id = _t and status = 'voided' and entry_date >= current_date - p_days
   ),
   biground as (
-    select e.expense_date, e.amount, c.name as category
+    select e.expense_date, e.amount, c.label as category
     from public.expenses e left join public.categories c on c.id = e.category_id
     where e.tenant_id = _t and e.deleted_at is null and e.expense_date >= current_date - p_days
       and e.amount >= 1000 and (e.amount * 100)::bigint % 50000 = 0
