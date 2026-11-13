@@ -7,6 +7,9 @@ import type { Artifact } from "@cognition/domain/agent-artifacts";
 import { AgentReply } from "@cognition/presentation/AgentReply";
 import { AgentComposer } from "@cognition/presentation/AgentComposer";
 
+// Rótulo honesto del chip según el tipo real de artifact (no un genérico "Ver reporte").
+const SEE: Record<string, string> = { chart: "Ver gráfica", chart3d: "Ver gráfica 3D", metrics: "Ver viñeta", table: "Ver tabla", report: "Ver reporte" };
+
 // Chat: respuesta renderizada + 👍/👎 + artifact (gráfica/reporte) al panel derecho. Pregunta en burbuja.
 export function AgentChat({ agentCode, sessionId, onSession, onNewChat, onArtifact }: {
   agentCode: string; sessionId: string | null; onSession: (id: string) => void; onNewChat: () => void; onArtifact: (a: Artifact) => void;
@@ -33,7 +36,7 @@ export function AgentChat({ agentCode, sessionId, onSession, onNewChat, onArtifa
             return (
               <div key={i} className="space-y-2">
                 <AgentReply m={{ ...m, content: text }} onFeedback={(v) => { if (m.id) setFeedback(m.id, v); }} />
-                {artifact && <button type="button" onClick={() => onArtifact(artifact)} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary"><BarChart3 className="h-3.5 w-3.5 text-accent" /> {artifact.kind === "chart" ? "Ver gráfica" : "Ver reporte"}</button>}
+                {artifact && <button type="button" onClick={() => onArtifact(artifact)} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary"><BarChart3 className="h-3.5 w-3.5 text-accent" /> {SEE[artifact.kind] ?? "Ver"}</button>}
               </div>
             );
           })}

@@ -1,7 +1,10 @@
 import type { ReportSpec } from "@cognition/domain/agent-artifacts";
 import { AgentChartView } from "@cognition/presentation/AgentChartView";
 
-// Renderiza un ReportSpec: título + secciones (texto, tabla, gráfica). Lo que se ve en el panel derecho.
+const TH = "border border-border bg-secondary px-3 py-1.5 text-left font-medium text-muted-foreground";
+const TD = "border border-border px-3 py-1.5 text-foreground";
+
+// Renderiza un ReportSpec: título + secciones (texto, gráfica, tabla en cuadrícula). Panel derecho.
 export function AgentReportView({ spec }: { spec: ReportSpec }) {
   return (
     <div className="space-y-5">
@@ -15,10 +18,12 @@ export function AgentReportView({ spec }: { spec: ReportSpec }) {
           {s.body && <p className="text-sm leading-relaxed text-muted-foreground">{s.body}</p>}
           {s.chart && <div className="rounded-lg border border-border p-3"><AgentChartView spec={s.chart} /></div>}
           {s.table && (
-            <table className="w-full text-xs tabular-nums">
-              <thead><tr className="border-b border-border text-left text-muted-foreground">{s.table.cols.map((c, j) => <th key={j} className="py-1 pr-3 font-medium">{c}</th>)}</tr></thead>
-              <tbody>{s.table.rows.map((r, j) => <tr key={j} className="border-b border-border/50">{r.map((v, k) => <td key={k} className="py-1 pr-3 text-foreground">{v}</td>)}</tr>)}</tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-xs tabular-nums">
+                <thead><tr>{s.table.cols.map((c, j) => <th key={j} className={TH}>{c}</th>)}</tr></thead>
+                <tbody>{s.table.rows.map((r, j) => <tr key={j}>{r.map((v, k) => <td key={k} className={TD}>{v}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
           )}
         </section>
       ))}
