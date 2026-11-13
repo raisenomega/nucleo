@@ -42,11 +42,39 @@ const COLLECTOR_TOOLS = [
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
 ];
 
+const CONTRALOR_TOOLS = [
+  { name: "get_income_statement", description: "Estado de resultados (P&L) de un año; opcional por rango de meses.",
+    input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
+  { name: "get_balance_sheet", description: "Balance general a una fecha (activos, pasivos, patrimonio).",
+    input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
+  { name: "get_trial_balance", description: "Balanza de comprobación (saldos por cuenta) de un año/mes.",
+    input_schema: { type: "object", properties: { year: { type: "integer" }, month: { type: "integer" } } } },
+];
+
+const HR_TOOLS = [
+  { name: "get_payroll_summary", description: "Resumen de nómina del mes (bruto, neto, costo patronal, retenido, por empleado).",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_employee_performance", description: "Desempeño por empleado en un rango (paradas completadas/no atendidas, cobrado).",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
+];
+
+const INVENTORY_TOOLS = [
+  { name: "get_inventory_dashboard", description: "Tablero de inventario: stock, artículos bajo stock, valor, merma.",
+    input_schema: { type: "object", properties: {} } },
+];
+
+const DISPATCHER_TOOLS = [
+  { name: "get_ops_dashboard", description: "Tablero operativo: rutas, paradas, cumplimiento del día/semana.",
+    input_schema: { type: "object", properties: {} } },
+  { name: "get_fleet_positions", description: "Posiciones de la flota (GPS) de los vehículos activos.",
+    input_schema: { type: "object", properties: {} } },
+];
+
 // Dejar nota/recordatorio en la agenda del dueño (con la identidad del agente). Primera ESCRITURA.
 const NOTE_TOOL = { name: "leave_agenda_note",
   description: "Deja un recordatorio en la agenda del dueño, con tu identidad, para una fecha. Úsalo cuando detectes algo con fecha de tu área que no debe dejar pasar (un vencimiento, un seguimiento). No lo uses para cosas sin fecha.",
   input_schema: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, title: { type: "string" }, detail: { type: "string" }, time: { type: "string", description: "HH:MM opcional" } }, required: ["date", "title"] } };
-const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual"]);
+const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual", "inventario"]);
 
 // A2A: el COO consulta a otro agente especialista y usa su respuesta (la ejecución anidada vive en index.ts).
 const ASK_AGENT_TOOL = { name: "ask_agent",
@@ -54,7 +82,10 @@ const ASK_AGENT_TOOL = { name: "ask_agent",
   input_schema: { type: "object", properties: { agent_code: { type: "string" }, question: { type: "string" } }, required: ["agent_code", "question"] } };
 const A2A_AGENTS = new Set(["coo_virtual"]);
 
-const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS, treasury: TREASURY_TOOLS, collector: COLLECTOR_TOOLS };
+const TOOLS: Record<string, unknown[]> = {
+  cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS, treasury: TREASURY_TOOLS, collector: COLLECTOR_TOOLS,
+  contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
+};
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
   if (NOTE_AGENTS.has(code)) all.push(NOTE_TOOL);
@@ -83,6 +114,11 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_reconciliation_snapshot") return call("get_reconciliation_snapshot", input.month ? { p_month: input.month } : {});
   if (name === "get_ar_aging") return call("get_ar_aging", {});
   if (name === "get_accounts_receivable") return call("get_accounts_receivable", input.month ? { p_month: input.month } : {});
+  if (name === "get_trial_balance") return call("get_trial_balance", { ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
+  if (name === "get_employee_performance") return call("get_employee_performance", { p_from: input.from, p_to: input.to });
+  if (name === "get_inventory_dashboard") return call("get_inventory_dashboard", {});
+  if (name === "get_ops_dashboard") return call("get_ops_dashboard", {});
+  if (name === "get_fleet_positions") return call("get_fleet_positions", {});
   if (name === "leave_agenda_note")
     return call("leave_agenda_note", { p_agent_code: agentCode, p_due_date: input.date, p_title: input.title, p_detail: input.detail ?? null, p_due_time: input.time ?? null });
   return { data: null, error: { message: "unknown_tool" } };
