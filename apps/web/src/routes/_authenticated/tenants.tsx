@@ -1,6 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlatformPlaceholder } from "@admin/presentation/PlatformPlaceholder";
+import { AgentAccessAdminPage } from "@cognition/presentation/AgentAccessAdminPage";
 
-export const Route = createFileRoute("/_authenticated/tenants")({
-  component: () => <PlatformPlaceholder titleKey="saTenants" />,
-});
+export const Route = createFileRoute("/_authenticated/tenants")({ component: AgentAccessAdminPage });
