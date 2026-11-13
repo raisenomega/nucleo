@@ -20,6 +20,9 @@ const AI_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const AI_MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "";
 const API = "https://api.anthropic.com/v1/messages";
 const MAX_ITERS = 5;
+// Tope de tokens de salida (evita que respuestas largas —auditorías/reportes— se corten a mitad).
+// Configurable por env ANTHROPIC_MAX_TOKENS; default 8192 (4× el 2048 anterior).
+const AI_MAX = Number(Deno.env.get("ANTHROPIC_MAX_TOKENS") ?? "8192") || 8192;
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -68,7 +71,7 @@ Deno.serve(async (req) => {
     let reply = "", tin = 0, tout = 0;
 
     for (let i = 0; i < MAX_ITERS; i++) {
-      const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 2048, system, messages };
+      const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
       if (tools.length > 0) payload.tools = tools;
       const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
       if (!ai.ok) {
