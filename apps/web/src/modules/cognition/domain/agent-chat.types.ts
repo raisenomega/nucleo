@@ -22,4 +22,6 @@ export interface AgentChatRepo {
   listSessions(agentCode: string): Promise<AgentSession[]>;
   // Mensajes de un hilo (para retomarlo).
   loadMessages(sessionId: string): Promise<ChatMsg[]>;
+  renameSession(sessionId: string, title: string): Promise<void>;
+  deleteSession(sessionId: string): Promise<void>;
 }

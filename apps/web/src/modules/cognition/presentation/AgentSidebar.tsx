@@ -7,10 +7,11 @@ import { AgentThreads } from "@cognition/presentation/AgentThreads";
 const MESAS: AgentMesa[] = ["finanzas_fiscal", "comercial", "operaciones", "compliance", "inteligencia"];
 
 // Sidebar: agentes por mesa; el agente activo seleccionado despliega sus hilos. open = abierta.
-export function AgentSidebar({ agents, active, selected, open, sessions, session, onPick, onResume, onNew }: {
+export function AgentSidebar({ agents, active, selected, open, sessions, session, onPick, onResume, onNew, onRename, onDelete }: {
   agents: readonly CatalogAgent[]; active: Set<string>; selected: string; open: boolean;
   sessions: readonly AgentSession[]; session: string | null;
   onPick: (code: string) => void; onResume: (id: string) => void; onNew: () => void;
+  onRename: (id: string, title: string) => void; onDelete: (id: string) => void;
 }) {
   return (
     <aside className={`flex shrink-0 flex-col overflow-y-auto bg-background transition-all duration-200 ${open ? "w-64 border-r border-border" : "w-0"}`}>
@@ -23,7 +24,8 @@ export function AgentSidebar({ agents, active, selected, open, sessions, session
             {items.map((a) => (
               <div key={a.code}>
                 <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => onPick(a.code)} />
-                {selected === a.code && active.has(a.code) && <AgentThreads sessions={sessions} current={session} onResume={onResume} onNew={onNew} />}
+                {selected === a.code && active.has(a.code) &&
+                  <AgentThreads sessions={sessions} current={session} onResume={onResume} onNew={onNew} onRename={onRename} onDelete={onDelete} />}
               </div>
             ))}
           </div>
