@@ -18,6 +18,8 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: { from: { type: "string", description: "Inicio YYYY-MM-DD; omite para el mes actual." }, to: { type: "string", description: "Fin exclusivo YYYY-MM-DD; omite para el mes actual." } } } },
   { name: "get_payroll_summary", description: "Resumen de nómina y retenciones del mes: bruto, neto, costo patronal, total retenido y desglose por empleado.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_fiscal_incentives", description: "Catálogo CITABLE de incentivos, deducciones y créditos fiscales (PR/IRS): cada uno con su resumen, requisitos, fuente oficial y enlace. Úsalo para «¿cómo pago menos impuestos legalmente?» y SIEMPRE cita la fuente que trae.",
+    input_schema: { type: "object", properties: { jurisdiction: { type: "string", description: "PR o US; omite para todas." } } } },
 ];
 
 const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS };
@@ -35,5 +37,6 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_tax_obligations")
     return call("get_tax_obligations", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_payroll_summary") return call("get_payroll_summary", input.month ? { p_month: input.month } : {});
+  if (name === "get_fiscal_incentives") return call("get_fiscal_incentives", input.jurisdiction ? { p_jurisdiction: input.jurisdiction } : {});
   return { data: null, error: { message: "unknown_tool" } };
 }
