@@ -1,4 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AgentesPage } from "@cognition/presentation/AgentesPage";
+import { AgentCenterPage } from "@cognition/presentation/AgentCenterPage";
 
-export const Route = createFileRoute("/_authenticated/agentes")({ component: AgentesPage });
+export const Route = createFileRoute("/_authenticated/agentes")({ component: AgentCenterPage });
