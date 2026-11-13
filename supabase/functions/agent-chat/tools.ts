@@ -30,11 +30,19 @@ const OFICIAL_RENTAS_TOOLS = [
 const NOTE_TOOL = { name: "leave_agenda_note",
   description: "Deja un recordatorio en la agenda del dueño, con tu identidad, para una fecha. Úsalo cuando detectes algo con fecha de tu área que no debe dejar pasar (un vencimiento, un seguimiento). No lo uses para cosas sin fecha.",
   input_schema: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, title: { type: "string" }, detail: { type: "string" }, time: { type: "string", description: "HH:MM opcional" } }, required: ["date", "title"] } };
-const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr"]);
+const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr", "coo_virtual"]);
+
+// A2A: el COO consulta a otro agente especialista y usa su respuesta (la ejecución anidada vive en index.ts).
+const ASK_AGENT_TOOL = { name: "ask_agent",
+  description: "Consulta a otro agente especialista del equipo y usa su respuesta. agent_code: cfo_virtual (finanzas/estrategia), oficial_rentas (fiscal), contralor (contabilidad), treasury (caja), collector (cobros), benchmark (mercado). Úsalo cuando la pregunta cruza áreas o para dar el pulse del negocio; atribuye cada parte a su agente.",
+  input_schema: { type: "object", properties: { agent_code: { type: "string" }, question: { type: "string" } }, required: ["agent_code", "question"] } };
+const A2A_AGENTS = new Set(["coo_virtual"]);
 
 const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS };
 export const toolsFor = (code: string): unknown[] | undefined => {
-  const all = NOTE_AGENTS.has(code) ? [...(TOOLS[code] ?? []), NOTE_TOOL] : (TOOLS[code] ?? []);
+  const all = [...(TOOLS[code] ?? [])];
+  if (NOTE_AGENTS.has(code)) all.push(NOTE_TOOL);
+  if (A2A_AGENTS.has(code)) all.push(ASK_AGENT_TOOL);
   return all.length ? all : undefined;
 };
 
