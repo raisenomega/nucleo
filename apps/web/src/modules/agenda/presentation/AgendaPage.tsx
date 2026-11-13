@@ -6,6 +6,7 @@ import { useAgendaController } from "@agenda/presentation/useAgendaController.ho
 import { AgendaToolbar } from "@agenda/presentation/AgendaToolbar";
 import { AgendaViews } from "@agenda/presentation/AgendaViews";
 import { AppointmentModal } from "@agenda/presentation/AppointmentModal";
+import { AgentAgendaReminders } from "@cognition/presentation/AgentAgendaReminders";
 import { getMondayOf, localDate, pad } from "@agenda/utils/week-navigation";
 import type { Appointment, AppointmentInput } from "@agenda/domain/appointment.types";
 
@@ -25,6 +26,7 @@ export function AgendaPage({ search, onSearch }: { search: Search; onSearch: (p:
     <div className="space-y-4 p-4 md:p-8">
       <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("agenda")}</h1>
       <AgendaToolbar view={view} onView={(v) => onSearch({ view: v })} onNew={() => setCreating("")} />
+      <AgentAgendaReminders />
       {c.undoFn && <div className="flex items-center gap-3 rounded-lg bg-secondary p-2 text-sm"><span>{t("agendaRescheduled")}</span><button type="button" onClick={() => void c.undoFn?.()} className="font-bold text-foreground underline">{t("agendaUndo")}</button></div>}
       <AgendaViews view={view} monday={mondayFrom(search.week)} month={monthFrom(search.month)} hourRange={c.hourRange} appts={c.appts} blocked={c.blocked}
         onEdit={setEditing} onDelete={c.removeApt} onCreate={(day, mm) => setCreating(`${localDate(day)}T${pad(Math.floor(mm / 60))}:${pad(mm % 60)}`)} onReschedule={c.reschedule}

@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
       const results: ToolResultMsg[] = [];
       for (const b of data.content ?? []) {
         if (b.type === "tool_use") {
-          const r = await runTool(sb, b.name ?? "", b.input ?? {});
+          const r = await runTool(sb, b.name ?? "", b.input ?? {}, body.agent_code);
           results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(r.error ? { error: r.error.message } : (r.data ?? null)) });
         }
       }
