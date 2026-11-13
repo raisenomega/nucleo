@@ -49,7 +49,8 @@ Deno.serve(async (req) => {
     if (start.error) return json({ error: start.error.message }, 400);
     const ctx = start.data as Ctx;
 
-    const system = personaFor(body.agent_code, ctx);
+    const today = new Date().toISOString().slice(0, 10);
+    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.`;
     const tools = toolsFor(body.agent_code);
     const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
     const messages: { role: string; content: unknown }[] = [...ctx.history];

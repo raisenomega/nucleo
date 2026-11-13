@@ -3,29 +3,28 @@ import type { CatalogAgent } from "@cognition/domain/agent-catalog.types";
 import { agentIcon } from "@cognition/presentation/agent-icon";
 import { AgentChat } from "@cognition/presentation/AgentChat";
 
-// Columna central: detalle del agente + chat (placeholder) o CTA de activación si no está activo.
+// Panel del agente: header sticky (nombre + tier · descripción) + chat (activo) o CTA (bloqueado).
 export function AgentCenterDetail({ agent, active }: { agent: CatalogAgent; active: boolean }) {
   const Icon = agentIcon(agent.icon);
   return (
-    <div className="flex min-h-[20rem] flex-col rounded-xl border border-border bg-card p-5">
-      <div className="flex items-center gap-3 border-b border-border pb-3">
-        <Icon className="h-6 w-6 text-foreground" />
-        <div>
+    <>
+      <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-border bg-card px-4 py-3">
+        <Icon className="mt-0.5 h-6 w-6 shrink-0 text-foreground" />
+        <div className="min-w-0">
           <h2 className="font-display text-lg font-bold text-foreground">{agent.name}</h2>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">{agent.modelTier}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            <span className="font-bold uppercase">{agent.modelTier}</span> · {agent.description}
+          </p>
         </div>
       </div>
-      <p className="py-4 text-sm text-foreground">{agent.description}</p>
-      {active ? (
-        <AgentChat key={agent.code} agentCode={agent.code} />
-      ) : (
-        <div className="mt-auto rounded-lg border border-border bg-secondary p-4 text-center">
+      {active ? <AgentChat key={agent.code} agentCode={agent.code} /> : (
+        <div className="m-auto mt-16 max-w-sm rounded-lg border border-border bg-secondary p-6 text-center">
           <Lock className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />
           <p className="text-sm font-bold text-foreground">Agente no activo</p>
           <p className="mb-3 text-xs text-muted-foreground">Actívalo para conversar con él.</p>
           <span className="inline-block rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Activar · ${agent.pricingMonthly}/mes</span>
         </div>
       )}
-    </div>
+    </>
   );
 }
