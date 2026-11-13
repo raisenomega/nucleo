@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { AlertTriangle, BarChart3 } from "lucide-react";
 import { useAgentChat } from "@cognition/application/useAgentChat.hook";
 import { supabaseAgentChatRepository } from "@cognition/infrastructure/supabase-agent-chat.repository";
-import { canArtifact, parseArtifact } from "@cognition/domain/agent-artifacts";
+import { canArtifact, canWebSearch, parseArtifact } from "@cognition/domain/agent-artifacts";
 import type { Artifact } from "@cognition/domain/agent-artifacts";
 import { AgentReply } from "@cognition/presentation/AgentReply";
 import { AgentComposer } from "@cognition/presentation/AgentComposer";
@@ -45,7 +45,7 @@ export function AgentChat({ agentCode, sessionId, onSession, onNewChat, onArtifa
           <div ref={end} />
         </div>
       </div>
-      <AgentComposer busy={busy} onSend={(t, doc, mode) => void send(t, doc, mode)} onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} />
+      <AgentComposer busy={busy} onSend={(t, doc, mode, search) => void send(t, doc, mode, search)} onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} searchCapable={canWebSearch(agentCode)} />
     </div>
   );
 }

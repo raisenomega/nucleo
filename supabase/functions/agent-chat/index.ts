@@ -12,6 +12,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { personaFor } from "./personas.ts";
 import { toolsFor, runTool } from "./tools.ts";
 import { artifactInstruction } from "./artifacts.ts";
+import { webSearchTool } from "./search.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -42,7 +43,7 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization") ?? "";
     if (auth === "") return json({ error: "unauthorized" }, 401);
     if (AI_KEY === "" || AI_MODEL === "") return json({ error: "ai_not_configured" }, 503);
-    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; mode?: string; doc?: { mediaType?: string; data?: string } } | null;
+    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; mode?: string; search?: boolean; doc?: { mediaType?: string; data?: string } } | null;
     if (!body?.agent_code || !body.text) return json({ error: "bad_request" }, 400);
 
     const sb = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: auth } } });
@@ -52,7 +53,9 @@ Deno.serve(async (req) => {
 
     const today = new Date().toISOString().slice(0, 10);
     const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.${artifactInstruction(body.agent_code, body.mode)}`;
-    const tools = toolsFor(body.agent_code);
+    const ws = webSearchTool(body.agent_code, body.search);
+    const custom = toolsFor(body.agent_code) ?? [];
+    const tools = ws ? [...custom, ws] : custom;
     const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
     const messages: { role: string; content: unknown }[] = [...ctx.history];
     // Documento adjunto (PDF): va como content block en el último turno del usuario (no se persiste).
@@ -66,7 +69,7 @@ Deno.serve(async (req) => {
 
     for (let i = 0; i < MAX_ITERS; i++) {
       const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 2048, system, messages };
-      if (tools) payload.tools = tools;
+      if (tools.length > 0) payload.tools = tools;
       const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
       if (!ai.ok) {
         // Devolvemos el detalle real de Anthropic (p. ej. "prompt is too long") con HTTP 200
