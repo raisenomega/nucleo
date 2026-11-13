@@ -26,6 +26,22 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: { gross: { type: "number", description: "Sueldo bruto" }, worker_type: { type: "string", description: "employee o contractor (default employee)" } }, required: ["gross"] } },
 ];
 
+const TREASURY_TOOLS = [
+  { name: "get_financial_snapshot", description: "Resumen financiero del mes (ingresos, gastos, balance) — la foto de caja del mes.",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_balance_sheet", description: "Balance general a una fecha (activos, pasivos, patrimonio) — posición y liquidez.",
+    input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
+  { name: "get_reconciliation_snapshot", description: "Estado de conciliación bancaria del mes (si la caja cuadra con el banco).",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+];
+
+const COLLECTOR_TOOLS = [
+  { name: "get_ar_aging", description: "Aging de cuentas por cobrar: buckets (corriente/30/60/90+), total pendiente y desglose por cliente. La foto de tu cartera.",
+    input_schema: { type: "object", properties: {} } },
+  { name: "get_accounts_receivable", description: "Cuentas por cobrar del mes.",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+];
+
 // Dejar nota/recordatorio en la agenda del dueño (con la identidad del agente). Primera ESCRITURA.
 const NOTE_TOOL = { name: "leave_agenda_note",
   description: "Deja un recordatorio en la agenda del dueño, con tu identidad, para una fecha. Úsalo cuando detectes algo con fecha de tu área que no debe dejar pasar (un vencimiento, un seguimiento). No lo uses para cosas sin fecha.",
@@ -38,7 +54,7 @@ const ASK_AGENT_TOOL = { name: "ask_agent",
   input_schema: { type: "object", properties: { agent_code: { type: "string" }, question: { type: "string" } }, required: ["agent_code", "question"] } };
 const A2A_AGENTS = new Set(["coo_virtual"]);
 
-const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS };
+const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS, treasury: TREASURY_TOOLS, collector: COLLECTOR_TOOLS };
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
   if (NOTE_AGENTS.has(code)) all.push(NOTE_TOOL);
@@ -63,6 +79,10 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
     return call("get_expense_breakdown", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_payroll_deductions")
     return call("get_payroll_deductions", { p_gross: input.gross, p_worker_type: input.worker_type ?? "employee" });
+  if (name === "get_balance_sheet") return call("get_balance_sheet", input.as_of ? { p_as_of_date: input.as_of } : {});
+  if (name === "get_reconciliation_snapshot") return call("get_reconciliation_snapshot", input.month ? { p_month: input.month } : {});
+  if (name === "get_ar_aging") return call("get_ar_aging", {});
+  if (name === "get_accounts_receivable") return call("get_accounts_receivable", input.month ? { p_month: input.month } : {});
   if (name === "leave_agenda_note")
     return call("leave_agenda_note", { p_agent_code: agentCode, p_due_date: input.date, p_title: input.title, p_detail: input.detail ?? null, p_due_time: input.time ?? null });
   return { data: null, error: { message: "unknown_tool" } };
