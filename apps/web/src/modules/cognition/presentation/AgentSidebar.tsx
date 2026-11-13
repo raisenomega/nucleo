@@ -1,26 +1,30 @@
 import type { CatalogAgent, AgentMesa } from "@cognition/domain/agent-catalog.types";
+import type { AgentSession } from "@cognition/domain/agent-chat.types";
 import { MESA_LABEL } from "@cognition/domain/agent-catalog.types";
 import { AgentListItem } from "@cognition/presentation/AgentListItem";
+import { AgentThreads } from "@cognition/presentation/AgentThreads";
 
 const MESAS: AgentMesa[] = ["finanzas_fiscal", "comercial", "operaciones", "compliance", "inteligencia"];
 
-// Sidebar colapsable: angosto (solo iconos) por defecto; se expande al pasar el cursor.
-export function AgentSidebar({ agents, active, selected, open, onHover, onPick }: {
+// Sidebar: agentes por mesa; el agente activo seleccionado despliega sus hilos. open = abierta.
+export function AgentSidebar({ agents, active, selected, open, sessions, session, onPick, onResume, onNew }: {
   agents: readonly CatalogAgent[]; active: Set<string>; selected: string; open: boolean;
-  onHover: (v: boolean) => void; onPick: (code: string) => void;
+  sessions: readonly AgentSession[]; session: string | null;
+  onPick: (code: string) => void; onResume: (id: string) => void; onNew: () => void;
 }) {
   return (
-    <aside onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)}
-      className={`flex shrink-0 flex-col overflow-y-auto border-r border-border bg-background transition-all duration-200 ${open ? "w-64" : "w-14"}`}>
-      {MESAS.map((m) => {
+    <aside className={`flex shrink-0 flex-col overflow-y-auto bg-background transition-all duration-200 ${open ? "w-64 border-r border-border" : "w-0"}`}>
+      {open && MESAS.map((m) => {
         const items = agents.filter((a) => a.mesa === m);
         if (items.length === 0) return null;
         return (
           <div key={m} className="py-1">
-            {open && <p className="truncate px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{MESA_LABEL[m]}</p>}
+            <p className="truncate px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{MESA_LABEL[m]}</p>
             {items.map((a) => (
-              <AgentListItem key={a.code} agent={a} active={active.has(a.code)}
-                selected={selected === a.code} compact={!open} onSelect={() => onPick(a.code)} />
+              <div key={a.code}>
+                <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => onPick(a.code)} />
+                {selected === a.code && active.has(a.code) && <AgentThreads sessions={sessions} current={session} onResume={onResume} onNew={onNew} />}
+              </div>
             ))}
           </div>
         );
