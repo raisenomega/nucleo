@@ -5,7 +5,8 @@ export type AgentTier = "haiku" | "sonnet" | "opus";
 
 export interface CatalogAgent {
   readonly code: string;
-  readonly name: string;
+  readonly name: string; // name_es
+  readonly nameEn: string;
   readonly mesa: AgentMesa;
   readonly description: string;
   readonly modelTier: AgentTier;
@@ -19,4 +20,12 @@ export const MESA_LABEL: Record<AgentMesa, string> = {
   operaciones: "Operaciones",
   compliance: "Compliance",
   inteligencia: "Inteligencia Estratégica",
+};
+
+export const MESA_LABEL_EN: Record<AgentMesa, string> = {
+  finanzas_fiscal: "Finance & Tax",
+  comercial: "Sales",
+  operaciones: "Operations",
+  compliance: "Compliance",
+  inteligencia: "Strategic Intelligence",
 };
