@@ -119,6 +119,13 @@ const PROCUREMENT_TOOLS = [
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 180)." } } } },
 ];
 
+const BENCHMARK_TOOLS = [
+  { name: "get_financial_snapshot", description: "Métricas reales del negocio del mes (ingresos, gastos, utilidad) — la base propia para comparar contra la industria.",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_report_series", description: "Serie de métricas del negocio por rango (tendencia de ingresos/gastos/márgenes) para comparar contra benchmarks de la industria.",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
+];
+
 const SAFETY_TOOLS = [
   { name: "get_safety_snapshot", description: "Estado de seguridad ocupacional: certificaciones VENCIDAS (bandera dura) y por vencer (30d), incidentes recientes (observaciones tipo INCIDENTE) y seguimientos abiertos con fecha. Para «¿quién tiene una certificación vencida?» y «¿qué incidentes hubo?».",
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana de incidentes en días (default 90)." } } } },
@@ -150,6 +157,7 @@ const TOOLS: Record<string, unknown[]> = {
   contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
   vendedor: VENDEDOR_TOOLS, customer_success: CS_TOOLS, contador: CONTADOR_TOOLS, credit_intel: CREDIT_INTEL_TOOLS,
   procurement: PROCUREMENT_TOOLS, auditor_interno: AUDITOR_TOOLS, safety: SAFETY_TOOLS,
+  benchmark: BENCHMARK_TOOLS,
 };
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
