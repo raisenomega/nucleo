@@ -93,6 +93,8 @@ const CONTADOR_TOOLS = [
     input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
   { name: "get_trial_balance", description: "Balanza de comprobación (débitos/créditos por cuenta) para verificar que la contabilidad cuadra.",
     input_schema: { type: "object", properties: { year: { type: "integer" }, month: { type: "integer" } } } },
+  { name: "get_cash_flow_statement", description: "Estado de flujo de efectivo (método indirecto: operación/inversión/financiamiento) por rango de meses de un año. Cuarto estado financiero.",
+    input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } } } },
   { name: "get_tax_obligations", description: "Obligaciones fiscales computadas (IVU, retenciones, estimadas) por rango — los montos que van a las planillas.",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } } } },
   { name: "get_payroll_summary", description: "Resumen de nómina del mes (bruto, retenciones, neto) — base para planillas de retención/nómina.",
@@ -154,6 +156,8 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_crm_snapshot") return call("get_crm_snapshot", input.month ? { p_month: input.month } : {});
   if (name === "get_retention_snapshot") return call("get_retention_snapshot", input.days ? { p_days: input.days } : {});
   if (name === "get_fiscal_calendar") return call("get_fiscal_calendar", {});
+  if (name === "get_cash_flow_statement")
+    return call("get_cash_flow_statement", input.year ? { p_year: input.year, p_month_from: input.month_from ?? 1, p_month_to: input.month_to ?? 12 } : {});
   if (name === "get_quotes_summary") return call("get_quotes_summary", {});
   if (name === "get_marketing_snapshot") return call("get_marketing_snapshot", input.month ? { p_month: input.month } : {});
   if (name === "leave_agenda_note")

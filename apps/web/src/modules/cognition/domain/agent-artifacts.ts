@@ -26,7 +26,7 @@ export type Artifact =
   | { kind: "timeline"; spec: TimelineSpec } | { kind: "map"; spec: MapSpec }
   | { kind: "report"; spec: ReportSpec };
 
-const ARTIFACT_AGENTS = new Set(["cfo_virtual", "contralor", "benchmark", "ma_valuation", "coo_virtual"]);
+const ARTIFACT_AGENTS = new Set(["cfo_virtual", "contralor", "benchmark", "ma_valuation", "coo_virtual", "contador"]);
 export const canArtifact = (code: string): boolean => ARTIFACT_AGENTS.has(code);
 
 // Agentes de investigación que pueden buscar en la web (opt-in por chip): citan fuentes externas.
