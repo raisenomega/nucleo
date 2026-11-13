@@ -2,9 +2,9 @@ import { useRef, useState } from "react";
 import type { AgentDoc } from "@cognition/domain/agent-chat.types";
 import { AgentPlusMenu } from "@cognition/presentation/AgentPlusMenu";
 import { AgentAttachChip } from "@cognition/presentation/AgentAttachChip";
+import { AgentComposerChips } from "@cognition/presentation/AgentComposerChips";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const MODES: [string, string][] = [["text", "Respuesta"], ["chart", "Gráfica"], ["metrics", "Viñeta"], ["table", "Tabla"], ["chart3d", "3D"], ["report", "Reporte"]];
 const toBase64 = (f: File) => new Promise<string>((res, rej) => {
   const r = new FileReader();
   r.onload = () => res(String(r.result).split(",")[1] ?? "");
@@ -13,16 +13,16 @@ const toBase64 = (f: File) => new Promise<string>((res, rej) => {
 });
 type Attached = { name: string; kind: "pdf" | "text"; data: string; text: string };
 
-// Input multilínea + "+" (adjuntar) + chips de formato (solo agentes de análisis). El documento se
-// LEE al adjuntar (✓); PDF va como document block, texto inline. mode = text|chart|report.
-export function AgentComposer({ busy, onSend, onNewChat, artifactCapable }: {
-  busy: boolean; onSend: (t: string, doc?: AgentDoc, mode?: string) => void; onNewChat: () => void; artifactCapable: boolean;
+// Input multilínea + "+" (adjuntar) + chips (formato del artifact / Websearch). mode = text|chart|…; search = web.
+export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, searchCapable }: {
+  busy: boolean; onSend: (t: string, doc?: AgentDoc, mode?: string, search?: boolean) => void; onNewChat: () => void; artifactCapable: boolean; searchCapable: boolean;
 }) {
   const [text, setText] = useState("");
   const [att, setAtt] = useState<Attached | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const [mode, setMode] = useState("text");
+  const [search, setSearch] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
   const fi = useRef<HTMLInputElement>(null);
   const grow = () => { const el = ta.current; if (el) { el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 200)}px`; } };
@@ -43,16 +43,12 @@ export function AgentComposer({ busy, onSend, onNewChat, artifactCapable }: {
     if (att?.kind === "pdf") { doc = { name: att.name, mediaType: "application/pdf", data: att.data }; payload += `\n\n[Documento adjunto: ${att.name}]`; }
     else if (att) payload += `\n\n[Documento: ${att.name}]\n${att.text}`;
     if (payload.trim() === "") return;
-    setAtt(null); setText(""); if (ta.current) ta.current.style.height = "auto"; onSend(payload, doc, mode);
+    setAtt(null); setText(""); if (ta.current) ta.current.style.height = "auto"; onSend(payload, doc, mode, search);
   }
   return (
     <div className="shrink-0 px-4 py-3">
       <div className="mx-auto w-full max-w-3xl">
-        {artifactCapable && (
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            {MODES.map(([v, l]) => <button key={v} type="button" onClick={() => setMode(v)} className={`rounded-full px-2.5 py-1 text-xs font-medium ${mode === v ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>{l}</button>)}
-          </div>
-        )}
+        <AgentComposerChips artifact={artifactCapable} search={searchCapable} mode={mode} searchOn={search} onMode={setMode} onSearch={() => setSearch((s) => !s)} />
         <AgentAttachChip name={att?.name ?? null} loading={loading} error={err} onClear={() => setAtt(null)} />
         <div className="flex items-end gap-2">
           <AgentPlusMenu onNewChat={onNewChat} onAttach={() => fi.current?.click()} />

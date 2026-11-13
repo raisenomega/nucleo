@@ -11,12 +11,12 @@ export function useAgentChat(repo: AgentChatRepo, agentCode: string, initialSess
     if (!initialSessionId) { setMsgs([]); return; }
     void repo.loadMessages(initialSessionId).then(setMsgs);
   }, [repo, initialSessionId]);
-  async function send(text: string, doc?: AgentDoc, mode?: string) {
+  async function send(text: string, doc?: AgentDoc, mode?: string, search?: boolean) {
     if (busy || text.trim() === "") return;
     setBusy(true); setError("");
     setMsgs((m) => [...m, { role: "user", content: text }]);
     const fresh = session === null;
-    const r = await repo.send(agentCode, session, text, doc, mode);
+    const r = await repo.send(agentCode, session, text, doc, mode, search);
     if (r.ok) {
       setSession(r.sessionId);
       setMsgs((m) => [...m, { role: "assistant", content: r.reply, id: r.messageId, feedback: null }]);

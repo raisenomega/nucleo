@@ -23,6 +23,10 @@ export type Artifact =
 const ARTIFACT_AGENTS = new Set(["cfo_virtual", "contralor", "benchmark", "ma_valuation", "coo_virtual"]);
 export const canArtifact = (code: string): boolean => ARTIFACT_AGENTS.has(code);
 
+// Agentes de investigación que pueden buscar en la web (opt-in por chip): citan fuentes externas.
+const WEB_SEARCH_AGENTS = new Set(["oficial_rentas", "legal_pr", "geopolitica", "benchmark"]);
+export const canWebSearch = (code: string): boolean => WEB_SEARCH_AGENTS.has(code);
+
 // Extrae el bloque del artifact de la respuesta; devuelve el artifact + el texto sin el bloque.
 export function parseArtifact(reply: string): { artifact: Artifact | null; text: string } {
   const m = reply.match(/```(chart3d|chart|report|metrics|table)\s*([\s\S]*?)```/);
