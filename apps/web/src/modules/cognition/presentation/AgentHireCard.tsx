@@ -28,7 +28,7 @@ export function AgentHireCard({ agent, active, onHire }: {
         </div>
       </div>
       <p className="mt-3 text-sm font-medium text-foreground">{en ? p.taglineEn : p.taglineEs}</p>
-      <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{agent.description}</p>
+      <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{en ? agent.descriptionEn : agent.description}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">{en ? ctl.en : ctl.es}</span>
         <JurisdictionFlags code={agent.code} />
