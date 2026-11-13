@@ -22,6 +22,8 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: { jurisdiction: { type: "string", description: "PR o US; omite para todas." } } } },
   { name: "get_expense_breakdown", description: "Gastos del negocio por categoría en el periodo (datos reales). Úsalo para auditar deducciones: detectar gastos deducibles no capturados o mal sustentados. «¿qué deducciones podría estar perdiendo?».",
     input_schema: { type: "object", properties: { from: { type: "string", description: "Inicio YYYY-MM-DD; omite para el mes actual." }, to: { type: "string", description: "Fin exclusivo YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_payroll_deductions", description: "Cálculo determinista de deducciones/retenciones de un sueldo bruto dado (FICA, etc.), para empleado o contratista. «¿cuánto retengo de un sueldo de $X?».",
+    input_schema: { type: "object", properties: { gross: { type: "number", description: "Sueldo bruto" }, worker_type: { type: "string", description: "employee o contractor (default employee)" } }, required: ["gross"] } },
 ];
 
 const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS };
@@ -42,5 +44,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_fiscal_incentives") return call("get_fiscal_incentives", input.jurisdiction ? { p_jurisdiction: input.jurisdiction } : {});
   if (name === "get_expense_breakdown")
     return call("get_expense_breakdown", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
+  if (name === "get_payroll_deductions")
+    return call("get_payroll_deductions", { p_gross: input.gross, p_worker_type: input.worker_type ?? "employee" });
   return { data: null, error: { message: "unknown_tool" } };
 }
