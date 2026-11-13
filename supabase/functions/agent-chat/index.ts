@@ -40,7 +40,7 @@ const textOf = (content: Block[] | undefined): string =>
 
 // A2A: agentes que el COO puede consultar. La llamada es anidada y el target NO tiene ask_agent
 // (toolsFor sólo lo da al COO), así que no hay recursión. Corre con el mismo JWT del usuario (RLS).
-const ORCHESTRATABLE = new Set(["cfo_virtual", "oficial_rentas", "contralor", "benchmark", "treasury", "collector"]);
+const ORCHESTRATABLE = new Set(["cfo_virtual", "oficial_rentas", "contralor", "benchmark", "treasury", "collector", "inventario", "despachador", "hr_manager"]);
 async function askAgent(sb: ReturnType<typeof createClient>, code: string, question: string, today: string, country: string): Promise<unknown> {
   if (!ORCHESTRATABLE.has(code) || !question) return { error: "agente no disponible para consulta" };
   const system = `${personaFor(code, { name: code, description: "", persona: "" })}\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}.`;
