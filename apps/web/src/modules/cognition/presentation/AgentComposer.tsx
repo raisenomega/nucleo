@@ -4,7 +4,7 @@ import { AgentPlusMenu } from "@cognition/presentation/AgentPlusMenu";
 import { AgentAttachChip } from "@cognition/presentation/AgentAttachChip";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const MODES: [string, string][] = [["text", "Respuesta"], ["chart", "Gráfica"], ["report", "Reporte"]];
+const MODES: [string, string][] = [["text", "Respuesta"], ["chart", "Gráfica"], ["metrics", "Viñeta"], ["table", "Tabla"], ["chart3d", "3D"], ["report", "Reporte"]];
 const toBase64 = (f: File) => new Promise<string>((res, rej) => {
   const r = new FileReader();
   r.onload = () => res(String(r.result).split(",")[1] ?? "");
@@ -49,7 +49,7 @@ export function AgentComposer({ busy, onSend, onNewChat, artifactCapable }: {
     <div className="shrink-0 px-4 py-3">
       <div className="mx-auto w-full max-w-3xl">
         {artifactCapable && (
-          <div className="mb-2 flex gap-1.5">
+          <div className="mb-2 flex flex-wrap gap-1.5">
             {MODES.map(([v, l]) => <button key={v} type="button" onClick={() => setMode(v)} className={`rounded-full px-2.5 py-1 text-xs font-medium ${mode === v ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>{l}</button>)}
           </div>
         )}
