@@ -64,10 +64,15 @@ Deno.serve(async (req) => {
     let reply = "", tin = 0, tout = 0;
 
     for (let i = 0; i < MAX_ITERS; i++) {
-      const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 1024, system, messages };
+      const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 2048, system, messages };
       if (tools) payload.tools = tools;
       const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
-      if (!ai.ok) return json({ error: `ai_http_${ai.status}`, session_id: ctx.session_id }, 502);
+      if (!ai.ok) {
+        // Devolvemos el detalle real de Anthropic (p. ej. "prompt is too long") con HTTP 200
+        // para que supabase-js NO lo envuelva en un mensaje genérico y el usuario lo vea.
+        const detail = (await ai.text().catch(() => "")).slice(0, 500);
+        return json({ error: `El motor de IA devolvió ${ai.status}. ${detail}`, session_id: ctx.session_id }, 200);
+      }
       const data = await ai.json() as Resp;
       tin += data.usage?.input_tokens ?? 0;
       tout += data.usage?.output_tokens ?? 0;
