@@ -119,6 +119,15 @@ const PROCUREMENT_TOOLS = [
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 180)." } } } },
 ];
 
+const MA_VALUATION_TOOLS = [
+  { name: "get_income_statement", description: "Estado de resultados (ingresos, gastos, utilidad) por rango de meses de un año — base para EBITDA y valoración por múltiplo de ganancias.",
+    input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
+  { name: "get_financial_snapshot", description: "Métricas reales del mes (ingresos, gastos, utilidad) — foto rápida del desempeño.",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_balance_sheet", description: "Balance general (activo, pasivo, capital) a una fecha — base para valoración por activos y deuda neta.",
+    input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
+];
+
 const BENCHMARK_TOOLS = [
   { name: "get_financial_snapshot", description: "Métricas reales del negocio del mes (ingresos, gastos, utilidad) — la base propia para comparar contra la industria.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
@@ -157,7 +166,7 @@ const TOOLS: Record<string, unknown[]> = {
   contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
   vendedor: VENDEDOR_TOOLS, customer_success: CS_TOOLS, contador: CONTADOR_TOOLS, credit_intel: CREDIT_INTEL_TOOLS,
   procurement: PROCUREMENT_TOOLS, auditor_interno: AUDITOR_TOOLS, safety: SAFETY_TOOLS,
-  benchmark: BENCHMARK_TOOLS,
+  benchmark: BENCHMARK_TOOLS, ma_valuation: MA_VALUATION_TOOLS,
 };
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
