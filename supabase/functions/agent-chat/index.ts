@@ -18,8 +18,15 @@ const AI_MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "";
 
 type Ctx = { session_id: string; name: string; description: string; persona: string; history: { role: string; content: string }[] };
 
+const CORS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
 Deno.serve(async (req) => {
-  const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
+  const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     if (req.method !== "POST") return json({ error: "method" }, 405);
     const auth = req.headers.get("Authorization") ?? "";
