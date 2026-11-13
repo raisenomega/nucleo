@@ -1,0 +1,29 @@
+// Tools (Anthropic tool-use) por agente. SOLO read-only: cada tool llama una RPC SELECT
+// de NÚCLEO con el JWT del usuario (RLS → su tenant). Ningún tool escribe datos.
+import type { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+type Sb = ReturnType<typeof createClient>;
+type ToolResult = { data: unknown; error: { message: string } | null };
+
+const CFO_TOOLS = [
+  { name: "get_financial_snapshot", description: "Resumen financiero del mes (ingresos, gastos, balance). Úsalo para «¿cómo viene el mes?».",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_report_series", description: "Serie temporal de ingresos/gastos entre dos fechas (tendencias, forecast).",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
+  { name: "get_income_statement", description: "Estado de resultados (P&L) de un año; opcional por rango de meses.",
+    input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
+];
+
+const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS };
+export const toolsFor = (code: string): unknown[] | undefined => TOOLS[code];
+
+export async function runTool(sb: Sb, name: string, input: Record<string, unknown>): Promise<ToolResult> {
+  const call = async (fn: string, args: Record<string, unknown>): Promise<ToolResult> => {
+    const r = await sb.rpc(fn, args);
+    return { data: r.data, error: r.error ? { message: r.error.message } : null };
+  };
+  if (name === "get_financial_snapshot") return call("get_financial_snapshot", input.month ? { p_month: input.month } : {});
+  if (name === "get_report_series") return call("get_report_series", { p_from: input.from, p_to: input.to });
+  if (name === "get_income_statement")
+    return call("get_income_statement", { p_year: input.year, p_month_from: input.month_from ?? 1, p_month_to: input.month_to ?? 12 });
+  return { data: null, error: { message: "unknown_tool" } };
+}

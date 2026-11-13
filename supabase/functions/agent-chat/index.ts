@@ -1,28 +1,37 @@
 // Edge Function: receptor + orquestador del Agent Center (canal: chat web).
 //
-// Deploy (Jojo):     supabase functions deploy agent-chat
-// Secretos (Jojo):   supabase secrets set ANTHROPIC_API_KEY=<tu-key>
-//                    supabase secrets set ANTHROPIC_MODEL=<id-del-modelo-vigente>
-//   (el ID del modelo NO se congela en código; se fija aquí al desplegar.)
+// Deploy (Jojo):   supabase functions deploy agent-chat --project-ref ultwflbebsdhkphntjkw
+// Secretos (Jojo): supabase secrets set ANTHROPIC_API_KEY=<tu-key>
+//                  supabase secrets set ANTHROPIC_MODEL=<id-del-modelo-vigente>
 //
-// Flujo: corre con el JWT del usuario (RLS → current_tenant()).
-//   agent_start_turn (verifica entitlement + inserta el turno del usuario + devuelve
-//   persona/modelo/historial) → Anthropic (fetch) → agent_record_reply (inserta la respuesta).
-// Gotcha nucleo: supabase-js NO lanza; se revisa `.error` explícito en cada RPC.
+// Flujo: corre con el JWT del usuario (RLS → current_tenant()). agent_start_turn
+//   (entitlement + turno del usuario + historial) → Anthropic con tools read-only
+//   (tool-use loop: el agente llama RPCs SELECT con el MISMO JWT) → agent_record_reply.
+// Los tools SOLO LEEN datos (read-only); jamás escriben. Gotcha: supabase-js no lanza.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { personaFor } from "./personas.ts";
+import { toolsFor, runTool } from "./tools.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const AI_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const AI_MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "";
-
-type Ctx = { session_id: string; name: string; description: string; persona: string; history: { role: string; content: string }[] };
+const API = "https://api.anthropic.com/v1/messages";
+const MAX_ITERS = 5;
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
+type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } };
+type Ctx = { session_id: string; name: string; description: string; persona: string; history: { role: string; content: unknown }[] };
+type ToolResultMsg = { type: string; tool_use_id: string | undefined; content: string };
+
+const textOf = (content: Block[] | undefined): string =>
+  (content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
 
 Deno.serve(async (req) => {
   const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
@@ -32,7 +41,6 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization") ?? "";
     if (auth === "") return json({ error: "unauthorized" }, 401);
     if (AI_KEY === "" || AI_MODEL === "") return json({ error: "ai_not_configured" }, 503);
-
     const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string } | null;
     if (!body?.agent_code || !body.text) return json({ error: "bad_request" }, 400);
 
@@ -41,21 +49,34 @@ Deno.serve(async (req) => {
     if (start.error) return json({ error: start.error.message }, 400);
     const ctx = start.data as Ctx;
 
-    const system = ctx.persona && ctx.persona.length > 0
-      ? ctx.persona
-      : `Eres ${ctx.name} de NÚCLEO. ${ctx.description} Responde en español, claro y breve. Nunca inventes cifras: si no tienes el dato, dilo.`;
-    const ai = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: AI_MODEL, max_tokens: 1024, system, messages: ctx.history }),
-    });
-    if (!ai.ok) return json({ error: `ai_http_${ai.status}`, session_id: ctx.session_id }, 502);
-    const data = await ai.json() as { content?: { text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
-    const reply = data.content?.[0]?.text ?? "";
-    const rec = await sb.rpc("agent_record_reply", {
-      p_session_id: ctx.session_id, p_text: reply, p_model: AI_MODEL,
-      p_tokens_in: data.usage?.input_tokens ?? 0, p_tokens_out: data.usage?.output_tokens ?? 0, p_cost: 0,
-    });
+    const system = personaFor(body.agent_code, ctx);
+    const tools = toolsFor(body.agent_code);
+    const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
+    const messages: { role: string; content: unknown }[] = [...ctx.history];
+    let reply = "", tin = 0, tout = 0;
+
+    for (let i = 0; i < MAX_ITERS; i++) {
+      const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 1024, system, messages };
+      if (tools) payload.tools = tools;
+      const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
+      if (!ai.ok) return json({ error: `ai_http_${ai.status}`, session_id: ctx.session_id }, 502);
+      const data = await ai.json() as Resp;
+      tin += data.usage?.input_tokens ?? 0;
+      tout += data.usage?.output_tokens ?? 0;
+      reply = textOf(data.content);
+      if (data.stop_reason !== "tool_use") break;
+      messages.push({ role: "assistant", content: data.content });
+      const results: ToolResultMsg[] = [];
+      for (const b of data.content ?? []) {
+        if (b.type === "tool_use") {
+          const r = await runTool(sb, b.name ?? "", b.input ?? {});
+          results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(r.error ? { error: r.error.message } : (r.data ?? null)) });
+        }
+      }
+      messages.push({ role: "user", content: results });
+    }
+
+    const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: AI_MODEL, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
     return json({ session_id: ctx.session_id, reply });
   } catch (e) {
