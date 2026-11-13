@@ -1,17 +1,19 @@
 import type { CatalogAgent, AgentMesa } from "@cognition/domain/agent-catalog.types";
-import type { AgentSession } from "@cognition/domain/agent-chat.types";
+import type { AgentSession, AgentFolder } from "@cognition/domain/agent-chat.types";
 import { MESA_LABEL } from "@cognition/domain/agent-catalog.types";
 import { AgentListItem } from "@cognition/presentation/AgentListItem";
 import { AgentThreads } from "@cognition/presentation/AgentThreads";
 
 const MESAS: AgentMesa[] = ["finanzas_fiscal", "comercial", "operaciones", "compliance", "inteligencia"];
 
-// Sidebar: agentes por mesa; el agente activo seleccionado despliega sus hilos. open = abierta.
-export function AgentSidebar({ agents, active, selected, open, sessions, session, onPick, onResume, onNew, onRename, onDelete }: {
+// Sidebar: agentes por mesa; el agente activo seleccionado despliega sus hilos y carpetas.
+export function AgentSidebar({ agents, active, selected, open, sessions, folders, session,
+  onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove }: {
   agents: readonly CatalogAgent[]; active: Set<string>; selected: string; open: boolean;
-  sessions: readonly AgentSession[]; session: string | null;
+  sessions: readonly AgentSession[]; folders: readonly AgentFolder[]; session: string | null;
   onPick: (code: string) => void; onResume: (id: string) => void; onNew: () => void;
   onRename: (id: string, title: string) => void; onDelete: (id: string) => void;
+  onCreateFolder: (name: string) => void; onMove: (id: string, f: string | null) => void;
 }) {
   return (
     <aside className={`flex shrink-0 flex-col overflow-y-auto bg-background transition-all duration-200 ${open ? "w-64 border-r border-border" : "w-0"}`}>
@@ -25,7 +27,8 @@ export function AgentSidebar({ agents, active, selected, open, sessions, session
               <div key={a.code}>
                 <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => onPick(a.code)} />
                 {selected === a.code && active.has(a.code) &&
-                  <AgentThreads sessions={sessions} current={session} onResume={onResume} onNew={onNew} onRename={onRename} onDelete={onDelete} />}
+                  <AgentThreads sessions={sessions} folders={folders} current={session} onResume={onResume}
+                    onNew={onNew} onRename={onRename} onDelete={onDelete} onCreateFolder={onCreateFolder} onMove={onMove} />}
               </div>
             ))}
           </div>
