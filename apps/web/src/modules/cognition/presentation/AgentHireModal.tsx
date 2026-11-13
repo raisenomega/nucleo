@@ -3,13 +3,13 @@ import { X, Check } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { CatalogAgent } from "@cognition/domain/agent-catalog.types";
 import { personaFor, controlTag } from "@cognition/domain/agent-personas";
+import { agentPhoto } from "@cognition/presentation/agent-photo";
 import { AgentHireAvatar } from "@cognition/presentation/AgentHireAvatar";
+import { JurisdictionFlags } from "@cognition/presentation/JurisdictionFlags";
 
 // Ficha ampliada + CTA honesto. No hay checkout aún: registra interés para activarlo en el plan.
 // La línea final declara explícitamente que es un agente IA, no un humano.
-export function AgentHireModal({ agent, photoUrl, onClose }: {
-  agent: CatalogAgent; photoUrl?: string | null; onClose: () => void;
-}) {
+export function AgentHireModal({ agent, onClose }: { agent: CatalogAgent; onClose: () => void }) {
   const { locale } = useI18n();
   const en = locale === "en";
   const [done, setDone] = useState(false);
@@ -19,15 +19,15 @@ export function AgentHireModal({ agent, photoUrl, onClose }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={onClose}>
       <div className="w-full max-w-md rounded-2xl border border-border bg-background p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
-          <AgentHireAvatar name={p.persona} icon={agent.icon} photoUrl={photoUrl} size="modal" />
+          <AgentHireAvatar name={p.persona} icon={agent.icon} photoUrl={agentPhoto(agent.code)} size="modal" />
           <button type="button" onClick={onClose} className="text-muted-foreground"><X className="h-5 w-5" /></button>
         </div>
         <p className="mt-3 font-display text-xl font-bold text-foreground">{p.persona}</p>
         <p className="text-sm text-muted-foreground">{en ? agent.nameEn : agent.name} · {en ? p.taglineEn : p.taglineEs}</p>
         <p className="mt-3 text-sm leading-relaxed text-foreground">{agent.description}</p>
-        <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
           <span className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">{en ? ctl.en : ctl.es}</span>
-          <span className="rounded border border-border px-1.5 py-0.5 uppercase text-muted-foreground">{agent.modelTier}</span>
+          <JurisdictionFlags code={agent.code} />
         </div>
         <p className="mt-4 font-display text-2xl font-bold text-foreground">${agent.pricingMonthly}<span className="text-sm font-normal text-muted-foreground">/{en ? "mo" : "mes"}</span></p>
         {done
