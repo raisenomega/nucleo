@@ -41,3 +41,10 @@ export const controlTag = (d: string): { es: string; en: string } => {
   if (/determinista/i.test(d)) return { es: "Cómputo determinista", en: "Deterministic math" };
   return { es: "Asiste y recomienda", en: "Assists & advises" };
 };
+
+// Jurisdicción: países donde el agente opera (banderas). Default Puerto Rico; solo las excepciones.
+const JURIS: Record<string, string[]> = {
+  contralor: ["pr", "us"], oficial_rentas: ["pr", "us"], safety: ["pr", "us"],
+  aduanas_pr: ["us", "pr"], ma_valuation: ["pr", "us"], geopolitica: ["global"],
+};
+export const jurisdictionFor = (code: string): string[] => JURIS[code] ?? ["pr"];
