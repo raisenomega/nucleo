@@ -11,6 +11,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { personaFor } from "./personas.ts";
 import { toolsFor, runTool } from "./tools.ts";
+import { artifactInstruction } from "./artifacts.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization") ?? "";
     if (auth === "") return json({ error: "unauthorized" }, 401);
     if (AI_KEY === "" || AI_MODEL === "") return json({ error: "ai_not_configured" }, 503);
-    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; doc?: { mediaType?: string; data?: string } } | null;
+    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; mode?: string; doc?: { mediaType?: string; data?: string } } | null;
     if (!body?.agent_code || !body.text) return json({ error: "bad_request" }, 400);
 
     const sb = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: auth } } });
@@ -50,7 +51,7 @@ Deno.serve(async (req) => {
     const ctx = start.data as Ctx;
 
     const today = new Date().toISOString().slice(0, 10);
-    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.`;
+    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.${artifactInstruction(body.agent_code, body.mode)}`;
     const tools = toolsFor(body.agent_code);
     const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
     const messages: { role: string; content: unknown }[] = [...ctx.history];
