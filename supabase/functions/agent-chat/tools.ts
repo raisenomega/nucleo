@@ -26,10 +26,19 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: { gross: { type: "number", description: "Sueldo bruto" }, worker_type: { type: "string", description: "employee o contractor (default employee)" } }, required: ["gross"] } },
 ];
 
-const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS };
-export const toolsFor = (code: string): unknown[] | undefined => TOOLS[code];
+// Dejar nota/recordatorio en la agenda del dueño (con la identidad del agente). Primera ESCRITURA.
+const NOTE_TOOL = { name: "leave_agenda_note",
+  description: "Deja un recordatorio en la agenda del dueño, con tu identidad, para una fecha. Úsalo cuando detectes algo con fecha de tu área que no debe dejar pasar (un vencimiento, un seguimiento). No lo uses para cosas sin fecha.",
+  input_schema: { type: "object", properties: { date: { type: "string", description: "YYYY-MM-DD" }, title: { type: "string" }, detail: { type: "string" }, time: { type: "string", description: "HH:MM opcional" } }, required: ["date", "title"] } };
+const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "collector", "treasury", "despachador", "hr_manager", "safety", "legal_pr"]);
 
-export async function runTool(sb: Sb, name: string, input: Record<string, unknown>): Promise<ToolResult> {
+const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS };
+export const toolsFor = (code: string): unknown[] | undefined => {
+  const all = NOTE_AGENTS.has(code) ? [...(TOOLS[code] ?? []), NOTE_TOOL] : (TOOLS[code] ?? []);
+  return all.length ? all : undefined;
+};
+
+export async function runTool(sb: Sb, name: string, input: Record<string, unknown>, agentCode: string): Promise<ToolResult> {
   const call = async (fn: string, args: Record<string, unknown>): Promise<ToolResult> => {
     const r = await sb.rpc(fn, args);
     return { data: r.data, error: r.error ? { message: r.error.message } : null };
@@ -46,5 +55,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
     return call("get_expense_breakdown", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_payroll_deductions")
     return call("get_payroll_deductions", { p_gross: input.gross, p_worker_type: input.worker_type ?? "employee" });
+  if (name === "leave_agenda_note")
+    return call("leave_agenda_note", { p_agent_code: agentCode, p_due_date: input.date, p_title: input.title, p_detail: input.detail ?? null, p_due_time: input.time ?? null });
   return { data: null, error: { message: "unknown_tool" } };
 }
