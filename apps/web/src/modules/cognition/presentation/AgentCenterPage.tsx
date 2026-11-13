@@ -2,27 +2,30 @@ import { useMemo, useState } from "react";
 import { useAgentCenter } from "@cognition/application/useAgentCenter.hook";
 import { useAgentSessions } from "@cognition/application/useAgentSessions.hook";
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
-import { supabaseAgentChatRepository } from "@cognition/infrastructure/supabase-agent-chat.repository";
+import { supabaseAgentChatRepository as chat } from "@cognition/infrastructure/supabase-agent-chat.repository";
 import { AgentSidebar } from "@cognition/presentation/AgentSidebar";
 import { AgentCenterDetail } from "@cognition/presentation/AgentCenterDetail";
 
-// Agent Center estilo claude.ai: sidebar (agentes + hilos) con toggle + chat a pantalla completa.
+// Agent Center estilo claude.ai: sidebar (agentes + hilos + carpetas) con toggle + chat a pantalla completa.
 export function AgentCenterPage() {
   const { agents, active, loading } = useAgentCenter(supabaseAgentCatalogRepository);
   const [sel, setSel] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
   const selected = useMemo(() => agents.find((a) => a.code === sel) ?? agents[0], [agents, sel]);
-  const { sessions, refresh } = useAgentSessions(supabaseAgentChatRepository, selected?.code ?? "");
-  const pick = (code: string) => { setSel(code); setSessionId(null); };
+  const code = selected?.code ?? "";
+  const { sessions, folders, refresh } = useAgentSessions(chat, code);
+  const pick = (c: string) => { setSel(c); setSessionId(null); };
   const onSession = (id: string) => { setSessionId(id); refresh(); };
-  const rename = (id: string, title: string) => { void supabaseAgentChatRepository.renameSession(id, title).then(refresh); };
-  const del = (id: string) => { void supabaseAgentChatRepository.deleteSession(id).then(() => { if (sessionId === id) setSessionId(null); refresh(); }); };
+  const rename = (id: string, title: string) => { void chat.renameSession(id, title).then(refresh); };
+  const del = (id: string) => { void chat.deleteSession(id).then(() => { if (sessionId === id) setSessionId(null); refresh(); }); };
+  const createFolder = (name: string) => { void chat.createFolder(code, name).then(refresh); };
+  const move = (id: string, folderId: string | null) => { void chat.moveSession(id, folderId).then(refresh); };
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden">
-      <AgentSidebar agents={agents} active={active} selected={selected?.code ?? ""} open={open}
-        sessions={sessions} session={sessionId} onPick={pick} onResume={setSessionId}
-        onNew={() => setSessionId(null)} onRename={rename} onDelete={del} />
+      <AgentSidebar agents={agents} active={active} selected={code} open={open} sessions={sessions} folders={folders}
+        session={sessionId} onPick={pick} onResume={setSessionId} onNew={() => setSessionId(null)}
+        onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} />
       <div className="min-w-0 flex-1 bg-card">
         {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
           : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)}

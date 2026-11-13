@@ -1,7 +1,9 @@
 import { supabase } from "@shared/lib/supabase";
-import type { AgentChatRepo, ChatResult, AgentSession, ChatMsg } from "@cognition/domain/agent-chat.types";
+import type { AgentChatRepo, ChatResult, AgentSession, AgentFolder, ChatMsg } from "@cognition/domain/agent-chat.types";
 
-// Invoca la Edge Function + lee hilos/mensajes (RLS por tenant). Nunca lanza.
+type SRow = { id: string; title: string | null; last_active_at: string; folder_id: string | null };
+
+// Invoca la Edge Function + lee/escribe hilos y carpetas (RLS por tenant). Nunca lanza.
 export const supabaseAgentChatRepository: AgentChatRepo = {
   async send(agentCode, sessionId, text): Promise<ChatResult> {
     const { data, error } = await supabase.functions.invoke("agent-chat", {
@@ -13,10 +15,9 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
     return { ok: true, sessionId: d.session_id, reply: d.reply ?? "" };
   },
   async listSessions(agentCode): Promise<AgentSession[]> {
-    const { data } = await supabase.from("agent_sessions").select("id,title,last_active_at")
+    const { data } = await supabase.from("agent_sessions").select("id,title,last_active_at,folder_id")
       .eq("agent_code", agentCode).eq("archived", false).order("last_active_at", { ascending: false }).limit(50);
-    return ((data as { id: string; title: string | null; last_active_at: string }[] | null) ?? [])
-      .map((r) => ({ id: r.id, title: r.title, lastActiveAt: r.last_active_at }));
+    return ((data as SRow[] | null) ?? []).map((r) => ({ id: r.id, title: r.title, lastActiveAt: r.last_active_at, folderId: r.folder_id }));
   },
   async loadMessages(sessionId): Promise<ChatMsg[]> {
     const { data } = await supabase.from("agent_messages").select("role,content")
@@ -29,5 +30,15 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
   },
   async deleteSession(sessionId): Promise<void> {
     await supabase.rpc("agent_delete_session", { p_session_id: sessionId });
+  },
+  async listFolders(agentCode): Promise<AgentFolder[]> {
+    const { data } = await supabase.from("agent_folders").select("id,name").eq("agent_code", agentCode).order("name");
+    return ((data as AgentFolder[] | null) ?? []);
+  },
+  async createFolder(agentCode, name): Promise<void> {
+    await supabase.rpc("agent_create_folder", { p_agent_code: agentCode, p_name: name });
+  },
+  async moveSession(sessionId, folderId): Promise<void> {
+    await supabase.rpc("agent_move_session", { p_session_id: sessionId, p_folder_id: folderId });
   },
 };
