@@ -22,7 +22,7 @@ export function AppLayout() {
           <div className="flex-1" />
           <NotificationBell />
           <div className="flex flex-col items-end">
-            <Link to="/agentes/equipo"
+            <Link to="/equipo-de-agentes"
               className="flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
               <Users className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("agentsTeam")}</span>
             </Link>
