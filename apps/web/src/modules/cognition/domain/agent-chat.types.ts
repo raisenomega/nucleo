@@ -3,6 +3,8 @@
 export interface ChatMsg {
   readonly role: "user" | "assistant";
   readonly content: string;
+  readonly id?: string | null;        // id del mensaje (para feedback)
+  readonly feedback?: number | null;  // 1 (👍) / -1 (👎) / null
 }
 
 export interface AgentSession {
@@ -10,6 +12,7 @@ export interface AgentSession {
   readonly title: string | null;
   readonly lastActiveAt: string;
   readonly folderId: string | null;
+  readonly pinned: boolean;
 }
 
 export interface AgentFolder {
@@ -18,7 +21,7 @@ export interface AgentFolder {
 }
 
 export type ChatResult =
-  | { ok: true; sessionId: string; reply: string }
+  | { ok: true; sessionId: string; reply: string; messageId: string | null }
   | { ok: false; error: string };
 
 export interface AgentChatRepo {
@@ -27,7 +30,9 @@ export interface AgentChatRepo {
   loadMessages(sessionId: string): Promise<ChatMsg[]>;
   renameSession(sessionId: string, title: string): Promise<void>;
   deleteSession(sessionId: string): Promise<void>;
+  togglePin(sessionId: string, pinned: boolean): Promise<void>;
   listFolders(agentCode: string): Promise<AgentFolder[]>;
   createFolder(agentCode: string, name: string): Promise<void>;
   moveSession(sessionId: string, folderId: string | null): Promise<void>;
+  feedback(messageId: string, value: number): Promise<void>;
 }

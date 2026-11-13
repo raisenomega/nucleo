@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AgentChatRepo, ChatMsg } from "@cognition/domain/agent-chat.types";
 
-// Estado del chat de un hilo. Montar con key={agentCode}:{sessionId} para resetear al cambiar.
-// Si initialSessionId viene, retoma ese hilo (carga sus mensajes); si null, es chat nuevo.
+// Estado del chat de un hilo (key={agentCode}:{sessionId} para resetear). Retoma si hay sessionId.
 export function useAgentChat(repo: AgentChatRepo, agentCode: string, initialSessionId: string | null, onSession: (id: string) => void) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [session, setSession] = useState<string | null>(initialSessionId);
@@ -20,10 +19,14 @@ export function useAgentChat(repo: AgentChatRepo, agentCode: string, initialSess
     const r = await repo.send(agentCode, session, text);
     if (r.ok) {
       setSession(r.sessionId);
-      setMsgs((m) => [...m, { role: "assistant", content: r.reply }]);
+      setMsgs((m) => [...m, { role: "assistant", content: r.reply, id: r.messageId, feedback: null }]);
       if (fresh) onSession(r.sessionId);
     } else setError(r.error);
     setBusy(false);
   }
-  return { msgs, busy, error, send };
+  const setFeedback = (id: string, value: number) => {
+    setMsgs((m) => m.map((x) => (x.id === id ? { ...x, feedback: value } : x)));
+    void repo.feedback(id, value);
+  };
+  return { msgs, busy, error, send, setFeedback };
 }

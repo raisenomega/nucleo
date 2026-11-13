@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
 
     const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: AI_MODEL, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
-    return json({ session_id: ctx.session_id, reply });
+    return json({ session_id: ctx.session_id, reply, message_id: rec.data });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "error" }, 500);
   }
