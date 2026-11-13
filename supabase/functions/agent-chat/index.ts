@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization") ?? "";
     if (auth === "") return json({ error: "unauthorized" }, 401);
     if (AI_KEY === "" || AI_MODEL === "") return json({ error: "ai_not_configured" }, 503);
-    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string } | null;
+    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; doc?: { mediaType?: string; data?: string } } | null;
     if (!body?.agent_code || !body.text) return json({ error: "bad_request" }, 400);
 
     const sb = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: auth } } });
@@ -54,6 +54,13 @@ Deno.serve(async (req) => {
     const tools = toolsFor(body.agent_code);
     const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
     const messages: { role: string; content: unknown }[] = [...ctx.history];
+    // Documento adjunto (PDF): va como content block en el último turno del usuario (no se persiste).
+    if (body.doc?.data && body.doc.mediaType === "application/pdf" && messages.length > 0) {
+      messages[messages.length - 1] = { role: "user", content: [
+        { type: "document", source: { type: "base64", media_type: body.doc.mediaType, data: body.doc.data } },
+        { type: "text", text: body.text },
+      ] };
+    }
     let reply = "", tin = 0, tout = 0;
 
     for (let i = 0; i < MAX_ITERS; i++) {

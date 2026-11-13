@@ -5,8 +5,8 @@ type SRow = { id: string; title: string | null; last_active_at: string; folder_i
 type MRow = { id: string; role: "user" | "assistant"; content: string | null; feedback: number | null };
 
 export const supabaseAgentChatRepository: AgentChatRepo = {
-  async send(agentCode, sessionId, text): Promise<ChatResult> {
-    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { agent_code: agentCode, session_id: sessionId, text } });
+  async send(agentCode, sessionId, text, doc): Promise<ChatResult> {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { agent_code: agentCode, session_id: sessionId, text, doc } });
     if (error) return { ok: false, error: error.message };
     const d = (data ?? {}) as { session_id?: string; reply?: string; message_id?: string; error?: string };
     if (d.error || !d.session_id) return { ok: false, error: d.error ?? "sin respuesta" };

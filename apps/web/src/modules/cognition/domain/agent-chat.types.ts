@@ -20,12 +20,18 @@ export interface AgentFolder {
   readonly name: string;
 }
 
+export interface AgentDoc {
+  readonly name: string;
+  readonly mediaType: string; // p. ej. application/pdf
+  readonly data: string;      // base64 (sin prefijo data:)
+}
+
 export type ChatResult =
   | { ok: true; sessionId: string; reply: string; messageId: string | null }
   | { ok: false; error: string };
 
 export interface AgentChatRepo {
-  send(agentCode: string, sessionId: string | null, text: string): Promise<ChatResult>;
+  send(agentCode: string, sessionId: string | null, text: string, doc?: AgentDoc): Promise<ChatResult>;
   listSessions(agentCode: string): Promise<AgentSession[]>;
   loadMessages(sessionId: string): Promise<ChatMsg[]>;
   renameSession(sessionId: string, title: string): Promise<void>;
