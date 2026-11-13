@@ -1,6 +1,6 @@
 -- R7.3 · Proactividad: los agentes dejan notas en la agenda (con su identidad) + backbone fiscal
--- determinista (calendario + cron que llena vencimientos ANTES de vencer). Primera ESCRITURA de los
--- agentes (bajo riesgo: un recordatorio, no mueve dinero). Fechas fiscales = deterministas (ley), no LLM.
+-- determinista MULTI-PAÍS (se activa según la jurisdicción del tenant = settings.fiscal_country).
+-- Primera ESCRITURA de los agentes (bajo riesgo: un recordatorio). Fechas = de ley, no del LLM.
 
 -- 1) Notas de agente en la agenda (capa propia; no ensucia appointments).
 create table if not exists public.agent_agenda_notes (
@@ -43,7 +43,8 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 grant execute on function public.get_agent_agenda_notes(date, date) to authenticated;
 
--- 2) Calendario fiscal determinista (fechas de ley; global null o por tenant). Seed PR verificable.
+-- 2) Calendario fiscal MULTI-PAÍS. jurisdiction = código de país (PR/US/MX/CO/PE/VE...). note = aviso
+--    cuando la fecha es referencial (varía por NIT/RUC/régimen). Seed verificable; ampliable por CPA.
 create table if not exists public.fiscal_calendar (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid,
@@ -52,27 +53,37 @@ create table if not exists public.fiscal_calendar (
   frequency text not null,   -- monthly | annual
   due_day int,
   due_month int,
+  note text,
   source_url text,
   active boolean not null default true
 );
+alter table public.fiscal_calendar add column if not exists note text;
 alter table public.fiscal_calendar enable row level security;
 drop policy if exists fiscal_calendar_read on public.fiscal_calendar;
 create policy fiscal_calendar_read on public.fiscal_calendar for select using (tenant_id is null or tenant_id = public.current_tenant());
 grant select on public.fiscal_calendar to authenticated;
 
-insert into public.fiscal_calendar (tenant_id, jurisdiction, name, frequency, due_day, due_month, source_url) values
-  (null,'PR','IVU mensual (SURI)','monthly',20,null,'https://www.hacienda.pr.gov/'),
-  (null,'PR','Informe Anual y Derecho Anual de la LLC','annual',15,4,'https://rceweb.estado.pr.gov/'),
-  (null,'PR','Planilla de contribución sobre ingresos','annual',15,4,'https://www.hacienda.pr.gov/')
+insert into public.fiscal_calendar (tenant_id, jurisdiction, name, frequency, due_day, due_month, note, source_url) values
+  (null,'PR','IVU mensual (SURI)','monthly',20,null,null,'https://www.hacienda.pr.gov/'),
+  (null,'PR','Informe Anual y Derecho Anual de la LLC','annual',15,4,null,'https://rceweb.estado.pr.gov/'),
+  (null,'PR','Planilla de contribución sobre ingresos','annual',15,4,null,'https://www.hacienda.pr.gov/'),
+  (null,'US','Federal income tax return (IRS)','annual',15,4,null,'https://www.irs.gov/'),
+  (null,'MX','Declaración mensual IVA/ISR (SAT)','monthly',17,null,null,'https://www.sat.gob.mx/'),
+  (null,'MX','Declaración anual personas morales (SAT)','annual',31,3,null,'https://www.sat.gob.mx/'),
+  (null,'CO','Declaración de renta (DIAN)','annual',30,4,'Fecha REFERENCIAL — el día exacto depende de tu NIT; confírmalo con tu CPA/DIAN.','https://www.dian.gov.co/'),
+  (null,'PE','Declaración jurada anual de renta (SUNAT)','annual',31,3,'Fecha REFERENCIAL — depende del cronograma SUNAT por RUC; confírmalo con tu CPA.','https://www.sunat.gob.pe/'),
+  (null,'VE','ISLR anual (SENIAT)','annual',31,3,'Fecha REFERENCIAL — dentro de los 3 meses del cierre fiscal; confírmalo con tu CPA.','https://www.seniat.gob.ve/')
 on conflict do nothing;
 
--- 3) Sync determinista → llena agent_agenda_notes con los próximos vencimientos (idempotente por dedupe_key).
+-- 3) Sync determinista por jurisdicción del tenant → llena los próximos vencimientos (idempotente).
 create or replace function public.sync_fiscal_deadlines() returns int
 language plpgsql security definer set search_path = public as $$
-declare _n int := 0; _t record; _c record; _due date; _key text;
+declare _n int := 0; _t record; _c record; _due date; _key text; _country text;
 begin
   for _t in select distinct tenant_id from public.agent_entitlements where agent_code = 'oficial_rentas' and active loop
-    for _c in select * from public.fiscal_calendar where active and (tenant_id is null or tenant_id = _t.tenant_id) loop
+    _country := coalesce((select value #>> '{}' from public.settings where tenant_id = _t.tenant_id and key = 'fiscal_country'), 'PR');
+    for _c in select * from public.fiscal_calendar where active and (jurisdiction = _country or jurisdiction = 'ALL')
+              and (tenant_id is null or tenant_id = _t.tenant_id) loop
       _due := case
         when _c.frequency = 'monthly' then
           case when extract(day from current_date) <= coalesce(_c.due_day, 20)
@@ -87,7 +98,7 @@ begin
         _key := 'fiscal:' || _c.id || ':' || _due;
         insert into public.agent_agenda_notes (tenant_id, agent_code, due_date, title, detail, category, source, dedupe_key)
         values (_t.tenant_id, 'oficial_rentas', _due, _c.name || ' — vence',
-          'Recordatorio fiscal determinista (prepara, no radica). Confirma con tu CPA. Fuente: ' || coalesce(_c.source_url, 'Hacienda/DDEC'),
+          'Recordatorio fiscal (prepara, no radica). Confirma con tu CPA. ' || coalesce(_c.note || ' ', '') || 'Fuente: ' || coalesce(_c.source_url, ''),
           'fiscal', 'cron', _key)
         on conflict (tenant_id, dedupe_key) do nothing;
         if found then _n := _n + 1; end if;

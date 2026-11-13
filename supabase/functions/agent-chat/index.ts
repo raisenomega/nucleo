@@ -55,7 +55,9 @@ Deno.serve(async (req) => {
     const ctx = start.data as Ctx;
 
     const today = new Date().toISOString().slice(0, 10);
-    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.${artifactInstruction(body.agent_code, body.mode)}`;
+    const fc = await sb.from("settings").select("value").eq("key", "fiscal_country").maybeSingle();
+    const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
+    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}`;
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
     const tools = ws ? [...custom, ws] : custom;
