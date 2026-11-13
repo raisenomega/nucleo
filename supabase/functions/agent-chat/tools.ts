@@ -13,7 +13,14 @@ const CFO_TOOLS = [
     input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
 ];
 
-const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS };
+const OFICIAL_RENTAS_TOOLS = [
+  { name: "get_tax_obligations", description: "Obligaciones fiscales estimadas del periodo (IVU, retenciones, etc.): etiqueta, base, tasa, monto estimado, frecuencia y notas. Cómputo determinista desde los datos reales. Úsalo para «¿qué le debo a Hacienda este mes?».",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "Inicio YYYY-MM-DD; omite para el mes actual." }, to: { type: "string", description: "Fin exclusivo YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_payroll_summary", description: "Resumen de nómina y retenciones del mes: bruto, neto, costo patronal, total retenido y desglose por empleado.",
+    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+];
+
+const TOOLS: Record<string, unknown[]> = { cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS };
 export const toolsFor = (code: string): unknown[] | undefined => TOOLS[code];
 
 export async function runTool(sb: Sb, name: string, input: Record<string, unknown>): Promise<ToolResult> {
@@ -25,5 +32,8 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_report_series") return call("get_report_series", { p_from: input.from, p_to: input.to });
   if (name === "get_income_statement")
     return call("get_income_statement", { p_year: input.year, p_month_from: input.month_from ?? 1, p_month_to: input.month_to ?? 12 });
+  if (name === "get_tax_obligations")
+    return call("get_tax_obligations", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
+  if (name === "get_payroll_summary") return call("get_payroll_summary", input.month ? { p_month: input.month } : {});
   return { data: null, error: { message: "unknown_tool" } };
 }
