@@ -31,7 +31,7 @@ export type ChatResult =
   | { ok: false; error: string };
 
 export interface AgentChatRepo {
-  send(agentCode: string, sessionId: string | null, text: string, doc?: AgentDoc): Promise<ChatResult>;
+  send(agentCode: string, sessionId: string | null, text: string, doc?: AgentDoc, mode?: string): Promise<ChatResult>;
   listSessions(agentCode: string): Promise<AgentSession[]>;
   loadMessages(sessionId: string): Promise<ChatMsg[]>;
   renameSession(sessionId: string, title: string): Promise<void>;

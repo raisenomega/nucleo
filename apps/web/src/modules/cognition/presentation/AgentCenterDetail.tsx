@@ -1,15 +1,16 @@
 import { Lock, PanelLeft, PanelRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { CatalogAgent } from "@cognition/domain/agent-catalog.types";
+import type { Artifact } from "@cognition/domain/agent-artifacts";
 import { personaFor } from "@cognition/domain/agent-personas";
 import { agentPhoto } from "@cognition/presentation/agent-photo";
 import { AgentHireAvatar } from "@cognition/presentation/AgentHireAvatar";
 import { AgentChat } from "@cognition/presentation/AgentChat";
 
 // Panel del agente: header (foto + persona + posición + leyenda honesta) + chat / CTA.
-export function AgentCenterDetail({ agent, active, sessionId, onSession, onToggle, onToggleCtx, onNewChat }: {
+export function AgentCenterDetail({ agent, active, sessionId, onSession, onToggle, onToggleCtx, onNewChat, onArtifact }: {
   agent: CatalogAgent; active: boolean; sessionId: string | null; onSession: (id: string) => void;
-  onToggle: () => void; onToggleCtx: () => void; onNewChat: () => void;
+  onToggle: () => void; onToggleCtx: () => void; onNewChat: () => void; onArtifact: (a: Artifact) => void;
 }) {
   const { locale } = useI18n();
   const en = locale === "en";
@@ -26,7 +27,7 @@ export function AgentCenterDetail({ agent, active, sessionId, onSession, onToggl
         <button type="button" onClick={onToggleCtx} title="Contexto" className="rounded p-1 text-muted-foreground hover:bg-secondary"><PanelRight className="h-5 w-5" /></button>
       </div>
       {active
-        ? <AgentChat key={`${agent.code}:${sessionId ?? "new"}`} agentCode={agent.code} sessionId={sessionId} onSession={onSession} onNewChat={onNewChat} />
+        ? <AgentChat key={`${agent.code}:${sessionId ?? "new"}`} agentCode={agent.code} sessionId={sessionId} onSession={onSession} onNewChat={onNewChat} onArtifact={onArtifact} />
         : (
           <div className="m-auto mt-16 max-w-sm rounded-lg border border-border bg-secondary p-6 text-center">
             <Lock className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />

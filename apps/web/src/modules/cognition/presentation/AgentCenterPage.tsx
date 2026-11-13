@@ -3,21 +3,25 @@ import { useAgentCenter } from "@cognition/application/useAgentCenter.hook";
 import { useAgentSessions } from "@cognition/application/useAgentSessions.hook";
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
 import { supabaseAgentChatRepository as chat } from "@cognition/infrastructure/supabase-agent-chat.repository";
+import type { Artifact } from "@cognition/domain/agent-artifacts";
 import { AgentSidebar } from "@cognition/presentation/AgentSidebar";
 import { AgentCenterDetail } from "@cognition/presentation/AgentCenterDetail";
 import { AgentContextBar } from "@cognition/presentation/AgentContextBar";
+import { AgentArtifactPanel } from "@cognition/presentation/AgentArtifactPanel";
 
-// Agent Center estilo claude.ai: sidebar (agentes + hilos + carpetas) + chat + barra de contexto.
+// Agent Center estilo claude.ai: sidebar + chat + (panel de artifact a la derecha | barra de contexto).
 export function AgentCenterPage() {
   const { agents, active, loading } = useAgentCenter(supabaseAgentCatalogRepository);
   const [sel, setSel] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
   const [ctx, setCtx] = useState(false);
+  const [artifact, setArtifact] = useState<Artifact | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const selected = useMemo(() => agents.find((a) => a.code === sel) ?? agents[0], [agents, sel]);
   const code = selected?.code ?? "";
   const { sessions, folders, refresh } = useAgentSessions(chat, code);
-  const pick = (c: string) => { setSel(c); setSessionId(null); };
+  const pick = (c: string) => { setSel(c); setSessionId(null); setArtifact(null); };
   const onSession = (id: string) => { setSessionId(id); refresh(); };
   const rename = (id: string, title: string) => { void chat.renameSession(id, title).then(refresh); };
   const del = (id: string) => { void chat.deleteSession(id).then(() => { if (sessionId === id) setSessionId(null); refresh(); }); };
@@ -29,14 +33,18 @@ export function AgentCenterPage() {
       <AgentSidebar agents={agents} active={active} selected={code} open={open} sessions={sessions} folders={folders}
         session={sessionId} onPick={pick} onResume={setSessionId} onNew={() => setSessionId(null)}
         onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} onPin={pin} />
-      <div className="min-w-0 flex-1 bg-card">
-        {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
-          : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId}
-              onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
-              onNewChat={() => setSessionId(null)} />
-          : <p className="p-6 text-sm text-muted-foreground">Sin agentes en el catálogo.</p>}
-      </div>
-      {selected && <AgentContextBar agent={selected} open={ctx} />}
+      {!(artifact && expanded) && (
+        <div className="min-w-0 flex-1 bg-card">
+          {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
+            : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId}
+                onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
+                onNewChat={() => setSessionId(null)} onArtifact={(a) => { setArtifact(a); setExpanded(false); }} />
+            : <p className="p-6 text-sm text-muted-foreground">Sin agentes en el catálogo.</p>}
+        </div>
+      )}
+      {artifact
+        ? <AgentArtifactPanel artifact={artifact} expanded={expanded} onExpand={() => setExpanded((v) => !v)} onClose={() => setArtifact(null)} />
+        : (selected && <AgentContextBar agent={selected} open={ctx} />)}
     </div>
   );
 }
