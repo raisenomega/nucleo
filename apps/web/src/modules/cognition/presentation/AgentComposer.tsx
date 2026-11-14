@@ -65,8 +65,9 @@ export function AgentComposer({ busy, onSend, onNewChat, artifactCapable, search
         </div>
         <input ref={fi} type="file" accept=".pdf,.md,.txt,.csv" className="hidden" onChange={(e) => { void pick(e.target.files?.[0] ?? null); if (fi.current) fi.current.value = ""; }} />
       </div>
-      {glossary && <AgentGlossaryModal code={agentCode} name={agentName}
+      {glossary && <AgentGlossaryModal code={agentCode} name={agentName} capable={artifactCapable}
         onPick={(q) => { setText(q); setGlossary(false); setTimeout(() => { ta.current?.focus(); grow(); }, 0); }}
+        onPickMode={(k) => { setMode(k); setGlossary(false); setTimeout(() => ta.current?.focus(), 0); }}
         onClose={() => setGlossary(false)} />}
     </div>
   );
