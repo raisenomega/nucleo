@@ -50,7 +50,7 @@ const API = "https://api.anthropic.com/v1/messages";
 const MAX_ITERS = 5;
 // Tope de tokens de salida (evita que respuestas largas —auditorías/reportes— se corten a mitad).
 // Configurable por env ANTHROPIC_MAX_TOKENS; default 8192 (4× el 2048 anterior).
-const AI_MAX = Number(Deno.env.get("ANTHROPIC_MAX_TOKENS") ?? "8192") || 8192;
+const AI_MAX = Number(Deno.env.get("ANTHROPIC_MAX_TOKENS") ?? "30000") || 30000;
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -161,7 +161,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       return { reply };
     }
     if (body.report === "intel") {
-      const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".`;
+      const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nESCRIBÍ PROSA LIMPIA Y DIRECTA: NADA de preámbulos ("Voy a investigar…") ni meta-comentarios; integrá cada cita como un enlace entre paréntesis AL FINAL de la afirmación, SIN cortar las frases a la mitad.\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".`;
       return { reply: await intelRun(sys, String(body.text ?? "")) };
     }
     if (body.report === "brief") {
@@ -170,7 +170,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
     }
     if (body.report === "mesa") {
       const mesa = String(body.mesa ?? "la mesa");
-      const sys = `Sos el jefe de la mesa "${mesa}" de "${biz}", consolidando el diagnóstico de TU mesa para el Informe de Junta. Te paso los diagnósticos CRUDOS de sus agentes. CONSOLIDÁ SIN PERDER PROFUNDIDAD, en MARKDOWN (negrita, bullets). Incluí: el DOLOR de la mesa, lo que GANA y "lo que EXIGE" la mesa —PRESERVÁ las cifras reales con su periodo, NO las borres ni promedies—; una o más TABLAS markdown con las cifras (incluí comparativos WoW/MoM/YoY donde los agentes los trajeron); y si hay números, UNA gráfica en bloque EXACTO así (una sola línea JSON válida, SOLO números reales): \`\`\`chart {"type":"bar","title":"<título>","xKey":"etiqueta","series":[{"key":"valor","label":"<rótulo>"}],"data":[{"etiqueta":"<X>","valor":<n>}]}\`\`\` — si no hay números, omitila. No inventes cifras; si un agente no entregó, decilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
+      const sys = `Sos el jefe de la mesa "${mesa}" de "${biz}", consolidando el diagnóstico de TU mesa para el Informe de Junta. Te paso los diagnósticos CRUDOS de sus agentes. CONSOLIDÁ SIN PERDER PROFUNDIDAD, en MARKDOWN (negrita, bullets). Incluí: el DOLOR de la mesa, lo que GANA y "lo que EXIGE" la mesa —PRESERVÁ las cifras reales con su periodo, NO las borres ni promedies—; una o más TABLAS markdown con las cifras (incluí comparativos WoW/MoM/YoY donde los agentes los trajeron); y si hay números, UNA gráfica en bloque EXACTO así (una sola línea JSON válida, SOLO números reales): \`\`\`chart {"type":"bar","title":"<título>","xKey":"etiqueta","series":[{"key":"valor","label":"<rótulo>"}],"data":[{"etiqueta":"<X>","valor":<n>}]}\`\`\` — si no hay números, omitila. NO incluyas disclaimers de metodología (no-inventamos / snapshot sin histórico / se-preservan-lecturas): esa nota va UNA sola vez al frente del informe, no en cada mesa — dá directo el diagnóstico. No inventes cifras; si un agente no entregó, decilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
       return { reply: await oneShot(sys, String(body.text ?? "")) };
     }
     // report:"close" — cierre CEO grado Pentágono/CIA: cruza las mesas (recibe las SÍNTESIS por mesa).
