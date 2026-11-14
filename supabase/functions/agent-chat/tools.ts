@@ -159,7 +159,7 @@ const NOTE_AGENTS = new Set(["oficial_rentas", "cfo_virtual", "contralor", "coll
 
 // A2A: el COO consulta a otro agente especialista y usa su respuesta (la ejecución anidada vive en index.ts).
 const ASK_AGENT_TOOL = { name: "ask_agent",
-  description: "Consulta a otro agente especialista del equipo y usa su respuesta. agent_code: cfo_virtual (finanzas/estrategia), oficial_rentas (fiscal), contralor (contabilidad), treasury (caja), collector (cobros), benchmark (mercado). Úsalo cuando la pregunta cruza áreas o para dar el pulse del negocio; atribuye cada parte a su agente.",
+  description: "Consulta a otro agente del equipo y usa su respuesta (atribuye cada parte a su agente). agent_code disponibles, por mesa — Finanzas/Fiscal: cfo_virtual, oficial_rentas, contralor, contador, treasury, collector, auditor_interno; Comercial: vendedor, customer_success, credit_intel; Operaciones: inventario, despachador, hr_manager, procurement, safety. Úsalo cuando la pregunta cruza áreas, para el pulse del negocio, o para convocar una MESA completa (consultá a cada integrante y consolidá).",
   input_schema: { type: "object", properties: { agent_code: { type: "string" }, question: { type: "string" } }, required: ["agent_code", "question"] } };
 const A2A_AGENTS = new Set(["coo_virtual"]);
 
