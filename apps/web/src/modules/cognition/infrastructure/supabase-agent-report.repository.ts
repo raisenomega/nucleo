@@ -1,0 +1,27 @@
+import { supabase } from "@shared/lib/supabase";
+import type { AgentReportRepo, ReportItem } from "@cognition/domain/agent-report.types";
+
+const toJson = (i: ReportItem) => ({ agent_code: i.agentCode, mesa: i.mesa, status: i.status, result_md: i.resultMd });
+const reply = (data: unknown, error: { message: string } | null): string =>
+  error ? `(error: ${error.message})` : ((data as { reply?: string } | null)?.reply ?? "(sin respuesta)");
+
+// start/patch via RPC (guard is_ceo_or_above); runAgent/consolidate via el Edge (modos report).
+export const supabaseAgentReportRepository: AgentReportRepo = {
+  async start(title, mesas, agents) {
+    const { data } = await supabase.rpc("start_agent_report", { p_title: title, p_mesas: mesas, p_agents: agents });
+    return String(data ?? "");
+  },
+  async patch(id, items, status, consolidatedMd) {
+    await supabase.rpc("patch_agent_report", {
+      p_id: id, p_items: items.map(toJson), p_status: status ?? null, p_consolidated_md: consolidatedMd ?? null,
+    });
+  },
+  async runAgent(agentCode) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "agent", agent_code: agentCode } });
+    return reply(data, error ? { message: error.message } : null);
+  },
+  async consolidate(title, material) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "consolidate", title, text: material } });
+    return reply(data, error ? { message: error.message } : null);
+  },
+};
