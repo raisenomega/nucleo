@@ -11,8 +11,19 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { personaFor } from "./personas.ts";
 import { toolsFor, runTool } from "./tools.ts";
-import { artifactInstruction } from "./artifacts.ts";
-import { webSearchTool } from "./search.ts";
+import { artifactInstruction, canArtifact } from "./artifacts.ts";
+import { webSearchTool, canWebSearch } from "./search.ts";
+
+// Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
+const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: da la respuesta sustantiva y las cifras deterministas en el chat. Dejar una nota en la agenda es SECUNDARIO y opcional; si dejas una, dilo al FINAL en UNA línea ("también te dejé una nota en la agenda para el DD/MM"). PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con un chip que TÚ tienes a tu alcance y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ese chip y reformular para un mejor resultado (una línea, sin regañar).`;
+
+// Qué chips tiene este agente en su alcance + su estado actual (para la ley 2). "" si no tiene ninguno.
+function chipsGuidance(code: string, mode: string | undefined, search: boolean | undefined): string {
+  const lines: string[] = [];
+  if (canWebSearch(code)) lines.push(`- Chip **Websearch** (ahora: ${search ? "ENCENDIDO" : "APAGADO"}): trae fuentes externas verificadas EN VIVO. Si el usuario pide "con fuentes", comparables, precios o normas/leyes actualizadas y está APAGADO, adviértele en una línea que sin él respondes desde tu conocimiento (puede estar desactualizado) e invítalo a encender Websearch y repetir.`);
+  if (canArtifact(code)) lines.push(`- Chips de FORMATO (Respuesta, Gráfica, 3D, Viñeta, Tabla, Gauge, Treemap, Embudo, Heatmap, Timeline, Mapa, Reporte); el formato lo fija el chip activo (ahora: ${mode && mode !== "text" ? mode : "Respuesta/texto"}). Tú NO eliges el formato: lo DECRETA el chip. Si el usuario quiere VER algo (gráfica/tabla/reporte) y no hay chip de formato activo, invítalo a elegir el chip del formato que quiere y reformular.`);
+  return lines.length ? `\n\n# TUS CHIPS EN EL CHAT (ley 2: guía al usuario)\n${lines.join("\n")}` : "";
+}
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -87,7 +98,7 @@ Deno.serve(async (req) => {
     const today = new Date().toISOString().slice(0, 10);
     const fc = await sb.from("settings").select("value").eq("key", "fiscal_country").maybeSingle();
     const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
-    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}`;
+    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${chipsGuidance(body.agent_code, body.mode, body.search)}`;
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
     const tools = ws ? [...custom, ws] : custom;

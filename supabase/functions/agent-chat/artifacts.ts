@@ -2,6 +2,8 @@
 // herramientas (reales); si no tiene datos suficientes, omite el bloque y lo dice.
 const ARTIFACT_AGENTS = new Set(["cfo_virtual", "contralor", "benchmark", "ma_valuation", "coo_virtual", "contador"]);
 
+export const canArtifact = (code: string): boolean => ARTIFACT_AGENTS.has(code);
+
 const S: Record<string, string> = {
   chart: '```chart {"type":"bar|line|area|pie","title":"...","xKey":"<ejeX>","series":[{"key":"<campo>","label":"<rótulo>"}],"data":[{"<ejeX>":"Ago","<campo>":14865}]}',
   chart3d: '```chart3d {"type":"bar","title":"...","xKey":"<ejeX>","series":[{"key":"<campo>","label":"<rótulo>"}],"data":[{"<ejeX>":"Ago","<campo>":14865}]} (barras 3D)',
