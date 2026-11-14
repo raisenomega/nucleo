@@ -28,6 +28,15 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "close", title, text: material } });
     return reply(data, error ? { message: error.message } : null);
   },
+  async brief(title, material) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "brief", title, text: material } });
+    return reply(data, error ? { message: error.message } : null);
+  },
+  async businessName() {
+    const { data } = await supabase.from("tenants").select("legal_name").maybeSingle();
+    const n = (data as { legal_name?: string } | null)?.legal_name;
+    return (typeof n === "string" && n.trim()) || "tu negocio";
+  },
   async startTurn(sessionId, userText) {
     const { data } = await supabase.rpc("agent_start_turn", { p_agent_code: "coo_virtual", p_session_id: sessionId, p_user_text: userText });
     return String((data as { session_id?: string } | null)?.session_id ?? "");

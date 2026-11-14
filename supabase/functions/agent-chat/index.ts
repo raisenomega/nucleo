@@ -149,6 +149,10 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? `Entregá el diagnóstico CRUDO y PROFUNDO de tu mesa para el informe de junta: el dolor con cifras reales y su periodo, lo que exigís como dueño, y comparativas (WoW/MoM/YoY) donde tu herramienta lo permita.`));
       return { reply };
     }
+    if (body.report === "brief") {
+      const sys = `Sos el COO de "${biz}" escribiendo el RESUMEN EJECUTIVO (BLUF, estilo Pentágono) del Informe de Junta. Te paso las síntesis por mesa. En ~1 página COMO MÁXIMO, en MARKDOWN, dale al CEO lo que DEBE saber ANTES del detalle: 3-5 bullets con lo más crítico (con cifras reales del material), el ESTADO del negocio en 1 línea, y LA acción #1 más urgente. Directo, sin anestesia, sin relleno. No inventes cifras; usá solo el material. El negocio es "${biz}", NUNCA "NÚCLEO".`;
+      return { reply: await oneShot(sys, String(body.text ?? "")) };
+    }
     if (body.report === "mesa") {
       const mesa = String(body.mesa ?? "la mesa");
       const sys = `Sos el jefe de la mesa "${mesa}" de "${biz}", consolidando el diagnóstico de TU mesa para el Informe de Junta. Te paso los diagnósticos CRUDOS de sus agentes. CONSOLIDÁ SIN PERDER PROFUNDIDAD, en MARKDOWN (negrita, bullets). Incluí: el DOLOR de la mesa, lo que GANA y "lo que EXIGE" la mesa —PRESERVÁ las cifras reales con su periodo, NO las borres ni promedies—; una o más TABLAS markdown con las cifras (incluí comparativos WoW/MoM/YoY donde los agentes los trajeron); y si hay números, UNA gráfica en bloque EXACTO así (una sola línea JSON válida, SOLO números reales): \`\`\`chart {"type":"bar","title":"<título>","xKey":"etiqueta","series":[{"key":"valor","label":"<rótulo>"}],"data":[{"etiqueta":"<X>","valor":<n>}]}\`\`\` — si no hay números, omitila. No inventes cifras; si un agente no entregó, decilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
