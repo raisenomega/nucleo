@@ -2,25 +2,34 @@ import { useEffect, useRef } from "react";
 import { AlertTriangle, BarChart3 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
+import { useSession } from "@shared/providers/SessionProvider";
 import { useAgentChat } from "@cognition/application/useAgentChat.hook";
+import { useAgentReport } from "@cognition/application/useAgentReport.hook";
 import { supabaseAgentChatRepository } from "@cognition/infrastructure/supabase-agent-chat.repository";
+import { supabaseAgentReportRepository } from "@cognition/infrastructure/supabase-agent-report.repository";
 import { canArtifact, canWebSearch, parseArtifact } from "@cognition/domain/agent-artifacts";
 import type { Artifact } from "@cognition/domain/agent-artifacts";
+import { AGENT_META } from "@cognition/domain/agent-meta";
 import { AgentReply } from "@cognition/presentation/AgentReply";
 import { AgentComposer } from "@cognition/presentation/AgentComposer";
+import { AgentReportInline } from "@cognition/presentation/AgentReportInline";
 
-// Rótulo honesto del chip según el tipo real de artifact (no un genérico "Ver reporte").
 const SEE: Record<string, TranslationKey> = { chart: "agSeeChart", chart3d: "agSeeChart3d", metrics: "agSeeMetrics", table: "agSeeTable", report: "agSeeReport" };
+const ALL_MESAS = [...new Set(Object.values(AGENT_META).map((m) => m.mesa))];
+const ALL_AGENTS = Object.entries(AGENT_META).map(([code, m]) => ({ agent_code: code, mesa: m.mesa }));
 
-// Chat: respuesta renderizada + 👍/👎 + artifact (gráfica/reporte) al panel derecho. Pregunta en burbuja.
+// Chat: respuesta + 👍/👎 + artifact al panel derecho. El COO (ceo/superadmin) tiene los chips de Informe.
 export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewChat, onArtifact }: {
   agentCode: string; agentName: string; sessionId: string | null; onSession: (id: string) => void; onNewChat: () => void; onArtifact: (a: Artifact) => void;
 }) {
   const { t } = useI18n();
+  const { session } = useSession();
   const { msgs, busy, error, send, setFeedback } = useAgentChat(supabaseAgentChatRepository, agentCode, sessionId, onSession);
+  const rep = useAgentReport(supabaseAgentReportRepository);
+  const canReport = agentCode === "coo_virtual" && (session?.role === "ceo" || session?.role === "superadmin");
   const end = useRef<HTMLDivElement>(null);
   const lastArt = useRef<string | null>(null);
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy, rep.job]);
   useEffect(() => {
     const last = [...msgs].reverse().find((m) => m.role === "assistant");
     if (!last?.id || last.id === lastArt.current) return;
@@ -32,7 +41,7 @@ export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewCha
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-5">
-          {msgs.length === 0 && <p className="text-sm text-muted-foreground">{t("agStartConversation")}</p>}
+          {msgs.length === 0 && !rep.job && <p className="text-sm text-muted-foreground">{t("agStartConversation")}</p>}
           {msgs.map((m, i) => {
             if (m.role === "user") return <div key={i} className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-lg border border-foreground bg-background px-3 py-2 text-sm text-foreground">{m.content}</div></div>;
             const { artifact, text } = parseArtifact(m.content);
@@ -43,12 +52,15 @@ export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewCha
               </div>
             );
           })}
+          {rep.job && <AgentReportInline job={rep.job} running={rep.running} elapsed={rep.elapsed} />}
           {busy && <p className="text-xs text-muted-foreground">{t("agThinking")}</p>}
           {error !== "" && <div className="flex items-start gap-2 rounded-lg border border-destructive bg-card px-3 py-2 text-xs text-destructive"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span></div>}
           <div ref={end} />
         </div>
       </div>
-      <AgentComposer busy={busy} onSend={(t, doc, mode, search) => void send(t, doc, mode, search)} onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} searchCapable={canWebSearch(agentCode)} agentCode={agentCode} agentName={agentName} />
+      <AgentComposer busy={busy || rep.running} onSend={(x, doc, mode, search) => void send(x, doc, mode, search)}
+        onReport={canReport ? ((n) => void rep.launch(`Informe de mi negocio (${n === 3 ? "parcial" : "completo"})`, ALL_MESAS, ALL_AGENTS, n)) : undefined}
+        onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} searchCapable={canWebSearch(agentCode)} agentCode={agentCode} agentName={agentName} />
     </div>
   );
 }

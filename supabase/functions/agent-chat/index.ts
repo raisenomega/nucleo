@@ -133,7 +133,7 @@ async function oneShot(system: string, userContent: string): Promise<string> {
   const data = await ai.json() as Resp;
   return textOf(data.content) || "(sin contenido)";
 }
-type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string };
+type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number };
 async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBody): Promise<Record<string, unknown>> {
   try {
     const today = new Date().toISOString().slice(0, 10);
@@ -144,11 +144,12 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
     if (body.report === "agent") {
       if (!body.agent_code) return { error: "agent_code requerido" };
       const persona = personaFor(body.agent_code, { name: body.agent_code, description: "", persona: "" });
-      const sys = `${persona}\n\n# NEGOCIO\nEl negocio es "${biz}" (NUNCA lo llames "NÚCLEO").\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\n${country}.\n\n# TAREA (informe)\nEntregá tus 3 análisis/ejecuciones MÁS IMPORTANTES de tu área, con datos REALES de tus herramientas, en markdown conciso con bullets, enumerados 1-2-3. NO ofrezcas notas de agenda ni backlog: solo el análisis. Si no tenés datos, dilo honesto.`;
-      const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? "Dame tus 3 análisis más importantes con datos reales."));
+      const count = Math.min(Math.max(Number(body.count) || 3, 1), 15);
+      const sys = `${persona}\n\n# NEGOCIO\nEl negocio es "${biz}" (NUNCA lo llames "NÚCLEO").\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\n${country}.\n\n# TAREA (informe)\nEntregá tus ${count} análisis/ejecuciones MÁS IMPORTANTES de tu área, con datos REALES de tus herramientas, en markdown conciso con bullets enumerados. Donde tengas cifras, incluí una tabla markdown con los números clave. NO ofrezcas notas de agenda ni backlog: solo el análisis. Si no tenés datos, dilo honesto.`;
+      const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? `Dame tus ${count} análisis más importantes con datos reales.`));
       return { reply };
     }
-    const sys = `Sos un consultor senior tipo McKinsey asesorando a "${biz}". Te paso los análisis crudos de varios agentes del equipo. Consolidá un informe ejecutivo, ordenado y profundo, en markdown:\n1) Diagnóstico en una frase.\n2) Hallazgos por agente (atribuí cada uno: "CFO: …", etc.).\n3) Cruces entre áreas (lo que solo se ve combinando).\n4) Riesgos priorizados por impacto ($).\n5) Plan de acción: qué, quién, cuándo.\nNo inventes; si un agente no entregó, dilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
+    const sys = `Sos un consultor senior tipo McKinsey asesorando a "${biz}". Te paso los análisis crudos de los agentes del equipo (cada uno trae su mesa). Consolidá un informe ejecutivo en MARKDOWN estilo chat (negrita, emojis simples, bullets), ORGANIZADO POR MESA. Para CADA mesa incluí, en este orden:\n- Un párrafo de hallazgos clave (atribuí a sus agentes).\n- Una TABLA markdown con las cifras reales de esa mesa.\n- Si hay números, una gráfica en un bloque EXACTO así (una sola línea JSON válida, SOLO números reales del material): \`\`\`chart {"type":"bar","title":"<título>","xKey":"etiqueta","series":[{"key":"valor","label":"<rótulo>"}],"data":[{"etiqueta":"<X>","valor":<n>}]}\`\`\` — si la mesa no tiene números, OMITÍ la gráfica.\nCerrá con: **Diagnóstico** (una frase), **Cruces entre áreas**, **Riesgos por impacto ($)** y **Plan** (qué/quién/cuándo). No inventes cifras; si un agente no entregó, decilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
     const reply = await oneShot(sys, String(body.text ?? ""));
     return { reply };
   } catch (e) { return { error: e instanceof Error ? e.message : "report_error" }; }

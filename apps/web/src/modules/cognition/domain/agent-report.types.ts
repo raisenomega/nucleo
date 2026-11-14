@@ -19,6 +19,6 @@ export interface ReportAgentInput { agent_code: string; mesa: string }
 export interface AgentReportRepo {
   start(title: string, mesas: string[], agents: ReportAgentInput[]): Promise<string>;
   patch(id: string, items: ReportItem[], status?: string, consolidatedMd?: string): Promise<void>;
-  runAgent(agentCode: string): Promise<string>;                     // Edge report:"agent"
+  runAgent(agentCode: string, count: number): Promise<string>;      // Edge report:"agent" (count acciones)
   consolidate(title: string, material: string): Promise<string>;    // Edge report:"consolidate"
 }
