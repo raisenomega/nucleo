@@ -24,4 +24,11 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "consolidate", title, text: material } });
     return reply(data, error ? { message: error.message } : null);
   },
+  async startTurn(sessionId, userText) {
+    const { data } = await supabase.rpc("agent_start_turn", { p_agent_code: "coo_virtual", p_session_id: sessionId, p_user_text: userText });
+    return String((data as { session_id?: string } | null)?.session_id ?? "");
+  },
+  async recordReport(sessionId, md) {
+    await supabase.rpc("agent_record_reply", { p_session_id: sessionId, p_text: md, p_model: "junta-report", p_tokens_in: null, p_tokens_out: null, p_cost: null });
+  },
 };

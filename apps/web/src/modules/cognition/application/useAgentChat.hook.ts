@@ -28,5 +28,6 @@ export function useAgentChat(repo: AgentChatRepo, agentCode: string, initialSess
     setMsgs((m) => m.map((x) => (x.id === id ? { ...x, feedback: value } : x)));
     void repo.feedback(id, value);
   };
-  return { msgs, busy, error, send, setFeedback };
+  async function reload(sid: string) { setSession(sid); setMsgs(await repo.loadMessages(sid)); }
+  return { msgs, busy, error, send, setFeedback, reload };
 }

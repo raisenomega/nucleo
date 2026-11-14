@@ -5,6 +5,7 @@ import type { TranslationKey } from "@shared/i18n";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useAgentChat } from "@cognition/application/useAgentChat.hook";
 import { useAgentReport } from "@cognition/application/useAgentReport.hook";
+import { useAgentReportPersist } from "@cognition/application/useAgentReportPersist.hook";
 import { supabaseAgentChatRepository } from "@cognition/infrastructure/supabase-agent-chat.repository";
 import { supabaseAgentReportRepository } from "@cognition/infrastructure/supabase-agent-report.repository";
 import { canArtifact, canWebSearch, parseArtifact } from "@cognition/domain/agent-artifacts";
@@ -13,6 +14,7 @@ import { AGENT_META } from "@cognition/domain/agent-meta";
 import { AgentReply } from "@cognition/presentation/AgentReply";
 import { AgentComposer } from "@cognition/presentation/AgentComposer";
 import { AgentReportInline } from "@cognition/presentation/AgentReportInline";
+import { AgentReportMessage } from "@cognition/presentation/AgentReportMessage";
 
 const SEE: Record<string, TranslationKey> = { chart: "agSeeChart", chart3d: "agSeeChart3d", metrics: "agSeeMetrics", table: "agSeeTable", report: "agSeeReport" };
 const ALL_MESAS = [...new Set(Object.values(AGENT_META).map((m) => m.mesa))];
@@ -24,14 +26,15 @@ export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewCha
 }) {
   const { t } = useI18n();
   const { session } = useSession();
-  const { msgs, busy, error, send, setFeedback } = useAgentChat(supabaseAgentChatRepository, agentCode, sessionId, onSession);
+  const { msgs, busy, error, send, setFeedback, reload } = useAgentChat(supabaseAgentChatRepository, agentCode, sessionId, onSession);
   const rep = useAgentReport(supabaseAgentReportRepository);
+  const dismissed = useAgentReportPersist(supabaseAgentReportRepository, rep.job, sessionId, onSession, reload);
   const canReport = agentCode === "coo_virtual" && (session?.role === "ceo" || session?.role === "superadmin");
   const end = useRef<HTMLDivElement>(null);
   const lastArt = useRef<string | null>(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy, rep.job]);
   useEffect(() => {
-    const last = [...msgs].reverse().find((m) => m.role === "assistant");
+    const last = [...msgs].reverse().find((m) => m.role === "assistant" && !m.report);
     if (!last?.id || last.id === lastArt.current) return;
     lastArt.current = last.id;
     const { artifact } = parseArtifact(last.content);
@@ -44,6 +47,7 @@ export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewCha
           {msgs.length === 0 && !rep.job && <p className="text-sm text-muted-foreground">{t("agStartConversation")}</p>}
           {msgs.map((m, i) => {
             if (m.role === "user") return <div key={i} className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-lg border border-foreground bg-background px-3 py-2 text-sm text-foreground">{m.content}</div></div>;
+            if (m.report) return <AgentReportMessage key={i} title="Informe de Junta" md={m.content} />;
             const { artifact, text } = parseArtifact(m.content);
             return (
               <div key={i} className="space-y-2">
@@ -52,7 +56,7 @@ export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewCha
               </div>
             );
           })}
-          {rep.job && <AgentReportInline job={rep.job} running={rep.running} elapsed={rep.elapsed} />}
+          {rep.job && !dismissed && <AgentReportInline job={rep.job} running={rep.running} elapsed={rep.elapsed} />}
           {busy && <p className="text-xs text-muted-foreground">{t("agThinking")}</p>}
           {error !== "" && <div className="flex items-start gap-2 rounded-lg border border-destructive bg-card px-3 py-2 text-xs text-destructive"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span></div>}
           <div ref={end} />

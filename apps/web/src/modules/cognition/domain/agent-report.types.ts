@@ -21,4 +21,6 @@ export interface AgentReportRepo {
   patch(id: string, items: ReportItem[], status?: string, consolidatedMd?: string): Promise<void>;
   runAgent(agentCode: string, count: number): Promise<string>;      // Edge report:"agent" (count acciones)
   consolidate(title: string, material: string): Promise<string>;    // Edge report:"consolidate"
+  startTurn(sessionId: string | null, userText: string): Promise<string>; // persiste el turno del usuario → session_id
+  recordReport(sessionId: string, md: string): Promise<void>;       // persiste el informe como mensaje assistant
 }

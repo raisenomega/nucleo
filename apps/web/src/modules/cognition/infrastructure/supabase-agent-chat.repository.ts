@@ -2,7 +2,7 @@ import { supabase } from "@shared/lib/supabase";
 import type { AgentChatRepo, ChatResult, AgentSession, AgentFolder, ChatMsg } from "@cognition/domain/agent-chat.types";
 
 type SRow = { id: string; title: string | null; last_active_at: string; folder_id: string | null; pinned: boolean };
-type MRow = { id: string; role: "user" | "assistant"; content: string | null; feedback: number | null };
+type MRow = { id: string; role: "user" | "assistant"; content: string | null; feedback: number | null; model: string | null };
 
 export const supabaseAgentChatRepository: AgentChatRepo = {
   async send(agentCode, sessionId, text, doc, mode, search): Promise<ChatResult> {
@@ -23,9 +23,9 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
     return ((data as SRow[] | null) ?? []).map((r) => ({ id: r.id, title: r.title, lastActiveAt: r.last_active_at, folderId: r.folder_id, pinned: r.pinned }));
   },
   async loadMessages(sessionId): Promise<ChatMsg[]> {
-    const { data } = await supabase.from("agent_messages").select("id,role,content,feedback")
+    const { data } = await supabase.from("agent_messages").select("id,role,content,feedback,model")
       .eq("session_id", sessionId).in("role", ["user", "assistant"]).order("created_at");
-    return ((data as MRow[] | null) ?? []).map((r) => ({ role: r.role, content: r.content ?? "", id: r.id, feedback: r.feedback }));
+    return ((data as MRow[] | null) ?? []).map((r) => ({ role: r.role, content: r.content ?? "", id: r.id, feedback: r.feedback, report: r.model === "junta-report" }));
   },
   async renameSession(sessionId, title): Promise<void> { await supabase.rpc("agent_rename_session", { p_session_id: sessionId, p_title: title }); },
   async deleteSession(sessionId): Promise<void> { await supabase.rpc("agent_delete_session", { p_session_id: sessionId }); },

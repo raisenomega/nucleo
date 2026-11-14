@@ -5,6 +5,7 @@ export interface ChatMsg {
   readonly content: string;
   readonly id?: string | null;        // id del mensaje (para feedback)
   readonly feedback?: number | null;  // 1 (👍) / -1 (👎) / null
+  readonly report?: boolean;          // true = Informe de Junta persistido (render especial por mesa)
 }
 
 export interface AgentSession {
