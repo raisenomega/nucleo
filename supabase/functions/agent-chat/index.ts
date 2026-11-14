@@ -72,11 +72,12 @@ const textOf = (content: Block[] | undefined): string =>
 const ORCHESTRATABLE = new Set(["cfo_virtual", "oficial_rentas", "contralor", "treasury", "collector", "inventario", "despachador", "hr_manager", "vendedor", "customer_success", "contador", "credit_intel", "procurement", "auditor_interno", "safety"]);
 async function askAgent(sb: ReturnType<typeof createClient>, code: string, question: string, today: string, country: string): Promise<unknown> {
   if (!ORCHESTRATABLE.has(code) || !question) return { error: "agente no disponible para consulta" };
+  try {
   const system = `${personaFor(code, { name: code, description: "", persona: "" })}\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}.`;
   const tools = toolsFor(code) ?? [];
   const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: question }];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 4096, system, messages };
     if (tools.length > 0) payload.tools = tools;
     const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
@@ -94,6 +95,7 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
     messages.push({ role: "user", content: results });
   }
   return { agent: code, answer: "(sin respuesta)" };
+  } catch (e) { return { agent: code, error: e instanceof Error ? e.message : "error" }; }
 }
 
 Deno.serve(async (req) => {
@@ -147,9 +149,10 @@ Deno.serve(async (req) => {
       reply = textOf(data.content);
       if (data.stop_reason !== "tool_use") break;
       messages.push({ role: "assistant", content: data.content });
-      const results: ToolResultMsg[] = [];
-      for (const b of data.content ?? []) {
-        if (b.type !== "tool_use") continue;
+      const blocks = (data.content ?? []).filter((b) => b.type === "tool_use");
+      // Tools de una misma iteración corren EN PARALELO (clave para el COO: sus consultas A2A
+      // anidadas ya no se encadenan en secuencia → mucho menos tiempo de pared, evita el timeout).
+      const results: ToolResultMsg[] = await Promise.all(blocks.map(async (b) => {
         let out: unknown;
         if (b.name === "ask_agent") {
           const inp = b.input ?? {};
@@ -159,8 +162,8 @@ Deno.serve(async (req) => {
           if (b.name === "log_agent_backlog" && !t.error) loggedBacklog = true;
           out = t.error ? { error: t.error.message } : (t.data ?? null);
         }
-        results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
-      }
+        return { type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) };
+      }));
       messages.push({ role: "user", content: results });
     }
 
