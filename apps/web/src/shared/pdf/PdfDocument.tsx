@@ -5,12 +5,13 @@ import type { PdfBrand } from "@shared/pdf/pdf-brand";
 
 // Wrapper base (equivale a base.html): header white-label fijo (logo + nombre, borde color primario)
 // + footer paginado con fecha de generación. `meta` = bloque superior derecho (número de doc, fecha…).
-export function PdfDocument({ title, meta, brand, children, footerNote }: {
-  title: string; meta?: ReactNode; brand: PdfBrand; children: ReactNode; footerNote?: string;
+export function PdfDocument({ title, meta, brand, children, footerNote, cover }: {
+  title: string; meta?: ReactNode; brand: PdfBrand; children: ReactNode; footerNote?: string; cover?: ReactNode;
 }) {
   const generatedAt = new Date().toLocaleDateString("es", { year: "numeric", month: "2-digit", day: "2-digit" });
   return (
     <Document title={title}>
+      {cover ? <Page size="A4" style={{ padding: 0 }}>{cover}</Page> : null}
       <Page size="A4" style={doc.page}>
         <View style={[doc.header, { borderBottomColor: brand.primaryColor }]} fixed>
           <View style={doc.brandRow}>

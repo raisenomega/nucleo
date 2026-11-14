@@ -25,6 +25,7 @@ export interface AgentReportRepo {
   brief(title: string, material: string): Promise<string>;          // Edge report:"brief" (resumen ejecutivo BLUF)
   intel(material: string): Promise<string>;                         // Edge report:"intel" (inteligencia externa, web search)
   businessName(): Promise<string>;                                   // razón social del tenant (portada)
+  jurisdiction(): Promise<string>;                                   // país fiscal del tenant (settings.fiscal_country)
   startTurn(sessionId: string | null, userText: string): Promise<string>; // persiste el turno del usuario → session_id
   recordReport(sessionId: string, md: string): Promise<void>;       // persiste el informe como mensaje assistant
 }
