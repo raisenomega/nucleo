@@ -16,8 +16,8 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
       p_id: id, p_items: items.map(toJson), p_status: status ?? null, p_consolidated_md: consolidatedMd ?? null,
     });
   },
-  async runAgent(agentCode, count) {
-    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "agent", agent_code: agentCode, count } });
+  async runAgent(agentCode, count, period) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "agent", agent_code: agentCode, count, period } });
     return reply(data, error ? { message: error.message } : null);
   },
   async consolidateMesa(title, mesa, material) {
