@@ -11,7 +11,7 @@ export function AgentBacklogForm({ agents, onSave, onClose }: {
   const set = (k: keyof BacklogInput, v: string) => setF((p) => ({ ...p, [k]: v }));
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className="w-full max-w-lg space-y-2 rounded-2xl border border-border bg-background p-4" onClick={(e) => e.stopPropagation()}>
+      <div className="no-scrollbar max-h-[88vh] w-full max-w-lg space-y-2 overflow-y-auto rounded-2xl border border-border bg-background p-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between"><h2 className="font-display font-bold text-foreground">Nueva entrada</h2>
           <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground"><X className="h-5 w-5" /></button></div>
         <input className={fld} placeholder="Código de agente (p.ej. cfo_virtual)" value={f.agentCode} onChange={(e) => set("agentCode", e.target.value)} list="bk-agents" />
@@ -25,9 +25,11 @@ export function AgentBacklogForm({ agents, onSave, onClose }: {
           <select className={fld} value={f.scope} onChange={(e) => set("scope", e.target.value)}>
             {["platform", "tenant"].map((s) => <option key={s} value={s}>{s}</option>)}</select>
         </div>
-        <textarea className={fld} rows={2} placeholder="Qué pasó (precedente)" value={f.precedent ?? ""} onChange={(e) => set("precedent", e.target.value)} />
+        <input className={fld} placeholder="Qué hacía cuando lo detectó (tarea)" value={f.taskContext ?? ""} onChange={(e) => set("taskContext", e.target.value)} />
+        <textarea className={fld} rows={2} placeholder="Qué encontró / lo que lo limitó" value={f.precedent ?? ""} onChange={(e) => set("precedent", e.target.value)} />
         <input className={fld} placeholder="Ubicación (tool/RPC/tabla/módulo)" value={f.location ?? ""} onChange={(e) => set("location", e.target.value)} />
         <textarea className={fld} rows={2} placeholder="Fix propuesto" value={f.proposedFix ?? ""} onChange={(e) => set("proposedFix", e.target.value)} />
+        <input className={fld} placeholder="Lo que le gustaría tener / alcanzar" value={f.wish ?? ""} onChange={(e) => set("wish", e.target.value)} />
         <button type="button" disabled={!f.title || !f.agentCode} onClick={() => onSave(f)}
           className="w-full rounded-lg bg-primary p-2 text-sm font-bold text-primary-foreground disabled:opacity-50">Guardar</button>
       </div>

@@ -171,9 +171,11 @@ const BACKLOG_TOOL = { name: "log_agent_backlog",
     title: { type: "string", description: "Título corto del problema" },
     category: { type: "string", description: "bug | gap | anomaly | data_quality | tool_missing | performance | other" },
     severity: { type: "string", description: "low | medium | high" },
-    precedent: { type: "string", description: "Qué pasó / qué observaste (el hecho concreto)" },
+    task_context: { type: "string", description: "Qué tarea estabas haciendo cuando lo detectaste" },
+    precedent: { type: "string", description: "Qué pasó / qué encontraste y notaste (el hecho concreto que te limitó)" },
     location: { type: "string", description: "Ubicación exacta: tool/RPC/tabla/módulo" },
     proposed_fix: { type: "string", description: "El arreglo que propones o pides" },
+    wish: { type: "string", description: "Lo que te gustaría tener o poder alcanzar para no tener este límite" },
     scope: { type: "string", description: "tenant (dato de este negocio) | platform (código/capacidad, afecta a todos)" },
   }, required: ["title"] } };
 
@@ -236,6 +238,6 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "leave_agenda_note")
     return call("leave_agenda_note", { p_agent_code: agentCode, p_due_date: input.date, p_title: input.title, p_detail: input.detail ?? null, p_due_time: input.time ?? null });
   if (name === "log_agent_backlog")
-    return call("log_agent_backlog", { p_agent_code: agentCode, p_title: input.title, p_category: input.category ?? "other", p_severity: input.severity ?? "medium", p_precedent: input.precedent ?? null, p_location: input.location ?? null, p_proposed_fix: input.proposed_fix ?? null, p_scope: input.scope ?? "tenant", p_source: "agent" });
+    return call("log_agent_backlog", { p_agent_code: agentCode, p_title: input.title, p_category: input.category ?? "other", p_severity: input.severity ?? "medium", p_precedent: input.precedent ?? null, p_location: input.location ?? null, p_proposed_fix: input.proposed_fix ?? null, p_scope: input.scope ?? "tenant", p_source: "agent", p_task_context: input.task_context ?? null, p_wish: input.wish ?? null });
   return { data: null, error: { message: "unknown_tool" } };
 }
