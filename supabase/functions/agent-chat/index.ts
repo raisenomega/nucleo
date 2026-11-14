@@ -153,9 +153,10 @@ Deno.serve(async (req) => {
       if (data.stop_reason !== "tool_use") break;
       messages.push({ role: "assistant", content: data.content });
       const blocks = (data.content ?? []).filter((b) => b.type === "tool_use");
-      // Tools de una misma iteración corren EN PARALELO (clave para el COO: sus consultas A2A
-      // anidadas ya no se encadenan en secuencia → mucho menos tiempo de pared, evita el timeout).
-      const results: ToolResultMsg[] = await Promise.all(blocks.map(async (b) => {
+      // Tools en paralelo pero EN TANDAS de 3: acota memoria/concurrencia. El COO puede disparar
+      // muchas consultas A2A en una mesa grande (7+ concurrentes tumbaban el Edge); así nunca hay
+      // más de 3 loops anidados vivos a la vez, manteniendo el tiempo de pared razonable.
+      const run = async (b: Block): Promise<ToolResultMsg> => {
         let out: unknown;
         if (b.name === "ask_agent") {
           const inp = b.input ?? {};
@@ -166,7 +167,9 @@ Deno.serve(async (req) => {
           out = t.error ? { error: t.error.message } : (t.data ?? null);
         }
         return { type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) };
-      }));
+      };
+      const results: ToolResultMsg[] = [];
+      for (let j = 0; j < blocks.length; j += 3) results.push(...await Promise.all(blocks.slice(j, j + 3).map(run)));
       messages.push({ role: "user", content: results });
     }
 
