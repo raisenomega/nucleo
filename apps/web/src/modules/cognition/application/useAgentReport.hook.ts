@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { agentMeta } from "@cognition/domain/agent-meta";
+import { buildReportDoc, type MesaBlock } from "@cognition/domain/agent-report-doc";
 import type { AgentReportRepo, ReportJob, ReportItem, ReportAgentInput } from "@cognition/domain/agent-report.types";
 
 // Orquesta el informe desde el navegador: 1 llamada al Edge por agente (concurrencia 2), luego
@@ -34,7 +35,7 @@ export function useAgentReport(repo: AgentReportRepo) {
       await Promise.all([worker(), worker()]); // concurrencia 2
       setJob((p) => (p ? { ...p, status: "consolidating" } : p));
       await repo.patch(id, items, "consolidating");
-      const consolidated = await consolidate(repo, title, items);
+      const consolidated = await consolidate(repo, title, id, items);
       await repo.patch(id, items, "done", consolidated);
       setJob((p) => (p ? { ...p, status: "done", consolidatedMd: consolidated } : p));
     } finally { clearInterval(timer); setRunning(false); }
@@ -42,17 +43,17 @@ export function useAgentReport(repo: AgentReportRepo) {
   return { job, running, elapsed, launch };
 }
 
-// Consolidación en 2 niveles: síntesis por mesa (input acotado = no satura contexto) → cierre CEO; luego
-// ensambla el documento con un ANEXO que muestra el crudo verbatim de cada agente (D6 "ver ambos").
-async function consolidate(repo: AgentReportRepo, title: string, items: ReportItem[]): Promise<string> {
-  const mesas = [...new Set(items.map((i) => i.mesa))];
-  const synth: { mesa: string; md: string }[] = [];
-  for (const mesa of mesas) {
-    const crudo = items.filter((i) => i.mesa === mesa).map((i) => `### ${agentMeta(i.agentCode).label}\n${i.resultMd ?? ""}`).join("\n\n");
-    synth.push({ mesa, md: await repo.consolidateMesa(title, mesa, crudo) });
+// Consolidación en 2 niveles: síntesis por mesa (input acotado = no satura contexto); luego, en paralelo,
+// resumen ejecutivo (brief) + cierre CEO + razón social; y ensambla el documento corporativo final.
+async function consolidate(repo: AgentReportRepo, title: string, id: string, items: ReportItem[]): Promise<string> {
+  const names = [...new Set(items.map((i) => i.mesa))];
+  const mesas: MesaBlock[] = [];
+  for (const mesa of names) {
+    const mine = items.filter((i) => i.mesa === mesa);
+    const crudo = mine.map((i) => `### ${agentMeta(i.agentCode).label}\n${i.resultMd ?? ""}`).join("\n\n");
+    mesas.push({ mesa, synthesis: await repo.consolidateMesa(title, mesa, crudo), items: mine });
   }
-  const close = await repo.close(title, synth.map((s) => `## ${s.mesa}\n${s.md}`).join("\n\n"));
-  const body = synth.map((s) => `## ${s.mesa}\n\n${s.md}`).join("\n\n");
-  const annex = items.map((i) => `### ${agentMeta(i.agentCode).label} — ${i.mesa}\n\n${i.resultMd ?? "(sin respuesta)"}`).join("\n\n");
-  return `${body}\n\n---\n\n# Diagnóstico de guerra\n\n${close}\n\n---\n\n# Anexo — Material crudo por agente\n\n${annex}`;
+  const material = mesas.map((m) => `## ${m.mesa}\n${m.synthesis}`).join("\n\n");
+  const [brief, close, business] = await Promise.all([repo.brief(title, material), repo.close(title, material), repo.businessName()]);
+  return buildReportDoc({ business, id, today: new Date().toISOString().slice(0, 10), mesas, brief, close });
 }
