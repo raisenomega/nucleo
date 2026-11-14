@@ -193,7 +193,7 @@ Deno.serve(async (req) => {
         { type: "text", text: body.text },
       ] };
     }
-    let reply = "", tin = 0, tout = 0, loggedBacklog = false;
+    let reply = "", tin = 0, tout = 0, loggedBacklog = false, a2aUsed = 0;
 
     for (let i = 0; i < MAX_ITERS; i++) {
       const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
@@ -218,8 +218,15 @@ Deno.serve(async (req) => {
       const run = async (b: Block): Promise<ToolResultMsg> => {
         let out: unknown;
         if (b.name === "ask_agent") {
-          const inp = b.input ?? {};
-          out = await askAgent(sb, String(inp.agent_code ?? ""), String(inp.question ?? ""), today, country);
+          // Tope duro de consultas A2A por request (evita el crash del fan-out masivo). Más allá del
+          // tope, no se ejecuta: se devuelve una nota para que el COO derive al Informe de Junta.
+          if (a2aUsed >= 5) {
+            out = { error: "Límite de consultas directas por chat alcanzado. Para un informe de más agentes o de TODAS las mesas, usá el Informe de Junta (/agent-report): corre cada agente por separado sin saturar." };
+          } else {
+            a2aUsed++;
+            const inp = b.input ?? {};
+            out = await askAgent(sb, String(inp.agent_code ?? ""), String(inp.question ?? ""), today, country);
+          }
         } else {
           const t = await runTool(sb, b.name ?? "", b.input ?? {}, body.agent_code);
           if (b.name === "log_agent_backlog" && !t.error) loggedBacklog = true;
