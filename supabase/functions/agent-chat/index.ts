@@ -15,14 +15,16 @@ import { artifactInstruction, canArtifact } from "./artifacts.ts";
 import { webSearchTool, canWebSearch } from "./search.ts";
 
 // Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
-const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: da la respuesta sustantiva y las cifras deterministas en el chat. Dejar una nota en la agenda es SECUNDARIO y opcional; si dejas una, dilo al FINAL en UNA línea ("también te dejé una nota en la agenda para el DD/MM"). PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con un chip que TÚ tienes a tu alcance y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ese chip y reformular para un mejor resultado (una línea, sin regañar).`;
+const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con un chip que TÚ tienes a tu alcance y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ese chip y reformular para un mejor resultado (una línea, sin regañar).`;
 
 // Qué chips tiene este agente en su alcance + su estado actual (para la ley 2). "" si no tiene ninguno.
 function chipsGuidance(code: string, mode: string | undefined, search: boolean | undefined): string {
   const lines: string[] = [];
-  if (canWebSearch(code)) lines.push(`- Chip **Websearch** (ahora: ${search ? "ENCENDIDO" : "APAGADO"}): trae fuentes externas verificadas EN VIVO. Si el usuario pide "con fuentes", comparables, precios o normas/leyes actualizadas y está APAGADO, adviértele en una línea que sin él respondes desde tu conocimiento (puede estar desactualizado) e invítalo a encender Websearch y repetir.`);
-  if (canArtifact(code)) lines.push(`- Chips de FORMATO (Respuesta, Gráfica, 3D, Viñeta, Tabla, Gauge, Treemap, Embudo, Heatmap, Timeline, Mapa, Reporte); el formato lo fija el chip activo (ahora: ${mode && mode !== "text" ? mode : "Respuesta/texto"}). Tú NO eliges el formato: lo DECRETA el chip. Si el usuario quiere VER algo (gráfica/tabla/reporte) y no hay chip de formato activo, invítalo a elegir el chip del formato que quiere y reformular.`);
-  return lines.length ? `\n\n# TUS CHIPS EN EL CHAT (ley 2: guía al usuario)\n${lines.join("\n")}` : "";
+  if (canWebSearch(code)) lines.push(search
+    ? `- Chip **Websearch**: ENCENDIDO este turno — TIENES la herramienta web_search disponible AHORA. ÚSALA para traer fuentes en vivo cuando pidan fuentes/comparables/precios/leyes; NO digas que está apagado ni pidas encenderlo (ya está).`
+    : `- Chip **Websearch**: APAGADO este turno — NO tienes web_search. Si piden "con fuentes"/comparables/precios/normas actualizadas, respóndeles desde tu conocimiento (puede estar desactualizado) e invítalos en una línea a encender Websearch y repetir.`);
+  if (canArtifact(code)) lines.push(`- Chips de FORMATO (Respuesta, Gráfica, 3D, Viñeta, Tabla, Gauge, Treemap, Embudo, Heatmap, Timeline, Mapa, Reporte); el formato lo fija el chip activo este turno (ahora: ${mode && mode !== "text" ? mode : "Respuesta/texto"}). Tú NO eliges el formato: lo DECRETA el chip. Si el usuario quiere VER algo y no hay chip de formato activo, invítalo a elegir el chip y reformular.`);
+  return lines.length ? `\n\n# TUS CHIPS EN EL CHAT (ley 2)\nEl estado de abajo es el de ESTE turno (el usuario pudo cambiarlo recién): CONFÍA en él, no en lo que dijiste en turnos anteriores.\n${lines.join("\n")}` : "";
 }
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
