@@ -23,3 +23,7 @@ export const AGENT_META: Record<string, { label: string; mesa: string }> = {
   ma_valuation: { label: "M&A / Valuation", mesa: "Inteligencia" },
 };
 export const agentMeta = (code: string): { label: string; mesa: string } => AGENT_META[code] ?? { label: code, mesa: "—" };
+
+export const ST_LABEL: Record<string, string> = {
+  pendiente: "Pendiente", en_revision: "En revisión", fix_sometido: "Fix sometido", solucionado: "Solucionado", cerrado: "Cerrado",
+};

@@ -1,7 +1,6 @@
 import { X } from "lucide-react";
 import type { BacklogItem, BacklogStatus } from "@cognition/domain/agent-backlog.types";
-import { agentMeta } from "@cognition/domain/agent-meta";
-import { ST_LABEL } from "@cognition/presentation/AgentBacklogRow";
+import { agentMeta, ST_LABEL } from "@cognition/domain/agent-meta";
 
 const FLOW: BacklogStatus[] = ["en_revision", "fix_sometido", "solucionado", "cerrado"];
 const Field = ({ label, value }: { label: string; value: string | null }) =>
