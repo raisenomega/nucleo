@@ -15,7 +15,7 @@ import { artifactInstruction, canArtifact } from "./artifacts.ts";
 import { webSearchTool, canWebSearch } from "./search.ts";
 
 // Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
-const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad, o algo que te GUSTARÍA tener para dar más), regístralo UNA vez con log_agent_backlog: title, task_context (qué hacías), precedent (qué encontraste/qué te limitó), location (ubicación exacta), proposed_fix y wish (lo que te gustaría tener o alcanzar) — en silencio, sin que sea la respuesta principal. Para que quede DEBES INVOCAR la herramienta log_agent_backlog (una llamada REAL) en este turno; recién DESPUÉS avisa EXACTAMENTE con esta línea (regla global, nunca otra redacción): "📝 Lo registré en el backlog para que el equipo de raisen.dev lo evalúe y te traiga un resultado más puntual." PROHIBIDO decir que lo registraste si no invocaste la herramienta. Fíate de "# TU BACKLOG" (es la BD), NO de tu memoria del chat: aunque antes hayas dicho que lo registraste, si NO aparece ahí es que NO quedó → regístralo AHORA con una llamada real. NO re-registres lo que SÍ figura ahí. Tu reporte NO cae al vacío: el dueño lo ve y se repara.`;
+const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad, o algo que te GUSTARÍA tener para dar más), regístralo UNA vez con log_agent_backlog: title, task_context (qué hacías), precedent (qué encontraste/qué te limitó), location (ubicación exacta), proposed_fix y wish (lo que te gustaría tener o alcanzar) — en silencio, sin que sea la respuesta principal. Para registrarlo INVOCÁ la herramienta log_agent_backlog (una llamada REAL). NUNCA escribas vos el aviso, ni el emoji 📝, ni afirmes en prosa que lo registraste/anotaste/dejaste en el backlog: el SISTEMA agrega la confirmación automáticamente y SOLO si la llamada fue real (si la escribís vos, se borra). Fíate de "# TU BACKLOG" (es la BD), NO de tu memoria del chat: si no aparece ahí es que NO quedó → invocá el tool. NO re-registres lo que SÍ figura ahí. Tu reporte NO cae al vacío: el dueño lo ve y se repara.`;
 
 // Qué chips tiene este agente en su alcance + su estado actual (para la ley 2). "" si no tiene ninguno.
 function chipsGuidance(code: string, mode: string | undefined, search: boolean | undefined): string {
@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
         { type: "text", text: body.text },
       ] };
     }
-    let reply = "", tin = 0, tout = 0;
+    let reply = "", tin = 0, tout = 0, loggedBacklog = false;
 
     for (let i = 0; i < MAX_ITERS; i++) {
       const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
@@ -156,12 +156,19 @@ Deno.serve(async (req) => {
           out = await askAgent(sb, String(inp.agent_code ?? ""), String(inp.question ?? ""), today, country);
         } else {
           const t = await runTool(sb, b.name ?? "", b.input ?? {}, body.agent_code);
+          if (b.name === "log_agent_backlog" && !t.error) loggedBacklog = true;
           out = t.error ? { error: t.error.message } : (t.data ?? null);
         }
         results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
       }
       messages.push({ role: "user", content: results });
     }
+
+    // Honestidad del backlog: la confirmación 📝 la pone el SISTEMA y SOLO si hubo llamada real al
+    // tool. Se borra cualquier afirmación del modelo de haberlo registrado (no puede "mentir").
+    const bkAssert = /(registr[ée]|anot[ée]|dej[ée])[^?\n]*backlog/i;
+    reply = reply.split("\n").filter((ln) => !ln.includes("📝") && !(bkAssert.test(ln) && !ln.includes("?"))).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (loggedBacklog) reply += `\n\n📝 Lo registré en el backlog para que el equipo de raisen.dev lo evalúe y te traiga un resultado más puntual.`;
 
     const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: AI_MODEL, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
