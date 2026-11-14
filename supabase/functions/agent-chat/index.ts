@@ -98,6 +98,62 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
   } catch (e) { return { agent: code, error: e instanceof Error ? e.message : "error" }; }
 }
 
+// ===== Informe de Junta (orquestación asíncrona; el frontend llama 1 vez por agente) =====
+// Corre UN agente sin sesión y devuelve sus 3 análisis (bounded; 1 agente = siempre bajo el límite).
+async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string, system: string, firstPrompt: string): Promise<string> {
+  const custom = toolsFor(code) ?? [];
+  const ws = webSearchTool(code, true); // en el informe, los advisory sí usan web search
+  const tools = ws ? [...custom, ws] : custom;
+  const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
+  const messages: { role: string; content: unknown }[] = [{ role: "user", content: firstPrompt }];
+  for (let i = 0; i < 4; i++) {
+    const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
+    if (tools.length > 0) payload.tools = tools;
+    const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
+    if (!ai.ok) return `(error IA ${ai.status})`;
+    const data = await ai.json() as Resp;
+    const reply = textOf(data.content);
+    if (data.stop_reason !== "tool_use") return reply || "(sin contenido)";
+    messages.push({ role: "assistant", content: data.content });
+    const results: ToolResultMsg[] = [];
+    for (const b of data.content ?? []) {
+      if (b.type !== "tool_use") continue;
+      const t = await runTool(sb, b.name ?? "", b.input ?? {}, code);
+      results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(t.error ? { error: t.error.message } : (t.data ?? null)) });
+    }
+    messages.push({ role: "user", content: results });
+  }
+  return "(sin respuesta)";
+}
+// Una sola llamada sin tools (consolidación McKinsey).
+async function oneShot(system: string, userContent: string): Promise<string> {
+  const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
+  const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify({ model: AI_MODEL, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] }) });
+  if (!ai.ok) return `(error IA ${ai.status})`;
+  const data = await ai.json() as Resp;
+  return textOf(data.content) || "(sin contenido)";
+}
+type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string };
+async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBody): Promise<Record<string, unknown>> {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const fc = await sb.from("settings").select("value").eq("key", "fiscal_country").maybeSingle();
+    const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
+    const tn = await sb.from("tenants").select("legal_name").maybeSingle();
+    const biz = (typeof (tn.data as { legal_name?: string } | null)?.legal_name === "string" && (tn.data as { legal_name: string }).legal_name.trim()) || "tu negocio";
+    if (body.report === "agent") {
+      if (!body.agent_code) return { error: "agent_code requerido" };
+      const persona = personaFor(body.agent_code, { name: body.agent_code, description: "", persona: "" });
+      const sys = `${persona}\n\n# NEGOCIO\nEl negocio es "${biz}" (NUNCA lo llames "NÚCLEO").\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\n${country}.\n\n# TAREA (informe)\nEntregá tus 3 análisis/ejecuciones MÁS IMPORTANTES de tu área, con datos REALES de tus herramientas, en markdown conciso con bullets, enumerados 1-2-3. NO ofrezcas notas de agenda ni backlog: solo el análisis. Si no tenés datos, dilo honesto.`;
+      const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? "Dame tus 3 análisis más importantes con datos reales."));
+      return { reply };
+    }
+    const sys = `Sos un consultor senior tipo McKinsey asesorando a "${biz}". Te paso los análisis crudos de varios agentes del equipo. Consolidá un informe ejecutivo, ordenado y profundo, en markdown:\n1) Diagnóstico en una frase.\n2) Hallazgos por agente (atribuí cada uno: "CFO: …", etc.).\n3) Cruces entre áreas (lo que solo se ve combinando).\n4) Riesgos priorizados por impacto ($).\n5) Plan de acción: qué, quién, cuándo.\nNo inventes; si un agente no entregó, dilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
+    const reply = await oneShot(sys, String(body.text ?? ""));
+    return { reply };
+  } catch (e) { return { error: e instanceof Error ? e.message : "report_error" }; }
+}
+
 Deno.serve(async (req) => {
   const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -106,10 +162,13 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization") ?? "";
     if (auth === "") return json({ error: "unauthorized" }, 401);
     if (AI_KEY === "" || AI_MODEL === "") return json({ error: "ai_not_configured" }, 503);
-    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; mode?: string; search?: boolean; doc?: { mediaType?: string; data?: string } } | null;
-    if (!body?.agent_code || !body.text) return json({ error: "bad_request" }, 400);
-
+    const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; mode?: string; search?: boolean; report?: string; title?: string; doc?: { mediaType?: string; data?: string } } | null;
+    if (!body) return json({ error: "bad_request" }, 400);
     const sb = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: auth } } });
+    // Informe de Junta: orquestación asíncrona (1 agente por llamada, o consolidación). Sin sesión.
+    if (body.report === "agent" || body.report === "consolidate") return json(await handleReport(sb, body));
+    if (!body.agent_code || !body.text) return json({ error: "bad_request" }, 400);
+
     const start = await sb.rpc("agent_start_turn", { p_agent_code: body.agent_code, p_session_id: body.session_id ?? null, p_user_text: body.text });
     if (start.error) return json({ error: start.error.message }, 400);
     const ctx = start.data as Ctx;
