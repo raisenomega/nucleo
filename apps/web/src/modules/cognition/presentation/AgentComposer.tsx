@@ -53,8 +53,8 @@ export function AgentComposer({ busy, onSend, onReport, onNewChat, artifactCapab
   return (
     <div className="shrink-0 px-4 py-3">
       <div className="mx-auto w-full max-w-3xl">
-        {onReport && <AgentReportChips onPick={(n) => { setText("Quiero el informe de mi negocio"); setRep(n); setTimeout(() => ta.current?.focus(), 0); }} />}
-        <AgentComposerChips artifact={artifactCapable} search={searchCapable} mode={mode} searchOn={search} onMode={setMode} onSearch={() => setSearch((s) => !s)} />
+        <AgentComposerChips artifact={artifactCapable} search={searchCapable} mode={mode} searchOn={search} onMode={setMode} onSearch={() => setSearch((s) => !s)}
+          report={onReport ? <AgentReportChips onPick={(n) => { setText("Quiero el informe de mi negocio"); setRep(n); setTimeout(() => ta.current?.focus(), 0); }} /> : undefined} />
         <AgentAttachChip name={att?.name ?? null} loading={loading} error={err} onClear={() => setAtt(null)} />
         <div className="flex items-end gap-2">
           <AgentPlusMenu onNewChat={onNewChat} onAttach={() => fi.current?.click()} onGlossary={() => setGlossary(true)} />
