@@ -8,6 +8,7 @@ export const SUPERADMIN_SECTIONS: NavSection[] = [
     { key: "panel", icon: LayoutDashboard, to: "/dashboard" },
     { key: "agentes", icon: Bot, to: "/agentes" },
     { key: "agentBacklog", icon: ListChecks, to: "/agent-backlog" },
+    { key: "agentReport", icon: FileText, to: "/agent-report" },
     { key: "saTenants", icon: Building2, to: "/tenants" },
   ] },
   { title: "saSiteWeb", icon: FileText, items: [
