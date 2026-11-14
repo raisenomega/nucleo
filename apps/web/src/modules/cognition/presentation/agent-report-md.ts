@@ -7,7 +7,8 @@ export type MdBlock =
   | { t: "p"; text: string }
   | { t: "ul"; items: string[] }
   | { t: "table"; cols: string[]; rows: string[][] }
-  | { t: "chart"; spec: ChartSpec };
+  | { t: "chart"; spec: ChartSpec }
+  | { t: "hr" };
 
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{FE0F}\u{1F1E6}-\u{1F1FF}]/gu;
 const clean = (s: string) => s.replace(/\*\*(.*?)\*\*/g, "$1").replace(/`/g, "").replace(EMOJI, "").trim();
@@ -27,7 +28,8 @@ export function parseReportMd(md: string): MdBlock[] {
     const at = (i: number) => (lines[i] ?? "").trim();
     for (let k = 0; k < lines.length; k++) {
       const line = at(k);
-      if (line === "" || line === "---") { flush(); continue; }
+      if (line === "") { flush(); continue; }
+      if (line === "---") { flush(); out.push({ t: "hr" }); continue; }
       const h = line.match(/^(#{1,4})\s+(.*)$/);
       if (h) { flush(); out.push({ t: "h", level: (h[1] ?? "#").length, text: clean(h[2] ?? "") }); continue; }
       if (/^[-*]\s+/.test(line)) { (ul ??= []).push(clean(line.replace(/^[-*]\s+/, ""))); continue; }
