@@ -15,7 +15,7 @@ import { artifactInstruction, canArtifact } from "./artifacts.ts";
 import { webSearchTool, canWebSearch } from "./search.ts";
 
 // Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
-const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad), regístralo UNA vez con log_agent_backlog (título, qué pasó, ubicación exacta, fix que propones) — en silencio, sin que sea la respuesta principal, y avisa en UNA línea ("📝 lo registré en el backlog"). NO re-registres lo que ya figura en "# TU BACKLOG". Tu reporte NO cae al vacío: el superadmin lo ve y lo repara.`;
+const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad, o algo que te GUSTARÍA tener para dar más), regístralo UNA vez con log_agent_backlog: title, task_context (qué hacías), precedent (qué encontraste/qué te limitó), location (ubicación exacta), proposed_fix y wish (lo que te gustaría tener o alcanzar) — en silencio, sin que sea la respuesta principal, y avisa en UNA línea ("📝 lo registré en el backlog"). NO re-registres lo que ya figura en "# TU BACKLOG". Tu reporte NO cae al vacío: el dueño lo ve y se repara.`;
 
 // Qué chips tiene este agente en su alcance + su estado actual (para la ley 2). "" si no tiene ninguno.
 function chipsGuidance(code: string, mode: string | undefined, search: boolean | undefined): string {
@@ -31,12 +31,12 @@ function chipsGuidance(code: string, mode: string | undefined, search: boolean |
 
 // Digest del backlog del propio agente → cierra el loop: sabe qué tiene pendiente y qué ya le repararon.
 function backlogSection(d: unknown): string {
-  const x = (d ?? {}) as { open?: number; in_progress?: number; resolved_recent?: { title?: string }[] };
-  const open = x.open ?? 0, prog = x.in_progress ?? 0, res = Array.isArray(x.resolved_recent) ? x.resolved_recent : [];
-  if (!open && !prog && res.length === 0) return "";
-  let s = `\n\n# TU BACKLOG (auto-mejora)\nYa reportaste ${open} problema(s) ABIERTO(s)${prog ? ` y ${prog} en curso` : ""}: NO los vuelvas a registrar (ya están en cola); si el usuario pregunta por ellos, puedes mencionarlos.`;
+  const x = (d ?? {}) as { pending?: number; fixing?: number; resolved_recent?: { title?: string }[] };
+  const pend = x.pending ?? 0, fix = x.fixing ?? 0, res = Array.isArray(x.resolved_recent) ? x.resolved_recent : [];
+  if (!pend && !fix && res.length === 0) return "";
+  let s = `\n\n# TU BACKLOG (auto-mejora)\nYa reportaste ${pend} problema(s) PENDIENTE(s)${fix ? ` y ${fix} con fix en camino` : ""}: NO los vuelvas a registrar (ya están en cola); si el usuario pregunta, puedes mencionarlos.`;
   const titles = res.map((r) => r?.title).filter(Boolean);
-  if (titles.length) s += `\n✅ RESUELTOS hace poco (tu reporte FUE atendido — reconócelo con naturalidad si viene al caso): ${titles.join("; ")}.`;
+  if (titles.length) s += `\n✅ RESUELTOS hace poco (tu reporte FUE atendido y reparado — reconócelo con naturalidad si viene al caso): ${titles.join("; ")}.`;
   return s;
 }
 
