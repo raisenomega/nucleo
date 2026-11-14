@@ -15,7 +15,7 @@ import { artifactInstruction, canArtifact } from "./artifacts.ts";
 import { webSearchTool, canWebSearch } from "./search.ts";
 
 // Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
-const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.`;
+const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad), regístralo UNA vez con log_agent_backlog (título, qué pasó, ubicación exacta, fix que propones) — en silencio, sin que sea la respuesta principal, y avisa en UNA línea ("📝 lo registré en el backlog"). NO re-registres lo que ya figura en "# TU BACKLOG". Tu reporte NO cae al vacío: el superadmin lo ve y lo repara.`;
 
 // Qué chips tiene este agente en su alcance + su estado actual (para la ley 2). "" si no tiene ninguno.
 function chipsGuidance(code: string, mode: string | undefined, search: boolean | undefined): string {
@@ -27,6 +27,17 @@ function chipsGuidance(code: string, mode: string | undefined, search: boolean |
   return lines.length
     ? `\n\n# TUS CHIPS EN EL CHAT (ley 2)\nEl estado de abajo es el de ESTE turno (el usuario pudo cambiarlo recién): CONFÍA en él, no en lo que dijiste en turnos anteriores.\n${lines.join("\n")}`
     : `\n\n# TUS CHIPS EN EL CHAT\nNO tienes chips especiales (ni formato ni Websearch): respondes en prosa. NUNCA menciones ni inventes un chip que no exista (p.ej. NO existe un "chip de nómina/RRHH").`;
+}
+
+// Digest del backlog del propio agente → cierra el loop: sabe qué tiene pendiente y qué ya le repararon.
+function backlogSection(d: unknown): string {
+  const x = (d ?? {}) as { open?: number; in_progress?: number; resolved_recent?: { title?: string }[] };
+  const open = x.open ?? 0, prog = x.in_progress ?? 0, res = Array.isArray(x.resolved_recent) ? x.resolved_recent : [];
+  if (!open && !prog && res.length === 0) return "";
+  let s = `\n\n# TU BACKLOG (auto-mejora)\nYa reportaste ${open} problema(s) ABIERTO(s)${prog ? ` y ${prog} en curso` : ""}: NO los vuelvas a registrar (ya están en cola); si el usuario pregunta por ellos, puedes mencionarlos.`;
+  const titles = res.map((r) => r?.title).filter(Boolean);
+  if (titles.length) s += `\n✅ RESUELTOS hace poco (tu reporte FUE atendido — reconócelo con naturalidad si viene al caso): ${titles.join("; ")}.`;
+  return s;
 }
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -102,7 +113,8 @@ Deno.serve(async (req) => {
     const today = new Date().toISOString().slice(0, 10);
     const fc = await sb.from("settings").select("value").eq("key", "fiscal_country").maybeSingle();
     const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
-    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${chipsGuidance(body.agent_code, body.mode, body.search)}`;
+    const dg = await sb.rpc("get_agent_backlog_digest", { p_agent_code: body.agent_code });
+    const system = `${personaFor(body.agent_code, ctx)}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}`;
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
     const tools = ws ? [...custom, ws] : custom;
