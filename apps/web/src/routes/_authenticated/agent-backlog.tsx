@@ -4,10 +4,10 @@ import { AgentBacklogPage } from "@cognition/presentation/AgentBacklogPage";
 
 export const Route = createFileRoute("/_authenticated/agent-backlog")({ component: Page });
 
-// Solo dueño/superadmin (is_ceo_or_above en las RPC). Justo debajo de "Agentes" en el sidebar.
+// SOLO superadmin (plataforma): is_superadmin en las RPC. Vive debajo de "Agentes" en el sidebar de
+// plataforma; ningún tenant ni su ceo lo ve.
 function Page() {
   const { session } = useSession();
-  const allowed = session?.role === "ceo" || session?.role === "superadmin";
-  if (!allowed) return <Navigate to="/dashboard" />;
+  if (session?.role !== "superadmin") return <Navigate to="/dashboard" />;
   return <AgentBacklogPage />;
 }
