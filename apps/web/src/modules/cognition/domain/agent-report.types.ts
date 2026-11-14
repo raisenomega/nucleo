@@ -19,8 +19,9 @@ export interface ReportAgentInput { agent_code: string; mesa: string }
 export interface AgentReportRepo {
   start(title: string, mesas: string[], agents: ReportAgentInput[]): Promise<string>;
   patch(id: string, items: ReportItem[], status?: string, consolidatedMd?: string): Promise<void>;
-  runAgent(agentCode: string, count: number): Promise<string>;      // Edge report:"agent" (count acciones)
-  consolidate(title: string, material: string): Promise<string>;    // Edge report:"consolidate"
+  runAgent(agentCode: string, count: number): Promise<string>;      // Edge report:"agent" (count frentes)
+  consolidateMesa(title: string, mesa: string, material: string): Promise<string>; // Edge report:"mesa" (nivel 1)
+  close(title: string, material: string): Promise<string>;          // Edge report:"close" (nivel 2, cierre CEO)
   startTurn(sessionId: string | null, userText: string): Promise<string>; // persiste el turno del usuario → session_id
   recordReport(sessionId: string, md: string): Promise<void>;       // persiste el informe como mensaje assistant
 }
