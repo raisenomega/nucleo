@@ -33,8 +33,8 @@ const TREASURY_TOOLS = [
     input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
   { name: "get_reconciliation_snapshot", description: "Estado de conciliación bancaria del mes (si la caja cuadra con el banco).",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
-  { name: "get_payroll_summary", description: "Resumen de nómina del mes (bruto, neto, costo patronal, retenido) — para saber si la caja cubre la nómina.",
-    input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_income_statement", description: "Estado de resultados (P&L) de un año; opcional por rango de meses. Úsalo para ver el costo de NÓMINA (Nómina y Beneficios + Aportes Patronales) y el gasto operativo del mes al evaluar cobertura/runway.",
+    input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
 ];
 
 const COLLECTOR_TOOLS = [
