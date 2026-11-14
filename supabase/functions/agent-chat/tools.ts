@@ -163,6 +163,20 @@ const ASK_AGENT_TOOL = { name: "ask_agent",
   input_schema: { type: "object", properties: { agent_code: { type: "string" }, question: { type: "string" } }, required: ["agent_code", "question"] } };
 const A2A_AGENTS = new Set(["coo_virtual"]);
 
+// Backlog de auto-mejora (GLOBAL, todos los agentes). El agente registra lo que lo limita; el
+// superadmin lo repara. agent_code lo pone el backend (no el LLM). Es escritura meta, append-only.
+const BACKLOG_TOOL = { name: "log_agent_backlog",
+  description: "Registra en TU backlog un problema que te limita: bug, gap, anomalía de datos, herramienta que falta o falla, o cualquier cosa que te impida dar tu mejor performance. El superadmin lo verá y se reparará. Úsalo cuando DETECTES algo así en tu trabajo (no para tareas de negocio ni para lo que ya está en tu backlog). Sé específico.",
+  input_schema: { type: "object", properties: {
+    title: { type: "string", description: "Título corto del problema" },
+    category: { type: "string", description: "bug | gap | anomaly | data_quality | tool_missing | performance | other" },
+    severity: { type: "string", description: "low | medium | high" },
+    precedent: { type: "string", description: "Qué pasó / qué observaste (el hecho concreto)" },
+    location: { type: "string", description: "Ubicación exacta: tool/RPC/tabla/módulo" },
+    proposed_fix: { type: "string", description: "El arreglo que propones o pides" },
+    scope: { type: "string", description: "tenant (dato de este negocio) | platform (código/capacidad, afecta a todos)" },
+  }, required: ["title"] } };
+
 const TOOLS: Record<string, unknown[]> = {
   cfo_virtual: CFO_TOOLS, oficial_rentas: OFICIAL_RENTAS_TOOLS, treasury: TREASURY_TOOLS, collector: COLLECTOR_TOOLS,
   contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
@@ -174,6 +188,7 @@ export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
   if (NOTE_AGENTS.has(code)) all.push(NOTE_TOOL);
   if (A2A_AGENTS.has(code)) all.push(ASK_AGENT_TOOL);
+  all.push(BACKLOG_TOOL); // global: todos los agentes pueden auto-reportar
   return all.length ? all : undefined;
 };
 
@@ -220,5 +235,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_marketing_snapshot") return call("get_marketing_snapshot", input.month ? { p_month: input.month } : {});
   if (name === "leave_agenda_note")
     return call("leave_agenda_note", { p_agent_code: agentCode, p_due_date: input.date, p_title: input.title, p_detail: input.detail ?? null, p_due_time: input.time ?? null });
+  if (name === "log_agent_backlog")
+    return call("log_agent_backlog", { p_agent_code: agentCode, p_title: input.title, p_category: input.category ?? "other", p_severity: input.severity ?? "medium", p_precedent: input.precedent ?? null, p_location: input.location ?? null, p_proposed_fix: input.proposed_fix ?? null, p_scope: input.scope ?? "tenant", p_source: "agent" });
   return { data: null, error: { message: "unknown_tool" } };
 }
