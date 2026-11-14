@@ -63,7 +63,7 @@ export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewCha
         </div>
       </div>
       <AgentComposer busy={busy || rep.running} onSend={(x, doc, mode, search) => void send(x, doc, mode, search)}
-        onReport={canReport ? ((n) => void rep.launch(`Informe de mi negocio (${n === 3 ? "parcial" : "completo"})`, ALL_MESAS, ALL_AGENTS, n)) : undefined}
+        onReport={canReport ? ((p) => void rep.launch(p.label, ALL_MESAS, ALL_AGENTS, p.count, p.period, p.periodLabel)) : undefined}
         onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} searchCapable={canWebSearch(agentCode)} agentCode={agentCode} agentName={agentName} />
     </div>
   );

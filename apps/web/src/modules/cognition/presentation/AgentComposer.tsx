@@ -5,6 +5,7 @@ import { AgentPlusMenu } from "@cognition/presentation/AgentPlusMenu";
 import { AgentAttachChip } from "@cognition/presentation/AgentAttachChip";
 import { AgentComposerChips } from "@cognition/presentation/AgentComposerChips";
 import { AgentReportChips } from "@cognition/presentation/AgentReportChips";
+import type { ReportPreset } from "@cognition/domain/agent-report-preset";
 import { AgentGlossaryModal } from "@cognition/presentation/AgentGlossaryModal";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -18,15 +19,14 @@ type Attached = { name: string; kind: "pdf" | "text"; data: string; text: string
 
 // Input multilínea + "+" (adjuntar) + chips (formato/Websearch/Informe). mode = text|chart|…; search = web.
 export function AgentComposer({ busy, onSend, onReport, onNewChat, artifactCapable, searchCapable, agentCode, agentName }: {
-  busy: boolean; onSend: (t: string, doc?: AgentDoc, mode?: string, search?: boolean) => void; onReport?: (count: number) => void; onNewChat: () => void; artifactCapable: boolean; searchCapable: boolean; agentCode: string; agentName: string;
+  busy: boolean; onSend: (t: string, doc?: AgentDoc, mode?: string, search?: boolean) => void; onReport?: (preset: ReportPreset) => void; onNewChat: () => void; artifactCapable: boolean; searchCapable: boolean; agentCode: string; agentName: string;
 }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
   const [glossary, setGlossary] = useState(false);
   const [att, setAtt] = useState<Attached | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState("");
-  const [mode, setMode] = useState("text"); const [search, setSearch] = useState(false); const [rep, setRep] = useState(0);
+  const [loading, setLoading] = useState(false); const [err, setErr] = useState("");
+  const [mode, setMode] = useState("text"); const [search, setSearch] = useState(false); const [rep, setRep] = useState<ReportPreset | null>(null);
   const ta = useRef<HTMLTextAreaElement>(null);
   const fi = useRef<HTMLInputElement>(null);
   const grow = () => { const el = ta.current; if (el) { el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 200)}px`; } };
@@ -42,7 +42,7 @@ export function AgentComposer({ busy, onSend, onReport, onNewChat, artifactCapab
   }
   function submit() {
     if (loading) return;
-    if (rep > 0 && onReport) { setRep(0); setText(""); if (ta.current) ta.current.style.height = "auto"; onReport(rep); return; }
+    if (rep && onReport) { const p = rep; setRep(null); setText(""); if (ta.current) ta.current.style.height = "auto"; onReport(p); return; }
     let payload = text.trim();
     let doc: AgentDoc | undefined;
     if (att?.kind === "pdf") { doc = { name: att.name, mediaType: "application/pdf", data: att.data }; payload += `\n\n[Documento adjunto: ${att.name}]`; }
@@ -54,7 +54,7 @@ export function AgentComposer({ busy, onSend, onReport, onNewChat, artifactCapab
     <div className="shrink-0 px-4 py-3">
       <div className="mx-auto w-full max-w-3xl">
         <AgentComposerChips artifact={artifactCapable} search={searchCapable} mode={mode} searchOn={search} onMode={setMode} onSearch={() => setSearch((s) => !s)}
-          report={onReport ? <AgentReportChips onPick={(n) => { setText("Quiero el informe de mi negocio"); setRep(n); setTimeout(() => ta.current?.focus(), 0); }} /> : undefined} />
+          report={onReport ? <AgentReportChips onPick={(p) => { setText(`Quiero el ${p.label.toLowerCase()} de mi negocio`); setRep(p); setTimeout(() => ta.current?.focus(), 0); }} /> : undefined} />
         <AgentAttachChip name={att?.name ?? null} loading={loading} error={err} onClear={() => setAtt(null)} />
         <div className="flex items-end gap-2">
           <AgentPlusMenu onNewChat={onNewChat} onAttach={() => fi.current?.click()} onGlossary={() => setGlossary(true)} />

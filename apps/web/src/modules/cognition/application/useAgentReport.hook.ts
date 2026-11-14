@@ -11,7 +11,7 @@ export function useAgentReport(repo: AgentReportRepo) {
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
-  async function launch(title: string, mesas: string[], agents: ReportAgentInput[], count = 3) {
+  async function launch(title: string, mesas: string[], agents: ReportAgentInput[], count = 3, period?: string, periodLabel?: string) {
     if (running || agents.length === 0) return;
     setRunning(true); setElapsed(0);
     const t0 = Date.now();
@@ -26,7 +26,7 @@ export function useAgentReport(repo: AgentReportRepo) {
           const i = idx++;
           const it = items[i];
           if (!it) continue;
-          const md = await repo.runAgent(it.agentCode, count);
+          const md = await repo.runAgent(it.agentCode, count, period);
           items[i] = { ...it, status: "done", resultMd: md };
           await repo.patch(id, items);
           setJob((p) => (p ? { ...p, items: [...items] } : p));
@@ -35,7 +35,7 @@ export function useAgentReport(repo: AgentReportRepo) {
       await Promise.all([worker(), worker()]); // concurrencia 2
       setJob((p) => (p ? { ...p, status: "consolidating" } : p));
       await repo.patch(id, items, "consolidating");
-      const consolidated = await consolidate(repo, title, id, items);
+      const consolidated = await consolidate(repo, title, id, items, periodLabel);
       await repo.patch(id, items, "done", consolidated);
       setJob((p) => (p ? { ...p, status: "done", consolidatedMd: consolidated } : p));
     } finally { clearInterval(timer); setRunning(false); }
@@ -45,7 +45,7 @@ export function useAgentReport(repo: AgentReportRepo) {
 
 // Consolidación en 2 niveles: síntesis por mesa (input acotado = no satura contexto); luego, en paralelo,
 // resumen ejecutivo (brief) + cierre CEO + razón social; y ensambla el documento corporativo final.
-async function consolidate(repo: AgentReportRepo, title: string, id: string, items: ReportItem[]): Promise<string> {
+async function consolidate(repo: AgentReportRepo, title: string, id: string, items: ReportItem[], periodLabel?: string): Promise<string> {
   const names = [...new Set(items.map((i) => i.mesa))];
   const mesas: MesaBlock[] = [];
   for (const mesa of names) {
@@ -58,5 +58,5 @@ async function consolidate(repo: AgentReportRepo, title: string, id: string, ite
     repo.brief(title, material), repo.close(title, material), repo.businessName(), repo.intel(material),
   ]);
   const intel = /^\((error|sin)/.test(intelRaw.trim()) ? "" : intelRaw;
-  return buildReportDoc({ business, id, today: new Date().toISOString().slice(0, 10), mesas, brief, close, intel });
+  return buildReportDoc({ business, id, today: new Date().toISOString().slice(0, 10), mesas, brief, close, intel, periodLabel });
 }
