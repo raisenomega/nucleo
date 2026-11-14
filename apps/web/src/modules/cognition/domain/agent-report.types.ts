@@ -23,6 +23,7 @@ export interface AgentReportRepo {
   consolidateMesa(title: string, mesa: string, material: string): Promise<string>; // Edge report:"mesa" (nivel 1)
   close(title: string, material: string): Promise<string>;          // Edge report:"close" (nivel 2, cierre CEO)
   brief(title: string, material: string): Promise<string>;          // Edge report:"brief" (resumen ejecutivo BLUF)
+  intel(material: string): Promise<string>;                         // Edge report:"intel" (inteligencia externa, web search)
   businessName(): Promise<string>;                                   // razón social del tenant (portada)
   startTurn(sessionId: string | null, userText: string): Promise<string>; // persiste el turno del usuario → session_id
   recordReport(sessionId: string, md: string): Promise<void>;       // persiste el informe como mensaje assistant

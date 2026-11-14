@@ -133,6 +133,17 @@ async function oneShot(system: string, userContent: string): Promise<string> {
   const data = await ai.json() as Resp;
   return textOf(data.content) || "(sin contenido)";
 }
+// Llamada con web search (server-side de Anthropic) para la sección de inteligencia de mercado externa.
+async function intelRun(system: string, userContent: string): Promise<string> {
+  const ws = webSearchTool("geopolitica", true);
+  const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
+  const body: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] };
+  if (ws) body.tools = [ws];
+  const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(body) });
+  if (!ai.ok) return `(error IA ${ai.status})`;
+  const data = await ai.json() as Resp;
+  return textOf(data.content) || "(sin contenido)";
+}
 type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number; mesa?: string };
 async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBody): Promise<Record<string, unknown>> {
   try {
@@ -148,6 +159,10 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const sys = `${persona}\n\n# NEGOCIO\nEl negocio es "${biz}" (NUNCA lo llames "NÚCLEO").\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\n${country}.\n\n# TAREA — DIAGNÓSTICO CRUDO DE TU MESA (informe de junta, grado de guerra)\nNO es un resumen ni una lista "conciso". Entregá el diagnóstico COMPLETO y PROFUNDO de tu área, con el detalle que la data real amerite (SIN límite de extensión; el largo lo define tu data, no un tope). Usá SIEMPRE datos REALES de tus herramientas, con su periodo.\nIncluí, con profundidad:\n1) EL DOLOR DE TU MESA: qué está roto o en riesgo, con cifras y su origen. Directo, sin anestesia.\n2) LO QUE ESTÁ GANANDO: lo que funciona y la palanca de crecimiento.\n3) LO QUE EXIJO COMO DUEÑO DE ESTA MESA: el cuello de botella #1, qué se necesita, y el riesgo en $ si no se actúa.\n4) COMPARATIVAS: si tus herramientas dan histórico/serie, traé el periodo actual Y el comparativo (semana / mes / año anteriores al mismo corte) y compará explícitamente (WoW/MoM/YoY) con los números. Si tu herramienta es SOLO foto (snapshot) sin histórico, decilo honesto ("sin histórico comparativo en mi herramienta"). NUNCA inventes una tendencia.\nCubrí COMO MÍNIMO ${count} frentes de tu mesa; si tu data da para más, NO te limites. Donde tengas cifras, incluí una o más TABLAS markdown con los números y su periodo. Ordená por impacto en $. NO ofrezcas notas de agenda ni backlog: solo el diagnóstico. Si de plano no tenés datos, decilo honesto (no rellenes).`;
       const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? `Entregá el diagnóstico CRUDO y PROFUNDO de tu mesa para el informe de junta: el dolor con cifras reales y su periodo, lo que exigís como dueño, y comparativas (WoW/MoM/YoY) donde tu herramienta lo permita.`));
       return { reply };
+    }
+    if (body.report === "intel") {
+      const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".`;
+      return { reply: await intelRun(sys, String(body.text ?? "")) };
     }
     if (body.report === "brief") {
       const sys = `Sos el COO de "${biz}" escribiendo el RESUMEN EJECUTIVO (BLUF, estilo Pentágono) del Informe de Junta. Te paso las síntesis por mesa. En ~1 página COMO MÁXIMO, en MARKDOWN, dale al CEO lo que DEBE saber ANTES del detalle: 3-5 bullets con lo más crítico (con cifras reales del material), el ESTADO del negocio en 1 línea, y LA acción #1 más urgente. Directo, sin anestesia, sin relleno. No inventes cifras; usá solo el material. El negocio es "${biz}", NUNCA "NÚCLEO".`;
