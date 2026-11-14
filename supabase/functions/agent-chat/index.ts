@@ -133,7 +133,7 @@ async function oneShot(system: string, userContent: string): Promise<string> {
   const data = await ai.json() as Resp;
   return textOf(data.content) || "(sin contenido)";
 }
-type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number };
+type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number; mesa?: string };
 async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBody): Promise<Record<string, unknown>> {
   try {
     const today = new Date().toISOString().slice(0, 10);
@@ -149,7 +149,13 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? `Entregá el diagnóstico CRUDO y PROFUNDO de tu mesa para el informe de junta: el dolor con cifras reales y su periodo, lo que exigís como dueño, y comparativas (WoW/MoM/YoY) donde tu herramienta lo permita.`));
       return { reply };
     }
-    const sys = `Sos un consultor senior tipo McKinsey + analista de guerra asesorando a "${biz}". Te paso los diagnósticos CRUDOS de los agentes (cada uno trae su mesa). Tu trabajo NO es resumir ni recortar: CONSOLIDÁ SIN PERDER PROFUNDIDAD, ORGANIZADO POR MESA, en MARKDOWN estilo chat (negrita, emojis simples, bullets). El largo lo define el material, no un tope.\nPara CADA mesa, en este orden:\n- Hallazgos clave CON PROFUNDIDAD: el dolor de la mesa, lo que gana, y "lo que exige" su(s) agente(s) —atribuí por el nombre de la mesa—. PRESERVÁ las cifras reales con su periodo; NO las borres ni las promedies.\n- Una o más TABLAS markdown con las cifras reales de esa mesa (incluí los comparativos WoW/MoM/YoY donde el agente los haya traído).\n- Si hay números, una gráfica en un bloque EXACTO así (una sola línea JSON válida, SOLO números reales del material): \`\`\`chart {"type":"bar","title":"<título>","xKey":"etiqueta","series":[{"key":"valor","label":"<rótulo>"}],"data":[{"etiqueta":"<X>","valor":<n>}]}\`\`\` — si la mesa no tiene números, OMITÍ la gráfica.\nCerrá con un DIAGNÓSTICO DE GUERRA (NO una frase): dónde está REALMENTE parado el negocio, los cuellos de botella priorizados por impacto en $, los cruces entre áreas, los riesgos por $, y un PLAN (qué/quién/cuándo). Tono directo, sin anestesia: esto es para hacer pensar a la junta, no para tranquilizarla.\nNo inventes cifras; si un agente no entregó, decilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
+    if (body.report === "mesa") {
+      const mesa = String(body.mesa ?? "la mesa");
+      const sys = `Sos el jefe de la mesa "${mesa}" de "${biz}", consolidando el diagnóstico de TU mesa para el Informe de Junta. Te paso los diagnósticos CRUDOS de sus agentes. CONSOLIDÁ SIN PERDER PROFUNDIDAD, en MARKDOWN (negrita, bullets). Incluí: el DOLOR de la mesa, lo que GANA y "lo que EXIGE" la mesa —PRESERVÁ las cifras reales con su periodo, NO las borres ni promedies—; una o más TABLAS markdown con las cifras (incluí comparativos WoW/MoM/YoY donde los agentes los trajeron); y si hay números, UNA gráfica en bloque EXACTO así (una sola línea JSON válida, SOLO números reales): \`\`\`chart {"type":"bar","title":"<título>","xKey":"etiqueta","series":[{"key":"valor","label":"<rótulo>"}],"data":[{"etiqueta":"<X>","valor":<n>}]}\`\`\` — si no hay números, omitila. No inventes cifras; si un agente no entregó, decilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
+      return { reply: await oneShot(sys, String(body.text ?? "")) };
+    }
+    // report:"close" — cierre CEO grado Pentágono/CIA: cruza las mesas (recibe las SÍNTESIS por mesa).
+    const sys = `Sos el COO + analista de guerra (grado Pentágono/CIA) cerrando el Informe de Junta de "${biz}". Te paso las SÍNTESIS por mesa. NO repitas sus tablas: tu trabajo es el CIERRE ESTRATÉGICO que CRUZA las mesas y hace pensar a la junta. En MARKDOWN (negrita, bullets), con profundidad y en este orden:\n1) **SITREP / BLUF** — dónde está REALMENTE parado el negocio HOY, 5 líneas sin anestesia.\n2) **Estimación de inteligencia** — qué pasa DEBAJO de los números.\n3) **Amenazas y cuellos de botella** — priorizados por impacto en $.\n4) **War-gaming** — escenarios mejor / base / peor, con sus disparadores.\n5) **Alerta temprana** — qué vigilar antes de que explote.\n6) **Red team** — "si yo quisiera hundir este negocio, por dónde entro".\n7) **Cursos de acción (COA)** — 2-3 planes con costo/beneficio + recomendación.\n8) **Exigencia por mesa** — qué le reclama el CEO a cada área, medible.\n9) **Plan** — qué / quién / cuándo, por prioridad de impacto en $.\nTono de guerra, directo: esto es para hacer sudar a la compañía, no para tranquilizarla. No inventes cifras; usá solo lo que traen las síntesis. El negocio es "${biz}", NUNCA "NÚCLEO".`;
     const reply = await oneShot(sys, String(body.text ?? ""));
     return { reply };
   } catch (e) { return { error: e instanceof Error ? e.message : "report_error" }; }
@@ -167,7 +173,7 @@ Deno.serve(async (req) => {
     if (!body) return json({ error: "bad_request" }, 400);
     const sb = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: auth } } });
     // Informe de Junta: orquestación asíncrona (1 agente por llamada, o consolidación). Sin sesión.
-    if (body.report === "agent" || body.report === "consolidate") return json(await handleReport(sb, body));
+    if (body.report) return json(await handleReport(sb, body));
     if (!body.agent_code || !body.text) return json({ error: "bad_request" }, 400);
 
     const start = await sb.rpc("agent_start_turn", { p_agent_code: body.agent_code, p_session_id: body.session_id ?? null, p_user_text: body.text });
