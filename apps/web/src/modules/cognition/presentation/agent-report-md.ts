@@ -19,7 +19,12 @@ export function parseReportMd(md: string): MdBlock[] {
   const out: MdBlock[] = [];
   md.split(/```chart\s*([\s\S]*?)```/).forEach((part, p) => {
     if (p % 2 === 1) {
-      try { out.push({ t: "chart", spec: JSON.parse(part.trim()) as ChartSpec }); } catch { /* ignora bloque inválido */ }
+      try {
+        const spec = JSON.parse(part.trim()) as ChartSpec;
+        // Solo gráficas BIEN FORMADAS (series+data arreglos no vacíos): una malformada haría throw en
+        // @react-pdf y abortaría TODO el PDF. Si no cumple, se descarta en silencio.
+        if (typeof spec?.type === "string" && Array.isArray(spec.series) && spec.series.length > 0 && Array.isArray(spec.data) && spec.data.length > 0) out.push({ t: "chart", spec });
+      } catch { /* ignora bloque inválido */ }
       return;
     }
     const lines = part.split("\n");

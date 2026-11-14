@@ -8,6 +8,7 @@ const W = 520, H = 230, P = 36;
 // Gráfica 2D NATIVA en @react-pdf (bar/line/area/pie): vectorial, con datos reales. No rasteriza SVG
 // (eso salía como bloque sólido). La tabla de datos va debajo en el documento.
 export function AgentChartPdf({ spec }: { spec: ChartSpec }) {
+  if (!spec || !Array.isArray(spec.series) || !Array.isArray(spec.data) || spec.data.length === 0) return null;
   if (spec.type === "pie") return <AgentPiePdf spec={spec} />;
   const n = Math.max(spec.data.length, 1);
   const max = Math.max(1, ...spec.series.flatMap((s) => spec.data.map((d) => Number(d[s.key]) || 0)));
