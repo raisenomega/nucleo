@@ -37,7 +37,7 @@ function Block({ b }: { b: MdBlock }) {
 export function AgentReportJuntaPdf({ title, md, brand }: { title: string; md: string; brand: PdfBrand }) {
   const blocks = parseReportMd(md);
   return (
-    <PdfDocument title={title} brand={brand}>
+    <PdfDocument title={title} brand={brand} footerNote={`${brand.name} · ${title} · Documento confidencial`}>
       {blocks.map((b, i) => <Block key={i} b={b} />)}
     </PdfDocument>
   );
