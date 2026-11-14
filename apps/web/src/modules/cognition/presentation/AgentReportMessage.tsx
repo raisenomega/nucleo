@@ -11,7 +11,7 @@ export function AgentReportMessage({ title, md }: { title: string; md: string })
   const downloadPdf = () => void exportPdf(async () => {
     const { AgentReportJuntaPdf } = await import("@cognition/presentation/AgentReportJuntaPdf");
     return <AgentReportJuntaPdf title={title} md={md} brand={brand} />;
-  });
+  }, "Informe-de-Junta.pdf");
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between border-t border-border pt-2">
