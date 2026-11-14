@@ -32,6 +32,10 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "brief", title, text: material } });
     return reply(data, error ? { message: error.message } : null);
   },
+  async intel(material) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "intel", text: material } });
+    return reply(data, error ? { message: error.message } : null);
+  },
   async businessName() {
     const { data } = await supabase.from("tenants").select("legal_name").maybeSingle();
     const n = (data as { legal_name?: string } | null)?.legal_name;
