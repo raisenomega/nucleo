@@ -50,7 +50,7 @@ const API = "https://api.anthropic.com/v1/messages";
 const MAX_ITERS = 5;
 // Tope de tokens de salida (evita que respuestas largas —auditorías/reportes— se corten a mitad).
 // Configurable por env ANTHROPIC_MAX_TOKENS; default 8192 (4× el 2048 anterior).
-const AI_MAX = Number(Deno.env.get("ANTHROPIC_MAX_TOKENS") ?? "30000") || 30000;
+const AI_MAX = Number(Deno.env.get("ANTHROPIC_MAX_TOKENS") ?? "15000") || 15000;
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",

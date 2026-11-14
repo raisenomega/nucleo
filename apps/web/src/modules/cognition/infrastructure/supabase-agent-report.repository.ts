@@ -41,6 +41,11 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
     const n = (data as { legal_name?: string } | null)?.legal_name;
     return (typeof n === "string" && n.trim()) || "tu negocio";
   },
+  async jurisdiction() {
+    const { data } = await supabase.from("settings").select("value").eq("key", "fiscal_country").maybeSingle();
+    const v = (data as { value?: unknown } | null)?.value;
+    return typeof v === "string" ? v : "PR";
+  },
   async startTurn(sessionId, userText) {
     const { data } = await supabase.rpc("agent_start_turn", { p_agent_code: "coo_virtual", p_session_id: sessionId, p_user_text: userText });
     return String((data as { session_id?: string } | null)?.session_id ?? "");

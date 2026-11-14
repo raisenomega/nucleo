@@ -54,9 +54,9 @@ async function consolidate(repo: AgentReportRepo, title: string, id: string, ite
     mesas.push({ mesa, synthesis: await repo.consolidateMesa(title, mesa, crudo), items: mine });
   }
   const material = mesas.map((m) => `## ${m.mesa}\n${m.synthesis}`).join("\n\n");
-  const [brief, close, business, intelRaw] = await Promise.all([
-    repo.brief(title, material), repo.close(title, material), repo.businessName(), repo.intel(material),
+  const [brief, close, business, intelRaw, country] = await Promise.all([
+    repo.brief(title, material), repo.close(title, material), repo.businessName(), repo.intel(material), repo.jurisdiction(),
   ]);
   const intel = /^\((error|sin)/.test(intelRaw.trim()) ? "" : intelRaw;
-  return buildReportDoc({ business, id, today: new Date().toISOString().slice(0, 10), mesas, brief, close, intel, periodLabel });
+  return buildReportDoc({ business, id, today: new Date().toISOString().slice(0, 10), mesas, brief, close, intel, periodLabel, country });
 }

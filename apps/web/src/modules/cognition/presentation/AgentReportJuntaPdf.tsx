@@ -2,6 +2,7 @@ import { View, Text } from "@react-pdf/renderer";
 import { PdfDocument } from "@shared/pdf/PdfDocument";
 import type { PdfBrand } from "@shared/pdf/pdf-brand";
 import { AgentChartPdf } from "@cognition/presentation/AgentChartPdf";
+import { AgentReportCover } from "@cognition/presentation/AgentReportCover";
 import { parseReportMd, type MdBlock } from "@cognition/presentation/agent-report-md";
 
 const B = "1 solid rgb(185,185,185)";
@@ -36,8 +37,10 @@ function Block({ b }: { b: MdBlock }) {
 // documento nativo @react-pdf — gráficas 2D vectoriales con datos reales. Carga por import dinámico.
 export function AgentReportJuntaPdf({ title, md, brand }: { title: string; md: string; brand: PdfBrand }) {
   const blocks = parseReportMd(md);
+  const country = md.match(/Jurisdicci[oó]n:\*{0,2}\s*([^\n]+)/)?.[1]?.trim();
   return (
-    <PdfDocument title={title} brand={brand} footerNote={`${brand.name} · ${title} · Documento confidencial`}>
+    <PdfDocument title={title} brand={brand} footerNote={`${brand.name} · ${title} · Documento confidencial`}
+      cover={<AgentReportCover brand={brand} title={title} country={country} />}>
       {blocks.map((b, i) => <Block key={i} b={b} />)}
     </PdfDocument>
   );
