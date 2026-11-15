@@ -1,34 +1,8 @@
 import { useState } from "react";
 import { agentMeta } from "@cognition/domain/agent-meta";
 import { buildReportDoc, type MesaBlock } from "@cognition/domain/agent-report-doc";
+import { retryText } from "@cognition/application/report-retry";
 import type { AgentReportRepo, ReportJob, ReportItem, ReportAgentInput } from "@cognition/domain/agent-report.types";
-
-// Una respuesta de agente/consolidación que empieza con "(error..." o "(sin..." es un fallo (429/529/timeout/
-// red). Reintentar a nivel de orquestación —re-invocar el Edge— es lo que cubre el timeout y el error de red
-// que el retry interno del Edge NO puede. Precisión: una mesa SOLO cae si falla los 3 intentos completos.
-const ERR_REPLY = /^\((error|sin)/i;
-const bad = (r: string) => !r || ERR_REPLY.test(r.trim());
-async function retryText(fn: () => Promise<string>, tries = 3): Promise<string> {
-  let r = await fn();
-  for (let a = 1; a < tries && bad(r); a++) {
-    await new Promise((res) => setTimeout(res, 1500 * a));
-    r = await fn();
-  }
-  return r;
-}
-// Precisión 21/21: a count alto el Edge puede timeoutear (non-2xx) en los agentes pesados (web search +
-// finanzas). Reintentar con la MISMA carga vuelve a caer; por eso cada reintento BAJA la carga (count 12→6→3)
-// hasta que entre en el límite del Edge. Peor caso: la mesa reporta con menos frentes, nunca cae vacía.
-async function runAgentPrecise(repo: AgentReportRepo, code: string, count: number, period?: string): Promise<string> {
-  const plan = count > 5 ? [count, Math.ceil(count / 2), 3] : [count, 3];
-  let md = "";
-  for (let a = 0; a < plan.length; a++) {
-    md = await repo.runAgent(code, plan[a], period);
-    if (!bad(md)) return md;
-    if (a < plan.length - 1) await new Promise((res) => setTimeout(res, 1200 * (a + 1)));
-  }
-  return md;
-}
 
 // Orquesta el informe desde el navegador: 1 llamada al Edge por agente (concurrencia 2), luego
 // consolidación en 2 NIVELES (síntesis por mesa → cierre CEO grado Pentágono/CIA) para no saturar el
@@ -53,7 +27,7 @@ export function useAgentReport(repo: AgentReportRepo) {
           const i = idx++;
           const it = items[i];
           if (!it) continue;
-          const md = await runAgentPrecise(repo, it.agentCode, count, period);
+          const md = await retryText(() => repo.runAgent(it.agentCode, count, period));
           items[i] = { ...it, status: "done", resultMd: md };
           await repo.patch(id, items);
           setJob((p) => (p ? { ...p, items: [...items] } : p));

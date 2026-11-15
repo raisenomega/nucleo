@@ -20,7 +20,7 @@ export function reportPresets(now: Date): ReportPreset[] {
     { key: "semanal", label: "Informe Semanal", count: 3,
       period: `Informe SEMANAL. Enfocá tu diagnóstico en la ÚLTIMA SEMANA (del ${weekAgo} al ${today}) y traé el comparativo semana-vs-semana (WoW) donde tu herramienta dé histórico.`,
       periodLabel: `Semana del ${weekAgo} al ${today}` },
-    { key: "mensual", label: "Informe Mensual", count: 12,
+    { key: "mensual", label: "Informe Mensual", count: 6,
       period: `Informe MENSUAL. Enfocá tu diagnóstico en el MES EN CURSO (${month} ${year}) y traé los comparativos mes-vs-mes (MoM) y año-vs-año (YoY, mismo corte de ${year - 1}) donde tu herramienta dé histórico.`,
       periodLabel: `${month} ${year} (comparado con ${year - 1})` },
   ];
