@@ -33,6 +33,14 @@ export async function fetchInvoices(tenantId: string): Promise<InvoiceLite[]> {
   const { data } = await supabase.from("invoices").select("customer_id, email, total, status, balance").eq("tenant_id", tenantId);
   return ((data as Row[] | null) ?? []).map((r) => ({ customerId: s(r.customer_id), email: s(r.email), total: n(r.total), status: s(r.status), balance: n(r.balance) }));
 }
+// R8: facturado REAL por cliente = ingreso atribuido de TODOS los canales (ruta/factura/web/recurrente),
+// no solo órdenes web. RPC definer devuelve { customer_id: total } sin exponer las líneas de income.
+export async function fetchCustomerBilling(): Promise<Record<string, number>> {
+  const { data } = await supabase.rpc("get_customer_billing");
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries((data as Record<string, unknown> | null) ?? {})) out[k] = Number(v ?? 0);
+  return out;
+}
 export async function replyReview(id: string, reply: string): Promise<boolean> {
   const { error } = await supabase.from("customer_reviews").update({ reply, replied_at: new Date().toISOString() }).eq("id", id);
   return !error;
