@@ -13,6 +13,7 @@ const QST: Record<string, { key: TranslationKey; cls: string }> = {
   rejected: { key: "qsRejected", cls: "bg-red-500/10 text-red-600" }, expired: { key: "qsExpired", cls: "bg-orange-500/10 text-orange-600" },
   converted: { key: "qsConverted", cls: "bg-primary/15 text-primary" },
 };
+const SOST: Record<string, TranslationKey> = { draft: "soDraft", confirmed: "soConfirmed", partially_shipped: "soPartiallyShipped", shipped: "soShipped", partially_invoiced: "soPartiallyInvoiced", invoiced: "soInvoiced", closed: "soClosed", cancelled: "soCancelled" };
 export function CustomerDossierView({ d }: { d: Dossier }) {
   const { t } = useI18n();
   const sec = (title: string, empty: string, rows: ReactNode[]) => (
@@ -32,6 +33,9 @@ export function CustomerDossierView({ d }: { d: Dossier }) {
       {sec(t("quotes"), t("noQuotes"), d.quotes.map((q, i) => { const m = QST[q.status] ?? { key: "qsDraft" as const, cls: "bg-secondary text-muted-foreground" }; return row(i,
         <Link to="/quotes" search={{ quote: q.id }} className={LK}>{q.quoteNumber || "—"} · {q.createdAt.slice(0, 10)}</Link>,
         <>{formatCurrency(q.total)}<span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${m.cls}`}>{t(m.key)}</span>{q.linkedInvoiceId && <Link to="/billing" search={{ invoice: q.linkedInvoiceId }} className={LK}>→ {t("invoice")}</Link>}</>); }))}
+      {sec(t("salesOrders"), t("noSalesOrders"), d.salesOrders.map((so, i) => row(i,
+        <Link to="/sales-orders" className={LK}>{so.orderNumber || "—"} · {so.createdAt.slice(0, 10)}</Link>,
+        `${formatCurrency(so.total)} · ${t(SOST[so.status] ?? "soDraft")}`)))}
       {sec(t("cServices"), t("pNoServices"), d.services.map((sv, i) => row(i,
         <Link to="/routes" search={{ customer: undefined, cname: undefined, cphone: undefined, caddr: undefined }} className={LK}>{sv.serviceType || "—"} · {sv.completedAt ? sv.completedAt.slice(0, 10) : "—"}</Link>, sv.status)))}
       {sec(t("cTickets"), t("pNoTickets"), d.tickets.map((tk, i) => row(i,
