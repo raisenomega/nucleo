@@ -6,8 +6,11 @@ import { AGENT_META, agentMeta } from "@cognition/domain/agent-meta";
 import { AgentMarkdown } from "@cognition/presentation/AgentMarkdown";
 
 const MESAS = [...new Set(Object.values(AGENT_META).map((m) => m.mesa))];
+// Orquestadores sin datos propios: su aporte al informe es el CIERRE (cruza todas las mesas),
+// NO corren como mesa de datos (si no, intentan ask_agent en modo reporte y fallan). Ver #172b.
+const ORCHESTRATORS = new Set(["coo_virtual"]);
 const agentsOfMesas = (sel: string[]) => Object.entries(AGENT_META)
-  .filter(([, m]) => sel.includes(m.mesa)).map(([code, m]) => ({ agent_code: code, mesa: m.mesa }));
+  .filter(([code, m]) => sel.includes(m.mesa) && !ORCHESTRATORS.has(code)).map(([code, m]) => ({ agent_code: code, mesa: m.mesa }));
 
 // Informe de Junta: elegís mesas → cada agente aporta 3 análisis (1 llamada/agente) → consolidación McKinsey.
 export function AgentReportPage() {

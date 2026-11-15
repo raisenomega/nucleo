@@ -265,5 +265,10 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
     return call("leave_agenda_note", { p_agent_code: agentCode, p_due_date: input.date, p_title: input.title, p_detail: input.detail ?? null, p_due_time: input.time ?? null });
   if (name === "log_agent_backlog")
     return call("log_agent_backlog", { p_agent_code: agentCode, p_title: input.title, p_category: input.category ?? "other", p_severity: input.severity ?? "medium", p_precedent: input.precedent ?? null, p_location: input.location ?? null, p_proposed_fix: input.proposed_fix ?? null, p_scope: input.scope ?? "tenant", p_source: "agent", p_task_context: input.task_context ?? null, p_wish: input.wish ?? null });
+  // ask_agent solo se ejecuta de verdad en el chat (handleChat, con tope A2A). En modo reporte
+  // (runTool) NO se consulta a otros agentes —el Informe ya corre cada mesa por separado—: degradar
+  // con una nota en vez de "unknown_tool", para que el agente sintetice con lo que tiene.
+  if (name === "ask_agent")
+    return { data: { note: "En el Informe de Junta cada mesa se consulta por separado; no consultes agentes desde acá. Entregá tu lectura con el contexto que tenés y dejá el cruce entre mesas para el cierre." }, error: null };
   return { data: null, error: { message: "unknown_tool" } };
 }
