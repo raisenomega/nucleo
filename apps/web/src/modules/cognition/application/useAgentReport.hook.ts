@@ -33,7 +33,7 @@ export function useAgentReport(repo: AgentReportRepo) {
           setJob((p) => (p ? { ...p, items: [...items] } : p));
         }
       };
-      await Promise.all([worker(), worker()]); // concurrencia 2
+      await worker(); // concurrencia 1 (serial): sin ráfagas de carga → cada agente responde más rápido y entra en el techo del Edge, SIN bajar profundidad. Tarda más, pero el owner prioriza calidad > tiempo.
       setJob((p) => (p ? { ...p, status: "consolidating" } : p));
       await repo.patch(id, items, "consolidating");
       const consolidated = await consolidate(repo, title, id, items, periodLabel);
