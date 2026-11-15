@@ -45,7 +45,7 @@ export function StopEvidencePhase({ tenantId, routeId, stopId, phase, value, onC
         return (
           <label key={slot} className="flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 border-dashed border-border bg-secondary/40">
             {busy === slot ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : <Camera className="h-5 w-5 text-muted-foreground" />}
-            <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy === slot} onChange={(e) => void pick(e, slot)} />
+            <input type="file" accept="image/*" className="sr-only" disabled={busy === slot} onChange={(e) => void pick(e, slot)} />
           </label>);
       })}
       {expanded && urls[expanded] && <ImageLightbox src={urls[expanded]} onClose={() => setExpanded(null)} />}
