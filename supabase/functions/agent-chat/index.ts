@@ -77,9 +77,9 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
   const tools = toolsFor(code) ?? [];
   const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: question }];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 4096, system, messages };
-    if (tools.length > 0) payload.tools = tools;
+    if (tools.length > 0 && i < 3) payload.tools = tools; // última ronda SIN tools: obliga a síntesis final (adiós "(sin respuesta)")
     const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
     if (!ai.ok) return { agent: code, error: `ia_${ai.status}` };
     const data = await ai.json() as Resp;
