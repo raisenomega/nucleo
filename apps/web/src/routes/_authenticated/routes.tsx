@@ -31,7 +31,7 @@ function RoutesPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const search = Route.useSearch();
-  const prefillStops: EditableStop[] | undefined = search.customer ? [{ clientName: search.cname ?? "", address: search.caddr ?? "", city: "", serviceType: "", scheduledTime: "", estimatedAmount: 0, notes: "", phone: search.cphone ?? "", customerId: search.customer }] : undefined;
+  const prefillStops: EditableStop[] | undefined = search.customer ? [{ clientName: search.cname ?? "", address: search.caddr ?? "", city: "", serviceType: "", scheduledTime: "", estimatedAmount: 0, notes: "", phone: search.cphone ?? "", customerId: search.customer, salesOrderId: null }] : undefined;
   useEffect(() => { if (search.customer) setEditing("new"); }, [search.customer]);
   useEffect(() => { void supabase.from("profiles").select("id, full_name").then(({ data }) => setEmps((data as Emp[] | null) ?? [])); }, []);
   useEffect(() => { void supabase.from("tenant_assets").select("id, name").eq("asset_type", "vehicle").eq("is_active", true).in("status", ["active", "in_use"]).order("name").then(({ data }) => setVehicles((data as Vehicle[] | null) ?? [])); }, []);

@@ -33,6 +33,7 @@ export const supabaseRouteRepository: IRouteRepository = {
       p_stops: stops.map((s) => ({
         client_name: s.clientName, address: s.address, city: s.city || null, service_type: s.serviceType,
         scheduled_time: s.scheduledTime, estimated_amount: s.estimatedAmount, notes: s.notes || null, phone: s.phone || null, customer_id: s.customerId || null,
+        sales_order_id: s.salesOrderId || null,
       })),
     })).error;
     // Vehículo asignado: update directo post-RPC (no toca upsert_route). Casa por día+empleado (unique index).
