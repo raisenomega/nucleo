@@ -55,6 +55,8 @@ const CONTRALOR_TOOLS = [
     input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
   { name: "get_trial_balance", description: "Balanza de comprobación (saldos por cuenta) de un año/mes.",
     input_schema: { type: "object", properties: { year: { type: "integer" }, month: { type: "integer" } } } },
+  { name: "get_gl_account_ledger", description: "Libro mayor de UNA cuenta: asientos posteados con saldo corriente, para explicar de dónde sale su saldo (p. ej. por qué una cuenta quedó en negativo). Pasa el código de cuenta (ej. '1120' = Cuentas por Cobrar); opcional año/mes.",
+    input_schema: { type: "object", properties: { account_code: { type: "string", description: "Código de la cuenta, ej. '1120'." }, year: { type: "integer" }, month: { type: "integer" } }, required: ["account_code"] } },
 ];
 
 const HR_TOOLS = [
@@ -157,6 +159,8 @@ const AUDITOR_TOOLS = [
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 90)." } } } },
   { name: "get_accounting_audit", description: "Bitácora de accesos a contabilidad (quién consultó datos contables y cuándo) — control de acceso.",
     input_schema: { type: "object", properties: { limit: { type: "integer", description: "Máximo de registros (default 100)." } } } },
+  { name: "get_gl_account_ledger", description: "Libro mayor de UNA cuenta: asientos posteados con saldo corriente, para explicar un saldo anómalo detectado por get_audit_findings. Pasa el código de cuenta (ej. '1120'); opcional año/mes.",
+    input_schema: { type: "object", properties: { account_code: { type: "string", description: "Código de la cuenta, ej. '1120'." }, year: { type: "integer" }, month: { type: "integer" } }, required: ["account_code"] } },
 ];
 
 // Dejar nota/recordatorio en la agenda del dueño (con la identidad del agente). Primera ESCRITURA.
@@ -226,6 +230,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_ar_aging") return call("get_ar_aging", {});
   if (name === "get_accounts_receivable") return call("get_accounts_receivable", input.month ? { p_month: input.month } : {});
   if (name === "get_trial_balance") return call("get_trial_balance", { ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
+  if (name === "get_gl_account_ledger") return call("get_gl_account_ledger", { p_account_code: input.account_code, ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_employee_performance") return call("get_employee_performance", { p_from: input.from, p_to: input.to });
   if (name === "get_inventory_dashboard") return call("get_inventory_dashboard", {});
   if (name === "get_ops_dashboard") return call("get_ops_dashboard", {});
