@@ -28,6 +28,8 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: {} } },
   { name: "get_company_people", description: "Jerarquía corporativa REAL: representantes legales, dueños, socios, junta ejecutiva, asesores y junta de consejo (nombre, cargo, identificación, % de participación). Úsalo para saber quién firma/certifica una planilla y para los campos de dueños/socios; si falta un dato, dilo (no lo inventes).",
     input_schema: { type: "object", properties: {} } },
+  { name: "get_dso", description: "DSO (días promedio de cobro) = AR facturado / ventas a crédito del período × días. Omití el rango para los últimos 90 días. Señal de liquidez: cuánto tarda el crédito en volverse caja.",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default hace 90 días." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
 ];
 
 const TREASURY_TOOLS = [
@@ -46,6 +48,8 @@ const COLLECTOR_TOOLS = [
     input_schema: { type: "object", properties: {} } },
   { name: "get_accounts_receivable", description: "Cuentas por cobrar del mes.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_dso", description: "DSO (días promedio de cobro) = AR facturado / ventas a crédito del período × días. Omití el rango para los últimos 90 días. Reporta ar_balance, credit_sales, dso_days, field_debt_pending e interpretación. Úsalo para «¿cuánto tardo en cobrar?».",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default hace 90 días." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
 ];
 
 const CONTRALOR_TOOLS = [
@@ -229,6 +233,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_reconciliation_snapshot") return call("get_reconciliation_snapshot", input.month ? { p_month: input.month } : {});
   if (name === "get_ar_aging") return call("get_ar_aging", {});
   if (name === "get_accounts_receivable") return call("get_accounts_receivable", input.month ? { p_month: input.month } : {});
+  if (name === "get_dso") return call("get_dso", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_trial_balance") return call("get_trial_balance", { ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_gl_account_ledger") return call("get_gl_account_ledger", { p_account_code: input.account_code, ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_employee_performance") return call("get_employee_performance", { p_from: input.from, p_to: input.to });
