@@ -18,7 +18,9 @@ import { AgentReportMessage } from "@cognition/presentation/AgentReportMessage";
 
 const SEE: Record<string, TranslationKey> = { chart: "agSeeChart", chart3d: "agSeeChart3d", metrics: "agSeeMetrics", table: "agSeeTable", report: "agSeeReport" };
 const ALL_MESAS = [...new Set(Object.values(AGENT_META).map((m) => m.mesa))];
-const ALL_AGENTS = Object.entries(AGENT_META).map(([code, m]) => ({ agent_code: code, mesa: m.mesa }));
+// El COO (orquestador sin datos propios) NO corre como mesa de datos en el informe: su aporte es el
+// cierre (report:"close", cruza todas las mesas). Si corre como mesa, intenta ask_agent y degrada. Ver #173.
+const ALL_AGENTS = Object.entries(AGENT_META).filter(([code]) => code !== "coo_virtual").map(([code, m]) => ({ agent_code: code, mesa: m.mesa }));
 
 // Chat: respuesta + 👍/👎 + artifact al panel derecho. El COO (ceo/superadmin) tiene los chips de Informe.
 export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewChat, onArtifact }: {
