@@ -27,5 +27,5 @@ export const esRoutes = {
   assignedVehicle: "Vehículo asignado", vehicle: "Vehículo",
   stopVerified: "Verificada por GPS", stopUnverified: "No verificada",
   myRoute: "Mi ruta", noRouteToday: "Sin ruta asignada para hoy", nextStop: "Siguiente parada",
-  routeHistory: "Historial de ruta", rhByDay: "Rutas del día", serviceType: "Servicio", whoAttended: "Quién atendió",
+  routeHistory: "Historial de ruta", rhByDay: "Rutas del día", serviceType: "Servicio", whoAttended: "Quién atendió", fromGallery: "Galería",
 } satisfies Partial<Record<TranslationKey, string>>;
