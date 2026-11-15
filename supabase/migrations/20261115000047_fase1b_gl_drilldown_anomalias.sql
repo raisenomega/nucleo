@@ -116,7 +116,7 @@ begin
       'account_code', account_code, 'account_name', account_name, 'account_type', account_type,
       'normal_balance', normal_balance, 'balance', round(balance, 2),
       'hint', 'Saldo contrario a su naturaleza; usar get_gl_account_ledger para ver los asientos.')
-      order by balance) from anomalous), '[]'::jsonb)
+      order by balance), '[]'::jsonb) from anomalous)
   ) into _res;
   return _res;
 end $function$;
