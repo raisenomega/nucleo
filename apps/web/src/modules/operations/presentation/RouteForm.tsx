@@ -55,13 +55,13 @@ export function RouteForm({ employees, vehicles, initial, initialStops, prefillS
       <label className="block space-y-1"><span className={lbl}>{t("notes")}</span>
         <input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} className={fld} /></label>
       <div className="space-y-1"><span className={lbl}>{t("routeStops")}</span><RouteStopsEditor stops={stops} onChange={setStops} /></div>
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setStops([...stops, emptyStop()])} aria-label={t("addStop")}
-          className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground">
-          <Plus className="h-4 w-4" /><span className="hidden sm:inline">{t("addStop")}</span></button>
+      <div className="grid grid-cols-2 gap-2 sm:flex">
+        <button type="button" onClick={() => setStops([...stops, emptyStop()])}
+          className="flex items-center justify-center gap-1 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-bold text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300">
+          <Plus className="h-4 w-4" />{t("addStop")}</button>
         <SalesOrderPicker onPick={pickSO} />
-        <button type="button" onClick={onCancel} className="flex-1 rounded-lg bg-secondary px-3 py-2 text-sm">{t("cancel")}</button>
-        <button type="submit" className="flex-1 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-bold">{t("save")}</button>
+        <button type="button" onClick={onCancel} className="rounded-lg bg-secondary px-3 py-2 text-sm sm:flex-1">{t("cancel")}</button>
+        <button type="submit" className="rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground sm:flex-1">{t("save")}</button>
       </div>
     </form>
   );
