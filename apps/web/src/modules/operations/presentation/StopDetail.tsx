@@ -45,7 +45,8 @@ export function StopDetail({ stop, tenantId, completedBy, onClose, onPay, onNotA
       </div>
       <div className="space-y-4 p-4">
         <StopClientSection stop={stop} />
-        {!done && <StopActionsGrid stop={stop} onPay={() => setPaying(true)} onSupplies={() => setSupplies(true)} onNotAttended={() => setMode(mode === "reason" ? "" : "reason")} />}
+        {!done && <><StopActionsGrid stop={stop} onPay={() => canComplete && setPaying(true)} payDisabled={!canComplete} payHint={t("evidenceRequired")} onSupplies={() => setSupplies(true)} onNotAttended={() => setMode(mode === "reason" ? "" : "reason")} />
+          {!canComplete && <p className="text-center text-xs text-muted-foreground">{t("evidenceRequired")}</p>}</>}
         {mode === "reason" && (
           <div className="space-y-2">
             <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reason")} className="h-12 w-full rounded-lg border border-border bg-background p-3" />

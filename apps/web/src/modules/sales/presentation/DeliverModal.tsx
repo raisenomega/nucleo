@@ -38,7 +38,7 @@ export function DeliverModal({ noteId, noteNumber, onDeliver, onClose }: {
             {photos.map((p, i) => <span key={i} className="inline-flex items-center gap-1 rounded bg-green-500/10 px-2 py-1 text-xs text-green-600"><Check className="h-3 w-3" />{i + 1}</span>)}
             <label className="flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-secondary px-3 text-sm">
               {up ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} {t("addPhoto")}
-              <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={up} onChange={(e) => void pick(e)} /></label>
+              <input type="file" accept="image/*" className="sr-only" disabled={up} onChange={(e) => void pick(e)} /></label>
           </div>
         </div>
         <div className="flex gap-2">
