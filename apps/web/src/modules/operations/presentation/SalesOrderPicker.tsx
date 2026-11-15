@@ -28,7 +28,7 @@ export function SalesOrderPicker({ onPick }: { onPick: (so: SchedulableSO) => vo
         setSos((xs) => xs.filter((x) => x.id !== so.id));
         e.currentTarget.value = "";
       }}
-      className="flex shrink-0 rounded-lg border border-border bg-background px-3 py-2 text-sm font-bold text-foreground">
+      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-bold text-foreground sm:w-auto">
       <option value="">{t("schedulePendingOrder")}</option>
       {sos.map((so) => <option key={so.id} value={so.id}>{(so.order_number ?? "SO")} · {so.client_name}</option>)}
     </select>
