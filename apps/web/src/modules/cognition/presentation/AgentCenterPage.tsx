@@ -20,10 +20,12 @@ export function AgentCenterPage() {
   const [ctx, setCtx] = useState(false);
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [nonce, setNonce] = useState(0); // fuerza remontar el chat aunque ya esté en "nuevo" (sessionId null)
   const selected = useMemo(() => agents.find((a) => a.code === sel) ?? agents[0], [agents, sel]);
   const code = selected?.code ?? "";
   const { sessions, folders, refresh } = useAgentSessions(chat, code);
   const pick = (c: string) => { setSel(c); setSessionId(null); setArtifact(null); };
+  const newChat = () => { setSessionId(null); setNonce((n) => n + 1); }; // "+ Nuevo chat" SIEMPRE abre uno nuevo
   const onSession = (id: string) => { setSessionId(id); refresh(); };
   const rename = (id: string, title: string) => { void chat.renameSession(id, title).then(refresh); };
   const del = (id: string) => { void chat.deleteSession(id).then(() => { if (sessionId === id) setSessionId(null); refresh(); }); };
@@ -33,14 +35,14 @@ export function AgentCenterPage() {
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden">
       <AgentSidebar agents={agents} active={active} selected={code} open={open} sessions={sessions} folders={folders}
-        session={sessionId} onPick={pick} onResume={setSessionId} onNew={() => setSessionId(null)}
+        session={sessionId} onPick={pick} onResume={setSessionId} onNew={newChat}
         onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} onPin={pin} />
       {!(artifact && expanded) && (
         <div className="min-w-0 flex-1 bg-card">
           {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
-            : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId}
+            : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId} newNonce={nonce}
                 onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
-                onNewChat={() => setSessionId(null)} onArtifact={(a) => { setArtifact(a); setExpanded(false); }} />
+                onNewChat={newChat} onArtifact={(a) => { setArtifact(a); setExpanded(false); }} />
             : <p className="p-6 text-sm text-muted-foreground">{t("agNoCatalog")}</p>}
         </div>
       )}

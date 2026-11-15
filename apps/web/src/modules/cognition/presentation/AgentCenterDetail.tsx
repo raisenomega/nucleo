@@ -8,8 +8,8 @@ import { AgentHireAvatar } from "@cognition/presentation/AgentHireAvatar";
 import { AgentChat } from "@cognition/presentation/AgentChat";
 
 // Panel del agente: header (foto + persona + posición + leyenda honesta) + chat / CTA.
-export function AgentCenterDetail({ agent, active, sessionId, onSession, onToggle, onToggleCtx, onNewChat, onArtifact }: {
-  agent: CatalogAgent; active: boolean; sessionId: string | null; onSession: (id: string) => void;
+export function AgentCenterDetail({ agent, active, sessionId, newNonce, onSession, onToggle, onToggleCtx, onNewChat, onArtifact }: {
+  agent: CatalogAgent; active: boolean; sessionId: string | null; newNonce: number; onSession: (id: string) => void;
   onToggle: () => void; onToggleCtx: () => void; onNewChat: () => void; onArtifact: (a: Artifact) => void;
 }) {
   const { locale, t } = useI18n();
@@ -27,7 +27,7 @@ export function AgentCenterDetail({ agent, active, sessionId, onSession, onToggl
         <button type="button" onClick={onToggleCtx} title={t("agCtxContext")} className="rounded p-1 text-muted-foreground hover:bg-secondary"><PanelRight className="h-5 w-5" /></button>
       </div>
       {active
-        ? <AgentChat key={`${agent.code}:${sessionId ?? "new"}`} agentCode={agent.code} agentName={en ? agent.nameEn : agent.name} sessionId={sessionId} onSession={onSession} onNewChat={onNewChat} onArtifact={onArtifact} />
+        ? <AgentChat key={`${agent.code}:${sessionId ?? "new"}:${newNonce}`} agentCode={agent.code} agentName={en ? agent.nameEn : agent.name} sessionId={sessionId} onSession={onSession} onNewChat={onNewChat} onArtifact={onArtifact} />
         : (
           <div className="m-auto mt-16 max-w-sm rounded-lg border border-border bg-secondary p-6 text-center">
             <Lock className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />

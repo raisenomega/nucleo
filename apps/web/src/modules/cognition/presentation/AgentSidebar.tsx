@@ -27,12 +27,19 @@ export function AgentSidebar({ agents, active, selected, open, sessions, folders
   const selMesa = selected && !EXECUTIVES.includes(selected) ? agents.find((a) => a.code === selected)?.mesa ?? null : null;
   const [openMesa, setOpenMesa] = useState<AgentMesa | null>(selMesa);
   const execs = EXECUTIVES.map((c) => agents.find((a) => a.code === c)).filter((a): a is CatalogAgent => !!a);
-  const threads = (a: CatalogAgent) => selected === a.code && active.has(a.code) && (
+  // Hilos/carpetas del agente: se abren/cierran con el clic (toggle). Clic en otro agente lo selecciona y abre.
+  const [openAgent, setOpenAgent] = useState<string | null>(selected || null);
+  const clickAgent = (code: string) => {
+    if (openAgent === code) { setOpenAgent(null); return; }   // abierto → cerrar (sin tocar el chat)
+    if (selected === code) { setOpenAgent(code); return; }    // ya seleccionado pero cerrado → solo abrir
+    onPick(code); setOpenAgent(code);                         // otro agente → seleccionar + abrir
+  };
+  const threads = (a: CatalogAgent) => openAgent === a.code && active.has(a.code) && (
     <AgentThreads sessions={sessions} folders={folders} current={session} onResume={onResume}
       onNew={onNew} onRename={onRename} onDelete={onDelete} onCreateFolder={onCreateFolder} onMove={onMove} onPin={onPin} />);
   const row = (a: CatalogAgent) => (
     <div key={a.code}>
-      <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => onPick(a.code)} />
+      <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => clickAgent(a.code)} />
       {threads(a)}
     </div>);
   return (

@@ -26,8 +26,8 @@ export function AgentThreads({ sessions, folders, current, onResume, onNew, onRe
         <button type="button" onClick={onNew} className="flex flex-1 items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-secondary">
           <Plus className="h-3.5 w-3.5" /> {t("agNewChat")}
         </button>
-        <button type="button" onClick={() => setCreating(true)} title={t("agNewFolder")} className="rounded p-1 text-muted-foreground hover:bg-secondary">
-          <FolderPlus className="h-3.5 w-3.5" />
+        <button type="button" onClick={() => setCreating(true)} className="flex items-center gap-1 whitespace-nowrap rounded px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-secondary">
+          <FolderPlus className="h-3.5 w-3.5 shrink-0" /> {t("agNewFolder")}
         </button>
       </div>
       {creating && (
