@@ -4,6 +4,11 @@
 -- LIGERO desde los campos que el empleado YA llena (no toca modales), con etiqueta honesta source='route',
 -- visible en Clientes. + income.customer_id (nueva col) para atribuir cada cobro. + backfill.
 
+-- 0. Permitir la etiqueta honesta source='route' (el CHECK existente no la incluía).
+alter table public.customer_profiles drop constraint if exists customer_profiles_source_check;
+alter table public.customer_profiles add constraint customer_profiles_source_check
+  check (source = any (array['manual','portal','landing_order','lead','import','route']));
+
 -- 1. Esquema: atribución del ingreso al cliente.
 alter table public.income add column if not exists customer_id uuid references public.customer_profiles(id) on delete set null;
 create index if not exists idx_income_customer on public.income(customer_id);
