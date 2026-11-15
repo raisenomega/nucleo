@@ -30,6 +30,8 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: {} } },
   { name: "get_dso", description: "DSO (días promedio de cobro) = AR facturado / ventas a crédito del período × días. Omití el rango para los últimos 90 días. Señal de liquidez: cuánto tarda el crédito en volverse caja.",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default hace 90 días." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
+  { name: "get_roi_by_channel", description: "ROI, CAC, gasto, leads, convertidos e ingreso POR canal de marketing (default mes actual). Normaliza el canal de gasto y lo cruza con el canal del lead. Marca flag=gasto_sin_leads o leads_sin_gasto donde no se puede atribuir. Úsalo para «¿qué canal rinde?» y para detectar gasto sin retorno medible.",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default inicio de mes." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
 ];
 
 const TREASURY_TOOLS = [
@@ -237,6 +239,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_accounts_receivable") return call("get_accounts_receivable", input.month ? { p_month: input.month } : {});
   if (name === "get_dso") return call("get_dso", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_satisfaction_snapshot") return call("get_satisfaction_snapshot", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}), ...(input.customer_id ? { p_customer_id: input.customer_id } : {}) });
+  if (name === "get_roi_by_channel") return call("get_roi_by_channel", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_trial_balance") return call("get_trial_balance", { ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_gl_account_ledger") return call("get_gl_account_ledger", { p_account_code: input.account_code, ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_employee_performance") return call("get_employee_performance", { p_from: input.from, p_to: input.to });
