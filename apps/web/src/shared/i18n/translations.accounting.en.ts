@@ -66,5 +66,5 @@ export const enAccounting = {
   rubro_servicios: "Services / field", rubro_comercio: "Retail / commerce", rubro_restaurante: "Restaurant / food", rubro_profesional: "Professional / consulting", rubro_construccion: "Construction", rubro_manufactura: "Manufacturing", rubro_salud: "Healthcare", rubro_otro: "Other",
   ent_llc: "LLC", ent_corporation: "Corporation", ent_individuo: "Individual / DBA", ent_sociedad: "Partnership", ent_sin_fines: "Nonprofit", role_representante_legal: "Legal representative", role_dueno: "Owner", role_socio: "Partner",
   role_junta_ejecutiva: "Executive board", role_asesor: "Advisor", role_junta_consejo: "Board of directors", noPeopleYet: "No people in this category yet.", addPerson: "Add person", deleted: "Deleted",
-  pTitle: "Title / role", pIdNumber: "ID (SSN/ITIN)", pEmail: "Email", pNotes: "Notes", pOwnership: "Ownership %", pFullNameReq: "Name is required.",
+  pTitle: "Title / role", pIdNumber: "ID (SSN/ITIN)", pEmail: "Email", pNotes: "Notes", pOwnership: "Ownership %", pFullNameReq: "Name is required.", newRubro: "New industry", rubroNameLbl: "Industry / activity name",
 } satisfies Partial<Record<TranslationKey, string>>;
