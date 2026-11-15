@@ -39,15 +39,15 @@ export function GlToggleCard() {
         {brand.glEnabled ? t("glEnabled") : t("glDisabled")}
       </label>
       {brand.glEnabled ? (
-        <div className="space-y-1 border-t border-border pt-3">
+        <div className="space-y-2 border-t border-border pt-3">
           <div className="text-sm font-medium text-foreground">{t("accountingBasis")}</div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="radio" name="basis" checked={brand.accountingBasis === "cash"} disabled={saving} onChange={() => void setBasis("cash")} />
-            {t("basisCash")}
+          <label className="flex items-start gap-2 text-sm">
+            <input type="radio" name="basis" className="mt-0.5" checked={brand.accountingBasis === "cash"} disabled={saving} onChange={() => void setBasis("cash")} />
+            <span><span className="font-medium">{t("basisCash")}</span><span className="block text-xs text-muted-foreground">{t("basisCashDesc")}</span></span>
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="radio" name="basis" checked={brand.accountingBasis === "accrual"} disabled={saving} onChange={() => void setBasis("accrual")} />
-            {t("basisAccrual")}
+          <label className="flex items-start gap-2 text-sm">
+            <input type="radio" name="basis" className="mt-0.5" checked={brand.accountingBasis === "accrual"} disabled={saving} onChange={() => void setBasis("accrual")} />
+            <span><span className="font-medium">{t("basisAccrual")}</span><span className="block text-xs text-muted-foreground">{t("basisAccrualDesc")}</span></span>
           </label>
           <p className="text-xs text-muted-foreground">{t("basisHint")}</p>
         </div>
