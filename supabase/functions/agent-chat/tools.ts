@@ -96,6 +96,8 @@ const CS_TOOLS = [
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Días de inactividad para marcar en riesgo (default 60)." } } } },
   { name: "get_crm_snapshot", description: "Base convertida y pipeline del mes (clientes nuevos, conversión) — contexto de adquisición.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
+  { name: "get_satisfaction_snapshot", description: "Satisfacción del cliente (NPS/CSAT) desde las reseñas del portal: CSAT (% rating>=4), NPS (derivado 1-5), recommend_rate, distribución, por cliente y reseñas recientes. Si no hay reseñas lo dice (el canal existe, falta que los clientes respondan). Omití el rango para todo el histórico; pasá customer_id para una ficha.",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" }, customer_id: { type: "string", description: "UUID del cliente, para su satisfacción individual." } } } },
 ];
 
 const CONTADOR_TOOLS = [
@@ -234,6 +236,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_ar_aging") return call("get_ar_aging", {});
   if (name === "get_accounts_receivable") return call("get_accounts_receivable", input.month ? { p_month: input.month } : {});
   if (name === "get_dso") return call("get_dso", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
+  if (name === "get_satisfaction_snapshot") return call("get_satisfaction_snapshot", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}), ...(input.customer_id ? { p_customer_id: input.customer_id } : {}) });
   if (name === "get_trial_balance") return call("get_trial_balance", { ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_gl_account_ledger") return call("get_gl_account_ledger", { p_account_code: input.account_code, ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_employee_performance") return call("get_employee_performance", { p_from: input.from, p_to: input.to });
