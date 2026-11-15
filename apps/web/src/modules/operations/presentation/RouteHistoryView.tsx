@@ -23,7 +23,8 @@ export function RouteHistoryView({ employees, onViewDay }: { employees: Emp[]; o
   const empName = (id: string) => employees.find((e) => e.id === id)?.full_name ?? "—";
   const cats = useMemo(() => [...new Set(all.map((x) => x.serviceType).filter(Boolean))].sort(), [all]);
   const inPeriod = (d: string) => period === "all" ? true : !d ? false : period === "today" ? d === todayStr : (Date.now() - new Date(d + "T00:00:00").getTime()) / 864e5 < (period === "week" ? 7 : 31);
-  const rows = useMemo(() => all.filter((x) => inPeriod(x.routeDate) && (!empId || x.assignedTo === empId) && (!cat || x.serviceType === cat) && (!q.trim() || `${x.clientName} ${x.serviceType}`.toLowerCase().includes(q.trim().toLowerCase()))), [all, period, empId, cat, q]);
+  // Orden SIEMPRE de más reciente a más antigua (por fecha de ruta), sin importar el filtro de período.
+  const rows = useMemo(() => all.filter((x) => inPeriod(x.routeDate) && (!empId || x.assignedTo === empId) && (!cat || x.serviceType === cat) && (!q.trim() || `${x.clientName} ${x.serviceType}`.toLowerCase().includes(q.trim().toLowerCase()))).sort((a, b) => b.routeDate.localeCompare(a.routeDate) || (b.completedAt ?? "").localeCompare(a.completedAt ?? "")), [all, period, empId, cat, q]);
   const visible = rows.slice((page - 1) * 12, page * 12);
   const chip = (p: Period, label: string) => <button type="button" onClick={() => { setPeriod(p); setPage(1); }} className={`rounded-full px-3 py-1 text-xs font-bold ${period === p ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>{label}</button>;
   const sb = "rounded-lg border border-border bg-background p-2 text-sm"; const th = "px-3 py-2 text-left font-bold";
