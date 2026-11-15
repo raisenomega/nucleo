@@ -49,7 +49,7 @@ export function QuoteDetail({ quote, canManage, onStatus, onConvert, onCreateOrd
           {canManage && open && <button type="button" onClick={onSend} className={`${btn} bg-green-600 text-white`}><Send className="h-4 w-4" /> {resend ? t("resendQuote") : t("sendQuote")}</button>}
           {canManage && open && <button type="button" onClick={onEdit} className={`${btn} bg-secondary`}><Pencil className="h-4 w-4" /> {t("edit")}</button>}
           {canManage && q.status === "accepted" && fulfillmentEnabled && <button type="button" onClick={onCreateOrder} className={`${btn} bg-primary text-primary-foreground`}><ShoppingCart className="h-4 w-4" /> {t("createSalesOrder")}</button>}
-          {canManage && q.status === "accepted" && <button type="button" onClick={onConvert} className={`${btn} bg-secondary`}><FileOutput className="h-4 w-4" /> {t("convertToInvoice")}</button>}
+          {canManage && (q.status === "accepted" || q.status === "converted") && <button type="button" onClick={onConvert} className={`${btn} bg-secondary`}><FileOutput className="h-4 w-4" /> {t("convertToInvoice")}</button>}
           {canManage && open && <button type="button" onClick={() => onStatus("accepted")} className={`${btn} bg-green-600 text-white`}><Check className="h-4 w-4" /> {t("markAccepted")}</button>}
           {canManage && open && <button type="button" onClick={() => onStatus("rejected")} className={`${btn} bg-destructive text-white`}><Ban className="h-4 w-4" /> {t("markRejected")}</button>}
         </div>
