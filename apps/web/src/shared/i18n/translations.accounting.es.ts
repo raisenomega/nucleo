@@ -61,4 +61,10 @@ export const esAccounting = {
   basisCashDesc: "Reconocés la venta cuando ENTRA el dinero. Lo más simple — ideal si cobrás al contado (campo, web). Tu ingreso contable refleja lo cobrado.",
   basisAccrualDesc: "Reconocés la venta cuando FACTURÁS, aunque cobres después. Para ventas a crédito con cuentas por cobrar formales. Tu ingreso contable refleja lo facturado.",
   basisHint: "El revenue se reconoce al cobrar (efectivo) o al facturar (devengado). Es independiente de los métodos de pago.",
+  myBusiness: "Mi Negocio", biIdentity: "Identidad", biPeople: "Personas", businessRubro: "Rubro / actividad", bpEntity: "Tipo de entidad", bpEin: "Número patronal (EIN)", bpMerchant: "Cuenta SURI / comerciante", bpIncorp: "Número de incorporación",
+  bpAddress: "Dirección fiscal", bpCity: "Ciudad", bpState: "Estado", bpZip: "Código postal", bpInsurance: "Póliza de seguro", recommendedBasis: "Base recomendada", recommendedBasisHint: "sugerida según tu rubro; confirmá con tu CPA y configurala en la tarjeta de Contabilidad.",
+  rubro_servicios: "Servicios / campo", rubro_comercio: "Comercio / retail", rubro_restaurante: "Restaurante / food", rubro_profesional: "Profesional / consultoría", rubro_construccion: "Construcción", rubro_manufactura: "Manufactura", rubro_salud: "Salud", rubro_otro: "Otro",
+  ent_llc: "LLC", ent_corporation: "Corporación", ent_individuo: "Individuo / DBA", ent_sociedad: "Sociedad", ent_sin_fines: "Sin fines de lucro", role_representante_legal: "Representante legal", role_dueno: "Dueño", role_socio: "Socio",
+  role_junta_ejecutiva: "Junta ejecutiva", role_asesor: "Asesor", role_junta_consejo: "Junta de consejo", noPeopleYet: "Aún no hay personas en esta categoría.", addPerson: "Agregar persona", deleted: "Eliminado",
+  pTitle: "Cargo", pIdNumber: "Identificación (SSN/ITIN)", pEmail: "Correo", pNotes: "Notas", pOwnership: "% de participación", pFullNameReq: "El nombre es requerido.",
 } satisfies Partial<Record<TranslationKey, string>>;
