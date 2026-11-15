@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { agentMeta } from "@cognition/domain/agent-meta";
 import { buildReportDoc, type MesaBlock } from "@cognition/domain/agent-report-doc";
+import { retryText } from "@cognition/application/report-retry";
 import type { AgentReportRepo, ReportJob, ReportItem, ReportAgentInput } from "@cognition/domain/agent-report.types";
 
 // Orquesta el informe desde el navegador: 1 llamada al Edge por agente (concurrencia 2), luego
@@ -26,7 +27,7 @@ export function useAgentReport(repo: AgentReportRepo) {
           const i = idx++;
           const it = items[i];
           if (!it) continue;
-          const md = await repo.runAgent(it.agentCode, count, period);
+          const md = await retryText(() => repo.runAgent(it.agentCode, count, period));
           items[i] = { ...it, status: "done", resultMd: md };
           await repo.patch(id, items);
           setJob((p) => (p ? { ...p, items: [...items] } : p));
@@ -51,11 +52,12 @@ async function consolidate(repo: AgentReportRepo, title: string, id: string, ite
   for (const mesa of names) {
     const mine = items.filter((i) => i.mesa === mesa);
     const crudo = mine.map((i) => `### ${agentMeta(i.agentCode).label}\n${i.resultMd ?? ""}`).join("\n\n");
-    mesas.push({ mesa, synthesis: await repo.consolidateMesa(title, mesa, crudo), items: mine });
+    mesas.push({ mesa, synthesis: await retryText(() => repo.consolidateMesa(title, mesa, crudo)), items: mine });
   }
   const material = mesas.map((m) => `## ${m.mesa}\n${m.synthesis}`).join("\n\n");
   const [brief, close, business, intelRaw, country] = await Promise.all([
-    repo.brief(title, material), repo.close(title, material), repo.businessName(), repo.intel(material), repo.jurisdiction(),
+    retryText(() => repo.brief(title, material)), retryText(() => repo.close(title, material)),
+    repo.businessName(), repo.intel(material), repo.jurisdiction(),
   ]);
   const intel = /^\((error|sin)/.test(intelRaw.trim()) ? "" : intelRaw;
   return buildReportDoc({ business, id, today: new Date().toISOString().slice(0, 10), mesas, brief, close, intel, periodLabel, country });
