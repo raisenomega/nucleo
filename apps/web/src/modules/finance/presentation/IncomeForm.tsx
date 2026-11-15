@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useSession } from "@shared/providers/SessionProvider";
 import { EvidenceUpload } from "@finance/presentation/EvidenceUpload";
 import { CategoryPicker } from "@shared/components/CategoryPicker";
+import { CustomerSelect } from "@shared/customers/CustomerSelect";
 import type { IncomeFormData } from "@finance/domain/income.types";
 
 type Cat = { id: string; label: string };
@@ -17,7 +19,7 @@ export function IncomeForm({ incomeCats, payCats, initial, onSubmit, onCancel }:
   const { session } = useSession();
   const [f, setF] = useState<IncomeFormData>(
     initial ?? { categoryId: "", amount: 0, description: "", date: "", paymentMethodId: "",
-      clientReference: "", orderNumber: "", evidenceUrls: [] },
+      customerId: null, clientReference: "", orderNumber: "", evidenceUrls: [] },
   );
   const field = "w-full rounded-lg border border-border bg-background p-2 font-body";
   const lbl = "text-xs font-bold text-muted-foreground";
@@ -32,6 +34,14 @@ export function IncomeForm({ incomeCats, payCats, initial, onSubmit, onCancel }:
         <label className="space-y-1"><span className={lbl}>{t("date")}</span>
           <input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className={field} /></label>
         <CategoryPicker kind="payment_method" value={f.paymentMethodId} onChange={(id) => setF({ ...f, paymentMethodId: id })} label="paymentMethod" />
+        <div className="space-y-1 md:col-span-3"><span className={lbl}>{t("clientName")}</span>
+          {f.customerId
+            ? <div className="flex items-center justify-between rounded-lg border border-primary/40 bg-primary/5 p-2 text-sm">
+                <span className="truncate font-bold text-foreground">{f.clientReference || "—"}</span>
+                <button type="button" onClick={() => setF({ ...f, customerId: null })} className="text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
+              </div>
+            : <CustomerSelect onPick={(c) => setF({ ...f, customerId: c.id, clientReference: c.name })} />}
+        </div>
         <label className="space-y-1 md:col-span-2"><span className={lbl}>{t("description")}</span>
           <input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className={field} /></label>
         <label className="space-y-1"><span className={lbl}>{t("clientReference")}</span>

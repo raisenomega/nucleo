@@ -13,6 +13,7 @@ export interface Income {
   readonly date: string;               // ← income_date (yyyy-mm-dd)
   readonly paymentMethodId: string;
   readonly paymentMethodLabel: string; // del join a categories
+  readonly customerId: string | null;  // R8b: ficha del maestro (atribuye el ingreso a un cliente real)
   readonly clientReference: string;
   readonly orderNumber: string;
   readonly createdBy: string;
@@ -29,6 +30,7 @@ export interface IncomeFormData {
   readonly description: string;
   readonly date: string;
   readonly paymentMethodId: string;
+  readonly customerId: string | null;  // R8b: cliente del maestro (null = ingreso sin cliente, p.ej. aperturas)
   readonly clientReference: string;
   readonly orderNumber: string;
   readonly evidenceUrls?: readonly string[]; // opcional: el form lo aporta (Commit 2 UI)
