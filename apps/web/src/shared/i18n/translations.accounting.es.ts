@@ -57,4 +57,6 @@ export const esAccounting = {
   nonCashAdjustments: "Ajustes por partidas no monetarias:", workingCapitalChanges: "Cambios en capital de trabajo:",
   netCashFromOperations: "Efectivo neto de operaciones", netCashFromInvesting: "Efectivo neto de inversión", netCashFromFinancing: "Efectivo neto de financiamiento",
   netChangeInCash: "Cambio neto en efectivo", cashBeginning: "Efectivo al inicio", cashEnding: "Efectivo al final", verified: "Verificado",
+  accountingBasis: "Base contable", basisCash: "Efectivo", basisAccrual: "Devengado",
+  basisHint: "El revenue se reconoce al cobrar (efectivo) o al facturar (devengado). Es independiente de los métodos de pago.",
 } satisfies Partial<Record<TranslationKey, string>>;

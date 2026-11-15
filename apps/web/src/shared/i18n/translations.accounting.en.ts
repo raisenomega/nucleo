@@ -57,4 +57,6 @@ export const enAccounting = {
   nonCashAdjustments: "Non-cash adjustments:", workingCapitalChanges: "Working capital changes:",
   netCashFromOperations: "Net cash from operations", netCashFromInvesting: "Net cash from investing", netCashFromFinancing: "Net cash from financing",
   netChangeInCash: "Net change in cash", cashBeginning: "Cash at beginning", cashEnding: "Cash at end", verified: "Verified",
+  accountingBasis: "Accounting basis", basisCash: "Cash", basisAccrual: "Accrual",
+  basisHint: "Revenue is recognized when paid (cash) or when invoiced (accrual). Independent of payment methods.",
 } satisfies Partial<Record<TranslationKey, string>>;
