@@ -7,7 +7,7 @@ type ToolResult = { data: unknown; error: { message: string } | null };
 const CFO_TOOLS = [
   { name: "get_financial_snapshot", description: "Resumen financiero del mes (ingresos, gastos, balance). Úsalo para «¿cómo viene el mes?».",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
-  { name: "get_report_series", description: "Serie temporal de ingresos/gastos entre dos fechas (tendencias, forecast).",
+  { name: "get_report_series", description: "Serie del negocio entre dos fechas: devuelve 'months' (buckets por mes, para tendencias/forecast) y 'period_totals' (totales EXACTOS del rango from/to — usá ESTE para un rango sub-mes como una semana; 'months' da el mes completo).",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
   { name: "get_income_statement", description: "Estado de resultados (P&L) de un año; opcional por rango de meses.",
     input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
@@ -133,7 +133,7 @@ const MA_VALUATION_TOOLS = [
 const BENCHMARK_TOOLS = [
   { name: "get_financial_snapshot", description: "Métricas reales del negocio del mes (ingresos, gastos, utilidad) — la base propia para comparar contra la industria.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
-  { name: "get_report_series", description: "Serie de métricas del negocio por rango (tendencia de ingresos/gastos/márgenes) para comparar contra benchmarks de la industria.",
+  { name: "get_report_series", description: "Métricas del negocio por rango para comparar contra benchmarks: devuelve 'months' (serie mensual) y 'period_totals' (totales EXACTOS del rango — usá ESTE para rangos cortos/semanales; 'months' agrega el mes completo).",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
 ];
 
