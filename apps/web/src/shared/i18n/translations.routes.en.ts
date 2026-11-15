@@ -27,4 +27,5 @@ export const enRoutes = {
   assignedVehicle: "Assigned vehicle", vehicle: "Vehicle",
   stopVerified: "GPS verified", stopUnverified: "Not verified",
   myRoute: "My route", noRouteToday: "No route assigned for today", nextStop: "Next stop",
+  routeHistory: "Route history", rhByDay: "Daily routes", serviceType: "Service", whoAttended: "Attended by",
 } satisfies Partial<Record<TranslationKey, string>>;
