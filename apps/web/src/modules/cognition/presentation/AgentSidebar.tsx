@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { CatalogAgent, AgentMesa } from "@cognition/domain/agent-catalog.types";
 import type { AgentSession, AgentFolder } from "@cognition/domain/agent-chat.types";
@@ -6,8 +8,11 @@ import { AgentListItem } from "@cognition/presentation/AgentListItem";
 import { AgentThreads } from "@cognition/presentation/AgentThreads";
 
 const MESAS: AgentMesa[] = ["finanzas_fiscal", "comercial", "operaciones", "compliance", "inteligencia"];
+// Ejecutivos: COO + CFO van FUERA de las mesas, fijos arriba (acceso rápido de manejo). Ver #173/#176.
+const EXECUTIVES = ["coo_virtual", "cfo_virtual"];
 
-// Sidebar: agentes por mesa; el agente activo seleccionado despliega sus hilos y carpetas.
+// Sidebar: ejecutivos arriba + mesas en acordeón (una abierta a la vez = menos ruido). Clic en mesa la
+// despliega; el agente activo seleccionado despliega sus hilos y carpetas.
 export function AgentSidebar({ agents, active, selected, open, sessions, folders, session,
   onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove, onPin }: {
   agents: readonly CatalogAgent[]; active: Set<string>; selected: string; open: boolean;
@@ -18,26 +23,39 @@ export function AgentSidebar({ agents, active, selected, open, sessions, folders
   onPin: (id: string, pinned: boolean) => void;
 }) {
   const { locale } = useI18n();
-  const mesa = (m: AgentMesa) => (locale === "en" ? MESA_LABEL_EN[m] : MESA_LABEL[m]);
+  const mesaLabel = (m: AgentMesa) => (locale === "en" ? MESA_LABEL_EN[m] : MESA_LABEL[m]);
+  const selMesa = selected && !EXECUTIVES.includes(selected) ? agents.find((a) => a.code === selected)?.mesa ?? null : null;
+  const [openMesa, setOpenMesa] = useState<AgentMesa | null>(selMesa);
+  const execs = EXECUTIVES.map((c) => agents.find((a) => a.code === c)).filter((a): a is CatalogAgent => !!a);
+  const threads = (a: CatalogAgent) => selected === a.code && active.has(a.code) && (
+    <AgentThreads sessions={sessions} folders={folders} current={session} onResume={onResume}
+      onNew={onNew} onRename={onRename} onDelete={onDelete} onCreateFolder={onCreateFolder} onMove={onMove} onPin={onPin} />);
+  const row = (a: CatalogAgent) => (
+    <div key={a.code}>
+      <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => onPick(a.code)} />
+      {threads(a)}
+    </div>);
   return (
     <aside className={`no-scrollbar flex shrink-0 flex-col overflow-y-auto bg-sidebar-background transition-all duration-200 ${open ? "w-64 border-r border-border" : "w-0"}`}>
-      {open && MESAS.map((m) => {
-        const items = agents.filter((a) => a.mesa === m);
-        if (items.length === 0) return null;
-        return (
-          <div key={m} className="py-1">
-            <p className="truncate px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{mesa(m)}</p>
-            {items.map((a) => (
-              <div key={a.code}>
-                <AgentListItem agent={a} active={active.has(a.code)} selected={selected === a.code} onSelect={() => onPick(a.code)} />
-                {selected === a.code && active.has(a.code) &&
-                  <AgentThreads sessions={sessions} folders={folders} current={session} onResume={onResume}
-                    onNew={onNew} onRename={onRename} onDelete={onDelete} onCreateFolder={onCreateFolder} onMove={onMove} onPin={onPin} />}
-              </div>
-            ))}
-          </div>
-        );
-      })}
+      {open && <>
+        {execs.length > 0 && <div className="border-b border-border py-1">{execs.map(row)}</div>}
+        {MESAS.map((m) => {
+          const items = agents.filter((a) => a.mesa === m && !EXECUTIVES.includes(a.code));
+          if (items.length === 0) return null;
+          const isOpen = openMesa === m;
+          return (
+            <div key={m}>
+              <button type="button" onClick={() => setOpenMesa(isOpen ? null : m)}
+                className="flex w-full items-center gap-1.5 px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground hover:bg-secondary hover:text-foreground">
+                {isOpen ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
+                <span className="truncate">{mesaLabel(m)}</span>
+                <span className="ml-auto text-muted-foreground/50">{items.length}</span>
+              </button>
+              {isOpen && <div className="pb-1">{items.map(row)}</div>}
+            </div>
+          );
+        })}
+      </>}
     </aside>
   );
 }
