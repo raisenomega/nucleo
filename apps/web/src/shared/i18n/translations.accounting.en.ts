@@ -61,4 +61,10 @@ export const enAccounting = {
   basisCashDesc: "Revenue is recognized when money comes IN. Simplest — ideal if you collect upfront (field, web). Your books reflect what you collected.",
   basisAccrualDesc: "Revenue is recognized when you INVOICE, even if paid later. For credit sales with formal receivables. Your books reflect what you invoiced.",
   basisHint: "Revenue is recognized when paid (cash) or when invoiced (accrual). Independent of payment methods.",
+  myBusiness: "My Business", biIdentity: "Identity", biPeople: "People", businessRubro: "Industry / activity", bpEntity: "Entity type", bpEin: "Employer number (EIN)", bpMerchant: "Merchant / SURI account", bpIncorp: "Incorporation number",
+  bpAddress: "Fiscal address", bpCity: "City", bpState: "State", bpZip: "ZIP code", bpInsurance: "Insurance policy", recommendedBasis: "Recommended basis", recommendedBasisHint: "suggested for your industry; confirm with your CPA and set it in the Accounting card.",
+  rubro_servicios: "Services / field", rubro_comercio: "Retail / commerce", rubro_restaurante: "Restaurant / food", rubro_profesional: "Professional / consulting", rubro_construccion: "Construction", rubro_manufactura: "Manufacturing", rubro_salud: "Healthcare", rubro_otro: "Other",
+  ent_llc: "LLC", ent_corporation: "Corporation", ent_individuo: "Individual / DBA", ent_sociedad: "Partnership", ent_sin_fines: "Nonprofit", role_representante_legal: "Legal representative", role_dueno: "Owner", role_socio: "Partner",
+  role_junta_ejecutiva: "Executive board", role_asesor: "Advisor", role_junta_consejo: "Board of directors", noPeopleYet: "No people in this category yet.", addPerson: "Add person", deleted: "Deleted",
+  pTitle: "Title / role", pIdNumber: "ID (SSN/ITIN)", pEmail: "Email", pNotes: "Notes", pOwnership: "Ownership %", pFullNameReq: "Name is required.",
 } satisfies Partial<Record<TranslationKey, string>>;

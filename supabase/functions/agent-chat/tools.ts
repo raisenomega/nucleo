@@ -24,6 +24,10 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: { from: { type: "string", description: "Inicio YYYY-MM-DD; omite para el mes actual." }, to: { type: "string", description: "Fin exclusivo YYYY-MM-DD; omite para el mes actual." } } } },
   { name: "get_payroll_deductions", description: "Cálculo determinista de deducciones/retenciones de un sueldo bruto dado (FICA, etc.), para empleado o contratista. «¿cuánto retengo de un sueldo de $X?».",
     input_schema: { type: "object", properties: { gross: { type: "number", description: "Sueldo bruto" }, worker_type: { type: "string", description: "employee o contractor (default employee)" } }, required: ["gross"] } },
+  { name: "get_business_profile", description: "Perfil legal/fiscal REAL de la compañía (razón social, tipo de entidad, número patronal/EIN, cuenta SURI/comerciante, número de incorporación, dirección fiscal, póliza de seguro, cierre de año fiscal). Úsalo para llenar planillas/formularios con los datos reales; si falta un dato, dilo (no lo inventes).",
+    input_schema: { type: "object", properties: {} } },
+  { name: "get_company_people", description: "Jerarquía corporativa REAL: representantes legales, dueños, socios, junta ejecutiva, asesores y junta de consejo (nombre, cargo, identificación, % de participación). Úsalo para saber quién firma/certifica una planilla y para los campos de dueños/socios; si falta un dato, dilo (no lo inventes).",
+    input_schema: { type: "object", properties: {} } },
 ];
 
 const TREASURY_TOOLS = [
@@ -105,6 +109,10 @@ const CONTADOR_TOOLS = [
     input_schema: { type: "object", properties: {} } },
   { name: "get_official_forms", description: "Catálogo oficial de formularios/planillas (PR/USA/…): código, nombre, autoridad, frecuencia, fuente oficial y si es rellenable. Úsalo para identificar el formulario oficial correcto antes de preparar un borrador.",
     input_schema: { type: "object", properties: { jurisdiction: { type: "string", description: "PR | US | …; omite para todas." } } } },
+  { name: "get_business_profile", description: "Perfil legal/fiscal REAL de la compañía (razón social, tipo de entidad, número patronal/EIN, cuenta SURI/comerciante, número de incorporación, dirección fiscal, póliza de seguro, cierre de año fiscal). Úsalo para llenar planillas/formularios con los datos reales del negocio; si falta un dato, dilo (no lo inventes).",
+    input_schema: { type: "object", properties: {} } },
+  { name: "get_company_people", description: "Jerarquía corporativa REAL: representantes legales, dueños, socios, junta ejecutiva, asesores y junta de consejo (nombre, cargo, identificación, % de participación). Úsalo para saber quién firma/certifica una planilla y para los campos de dueños/socios; si falta un dato, dilo (no lo inventes).",
+    input_schema: { type: "object", properties: {} } },
 ];
 
 const CREDIT_INTEL_TOOLS = [
@@ -206,6 +214,8 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_tax_obligations")
     return call("get_tax_obligations", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_payroll_cost_snapshot") return call("get_payroll_cost_snapshot", input.month ? { p_month: input.month } : {});
+  if (name === "get_business_profile") return call("get_business_profile", {});
+  if (name === "get_company_people") return call("get_company_people", {});
   if (name === "get_fiscal_incentives") return call("get_fiscal_incentives", input.jurisdiction ? { p_jurisdiction: input.jurisdiction } : {});
   if (name === "get_expense_breakdown")
     return call("get_expense_breakdown", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
