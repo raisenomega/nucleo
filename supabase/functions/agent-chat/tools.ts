@@ -11,6 +11,10 @@ const CFO_TOOLS = [
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
   { name: "get_income_statement", description: "Estado de resultados (P&L) de un año; opcional por rango de meses.",
     input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
+  { name: "get_dso", description: "DSO (días promedio de cobro) = AR facturado / ventas a crédito del período × días. Omití el rango para los últimos 90 días. Señal de liquidez: cuánto tarda el crédito en volverse caja.",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default hace 90 días." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
+  { name: "get_roi_by_channel", description: "ROI, CAC, gasto, leads, convertidos e ingreso POR canal de marketing (default mes actual). Normaliza el canal de gasto y lo cruza con el canal del lead. Marca flag=gasto_sin_leads o leads_sin_gasto donde no se puede atribuir. Úsalo para «¿qué canal rinde?» y para detectar gasto sin retorno medible.",
+    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default inicio de mes." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
 ];
 
 const OFICIAL_RENTAS_TOOLS = [
@@ -28,10 +32,6 @@ const OFICIAL_RENTAS_TOOLS = [
     input_schema: { type: "object", properties: {} } },
   { name: "get_company_people", description: "Jerarquía corporativa REAL: representantes legales, dueños, socios, junta ejecutiva, asesores y junta de consejo (nombre, cargo, identificación, % de participación). Úsalo para saber quién firma/certifica una planilla y para los campos de dueños/socios; si falta un dato, dilo (no lo inventes).",
     input_schema: { type: "object", properties: {} } },
-  { name: "get_dso", description: "DSO (días promedio de cobro) = AR facturado / ventas a crédito del período × días. Omití el rango para los últimos 90 días. Señal de liquidez: cuánto tarda el crédito en volverse caja.",
-    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default hace 90 días." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
-  { name: "get_roi_by_channel", description: "ROI, CAC, gasto, leads, convertidos e ingreso POR canal de marketing (default mes actual). Normaliza el canal de gasto y lo cruza con el canal del lead. Marca flag=gasto_sin_leads o leads_sin_gasto donde no se puede atribuir. Úsalo para «¿qué canal rinde?» y para detectar gasto sin retorno medible.",
-    input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD; default inicio de mes." }, to: { type: "string", description: "YYYY-MM-DD; default hoy." } } } },
 ];
 
 const TREASURY_TOOLS = [
