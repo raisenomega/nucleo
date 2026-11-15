@@ -146,6 +146,13 @@ const MA_VALUATION_TOOLS = [
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
   { name: "get_balance_sheet", description: "Balance general (activo, pasivo, capital) a una fecha — base para valoración por activos y deuda neta.",
     input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
+  { name: "get_fixed_assets_snapshot", description: "Activos operativos REALES (vehículos/equipo) con valor de compra y valor actual neto de depreciación. Clave para valuación por activos y para DETECTAR si el PP&E está fuera del balance (si el balance no muestra activo fijo por este monto, hay que capitalizarlo).",
+    input_schema: { type: "object", properties: {} } },
+];
+
+const GEOPOLITICA_TOOLS = [
+  { name: "get_supply_chain_snapshot", description: "Cadena de suministro REAL del negocio: proveedores con país de origen, categoría, lead time y gasto. Úsalo para aterrizar el riesgo de comercio (Jones Act, aranceles, dependencia de un país/proveedor) en los insumos reales, no en generalidades. Si un proveedor no tiene país, dilo (no asumas).",
+    input_schema: { type: "object", properties: {} } },
 ];
 
 const BENCHMARK_TOOLS = [
@@ -204,7 +211,7 @@ const TOOLS: Record<string, unknown[]> = {
   contralor: CONTRALOR_TOOLS, hr_manager: HR_TOOLS, inventario: INVENTORY_TOOLS, despachador: DISPATCHER_TOOLS,
   vendedor: VENDEDOR_TOOLS, customer_success: CS_TOOLS, contador: CONTADOR_TOOLS, credit_intel: CREDIT_INTEL_TOOLS,
   procurement: PROCUREMENT_TOOLS, auditor_interno: AUDITOR_TOOLS, safety: SAFETY_TOOLS,
-  benchmark: BENCHMARK_TOOLS, ma_valuation: MA_VALUATION_TOOLS,
+  benchmark: BENCHMARK_TOOLS, ma_valuation: MA_VALUATION_TOOLS, geopolitica: GEOPOLITICA_TOOLS,
 };
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
@@ -240,6 +247,8 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_dso") return call("get_dso", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
   if (name === "get_satisfaction_snapshot") return call("get_satisfaction_snapshot", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}), ...(input.customer_id ? { p_customer_id: input.customer_id } : {}) });
   if (name === "get_roi_by_channel") return call("get_roi_by_channel", { ...(input.from ? { p_from: input.from } : {}), ...(input.to ? { p_to: input.to } : {}) });
+  if (name === "get_supply_chain_snapshot") return call("get_supply_chain_snapshot", {});
+  if (name === "get_fixed_assets_snapshot") return call("get_fixed_assets_snapshot", {});
   if (name === "get_trial_balance") return call("get_trial_balance", { ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_gl_account_ledger") return call("get_gl_account_ledger", { p_account_code: input.account_code, ...(input.year ? { p_year: input.year } : {}), ...(input.month ? { p_month: input.month } : {}) });
   if (name === "get_employee_performance") return call("get_employee_performance", { p_from: input.from, p_to: input.to });
