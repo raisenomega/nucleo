@@ -58,5 +58,7 @@ export const enAccounting = {
   netCashFromOperations: "Net cash from operations", netCashFromInvesting: "Net cash from investing", netCashFromFinancing: "Net cash from financing",
   netChangeInCash: "Net change in cash", cashBeginning: "Cash at beginning", cashEnding: "Cash at end", verified: "Verified",
   accountingBasis: "Accounting basis", basisCash: "Cash", basisAccrual: "Accrual",
+  basisCashDesc: "Revenue is recognized when money comes IN. Simplest — ideal if you collect upfront (field, web). Your books reflect what you collected.",
+  basisAccrualDesc: "Revenue is recognized when you INVOICE, even if paid later. For credit sales with formal receivables. Your books reflect what you invoiced.",
   basisHint: "Revenue is recognized when paid (cash) or when invoiced (accrual). Independent of payment methods.",
 } satisfies Partial<Record<TranslationKey, string>>;
