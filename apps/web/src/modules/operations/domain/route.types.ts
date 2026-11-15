@@ -26,6 +26,7 @@ export interface RouteFormData { routeDate: string; assignedTo: string; notes: s
 export interface StopFormData {
   clientName: string; address: string; city: string; serviceType: string;
   scheduledTime: string; estimatedAmount: number; notes: string; phone: string; customerId: string | null;
+  salesOrderId: string | null;
 }
 export interface CompletePayload { amount: number; paymentMethodId: string; received: number | null; change: number | null; evidence: string[]; }
 export type EditableStop = StopFormData & { id?: string };

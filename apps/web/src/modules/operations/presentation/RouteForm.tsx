@@ -4,10 +4,11 @@ import { useI18n } from "@shared/i18n";
 import { useSession } from "@shared/providers/SessionProvider";
 import { RouteStopsEditor, emptyStop } from "@operations/presentation/RouteStopsEditor";
 import type { RouteFormData, EditableStop, RouteStop } from "@operations/domain/route.types";
+import { SalesOrderPicker, type SchedulableSO } from "@operations/presentation/SalesOrderPicker";
 
 type Emp = { id: string; full_name: string };
 type Vehicle = { id: string; name: string };
-const toEditable = (s: RouteStop): EditableStop => ({ id: s.id, clientName: s.clientName, address: s.address, city: s.city ?? "", serviceType: s.serviceType, scheduledTime: s.scheduledTime, estimatedAmount: s.estimatedAmount, notes: s.notes ?? "", phone: s.phone ?? "", customerId: s.customerId });
+const toEditable = (s: RouteStop): EditableStop => ({ id: s.id, clientName: s.clientName, address: s.address, city: s.city ?? "", serviceType: s.serviceType, scheduledTime: s.scheduledTime, estimatedAmount: s.estimatedAmount, notes: s.notes ?? "", phone: s.phone ?? "", customerId: s.customerId, salesOrderId: null });
 
 export function RouteForm({ employees, vehicles, initial, initialStops, prefillStops, onSubmit, onCancel }: {
   employees: Emp[]; vehicles: Vehicle[]; initial?: RouteFormData; initialStops?: readonly RouteStop[]; prefillStops?: EditableStop[];
@@ -23,6 +24,7 @@ export function RouteForm({ employees, vehicles, initial, initialStops, prefillS
   useEffect(() => { if (initialStops && initialStops.length) setStops(initialStops.map(toEditable)); }, [initialStops]);
   const fld = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   const lbl = "text-xs font-bold text-muted-foreground";
+  const pickSO = (so: SchedulableSO) => setStops([...stops, { clientName: so.client_name, address: so.address ?? "", city: so.city ?? "", serviceType: so.service ?? "", scheduledTime: "", estimatedAmount: so.estimated ?? 0, notes: "", phone: "", customerId: so.customer_id, salesOrderId: so.id }]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const kept = stops.filter((s) => s.clientName && s.address);
@@ -57,6 +59,7 @@ export function RouteForm({ employees, vehicles, initial, initialStops, prefillS
         <button type="button" onClick={() => setStops([...stops, emptyStop()])} aria-label={t("addStop")}
           className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground">
           <Plus className="h-4 w-4" /><span className="hidden sm:inline">{t("addStop")}</span></button>
+        <SalesOrderPicker onPick={pickSO} />
         <button type="button" onClick={onCancel} className="flex-1 rounded-lg bg-secondary px-3 py-2 text-sm">{t("cancel")}</button>
         <button type="submit" className="flex-1 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-bold">{t("save")}</button>
       </div>

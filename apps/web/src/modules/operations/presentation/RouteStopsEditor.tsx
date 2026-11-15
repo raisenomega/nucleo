@@ -4,7 +4,7 @@ import { CategoryPicker } from "@shared/components/CategoryPicker";
 import { CustomerSelect, type PickedCustomer } from "@shared/customers/CustomerSelect";
 import type { EditableStop } from "@operations/domain/route.types";
 
-export const emptyStop = (): EditableStop => ({ clientName: "", address: "", city: "", serviceType: "", scheduledTime: "", estimatedAmount: 0, notes: "", phone: "", customerId: null });
+export const emptyStop = (): EditableStop => ({ clientName: "", address: "", city: "", serviceType: "", scheduledTime: "", estimatedAmount: 0, notes: "", phone: "", customerId: null, salesOrderId: null });
 
 // Editor en memoria de paradas. Selector de cliente del maestro (autocompleta + enlaza); texto libre de fallback.
 export function RouteStopsEditor({ stops, onChange }: { stops: EditableStop[]; onChange: (s: EditableStop[]) => void }) {
