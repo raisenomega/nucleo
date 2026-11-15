@@ -52,6 +52,17 @@ const MAX_ITERS = 5;
 // Configurable por env ANTHROPIC_MAX_TOKENS; default 8192 (4× el 2048 anterior).
 const AI_MAX = Number(Deno.env.get("ANTHROPIC_MAX_TOKENS") ?? "15000") || 15000;
 
+// Reintenta ante picos transitorios de la API (429 rate-limit, 529 overloaded, 5xx) con backoff.
+// Sin esto, un pico momentáneo al correr 21 agentes del Informe tumbaba la mesa al instante ("error técnico").
+async function aiFetch(headers: Record<string, string>, body: string, tries = 4): Promise<Response> {
+  let r = await fetch(API, { method: "POST", headers, body });
+  for (let i = 1; i < tries && !r.ok && (r.status === 429 || r.status === 529 || r.status >= 500); i++) {
+    await new Promise((res) => setTimeout(res, 700 * 2 ** (i - 1) + Math.random() * 400));
+    r = await fetch(API, { method: "POST", headers, body });
+  }
+  return r;
+}
+
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -80,7 +91,7 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
   for (let i = 0; i < 4; i++) {
     const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: 4096, system, messages };
     if (tools.length > 0 && i < 3) payload.tools = tools; // última ronda SIN tools: obliga a síntesis final (adiós "(sin respuesta)")
-    const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
+    const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return { agent: code, error: `ia_${ai.status}` };
     const data = await ai.json() as Resp;
     const reply = textOf(data.content);
@@ -109,7 +120,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   for (let i = 0; i < 4; i++) {
     const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
     if (tools.length > 0) payload.tools = tools;
-    const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
+    const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return `(error IA ${ai.status})`;
     const data = await ai.json() as Resp;
     const reply = textOf(data.content);
@@ -128,7 +139,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
 // Una sola llamada sin tools (consolidación McKinsey).
 async function oneShot(system: string, userContent: string): Promise<string> {
   const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
-  const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify({ model: AI_MODEL, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] }) });
+  const ai = await aiFetch(headers, JSON.stringify({ model: AI_MODEL, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] }));
   if (!ai.ok) return `(error IA ${ai.status})`;
   const data = await ai.json() as Resp;
   return textOf(data.content) || "(sin contenido)";
@@ -139,7 +150,7 @@ async function intelRun(system: string, userContent: string): Promise<string> {
   const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
   const body: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] };
   if (ws) body.tools = [ws];
-  const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(body) });
+  const ai = await aiFetch(headers, JSON.stringify(body));
   if (!ai.ok) return `(error IA ${ai.status})`;
   const data = await ai.json() as Resp;
   return textOf(data.content) || "(sin contenido)";
@@ -224,7 +235,7 @@ Deno.serve(async (req) => {
     for (let i = 0; i < MAX_ITERS; i++) {
       const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
       if (tools.length > 0) payload.tools = tools;
-      const ai = await fetch(API, { method: "POST", headers, body: JSON.stringify(payload) });
+      const ai = await aiFetch(headers, JSON.stringify(payload));
       if (!ai.ok) {
         // Devolvemos el detalle real de Anthropic (p. ej. "prompt is too long") con HTTP 200
         // para que supabase-js NO lo envuelva en un mensaje genérico y el usuario lo vea.
