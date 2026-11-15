@@ -30,10 +30,10 @@ begin
     'foreign_suppliers', (select count(*) from sup where upper(country) not in ('PR','PUERTO RICO','US','USA','UNITED STATES','EEUU','ESTADOS UNIDOS','(SIN PAÍS)')),
     'suppliers', coalesce((select jsonb_agg(jsonb_build_object(
       'name', name, 'country', country, 'city', city, 'category', primary_category,
-      'lead_time_days', lead_time_days, 'rating', rating, 'spend', spend) order by spend desc), '[]'::jsonb) from sup),
+      'lead_time_days', lead_time_days, 'rating', rating, 'spend', spend) order by spend desc) from sup), '[]'::jsonb),
     'by_country', coalesce((select jsonb_agg(jsonb_build_object(
-      'country', country, 'suppliers', c, 'spend', spend) order by spend desc), '[]'::jsonb)
-      from (select country, count(*) c, sum(spend) spend from sup group by country) bc),
+      'country', country, 'suppliers', c, 'spend', spend) order by spend desc)
+      from (select country, count(*) c, sum(spend) spend from sup group by country) bc), '[]'::jsonb),
     'note', 'Proveedores REALES con país, categoría, lead time y gasto (vendor_bills). Riesgo de comercio: PR importa casi todo vía Jones Act (sobrecosto marítimo estructural) y los insumos metálicos (acero/aluminio/cobre) están bajo arancel Sección 232; un proveedor local puede, aun así, depender de insumos importados aguas arriba. Proveedor sin país registrado = no evaluable (pedir el dato, no asumir).'
   ) into _res;
   return _res;
@@ -66,7 +66,7 @@ begin
     'total_depreciation', coalesce((select sum(greatest(coalesce(purchase_price,0) - coalesce(current_value,0), 0)) from fa), 0),
     'assets', coalesce((select jsonb_agg(jsonb_build_object(
       'name', name, 'type', asset_type, 'purchase_price', purchase_price, 'current_value', current_value,
-      'purchase_date', purchase_date, 'depreciation_method', depreciation_method, 'status', status) order by current_value desc nulls last), '[]'::jsonb) from fa),
+      'purchase_date', purchase_date, 'depreciation_method', depreciation_method, 'status', status) order by current_value desc nulls last) from fa), '[]'::jsonb),
     'note', 'Activos operativos REALES (tenant_assets): valor de compra y valor actual (neto de depreciación). CLAVE para valuación y balance: verificar que estén CAPITALIZADOS como PP&E (activo no corriente) en el plan de cuentas. Si el balance general no muestra activos fijos por ~total_current_value, estos activos están FUERA DE LIBROS — registrarlos (asiento de activo fijo + depreciación acumulada); hasta entonces el balance subestima el patrimonio y la valuación por costo de reemplazo.'
   ) into _res;
   return _res;
