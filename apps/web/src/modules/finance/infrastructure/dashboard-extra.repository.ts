@@ -40,7 +40,8 @@ export const dashboardExtra = {
     const r = (data ?? {}) as Record<string, unknown>;
     return { ok: true, value: { routesTotal: num(r.routes_total), routesDone: num(r.routes_done), stopsTotal: num(r.stops_total), stopsDone: num(r.stops_done),
       fleetInService: num(r.fleet_in_service), geofenceEvents: num(r.geofence_events_today), maintAlerts: num(r.maint_alerts),
-      customersActive: num(r.customers_active), customersNew: num(r.customers_new), customersDebt: num(r.customers_debt) } };
+      customersActive: num(r.customers_active), customersNew: num(r.customers_new), customersDebt: num(r.customers_debt),
+      refDate: (r.ref_date as string) ?? "", isToday: r.is_today !== false, fleetGpsLastSeen: (r.fleet_gps_last_seen as string) ?? null, fleetAssets: num(r.fleet_assets) } };
   },
   async getTrend(): Promise<Result<readonly TrendPoint[], string>> {
     const { data, error } = await supabase.rpc("get_trend_series");
