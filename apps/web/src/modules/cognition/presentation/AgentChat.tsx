@@ -26,7 +26,7 @@ const ALL_AGENTS = Object.entries(AGENT_META).filter(([code]) => code !== "coo_v
 export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewChat, onArtifact }: {
   agentCode: string; agentName: string; sessionId: string | null; onSession: (id: string) => void; onNewChat: () => void; onArtifact: (a: Artifact) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { session } = useSession();
   const { msgs, busy, error, send, setFeedback, reload } = useAgentChat(supabaseAgentChatRepository, agentCode, sessionId, onSession);
   const rep = useAgentReport(supabaseAgentReportRepository);
@@ -64,7 +64,7 @@ export function AgentChat({ agentCode, agentName, sessionId, onSession, onNewCha
           <div ref={end} />
         </div>
       </div>
-      <AgentComposer busy={busy || rep.running} onSend={(x, doc, mode, search) => void send(x, doc, mode, search)}
+      <AgentComposer busy={busy || rep.running} onSend={(x, doc, mode, search) => void send(x, doc, mode, search, locale)}
         onReport={canReport ? ((p) => void rep.launch(p.label, ALL_MESAS, ALL_AGENTS, p.count, p.period, p.periodLabel)) : undefined}
         onNewChat={onNewChat} artifactCapable={canArtifact(agentCode)} searchCapable={canWebSearch(agentCode)} agentCode={agentCode} agentName={agentName} />
     </div>

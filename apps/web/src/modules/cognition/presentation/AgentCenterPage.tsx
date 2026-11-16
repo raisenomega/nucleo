@@ -43,12 +43,13 @@ export function AgentCenterPage() {
         onBoard={openBoard} boardActive={board} />
       {!(artifact && expanded) && (
         <div className="min-w-0 flex-1 bg-card">
-          {board ? <AgentBoardPage />
-            : loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
+          {/* La Mesa Colectiva queda MONTADA (oculta) para que su hilo NO se borre al cambiar de pestaña. */}
+          <div className={board ? "h-full" : "hidden"}><AgentBoardPage onToggle={() => setOpen((v) => !v)} /></div>
+          {!board && (loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
             : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId} newNonce={nonce}
                 onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
                 onNewChat={newChat} onArtifact={(a) => { setArtifact(a); setExpanded(false); }} />
-            : <p className="p-6 text-sm text-muted-foreground">{t("agNoCatalog")}</p>}
+            : <p className="p-6 text-sm text-muted-foreground">{t("agNoCatalog")}</p>)}
         </div>
       )}
       {artifact
