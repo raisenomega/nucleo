@@ -22,6 +22,7 @@ export interface AgentReportRepo {
   runAgent(agentCode: string, count: number, period?: string): Promise<string>; // Edge report:"agent" (count frentes + ventana)
   floor(agentCode: string, period?: string): Promise<string>;       // Edge report:"floor" (piso determinista SIN modelo)
   recordQuality(jobId: string): Promise<void>;                      // RPC record_agent_quality (scorecard determinista persistido)
+  judge(agentCode: string, jobId: string): Promise<string>;         // Edge report:"judge" (COO-Juez cualitativo, solo-dueño)
   consolidateMesa(title: string, mesa: string, material: string): Promise<string>; // Edge report:"mesa" (nivel 1)
   close(title: string, material: string): Promise<string>;          // Edge report:"close" (nivel 2, cierre CEO)
   brief(title: string, material: string): Promise<string>;          // Edge report:"brief" (resumen ejecutivo BLUF)
