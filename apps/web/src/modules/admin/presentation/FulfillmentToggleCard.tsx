@@ -23,7 +23,7 @@ export function FulfillmentToggleCard() {
   }
   return (
     <div className="max-w-md space-y-3 rounded-lg border border-border bg-card p-5">
-      <div className="flex items-center gap-2 text-sm font-bold text-foreground"><Truck className="h-4 w-4" />{t("fulfillmentTitle")}</div>
+      <div className="flex items-center gap-2 text-sm font-bold text-foreground"><Truck className="h-4 w-4" /><span>{t("fulfillmentTitle")} <span className="font-normal text-muted-foreground">(Fulfillment)</span></span></div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={brand.fulfillmentEnabled} disabled={saving} onChange={(e) => void toggle(e.target.checked)} />
         {brand.fulfillmentEnabled ? t("fulfillmentOnLabel") : t("fulfillmentOffLabel")}
