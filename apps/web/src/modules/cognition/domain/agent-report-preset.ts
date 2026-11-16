@@ -25,3 +25,13 @@ export function reportPresets(now: Date): ReportPreset[] {
       periodLabel: `${month} ${year} (comparado con ${year - 1})` },
   ];
 }
+
+// Cap de frentes POR MESA dejando ~20% de reserva bajo el techo del Edge (~150s). Las mesas densas
+// corren pegadas al muro a count=6 (benchmark cayó 3/3; cfo marginal) y ~1 cae por corrida; capearlas a
+// ~80% de su tope seguro les da holgura SIN bajar la profundidad POR frente. Las livianas ya sobran a 6.
+const COUNT_CAP: Record<string, number> = {
+  benchmark: 4, cfo_virtual: 4, auditor_interno: 4,            // al/sobre el muro a 6 → 80% ≈ 4
+  contralor: 5, collector: 5, ma_valuation: 5, customer_success: 5, geopolitica: 5, oficial_rentas: 5, // densas → 20% reserva
+};
+// Nunca sube el piso del período (min): en Semanal (base 3) no toca nada; en Mensual (base 6) aplica el cap.
+export const effectiveCount = (code: string, base: number): number => Math.min(base, COUNT_CAP[code] ?? base);

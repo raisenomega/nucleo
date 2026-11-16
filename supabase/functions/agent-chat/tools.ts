@@ -158,7 +158,7 @@ const GEOPOLITICA_TOOLS = [
 const BENCHMARK_TOOLS = [
   { name: "get_financial_snapshot", description: "Métricas reales del negocio del mes (ingresos, gastos, utilidad) — la base propia para comparar contra la industria.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
-  { name: "get_report_series", description: "Métricas del negocio por rango para comparar contra benchmarks: devuelve 'months' (serie mensual) y 'period_totals' (totales EXACTOS del rango — usá ESTE para rangos cortos/semanales; 'months' agrega el mes completo).",
+  { name: "get_report_series", description: "Métricas del negocio por rango para comparar contra benchmarks: devuelve 'months' (serie mensual) y 'period_totals' (totales EXACTOS del rango — usá ESTE para rangos cortos/semanales; 'months' agrega el mes completo). MARKETING — dos métricas DISTINTAS, no las confundas ni esperes que cuadren 1:1: 'marketing_spent' es el gasto ATRIBUIDO por campañas (leads-tracking, para medir ROI/CAC), mientras que el renglón 'Marketing' de 'expenses_by_category' es el gasto CONTABILIZADO en el GL (contabilidad). Preséntalas por separado y, si difieren, dilo como brecha de atribución vs contabilidad, no como error.",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
 ];
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { agentMeta } from "@cognition/domain/agent-meta";
 import { buildReportDoc, type MesaBlock } from "@cognition/domain/agent-report-doc";
+import { effectiveCount } from "@cognition/domain/agent-report-preset";
 import { retryText } from "@cognition/application/report-retry";
 import type { AgentReportRepo, ReportJob, ReportItem, ReportAgentInput } from "@cognition/domain/agent-report.types";
 
@@ -27,7 +28,7 @@ export function useAgentReport(repo: AgentReportRepo) {
           const i = idx++;
           const it = items[i];
           if (!it) continue;
-          const md = await retryText(() => repo.runAgent(it.agentCode, count, period));
+          const md = await retryText(() => repo.runAgent(it.agentCode, effectiveCount(it.agentCode, count), period));
           items[i] = { ...it, status: "done", resultMd: md };
           await repo.patch(id, items);
           setJob((p) => (p ? { ...p, items: [...items] } : p));
