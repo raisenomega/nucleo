@@ -11,5 +11,5 @@ export const SO_ST_COLOR: Record<SoStatus, string> = {
   shipped: "bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-300",
   partially_invoiced: "bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300",
   invoiced: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
-  closed: "bg-secondary", cancelled: "bg-red-100 text-red-800 line-through dark:bg-red-500/20 dark:text-red-300",
+  closed: "bg-secondary", cancelled: "bg-secondary line-through",  // Etapa 3: anulado = gris-tachado (coherente con cotizaciones/facturas; rojo reservado a "atención")
 };
