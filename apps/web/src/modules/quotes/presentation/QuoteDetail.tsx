@@ -16,13 +16,14 @@ import { QUOTE_ST_KEY, QUOTE_ST_COLOR } from "@quotes/presentation/quote-ui";
 import type { Quote, QuoteStatus } from "@quotes/domain/quote.types";
 
 // Detalle cotización (ScreenModal): items clicables (drill-down) + [Enviar] [Convertir] [Aceptar/Rechazar].
-export function QuoteDetail({ quote, canManage, onStatus, onConvert, onCreateOrder, onEdit, onSend, onClose }: {
-  quote: Quote; canManage: boolean; onStatus: (s: QuoteStatus) => void; onConvert: () => void; onCreateOrder: () => void; onEdit: () => void; onSend: () => void; onClose: () => void;
+export function QuoteDetail({ quote, canManage, onStatus, onConvert, onOpenInvoice, onCreateOrder, onEdit, onSend, onClose }: {
+  quote: Quote; canManage: boolean; onStatus: (s: QuoteStatus) => void; onConvert: () => void; onOpenInvoice: (invoiceId: string) => void; onCreateOrder: () => void; onEdit: () => void; onSend: () => void; onClose: () => void;
 }) {
   const { t } = useI18n(); const { generating, exportPdf } = usePdfExport(); const brand = usePdfBrand(); const { can } = useModuleAccess();
   const { fulfillmentEnabled } = useBrand();
   const [drill, setDrill] = useState<string | null>(null);
   const q = quote;
+  const linkedInv = q.linkedInvoiceId;  // 2b: ya facturada → "Ver factura" (abrir) en vez de reconvertir
   const open = q.status === "draft" || q.status === "sent" || q.status === "viewed";
   const resend = !!q.sentAt;
   const btn = "flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold";
@@ -49,7 +50,8 @@ export function QuoteDetail({ quote, canManage, onStatus, onConvert, onCreateOrd
           {canManage && open && <button type="button" onClick={onSend} className={`${btn} bg-green-600 text-white`}><Send className="h-4 w-4" /> {resend ? t("resendQuote") : t("sendQuote")}</button>}
           {canManage && open && <button type="button" onClick={onEdit} className={`${btn} bg-secondary`}><Pencil className="h-4 w-4" /> {t("edit")}</button>}
           {canManage && q.status === "accepted" && fulfillmentEnabled && <button type="button" onClick={onCreateOrder} className={`${btn} bg-primary text-primary-foreground`}><ShoppingCart className="h-4 w-4" /> {t("createSalesOrder")}</button>}
-          {canManage && (q.status === "accepted" || q.status === "converted") && <button type="button" onClick={onConvert} className={`${btn} bg-secondary`}><FileOutput className="h-4 w-4" /> {t("convertToInvoice")}</button>}
+          {canManage && linkedInv && <button type="button" onClick={() => onOpenInvoice(linkedInv)} className={`${btn} bg-secondary`}><FileOutput className="h-4 w-4" /> {t("viewInvoice")}</button>}
+          {canManage && !linkedInv && (q.status === "accepted" || q.status === "converted") && <button type="button" onClick={onConvert} className={`${btn} bg-secondary`}><FileOutput className="h-4 w-4" /> {t("convertToInvoice")}</button>}
           {canManage && open && <button type="button" onClick={() => onStatus("accepted")} className={`${btn} bg-green-600 text-white`}><Check className="h-4 w-4" /> {t("markAccepted")}</button>}
           {canManage && open && <button type="button" onClick={() => onStatus("rejected")} className={`${btn} bg-destructive text-white`}><Ban className="h-4 w-4" /> {t("markRejected")}</button>}
         </div>
