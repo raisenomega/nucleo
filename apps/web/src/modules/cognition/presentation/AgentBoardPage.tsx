@@ -5,6 +5,7 @@ import { useAgentBoard } from "@cognition/application/useAgentBoard.hook";
 import { supabaseAgentReportRepository } from "@cognition/infrastructure/supabase-agent-report.repository";
 import { AGENT_META } from "@cognition/domain/agent-meta";
 import { boardContribMd } from "@cognition/domain/agent-board-doc";
+import { agentPhoto } from "@cognition/presentation/agent-photo";
 import { AgentBoardChips } from "@cognition/presentation/AgentBoardChips";
 import { AgentReportRender } from "@cognition/presentation/AgentReportRender";
 import { AgentReportMessage } from "@cognition/presentation/AgentReportMessage";
@@ -29,9 +30,13 @@ export function AgentBoardPage({ onToggle }: { onToggle: () => void }) {
   const title = en ? "Collective Board" : "Mesa Colectiva";
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
+      <div className="flex shrink-0 items-center gap-3 border-b border-border px-3 py-2">
         <button type="button" onClick={onToggle} title={t("agSidebar")} className="rounded p-1 text-muted-foreground hover:bg-secondary"><PanelLeft className="h-5 w-5" /></button>
-        <span className="font-display text-base font-bold text-foreground">{title}</span>
+        <img src={agentPhoto("mesa_colectiva")} alt="" className="h-9 w-9 rounded-full object-cover" />
+        <div className="min-w-0">
+          <div className="font-display text-base font-bold leading-tight text-foreground">{title}</div>
+          <div className="truncate text-xs text-muted-foreground">{en ? "Cross-agent collaboration · the COO closes" : "Colaboración entre agentes · el COO cierra"}</div>
+        </div>
       </div>
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-5">
