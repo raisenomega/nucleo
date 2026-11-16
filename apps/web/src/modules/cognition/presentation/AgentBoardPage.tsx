@@ -28,6 +28,9 @@ export function AgentBoardPage({ onToggle }: { onToggle: () => void }) {
   const ask = (q: string) => { if (!b.busy && q.trim() && sel.length) { setTopic(q.trim()); void b.run(q.trim(), sel, locale); } };
   const contrib = boardContribMd(b.msgs);
   const title = en ? "Collective Board" : "Mesa Colectiva";
+  // Documento consolidado = la conversación de los agentes PRIMERO y el cierre del COO al FINAL (va completo al PDF).
+  const convH = en ? "## What the agents contributed" : "## Lo que aportaron los agentes";
+  const fullDoc = `${contrib ? `${convH}\n\n${contrib}\n\n---\n\n` : ""}${en ? "## COO summary" : "## Síntesis del COO"}\n\n${b.cooMd}`;
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b border-border px-3 py-2">
@@ -43,9 +46,8 @@ export function AgentBoardPage({ onToggle }: { onToggle: () => void }) {
           <AgentBoardChips codes={AGENTS} selected={sel} turn={b.turn} busy={b.busy} onToggle={toggle} />
           {!topic && !b.busy && <p className="text-sm text-muted-foreground">{en ? "Ask the table below: the agents you pick collaborate — each adds real data, they question each other, and the COO closes with a summary." : "Preguntale a la mesa abajo: los agentes que elegís colaboran — cada uno aporta con dato real, se preguntan entre sí y el COO cierra con un resumen."}</p>}
           {topic && <div className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap rounded-lg border border-foreground bg-background px-3 py-2 text-sm text-foreground">{topic}</div></div>}
+          {b.cooMd ? <AgentReportMessage title={`${title} — ${topic}`} md={fullDoc} /> : contrib && <AgentReportRender md={contrib} />}
           {b.busy && <div className="flex items-center gap-2 text-sm text-foreground"><Loader2 className="h-4 w-4 animate-spin text-accent" /><span className="font-bold">{en ? "The table is working…" : "La mesa está trabajando…"}</span>{b.progress && <span className="text-xs text-muted-foreground">{b.progress}</span>}<span className="ml-auto tabular-nums text-muted-foreground">{fmt(b.elapsed)}</span></div>}
-          {contrib && <AgentReportRender md={contrib} />}
-          {b.cooMd && <AgentReportMessage title={`${title} — ${topic}`} md={b.cooMd} />}
           <div ref={end} />
         </div>
       </div>
