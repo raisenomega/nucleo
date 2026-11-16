@@ -7,6 +7,7 @@ import { supabaseAgentChatRepository as chat } from "@cognition/infrastructure/s
 import type { Artifact } from "@cognition/domain/agent-artifacts";
 import { AgentSidebar } from "@cognition/presentation/AgentSidebar";
 import { AgentCenterDetail } from "@cognition/presentation/AgentCenterDetail";
+import { AgentBoardPage } from "@cognition/presentation/AgentBoardPage";
 import { AgentContextBar } from "@cognition/presentation/AgentContextBar";
 import { AgentArtifactPanel } from "@cognition/presentation/AgentArtifactPanel";
 
@@ -21,10 +22,12 @@ export function AgentCenterPage() {
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [nonce, setNonce] = useState(0); // fuerza remontar el chat aunque ya esté en "nuevo" (sessionId null)
+  const [board, setBoard] = useState(false); // Mesa Colectiva (pizarrón A2A) en el área principal
   const selected = useMemo(() => agents.find((a) => a.code === sel) ?? agents[0], [agents, sel]);
   const code = selected?.code ?? "";
   const { sessions, folders, refresh } = useAgentSessions(chat, code);
-  const pick = (c: string) => { setSel(c); setSessionId(null); setArtifact(null); };
+  const pick = (c: string) => { setSel(c); setBoard(false); setSessionId(null); setArtifact(null); };
+  const openBoard = () => { setBoard(true); setArtifact(null); };
   const newChat = () => { setSessionId(null); setNonce((n) => n + 1); }; // "+ Nuevo chat" SIEMPRE abre uno nuevo
   const onSession = (id: string) => { setSessionId(id); refresh(); };
   const rename = (id: string, title: string) => { void chat.renameSession(id, title).then(refresh); };
@@ -36,10 +39,12 @@ export function AgentCenterPage() {
     <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden">
       <AgentSidebar agents={agents} active={active} selected={code} open={open} sessions={sessions} folders={folders}
         session={sessionId} onPick={pick} onResume={setSessionId} onNew={newChat}
-        onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} onPin={pin} />
+        onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} onPin={pin}
+        onBoard={openBoard} boardActive={board} />
       {!(artifact && expanded) && (
         <div className="min-w-0 flex-1 bg-card">
-          {loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
+          {board ? <AgentBoardPage />
+            : loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
             : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId} newNonce={nonce}
                 onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
                 onNewChat={newChat} onArtifact={(a) => { setArtifact(a); setExpanded(false); }} />

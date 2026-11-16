@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
-import { supabaseAgentReportRepository as repo } from "@cognition/infrastructure/supabase-agent-report.repository";
+import type { AgentReportRepo } from "@cognition/domain/agent-report.types";
 
 // Fila agregada del scorecard por (negocio, agente) + veredicto más reciente del COO-Juez.
 export type QRow = {
@@ -18,7 +18,7 @@ export type QScore = {
 
 // Vista SOLO-DUEÑO a nivel de PLATAFORMA: el performance de cada agente en TODOS los tenants (el superadmin
 // ve todos; un ceo, solo el suyo). Dispara al COO-Juez sobre la última corrida de CADA tenant.
-export function useAgentQuality() {
+export function useAgentQuality(repo: AgentReportRepo) {
   const [rows, setRows] = useState<QRow[]>([]);
   const [scores, setScores] = useState<QScore[]>([]);
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ export function useAgentQuality() {
       for (const t of list) { setProgress(`Juzgando ${t.code} (${++n}/${list.length})…`); await repo.judge(t.code, t.jid); }
       await load();
     } finally { setBusy(false); setProgress(""); }
-  }, [busy, load]);
+  }, [busy, load, repo]);
 
   return { rows, scores, busy, progress, judgeLatest };
 }

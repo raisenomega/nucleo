@@ -1,12 +1,12 @@
 import { useCallback, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
-import { supabaseAgentReportRepository as repo } from "@cognition/infrastructure/supabase-agent-report.repository";
+import type { AgentReportRepo } from "@cognition/domain/agent-report.types";
 
 export type BoardMsg = { author_agent: string; to_agent: string | null; kind: string; text: string; round: number; created_at: string };
 
 // PIZARRÓN A2A: orquesta rondas PLANAS (sin anidar). Ronda 1 todos aportan; el COO planifica la 2 (quién
 // recibió preguntas responde); luego el COO sintetiza. Cada paso es 1 llamada plana → el muro nunca se compone.
-export function useAgentBoard() {
+export function useAgentBoard(repo: AgentReportRepo) {
   const [msgs, setMsgs] = useState<BoardMsg[]>([]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
@@ -28,7 +28,7 @@ export function useAgentBoard() {
       for (const c of targets) { setProgress(`Ronda 2 · ${c} responde (${++n}/${targets.length})`); await repo.board(c, topic, 2); await load(topic); }
       setProgress("COO sintetiza…"); await repo.board("coo_virtual", topic, 3); await load(topic);
     } finally { setBusy(false); setProgress(""); }
-  }, [busy, load]);
+  }, [busy, load, repo]);
 
   return { msgs, busy, progress, load, run };
 }
