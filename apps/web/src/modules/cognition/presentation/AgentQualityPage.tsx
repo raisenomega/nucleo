@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Scale } from "lucide-react";
+import { Scale, Info } from "lucide-react";
 import { useAgentQuality } from "@cognition/application/useAgentQuality.hook";
 import { agentMeta } from "@cognition/domain/agent-meta";
 import { AgentQualityDetail } from "@cognition/presentation/AgentQualityDetail";
+import { AgentQualityLegend } from "@cognition/presentation/AgentQualityLegend";
 
 const KLASS: Record<string, string> = {
   ELITE: "text-green-600", SOLIDO: "text-emerald-600",
@@ -13,6 +14,7 @@ const KLASS: Record<string, string> = {
 export function AgentQualityPage() {
   const q = useAgentQuality();
   const [sel, setSel] = useState<string | null>(null);
+  const [legend, setLegend] = useState(false);
   const sorted = [...q.rows].sort((a, b) => a.agent_code.localeCompare(b.agent_code) || a.tenant_name.localeCompare(b.tenant_name));
   return (
     <div className="space-y-6 p-4 md:p-8">
@@ -21,9 +23,14 @@ export function AgentQualityPage() {
           <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">Rendimiento de Agentes</h1>
           <p className="text-xs text-muted-foreground">Performance de cada agente POR NEGOCIO (todos los tenants de la plataforma) + veredicto del COO-Juez. Clic en un agente para su comportamiento por negocio e historial. Solo vos lo ves.</p>
         </div>
-        <button type="button" onClick={() => void q.judgeLatest()} disabled={q.busy}
-          className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
-          <Scale className="h-4 w-4" /> {q.busy ? (q.progress || "Evaluando…") : "Evaluar última corrida (Juez)"}</button>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setLegend(true)}
+            className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">
+            <Info className="h-3.5 w-3.5" /> Formato</button>
+          <button type="button" onClick={() => void q.judgeLatest()} disabled={q.busy}
+            className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
+            <Scale className="h-4 w-4" /> {q.busy ? (q.progress || "Evaluando…") : "Evaluar última corrida (Juez)"}</button>
+        </div>
       </div>
       {q.rows.length === 0 ? <p className="text-sm text-muted-foreground">Sin corridas medidas. Corré un Informe primero.</p> : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
@@ -48,6 +55,7 @@ export function AgentQualityPage() {
         </div>
       )}
       {sel && <AgentQualityDetail code={sel} rows={q.rows} scores={q.scores} onClose={() => setSel(null)} />}
+      {legend && <AgentQualityLegend onClose={() => setLegend(false)} />}
     </div>
   );
 }
