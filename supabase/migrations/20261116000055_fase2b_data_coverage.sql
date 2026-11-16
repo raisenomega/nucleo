@@ -60,7 +60,9 @@ update public.agent_quality_scores s
 set data_coverage = public.agent_data_coverage(s.tenant_id, s.agent_code);
 
 -- La vista resumen expone la cobertura por agente.
-create or replace view public.agent_quality_summary
+-- drop+create (NO "or replace"): la columna nueva cambia el orden y CoR no lo permite (42P16).
+drop view if exists public.agent_quality_summary;
+create view public.agent_quality_summary
 with (security_invoker = true) as
 select tenant_id, agent_code,
   count(*) runs,
