@@ -27,6 +27,10 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
   async recordQuality(jobId) {
     await supabase.rpc("record_agent_quality", { p_job_id: jobId }); // dormant hasta aplicar migr 54; rpc no lanza
   },
+  async judge(agentCode, jobId) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "judge", agent_code: agentCode, job_id: jobId } });
+    return reply(data, error ? { message: error.message } : null);
+  },
   async consolidateMesa(title, mesa, material) {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "mesa", title, mesa, text: material } });
     return reply(data, error ? { message: error.message } : null);

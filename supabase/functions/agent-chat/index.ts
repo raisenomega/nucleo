@@ -162,7 +162,7 @@ async function intelRun(system: string, userContent: string): Promise<string> {
   const data = await ai.json() as Resp;
   return textOf(data.content) || "(sin contenido)";
 }
-type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number; mesa?: string; period?: string };
+type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number; mesa?: string; period?: string; job_id?: string };
 async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBody): Promise<Record<string, unknown>> {
   try {
     const today = new Date().toISOString().slice(0, 10);
@@ -188,6 +188,23 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
         sections.push({ tool: t.name, data: r.error ? null : r.data });
       }
       return { reply: floorFrom(code, sections) };
+    }
+    if (body.report === "judge") {
+      // COO-Juez (solo-dueño): puntúa 0-5 la CALIDAD cualitativa de una mesa ya medida y persiste el veredicto.
+      const code = body.agent_code, jid = body.job_id;
+      if (!code || !jid) return { error: "agent_code y job_id requeridos" };
+      const job = await sb.from("agent_report_jobs").select("items").eq("id", jid).maybeSingle();
+      const items = ((job.data as { items?: unknown[] } | null)?.items ?? []) as Record<string, unknown>[];
+      const md = String(items.find((i) => i?.agent_code === code)?.result_md ?? "");
+      if (!md) return { error: "mesa sin contenido" };
+      const sys = `Sos el COO de "${biz}" como JUEZ DE CALIDAD (auditor interno estricto, grado Pentágono) de tus agentes. Te paso el diagnóstico CRUDO que entregó la mesa "${code}" para el informe de junta. JÚZGALO (no lo reescribas). Calificá 0-5 cada eje (0=ausente, 3=aceptable, 5=excelente):\n- comparativo: ¿el comparativo temporal (WoW/MoM/YoY) es REAL con cifras, o decorativo/ausente?\n- prioridad_dolar: ¿priorizó los frentes de MAYOR impacto en caja, o mezcló trivial con crítico?\n- metodo: ¿declara honesto los límites de su dato (nota de método sustantiva), o infla/oculta?\n- accionabilidad: ¿cada frente trae acción concreta y ejecutable, o solo describe?\n- estructura: ¿legible y ejecutivo para una junta?\n- anti_invencion: ¿toda cifra anclada en dato real? (5=todo anclado, 0=huele a inventado)\nDevolvé SOLO un JSON válido, sin prosa ni fences:\n{"scores":{"comparativo":n,"prioridad_dolar":n,"metodo":n,"accionabilidad":n,"estructura":n,"anti_invencion":n},"total":<promedio 0-5, 1 decimal>,"verdict":"<1 línea sin anestesia>","gap":"<la debilidad #1 a reparar>","recomendacion":"mantener|afinar_persona|promover_modelo","motivo":"<por qué, 1 línea>"}`;
+      const raw = await oneShot(sys, md.slice(0, 20000));
+      let j: Record<string, unknown> | null = null;
+      try { j = JSON.parse(raw.replace(/```json|```/g, "").trim()); } catch { j = null; }
+      if (!j || typeof j.total === "undefined") return { error: "judge_parse_failed", raw: raw.slice(0, 300) };
+      const total = Number(j.total) || 0;
+      await sb.rpc("record_agent_judge", { p_job_id: jid, p_agent: code, p_total: total, p_json: j });
+      return { reply: JSON.stringify(j), total };
     }
     if (body.report === "intel") {
       const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nESCRIBÍ PROSA LIMPIA Y DIRECTA: NADA de preámbulos ("Voy a investigar…") ni meta-comentarios; integrá cada cita como un enlace entre paréntesis AL FINAL de la afirmación, SIN cortar las frases a la mitad.\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".`;
