@@ -49,7 +49,12 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
     // COO-Juez de la Mesa (solo-dueño): puntúa el doc en el Edge y persiste el veredicto como mensaje 'mesa-judge'.
     const { data } = await supabase.functions.invoke("agent-chat", { body: { report: "board_judge", text: doc } });
     const v = (data as { reply?: string } | null)?.reply ?? "";
-    if (v && sessionId) await supabase.rpc("agent_record_reply", { p_session_id: sessionId, p_text: v, p_model: "mesa-judge", p_tokens_in: null, p_tokens_out: null, p_cost: null });
+    if (v && sessionId) {
+      await supabase.rpc("agent_record_reply", { p_session_id: sessionId, p_text: v, p_model: "mesa-judge", p_tokens_in: null, p_tokens_out: null, p_cost: null });
+      let j: { total?: number } | null = null;
+      try { j = JSON.parse(v); } catch { j = null; } // también al scorecard solo-dueño (Rendimiento de Agentes)
+      if (j) await supabase.rpc("record_board_quality", { p_session_id: sessionId, p_total: Number(j.total) || 0, p_json: j });
+    }
     return v;
   },
   async loadBoardJudge(sessionId): Promise<string> {
