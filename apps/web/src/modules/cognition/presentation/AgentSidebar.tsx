@@ -14,13 +14,13 @@ const EXECUTIVES = ["coo_virtual", "cfo_virtual"];
 // Sidebar: ejecutivos arriba + mesas en acordeón (una abierta a la vez = menos ruido). Clic en mesa la
 // despliega; el agente activo seleccionado despliega sus hilos y carpetas.
 export function AgentSidebar({ agents, active, selected, open, sessions, folders, session,
-  onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove, onPin }: {
+  onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove, onPin, onBoard, boardActive }: {
   agents: readonly CatalogAgent[]; active: Set<string>; selected: string; open: boolean;
   sessions: readonly AgentSession[]; folders: readonly AgentFolder[]; session: string | null;
   onPick: (code: string) => void; onResume: (id: string) => void; onNew: () => void;
   onRename: (id: string, title: string) => void; onDelete: (id: string) => void;
   onCreateFolder: (name: string) => void; onMove: (id: string, f: string | null) => void;
-  onPin: (id: string, pinned: boolean) => void;
+  onPin: (id: string, pinned: boolean) => void; onBoard: () => void; boardActive: boolean;
 }) {
   const { locale } = useI18n();
   const mesaLabel = (m: AgentMesa) => (locale === "en" ? MESA_LABEL_EN[m] : MESA_LABEL[m]);
@@ -45,7 +45,10 @@ export function AgentSidebar({ agents, active, selected, open, sessions, folders
   return (
     <aside className={`no-scrollbar flex shrink-0 flex-col overflow-y-auto bg-sidebar-background transition-all duration-200 ${open ? "w-64 border-r border-border" : "w-0"}`}>
       {open && <>
-        {execs.length > 0 && <div className="border-b border-border py-1">{execs.map(row)}</div>}
+        {execs.length > 0 && <div className="py-1">{execs.map(row)}</div>}
+        <button type="button" onClick={onBoard}
+          className={`flex w-full items-center gap-1.5 border-y border-border px-3 py-2 text-xs font-bold ${boardActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}>
+          🧩 {locale === "en" ? "Collective Board" : "Mesa Colectiva"}</button>
         {MESAS.map((m) => {
           const items = agents.filter((a) => a.mesa === m && !EXECUTIVES.includes(a.code));
           if (items.length === 0) return null;

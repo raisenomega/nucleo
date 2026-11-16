@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Scale, Info } from "lucide-react";
 import { useAgentQuality } from "@cognition/application/useAgentQuality.hook";
+import { supabaseAgentReportRepository } from "@cognition/infrastructure/supabase-agent-report.repository";
 import { agentMeta } from "@cognition/domain/agent-meta";
 import { AgentQualityDetail } from "@cognition/presentation/AgentQualityDetail";
 import { AgentQualityLegend } from "@cognition/presentation/AgentQualityLegend";
@@ -12,7 +13,7 @@ const KLASS: Record<string, string> = {
 
 // Página SOLO-DUEÑO (debajo de Backlog): scorecard determinista + veredicto del COO-Juez. Clic = drill-down.
 export function AgentQualityPage() {
-  const q = useAgentQuality();
+  const q = useAgentQuality(supabaseAgentReportRepository);
   const [sel, setSel] = useState<string | null>(null);
   const [legend, setLegend] = useState(false);
   const sorted = [...q.rows].sort((a, b) => a.agent_code.localeCompare(b.agent_code) || a.tenant_name.localeCompare(b.tenant_name));
