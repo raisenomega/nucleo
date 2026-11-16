@@ -10,9 +10,10 @@
 // Los tools SOLO LEEN datos (read-only); jamás escriben. Gotcha: supabase-js no lanza.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { personaFor } from "./personas.ts";
-import { toolsFor, runTool } from "./tools.ts";
+import { toolsFor, runTool, dataToolsFor } from "./tools.ts";
 import { artifactInstruction, canArtifact } from "./artifacts.ts";
 import { webSearchTool, canWebSearch } from "./search.ts";
+import { floorFrom } from "./floor.ts";
 
 // Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
 const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal. Un límite PARCIAL (un dato o cliente que falta) NO te exime de responder: da la respuesta COMPLETA y útil con lo que SÍ tenés —de forma amable y fluida— y trata el gap como nota secundaria al final. Registrar algo en el backlog u ofrecer una agenda NUNCA reemplaza la respuesta sustantiva: primero respondés, eso es lo secundario.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad, o algo que te GUSTARÍA tener para dar más), regístralo UNA vez con log_agent_backlog: title, task_context (qué hacías), precedent (qué encontraste/qué te limitó), location (ubicación exacta), proposed_fix y wish (lo que te gustaría tener o alcanzar) — en silencio, sin que sea la respuesta principal. Para registrarlo INVOCÁ la herramienta log_agent_backlog (una llamada REAL). NUNCA escribas vos el aviso, ni el emoji 📝, ni afirmes en prosa que lo registraste/anotaste/dejaste en el backlog: el SISTEMA agrega la confirmación automáticamente y SOLO si la llamada fue real (si la escribís vos, se borra). Fíate de "# TU BACKLOG" (es la BD), NO de tu memoria del chat: si no aparece ahí es que NO quedó → invocá el tool. NO re-registres lo que SÍ figura ahí. Registrá SOLO límites DENTRO de tu función/scope: si te piden algo que NO es tu rol (p.ej. orquestar o convocar a otros agentes = eso lo hace el COO, no vos), NO lo registres como gap tuyo — derivá al agente dueño ("eso lo coordina el COO") y seguí. Tu reporte NO cae al vacío: el dueño lo ve y se repara.`;
@@ -111,30 +112,36 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
 
 // ===== Informe de Junta (orquestación asíncrona; el frontend llama 1 vez por agente) =====
 // Corre UN agente sin sesión y devuelve sus 3 análisis (bounded; 1 agente = siempre bajo el límite).
+// "Thin" = respuesta que no sirve como mesa (vacía, muy corta, o marcador de error) → aplica el piso.
+const isThin = (r: string): boolean => !r || r.trim().length < 600 || /^\((error|sin)/i.test(r.trim());
+
 async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string, system: string, firstPrompt: string): Promise<string> {
   const custom = toolsFor(code) ?? [];
   const ws = webSearchTool(code, true); // en el informe, los advisory sí usan web search
   const tools = ws ? [...custom, ws] : custom;
   const headers = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: firstPrompt }];
+  const captured: { tool: string; data: unknown }[] = []; // dato REAL para el piso si el modelo flaquea
+  const floor = () => (captured.length ? floorFrom(code, captured) : "");
   for (let i = 0; i < 4; i++) {
     const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
     if (tools.length > 0) payload.tools = tools;
     const ai = await aiFetch(headers, JSON.stringify(payload));
-    if (!ai.ok) return `(error IA ${ai.status})`;
+    if (!ai.ok) return floor() || `(error IA ${ai.status})`;
     const data = await ai.json() as Resp;
     const reply = textOf(data.content);
-    if (data.stop_reason !== "tool_use") return reply || "(sin contenido)";
+    if (data.stop_reason !== "tool_use") return isThin(reply) ? ([reply, floor()].filter(Boolean).join("\n\n") || "(sin contenido)") : reply;
     messages.push({ role: "assistant", content: data.content });
     const results: ToolResultMsg[] = [];
     for (const b of data.content ?? []) {
       if (b.type !== "tool_use") continue;
       const t = await runTool(sb, b.name ?? "", b.input ?? {}, code);
+      if (!t.error && t.data != null) captured.push({ tool: b.name ?? "", data: t.data });
       results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(t.error ? { error: t.error.message } : (t.data ?? null)) });
     }
     messages.push({ role: "user", content: results });
   }
-  return "(sin respuesta)";
+  return floor() || "(sin respuesta)";
 }
 // Una sola llamada sin tools (consolidación McKinsey).
 async function oneShot(system: string, userContent: string): Promise<string> {
@@ -170,6 +177,17 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const sys = `${persona}\n\n# NEGOCIO\nEl negocio es "${biz}" (NUNCA lo llames "NÚCLEO").\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\n${country}.${body.period ? `\n\n# PERÍODO DEL INFORME\n${body.period}` : ""}\n\n# TAREA — DIAGNÓSTICO CRUDO DE TU MESA (informe de junta, grado de guerra)\nNO es un resumen ni una lista "conciso". Entregá el diagnóstico COMPLETO y PROFUNDO de tu área, con el detalle que la data real amerite (PROFUNDIDAD por frente, priorizando los de MAYOR impacto en $). Usá SIEMPRE datos REALES de tus herramientas, con su periodo.\nIncluí, con profundidad:\n1) EL DOLOR DE TU MESA: qué está roto o en riesgo, con cifras y su origen. Directo, sin anestesia.\n2) LO QUE ESTÁ GANANDO: lo que funciona y la palanca de crecimiento.\n3) LO QUE EXIJO COMO DUEÑO DE ESTA MESA: el cuello de botella #1, qué se necesita, y el riesgo en $ si no se actúa.\n4) COMPARATIVAS: si tus herramientas dan histórico/serie, traé el periodo actual Y el comparativo (semana / mes / año anteriores al mismo corte) y compará explícitamente (WoW/MoM/YoY) con los números. Si tu herramienta es SOLO foto (snapshot) sin histórico, decilo honesto ("sin histórico comparativo en mi herramienta"). NUNCA inventes una tendencia.\nCubrí los ${count} frentes de MAYOR impacto en $ de tu mesa, cada uno A FONDO (calidad por frente, NO cantidad de frentes): si identificás más, CONSOLIDÁ los más críticos dentro de esos ${count} — NO agregues frentes extra (tope firme para entrar en tiempo sin sacrificar profundidad). Donde tengas cifras, incluí una o más TABLAS markdown con los números y su periodo. Ordená por impacto en $. NO ofrezcas notas de agenda ni backlog: solo el diagnóstico. Si de plano no tenés datos, decilo honesto (no rellenes).`;
       const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? `Entregá el diagnóstico CRUDO y PROFUNDO de tu mesa para el informe de junta: el dolor con cifras reales y su periodo, lo que exigís como dueño, y comparativas (WoW/MoM/YoY) donde tu herramienta lo permita.`));
       return { reply };
+    }
+    if (body.report === "floor") {
+      // Piso determinista SIN modelo: corre solo las tools de dato y las tabula. No puede tocar el muro de 150s.
+      const code = body.agent_code;
+      if (!code) return { error: "agent_code requerido" };
+      const sections: { tool: string; data: unknown }[] = [];
+      for (const t of dataToolsFor(code)) {
+        const r = await runTool(sb, t.name, {}, code);
+        sections.push({ tool: t.name, data: r.error ? null : r.data });
+      }
+      return { reply: floorFrom(code, sections) };
     }
     if (body.report === "intel") {
       const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nESCRIBÍ PROSA LIMPIA Y DIRECTA: NADA de preámbulos ("Voy a investigar…") ni meta-comentarios; integrá cada cita como un enlace entre paréntesis AL FINAL de la afirmación, SIN cortar las frases a la mitad.\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".`;

@@ -30,8 +30,10 @@ export function reportPresets(now: Date): ReportPreset[] {
 // corren pegadas al muro a count=6 (benchmark cayó 3/3; cfo marginal) y ~1 cae por corrida; capearlas a
 // ~80% de su tope seguro les da holgura SIN bajar la profundidad POR frente. Las livianas ya sobran a 6.
 const COUNT_CAP: Record<string, number> = {
-  benchmark: 4, cfo_virtual: 4, auditor_interno: 4,            // al/sobre el muro a 6 → 80% ≈ 4
-  contralor: 5, collector: 5, ma_valuation: 5, customer_success: 5, geopolitica: 5, oficial_rentas: 5, // densas → 20% reserva
+  // Recalibrado con 3 corridas (IMPLEMENTACION §5a): capea SOLO a los que caen; libera a los 3/3
+  // (auditor_interno/collector/customer_success/geopolitica nunca cayeron → vuelven a 6).
+  benchmark: 4, contador: 4, cfo_virtual: 4,                      // peores fallers / más pesados (10 tools contador)
+  contralor: 5, treasury: 5, ma_valuation: 5, oficial_rentas: 5,  // caen 1/3 → 20% reserva
 };
 // Nunca sube el piso del período (min): en Semanal (base 3) no toca nada; en Mensual (base 6) aplica el cap.
 export const effectiveCount = (code: string, base: number): number => Math.min(base, COUNT_CAP[code] ?? base);

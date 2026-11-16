@@ -213,6 +213,8 @@ const TOOLS: Record<string, unknown[]> = {
   procurement: PROCUREMENT_TOOLS, auditor_interno: AUDITOR_TOOLS, safety: SAFETY_TOOLS,
   benchmark: BENCHMARK_TOOLS, ma_valuation: MA_VALUATION_TOOLS, geopolitica: GEOPOLITICA_TOOLS,
 };
+// Solo las tools de DATO del agente (sin note/ask/backlog/websearch): base para el piso determinista.
+export const dataToolsFor = (code: string): { name: string }[] => (TOOLS[code] ?? []) as { name: string }[];
 export const toolsFor = (code: string): unknown[] | undefined => {
   const all = [...(TOOLS[code] ?? [])];
   if (NOTE_AGENTS.has(code)) all.push(NOTE_TOOL);

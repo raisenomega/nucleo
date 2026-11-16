@@ -20,6 +20,10 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "agent", agent_code: agentCode, count, period } });
     return reply(data, error ? { message: error.message } : null);
   },
+  async floor(agentCode, period) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "floor", agent_code: agentCode, period } });
+    return reply(data, error ? { message: error.message } : null);
+  },
   async consolidateMesa(title, mesa, material) {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "mesa", title, mesa, text: material } });
     return reply(data, error ? { message: error.message } : null);

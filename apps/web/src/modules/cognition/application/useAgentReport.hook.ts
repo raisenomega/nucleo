@@ -28,7 +28,8 @@ export function useAgentReport(repo: AgentReportRepo) {
           const i = idx++;
           const it = items[i];
           if (!it) continue;
-          const md = await retryText(() => repo.runAgent(it.agentCode, effectiveCount(it.agentCode, count), period));
+          let md = await retryText(() => repo.runAgent(it.agentCode, effectiveCount(it.agentCode, count), period));
+          if (/^\((error|sin)/i.test(md.trim()) || md.trim().length < 300) md = await repo.floor(it.agentCode, period); // piso determinista: nunca una mesa en blanco
           items[i] = { ...it, status: "done", resultMd: md };
           await repo.patch(id, items);
           setJob((p) => (p ? { ...p, items: [...items] } : p));
