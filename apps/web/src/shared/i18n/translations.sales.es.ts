@@ -2,6 +2,10 @@ import type { TranslationKey } from "./translations.keys";
 
 // Diccionario suplementario (Órdenes de venta / fulfillment). Se fusiona en translations.ts.
 export const esSales = {
+  fulfillmentTitle: "Órdenes de venta y entregas",
+  fulfillmentOnLabel: "Activado — cotización → orden → conduce → factura",
+  fulfillmentOffLabel: "Desactivado — factura directa al aceptar",
+  fulfillmentHint: "Con órdenes de venta, aceptar una cotización crea una orden y el stock se descuenta en la entrega. Desactivado: aceptar genera la factura directa y el stock se descuenta al pagarse.",
   salesOrders: "Órdenes de venta",
   salesSubtitle: "Órdenes de venta con reserva de stock — cotización → orden → conduce → factura",
   createSalesOrder: "Crear orden de venta", createFromQuote: "Crear orden de venta",

@@ -2,6 +2,10 @@ import type { TranslationKey } from "./translations.keys";
 
 // Supplementary dictionary (Sales Orders / fulfillment). Merged in translations.ts.
 export const enSales = {
+  fulfillmentTitle: "Sales orders & deliveries",
+  fulfillmentOnLabel: "On — quote → order → delivery note → invoice",
+  fulfillmentOffLabel: "Off — direct invoice on acceptance",
+  fulfillmentHint: "With sales orders, accepting a quote creates an order and stock is deducted on delivery. Off: accepting generates the invoice directly and stock is deducted when paid.",
   salesOrders: "Sales Orders",
   salesSubtitle: "Sales orders with stock reservation — quote → order → delivery note → invoice",
   createSalesOrder: "New sales order", createFromQuote: "Create sales order",

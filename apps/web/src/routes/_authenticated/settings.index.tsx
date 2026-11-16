@@ -11,6 +11,7 @@ import { CostingMethodCard } from "@admin/presentation/CostingMethodCard";
 import { GlToggleCard } from "@admin/presentation/GlToggleCard";
 import { MyBusinessCard } from "@admin/presentation/MyBusinessCard";
 import { GpsRealtimeToggleCard } from "@admin/presentation/GpsRealtimeToggleCard";
+import { FulfillmentToggleCard } from "@admin/presentation/FulfillmentToggleCard";
 import { AdminBrandTab } from "@admin/presentation/AdminBrandTab";
 import { AdminThemesTab } from "@admin/presentation/AdminThemesTab";
 import { AccountingAuditTab } from "@admin/presentation/AccountingAuditTab";
@@ -53,7 +54,7 @@ function SettingsPage() {
       </div>
       {tab === "team" && isCeo && <AdminTeamTab team={m.team} onInvite={m.invite} onStatus={m.setStatus} onRole={m.changeRole} />}
       {tab === "categories" && <AdminCategoriesTab categories={m.categories} onSave={m.saveCategory} onToggle={m.toggleCategory} onCount={m.countCategoryUsage} onDelete={m.deleteCategory} />}
-      {tab === "general" && isCeo && <div className="flex flex-wrap items-start gap-4"><MyBusinessCard /><AdminSettingsTab settings={m.settings} onSave={m.upsertSetting} /><GlToggleCard /><CostingMethodCard /><GpsRealtimeToggleCard /></div>}
+      {tab === "general" && isCeo && <div className="flex flex-wrap items-start gap-4"><MyBusinessCard /><AdminSettingsTab settings={m.settings} onSave={m.upsertSetting} /><GlToggleCard /><CostingMethodCard /><GpsRealtimeToggleCard /><FulfillmentToggleCard /></div>}
       {tab === "brand" && isCeo && <AdminBrandTab tenantId={session?.tenantId ?? ""} settings={m.settings} onSaveSetting={m.upsertSetting} />}
       {tab === "themes" && isCeo && <AdminThemesTab tenantId={session?.tenantId ?? ""} />}
       {tab === "audit" && isCeo && <AccountingAuditTab />}
