@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { useAgentCenter } from "@cognition/application/useAgentCenter.hook";
 import { useAgentSessions } from "@cognition/application/useAgentSessions.hook";
+import { useBoardThreads } from "@cognition/application/useBoardThreads.hook";
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
 import { supabaseAgentChatRepository as chat } from "@cognition/infrastructure/supabase-agent-chat.repository";
 import type { Artifact } from "@cognition/domain/agent-artifacts";
@@ -35,16 +36,19 @@ export function AgentCenterPage() {
   const createFolder = (name: string) => { void chat.createFolder(code, name).then(refresh); };
   const move = (id: string, folderId: string | null) => { void chat.moveSession(id, folderId).then(refresh); };
   const pin = (id: string, pinned: boolean) => { void chat.togglePin(id, pinned).then(refresh); };
+  const bt = useBoardThreads(chat); // hilos + carpetas de la Mesa Colectiva (misma UX que un agente)
+  const openBoardSession = (id: string) => { bt.resume(id); setBoard(true); setArtifact(null); };
+  const boardThreads = { sessions: bt.sessions, folders: bt.folders, current: bt.session, onResume: openBoardSession, onNew: () => { bt.neu(); setBoard(true); }, onRename: bt.rename, onDelete: bt.del, onCreateFolder: bt.createFolder, onMove: bt.move, onPin: bt.pin };
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden">
       <AgentSidebar agents={agents} active={active} selected={code} open={open} sessions={sessions} folders={folders}
         session={sessionId} onPick={pick} onResume={setSessionId} onNew={newChat}
         onRename={rename} onDelete={del} onCreateFolder={createFolder} onMove={move} onPin={pin}
-        onBoard={openBoard} boardActive={board} />
+        onBoard={openBoard} boardActive={board} boardThreads={boardThreads} />
       {!(artifact && expanded) && (
         <div className="min-w-0 flex-1 bg-card">
           {/* La Mesa Colectiva queda MONTADA (oculta) para que su hilo NO se borre al cambiar de pestaña. */}
-          <div className={board ? "h-full" : "hidden"}><AgentBoardPage onToggle={() => setOpen((v) => !v)} /></div>
+          <div className={board ? "h-full" : "hidden"}><AgentBoardPage onToggle={() => setOpen((v) => !v)} sessionId={bt.session} nonce={bt.nonce} onNew={bt.neu} onSaved={bt.saved} /></div>
           {!board && (loading ? <p className="p-6 text-sm text-muted-foreground">…</p>
             : selected ? <AgentCenterDetail agent={selected} active={active.has(selected.code)} sessionId={sessionId} newNonce={nonce}
                 onSession={onSession} onToggle={() => setOpen((v) => !v)} onToggleCtx={() => setCtx((v) => !v)}
