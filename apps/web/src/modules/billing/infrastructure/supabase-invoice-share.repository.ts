@@ -8,6 +8,7 @@ export interface PublicInvoiceResp {
     invoice_number: string | null; client_name: string; phone: string | null; email: string | null;
     items: { description: string; quantity: number; unit_price: number; tax_pct: number; discount_pct: number; line_total: number }[];
     subtotal: number; tax: number; total: number; status: string; due_date: string | null; created_at: string;
+    amount_paid?: number; balance?: number;  // migr 66: abono + balance para el documento público honesto
   };
   tenant?: { display_name: string | null; legal_name: string | null; contact_phone: string | null; primary_color: string; accent_color: string; logo_url: string | null };
   pdf_url?: string | null;

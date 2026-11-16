@@ -14,8 +14,10 @@ export function PublicInvoiceView({ data, token }: { data: PublicInvoiceResp; to
   const { generating, exportPdf } = usePdfExport();
   const inv = data.invoice; const tn = data.tenant;
   if (data.status !== "valid" || !inv || !tn) return <main className="flex min-h-screen items-center justify-center p-4 text-center text-muted-foreground">{t("pdfNotAvailable")}</main>;
+  const paid = inv.amount_paid ?? 0;
+  const bal = inv.balance ?? Math.round((inv.total - paid) * 100) / 100;
   const labels = { invoice: t("invoice"), date: t("date"), dueDate: t("dueDate"), client: t("clientName"), description: t("description"),
-    qty: t("quantity"), price: t("unitPrice"), total: t("total"), subtotal: t("subtotal"), tax: t("tax") };
+    qty: t("quantity"), price: t("unitPrice"), total: t("total"), subtotal: t("subtotal"), tax: t("tax"), paid: t("paid"), balance: t("balance") };
   return (
     <main className="min-h-screen bg-background p-4 text-foreground">
       <div className="mx-auto max-w-2xl space-y-4">
@@ -32,6 +34,10 @@ export function PublicInvoiceView({ data, token }: { data: PublicInvoiceResp; to
         <div className="ml-auto max-w-xs space-y-1 text-sm">
           <div className="flex justify-between"><span className="text-muted-foreground">{t("subtotal")}</span><span>{money(inv.subtotal)}</span></div>
           <div className="flex justify-between text-lg font-bold" style={{ color: tn.primary_color }}><span>{t("total")}</span><span>{money(inv.total)}</span></div>
+          {paid > 0.01 && <>
+            <div className="flex justify-between text-green-600"><span>{t("paid")}</span><span>-{money(paid)}</span></div>
+            <div className="flex justify-between border-t border-border pt-1 font-bold"><span>{t("balance")}</span><span className="text-red-600">{money(bal)}</span></div>
+          </>}
         </div>
         {token && inv.status !== "paid" && <InvoicePayButton token={token} />}
         <div className="flex flex-wrap gap-3">
