@@ -31,9 +31,13 @@ export const supabaseAgentReportRepository: AgentReportRepo = {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "judge", agent_code: agentCode, job_id: jobId } });
     return reply(data, error ? { message: error.message } : null);
   },
-  async board(agentCode, topic, round, locale) {
-    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "board", agent_code: agentCode, text: topic, count: round, locale } });
+  async board(agentCode, topic, round, locale, roster) {
+    const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "board", agent_code: agentCode, text: topic, count: round, locale, roster } });
     return reply(data, error ? { message: error.message } : null);
+  },
+  async plan(topic, roster, locale) {
+    const { data } = await supabase.functions.invoke("agent-chat", { body: { report: "plan", text: topic, roster, locale } });
+    return (((data as { codes?: string[] } | null)?.codes) ?? []) as string[];
   },
   async consolidateMesa(title, mesa, material) {
     const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "mesa", title, mesa, text: material } });

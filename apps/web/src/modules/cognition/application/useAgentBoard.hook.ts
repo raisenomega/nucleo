@@ -48,11 +48,10 @@ export function useAgentBoard(repo: AgentReportRepo, chat: AgentChatRepo, onSave
     setTurn(Object.fromEntries(codes.map((c) => [c, "pending" as Turn])));
     timer.current = setInterval(() => setElapsed((s) => s + 1), 1000);
     try {
-      for (const c of codes) { mark(c, "running"); setProgress(`Ronda 1 · ${c}`); await repo.board(c, topic, 1, locale); mark(c, "done"); await load(topic); }
-      const { data } = await supabase.from("agent_board").select("to_agent").eq("topic", topic).not("to_agent", "is", null);
-      const targets = [...new Set(((data as { to_agent: string }[] | null) ?? []).map((m) => m.to_agent))].filter((x) => codes.includes(x));
-      for (const c of targets) { mark(c, "running"); setProgress(`Ronda 2 · ${c}`); await repo.board(c, topic, 2, locale); mark(c, "done"); await load(topic); }
-      setProgress("COO…"); const synth = cooText(await repo.board("coo_virtual", topic, 3, locale)); setCooMd(synth);
+      for (const c of codes) { mark(c, "running"); setProgress(`Ronda 1 · ${c}`); await repo.board(c, topic, 1, locale, codes); mark(c, "done"); await load(topic); }
+      setProgress("COO planifica R2…"); const targets = (await repo.plan(topic, codes, locale)).filter((x) => codes.includes(x));
+      for (const c of targets) { mark(c, "running"); setProgress(`Ronda 2 · ${c}`); await repo.board(c, topic, 2, locale, codes); mark(c, "done"); await load(topic); }
+      setProgress("COO…"); const synth = cooText(await repo.board("coo_virtual", topic, 3, locale, codes)); setCooMd(synth);
       const fin = (await supabase.from("agent_board").select(BSEL).eq("topic", topic).order("created_at")).data as BoardMsg[] | null;
       const doc = boardFullDoc(fin ?? [], synth, locale === "en");
       const sid = await chat.saveBoard(topic, doc);
