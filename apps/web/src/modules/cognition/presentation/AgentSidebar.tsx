@@ -48,7 +48,7 @@ export function AgentSidebar({ agents, active, selected, open, sessions, folders
         {execs.length > 0 && <div className="py-1">{execs.map(row)}</div>}
         <button type="button" onClick={onBoard}
           className={`flex w-full items-center gap-1.5 border-y border-border px-3 py-2 text-xs font-bold ${boardActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}>
-          🧩 {locale === "en" ? "Collective Board" : "Mesa Colectiva"}</button>
+          {locale === "en" ? "Collective Board" : "Mesa Colectiva"}</button>
         {MESAS.map((m) => {
           const items = agents.filter((a) => a.mesa === m && !EXECUTIVES.includes(a.code));
           if (items.length === 0) return null;
