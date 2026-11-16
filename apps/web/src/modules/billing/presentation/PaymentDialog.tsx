@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { formatCurrency } from "@shared/lib/format";
+import { CategoryPicker } from "@shared/components/CategoryPicker";
 import type { RecordPayment } from "@billing/infrastructure/invoice-payments.repository";
 
 const F = "w-full rounded-lg border border-border bg-background p-2 text-sm text-foreground";
@@ -12,6 +13,7 @@ export function PaymentDialog({ invoiceId, balance, onClose, onSave }: {
   const [amount, setAmount] = useState(String(balance));
   const [date, setDate] = useState(today());
   const [reference, setReference] = useState(""); const [notes, setNotes] = useState("");
+  const [methodId, setMethodId] = useState("");
   const amt = Number(amount);
   const invalid = !(amt > 0) || amt > balance + 0.01;
   const titleId = useId();
@@ -28,12 +30,13 @@ export function PaymentDialog({ invoiceId, balance, onClose, onSave }: {
         <label className="block space-y-1"><span className="text-xs font-bold text-muted-foreground">Monto</span>
           <input type="number" min={0} max={balance} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className={F} /></label>
         {amt > balance + 0.01 && <p className="text-xs font-bold text-red-600">El monto no puede exceder el balance.</p>}
+        <CategoryPicker kind="payment_method" value={methodId} onChange={setMethodId} label="paymentMethod" />
         <label className="block space-y-1"><span className="text-xs font-bold text-muted-foreground">Fecha</span>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={F} /></label>
         <input className={F} placeholder="Referencia (confirmación, cheque…)" value={reference} onChange={(e) => setReference(e.target.value)} />
         <input className={F} placeholder="Notas" value={notes} onChange={(e) => setNotes(e.target.value)} />
         <div className="flex gap-2 pt-1">
-          <button type="button" disabled={invalid} onClick={() => onSave({ invoice_id: invoiceId, amount: amt, payment_date: date, reference: reference || undefined, notes: notes || undefined })}
+          <button type="button" disabled={invalid} onClick={() => onSave({ invoice_id: invoiceId, amount: amt, payment_date: date, payment_method_id: methodId || undefined, reference: reference || undefined, notes: notes || undefined })}
             className="flex-1 rounded-lg bg-primary py-2 text-sm font-bold text-primary-foreground disabled:opacity-40">Registrar</button>
           <button type="button" onClick={onClose} className="rounded-lg bg-secondary px-4 py-2 text-sm text-foreground">Cancelar</button>
         </div>
