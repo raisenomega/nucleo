@@ -244,8 +244,10 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const board = prior.map((m) => `[${m.author_agent}${m.to_agent ? ` → ${m.to_agent}` : ""} · ${m.kind}] ${m.text}`).join("\n");
       if (code === "coo_virtual") {
         // Cierre del COO: SÍNTESIS GENERAL en MARKDOWN (no JSON), análisis cruzando a TODOS los agentes de la mesa.
-        const sys = `Sos el COO de "${biz}" cerrando la MESA COLECTIVA sobre "${topic}". Te paso el PIZARRÓN con los aportes de tus agentes. Entregá en MARKDOWN una SÍNTESIS GENERAL para el dueño, directa y sin relleno:\n1) **BLUF** — la conclusión en 2-3 líneas.\n2) **Hallazgos clave** — cruzando las mesas, con las cifras reales que trajeron los agentes.\n3) **Tensiones / preguntas** — qué se cuestionó entre agentes y cómo se resuelve.\n4) **Plan** — qué / quién / cuándo, por prioridad de impacto en $.\nNo inventes cifras; usá solo lo que está en el pizarrón. El negocio es "${biz}", NUNCA "NÚCLEO".${bizctx}\n\n# PIZARRÓN\n${board || "(vacío)"}${langLaw(body.locale)}`;
-        const text = (await reportAgentRun(sb, code, sys, `Cerrá la mesa colectiva sobre: ${topic}`)).trim();
+        const sys = `Sos el COO de "${biz}" cerrando la MESA COLECTIVA sobre "${topic}". Te paso el PIZARRÓN con los aportes de tus agentes. Entregá en MARKDOWN una SÍNTESIS GENERAL para el dueño, directa y sin relleno:\n1) **BLUF** — la conclusión en 2-3 líneas.\n2) **Hallazgos clave** — cruzando las mesas, con las cifras reales que trajeron los agentes.\n3) **Tensiones / preguntas** — qué se cuestionó entre agentes y cómo se resuelve.\n4) **Plan** — qué / quién / cuándo, por prioridad de impacto en $.\nNo inventes cifras; usá solo lo que está en el pizarrón. Entregá SOLO la síntesis en MARKDOWN —sin notas de agenda, sin herramientas, sin preámbulos. El negocio es "${biz}", NUNCA "NÚCLEO".${bizctx}\n\n# PIZARRÓN\n${board || "(vacío)"}${langLaw(body.locale)}`;
+        // oneShot (SIN tools ni piso de datos): la síntesis es consolidación PURA del pizarrón. Con reportAgentRun
+        // el COO usaba sus herramientas (leave_agenda_note) y, si el texto salía corto, caía al piso determinista.
+        const text = (await oneShot(sys, `Cerrá la mesa colectiva sobre: ${topic}`)).trim();
         await sb.rpc("post_board_message", { p_topic: topic, p_round: round, p_author: code, p_to: "", p_kind: "sintesis", p_text: text.slice(0, 20000) });
         return { reply: text, kind: "sintesis", to: "" };
       }
