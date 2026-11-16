@@ -42,7 +42,7 @@ export function useAgentQuality(repo: AgentReportRepo) {
     if (busy) return;
     setBusy(true);
     try {
-      const sc = ((await supabase.from("agent_quality_scores").select("tenant_id, job_id, agent_code, run_at").order("run_at", { ascending: false })).data ?? []) as { tenant_id: string; job_id: string; agent_code: string }[];
+      const sc = ((await supabase.from("agent_quality_scores").select("tenant_id, job_id, agent_code, run_at").not("job_id", "is", null).order("run_at", { ascending: false })).data ?? []) as { tenant_id: string; job_id: string; agent_code: string }[];
       if (!sc.length) { setProgress("Sin corridas medidas aún."); await new Promise((r) => setTimeout(r, 1800)); return; }
       const latestJob = new Map<string, string>();                     // tenant_id -> su job más reciente
       for (const r of sc) if (!latestJob.has(r.tenant_id)) latestJob.set(r.tenant_id, r.job_id);

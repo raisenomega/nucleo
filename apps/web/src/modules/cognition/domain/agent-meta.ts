@@ -22,7 +22,9 @@ export const AGENT_META: Record<string, { label: string; mesa: string }> = {
   benchmark: { label: "Benchmark", mesa: "Inteligencia" },
   ma_valuation: { label: "M&A / Valuation", mesa: "Inteligencia" },
 };
-export const agentMeta = (code: string): { label: string; mesa: string } => AGENT_META[code] ?? { label: code, mesa: "—" };
+// mesa_colectiva NO va en AGENT_META (eso lo listaría como agente en el Informe/chips); solo su rótulo acá.
+export const agentMeta = (code: string): { label: string; mesa: string } =>
+  AGENT_META[code] ?? (code === "mesa_colectiva" ? { label: "Mesa Colectiva", mesa: "Operaciones" } : { label: code, mesa: "—" });
 
 export const ST_LABEL: Record<string, string> = {
   pendiente: "Pendiente", en_revision: "En revisión", fix_sometido: "Fix sometido", solucionado: "Solucionado", cerrado: "Cerrado",
