@@ -11,7 +11,7 @@ export const en = {
   paymentMethod: "Payment method", save: "Save", cancel: "Cancel",
   edit: "Edit", delete: "Delete", noRecords: "No records", createdBy: "Created by",
   actions: "Actions", total: "Total", dashboard: "Dashboard", balance: "Balance",
-  expenses: "Expenses", monthSummary: "Month summary", panel: "Dashboard", agentes: "Agents", agentBacklog: "Agent Backlog", agentReport: "Board Report", cogSubtitle: "NÚCLEO agent catalog — what they do and their real status.", payroll: "Payroll",
+  expenses: "Expenses", monthSummary: "Month summary", panel: "Dashboard", agentes: "Agents", agentBacklog: "Agent Backlog", agentQuality: "Agent Performance", agentReport: "Board Report", cogSubtitle: "NÚCLEO agent catalog — what they do and their real status.", payroll: "Payroll",
   routes: "Routes", inventory: "Inventory", leads: "Leads", marketing: "Marketing",
   reports: "Reports", settings: "Settings", comingSoon: "Coming soon",
   operations: "Operations", finance: "Finance", salesCrm: "Sales & CRM", management: "Management", navClientes: "Customers", navOrdersWeb: "Web Orders",
