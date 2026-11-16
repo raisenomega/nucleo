@@ -18,3 +18,12 @@ export function boardContribMd(msgs: BoardMsg[]): string {
     })
     .join("\n\n");
 }
+
+// Documento consolidado = la conversación de los agentes PRIMERO y el cierre del COO al FINAL.
+// Es lo que se muestra al terminar y lo que se imprime/persiste como hilo reabrible.
+export function boardFullDoc(msgs: BoardMsg[], cooMd: string, en: boolean): string {
+  const contrib = boardContribMd(msgs);
+  const convH = en ? "## What the agents contributed" : "## Lo que aportaron los agentes";
+  const cooH = en ? "## COO summary" : "## Síntesis del COO";
+  return `${contrib ? `${convH}\n\n${contrib}\n\n---\n\n` : ""}${cooH}\n\n${cooMd}`;
+}

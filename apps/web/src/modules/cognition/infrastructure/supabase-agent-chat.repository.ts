@@ -37,4 +37,11 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
   async createFolder(agentCode, name): Promise<void> { await supabase.rpc("agent_create_folder", { p_agent_code: agentCode, p_name: name }); },
   async moveSession(sessionId, folderId): Promise<void> { await supabase.rpc("agent_move_session", { p_session_id: sessionId, p_folder_id: folderId }); },
   async feedback(messageId, value): Promise<void> { await supabase.rpc("agent_feedback", { p_message_id: messageId, p_value: value }); },
+  async saveBoard(topic, md): Promise<string> {
+    // Mesa Colectiva: crea el hilo (RPC sin gate de catálogo) y guarda el documento consolidado como respuesta.
+    const { data } = await supabase.rpc("board_start_session", { p_topic: topic });
+    const sid = String(data ?? "");
+    if (sid) await supabase.rpc("agent_record_reply", { p_session_id: sid, p_text: md, p_model: "mesa-board", p_tokens_in: null, p_tokens_out: null, p_cost: null });
+    return sid;
+  },
 };

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { CatalogAgent, AgentMesa } from "@cognition/domain/agent-catalog.types";
@@ -14,13 +14,14 @@ const EXECUTIVES = ["coo_virtual", "cfo_virtual"];
 // Sidebar: ejecutivos arriba + mesas en acordeón (una abierta a la vez = menos ruido). Clic en mesa la
 // despliega; el agente activo seleccionado despliega sus hilos y carpetas.
 export function AgentSidebar({ agents, active, selected, open, sessions, folders, session,
-  onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove, onPin, onBoard, boardActive }: {
+  onPick, onResume, onNew, onRename, onDelete, onCreateFolder, onMove, onPin, onBoard, boardActive, boardThreads }: {
   agents: readonly CatalogAgent[]; active: Set<string>; selected: string; open: boolean;
   sessions: readonly AgentSession[]; folders: readonly AgentFolder[]; session: string | null;
   onPick: (code: string) => void; onResume: (id: string) => void; onNew: () => void;
   onRename: (id: string, title: string) => void; onDelete: (id: string) => void;
   onCreateFolder: (name: string) => void; onMove: (id: string, f: string | null) => void;
   onPin: (id: string, pinned: boolean) => void; onBoard: () => void; boardActive: boolean;
+  boardThreads: ComponentProps<typeof AgentThreads>; // hilos + carpetas de la Mesa Colectiva
 }) {
   const { locale } = useI18n();
   const mesaLabel = (m: AgentMesa) => (locale === "en" ? MESA_LABEL_EN[m] : MESA_LABEL[m]);
@@ -49,6 +50,7 @@ export function AgentSidebar({ agents, active, selected, open, sessions, folders
         <button type="button" onClick={onBoard}
           className={`flex w-full items-center gap-1.5 border-y border-border px-3 py-2 text-xs font-bold ${boardActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}>
           {locale === "en" ? "Collective Board" : "Mesa Colectiva"}</button>
+        {boardActive && <AgentThreads {...boardThreads} />}
         {MESAS.map((m) => {
           const items = agents.filter((a) => a.mesa === m && !EXECUTIVES.includes(a.code));
           if (items.length === 0) return null;
