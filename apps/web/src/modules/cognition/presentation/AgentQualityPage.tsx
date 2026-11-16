@@ -13,12 +13,13 @@ const KLASS: Record<string, string> = {
 export function AgentQualityPage() {
   const q = useAgentQuality();
   const [sel, setSel] = useState<string | null>(null);
+  const sorted = [...q.rows].sort((a, b) => a.agent_code.localeCompare(b.agent_code) || a.tenant_name.localeCompare(b.tenant_name));
   return (
     <div className="space-y-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">Rendimiento de Agentes</h1>
-          <p className="text-xs text-muted-foreground">Scorecard determinista + veredicto del COO-Juez por corrida. Clic en un agente para su detalle. Solo vos lo ves.</p>
+          <p className="text-xs text-muted-foreground">Performance de cada agente POR NEGOCIO (todos los tenants de la plataforma) + veredicto del COO-Juez. Clic en un agente para su comportamiento por negocio e historial. Solo vos lo ves.</p>
         </div>
         <button type="button" onClick={() => void q.judgeLatest()} disabled={q.busy}
           className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
@@ -28,13 +29,14 @@ export function AgentQualityPage() {
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-muted-foreground"><tr>
-              <th className="p-3">Agente</th><th className="p-3">Tipo</th><th className="p-3">Clase</th>
+              <th className="p-3">Agente</th><th className="p-3">Negocio</th><th className="p-3">Tipo</th><th className="p-3">Clase</th>
               <th className="p-3">Corridas</th><th className="p-3">Dato</th><th className="p-3">Juez</th></tr></thead>
             <tbody>
-              {q.rows.map((r) => <tr key={`${r.agent_code}:${r.report_kind}`} onClick={() => setSel(r.agent_code)}
+              {sorted.map((r) => <tr key={`${r.tenant_id}:${r.agent_code}:${r.report_kind}`} onClick={() => setSel(r.agent_code)}
                 className="cursor-pointer border-t border-border hover:bg-secondary">
                 <td className="p-3 font-medium text-foreground">{agentMeta(r.agent_code).label}
                   <span className="ml-1 text-xs text-muted-foreground">· {agentMeta(r.agent_code).mesa}</span></td>
+                <td className="p-3 text-xs text-foreground">{r.tenant_name}</td>
                 <td className="p-3 text-xs text-muted-foreground">{r.report_kind}</td>
                 <td className={`p-3 font-bold ${KLASS[r.klass] ?? ""}`}>{r.klass}</td>
                 <td className="p-3 text-xs text-muted-foreground">{r.landed}✓ {r.fell}✗ {r.floored}▣ {r.stub}∅</td>
