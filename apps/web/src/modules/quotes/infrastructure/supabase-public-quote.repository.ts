@@ -14,6 +14,7 @@ export interface PublicQuoteResp {
   };
   pdf_url?: string | null; pdf_url_expires_at?: string | null;
   tenant_display_name?: string | null; tenant_contact_phone?: string | null; responded_at?: string;
+  invoice_token?: string | null;  // migr 68: al aceptar (fulfillment OFF) → token de la factura pagable
 }
 
 export async function getQuoteByToken(token: string): Promise<PublicQuoteResp> {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { respondQuote } from "@quotes/infrastructure/supabase-public-quote.repository";
@@ -9,6 +10,7 @@ export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, 
   onDone: (d: "accepted" | "rejected") => void;
 }) {
   const { t } = useI18n();
+  const nav = useNavigate();
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -16,8 +18,11 @@ export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, 
   async function respond(decision: "accepted" | "rejected") {
     setBusy(true);
     const r = await respondQuote(token, decision, note);
+    if (r.status !== "ok") { setBusy(false); window.alert(t("respondError")); return; }
+    // Si aceptó y se generó factura (fulfillment OFF), lleva al cliente a su factura pagable.
+    if (decision === "accepted" && r.invoice_token) { void nav({ to: "/factura/$token", params: { token: r.invoice_token } }); return; }
     setBusy(false);
-    if (r.status === "ok") onDone(decision); else window.alert(t("respondError"));
+    onDone(decision);
   }
 
   return (
