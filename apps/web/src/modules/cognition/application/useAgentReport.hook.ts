@@ -41,6 +41,7 @@ export function useAgentReport(repo: AgentReportRepo) {
       const consolidated = await consolidate(repo, title, id, items, periodLabel);
       await repo.patch(id, items, "done", consolidated);
       setJob((p) => (p ? { ...p, status: "done", consolidatedMd: consolidated } : p));
+      void repo.recordQuality(id); // P2: persiste el scorecard determinista (fire-and-forget; no bloquea el cierre)
     } finally { clearInterval(timer); setRunning(false); }
   }
   return { job, running, elapsed, launch };
