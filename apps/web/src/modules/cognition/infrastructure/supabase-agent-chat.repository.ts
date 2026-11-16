@@ -45,4 +45,15 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
     if (sid) await supabase.rpc("agent_record_reply", { p_session_id: sid, p_text: md, p_model: "mesa-board", p_tokens_in: null, p_tokens_out: null, p_cost: null });
     return sid;
   },
+  async judgeBoard(sessionId, doc): Promise<string> {
+    // COO-Juez de la Mesa (solo-dueño): puntúa el doc en el Edge y persiste el veredicto como mensaje 'mesa-judge'.
+    const { data } = await supabase.functions.invoke("agent-chat", { body: { report: "board_judge", text: doc } });
+    const v = (data as { reply?: string } | null)?.reply ?? "";
+    if (v && sessionId) await supabase.rpc("agent_record_reply", { p_session_id: sessionId, p_text: v, p_model: "mesa-judge", p_tokens_in: null, p_tokens_out: null, p_cost: null });
+    return v;
+  },
+  async loadBoardJudge(sessionId): Promise<string> {
+    const { data } = await supabase.from("agent_messages").select("content").eq("session_id", sessionId).eq("model", "mesa-judge").order("created_at", { ascending: false }).limit(1).maybeSingle();
+    return (data as { content?: string } | null)?.content ?? "";
+  },
 };

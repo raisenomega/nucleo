@@ -271,6 +271,17 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       await sb.rpc("post_board_message", { p_topic: topic, p_round: round, p_author: code, p_to: to, p_kind: kind, p_text: text });
       return { reply: text, kind, to };
     }
+    if (body.report === "board_judge") {
+      // COO-Juez de la Mesa Colectiva (solo-dueño): puntúa el documento consolidado (aportes + síntesis). Devuelve JSON.
+      const doc = String(body.text ?? "");
+      if (!doc.trim()) return { error: "doc requerido" };
+      const sys = `Sos el COO de "${biz}" como JUEZ DE CALIDAD (grado Pentágono) de una MESA COLECTIVA ya cerrada. Te paso el documento (aportes de los agentes + tu síntesis). JÚZGALO, no lo reescribas. Calificá 0-5 cada eje (0=ausente, 3=aceptable, 5=excelente):\n- integracion_cruzada: ¿la síntesis CRUZA de verdad las mesas o solo apila aportes sueltos?\n- cifras_reales: ¿todo anclado en cifras REALES del pizarrón, sin inventar?\n- tensiones: ¿identificó y RESOLVIÓ las preguntas/tensiones entre agentes?\n- plan_accionable: ¿el plan es concreto (qué/quién/cuándo) y priorizado por impacto en $?\n- estructura: ¿legible y ejecutivo para el dueño?\nDevolvé SOLO un JSON válido, sin prosa ni fences:\n{"scores":{"integracion_cruzada":n,"cifras_reales":n,"tensiones":n,"plan_accionable":n,"estructura":n},"total":<promedio 0-5, 1 decimal>,"verdict":"<1 línea sin anestesia>","gap":"<la debilidad #1 a reparar>","recomendacion":"mantener|afinar_personas|promover_modelo"}`;
+      const raw = await oneShot(sys, doc.slice(0, 20000));
+      let j: Record<string, unknown> | null = null;
+      try { j = JSON.parse(raw.replace(/```json|```/g, "").trim()); } catch { j = null; }
+      if (!j || typeof j.total === "undefined") return { error: "judge_parse_failed", raw: raw.slice(0, 300) };
+      return { reply: JSON.stringify(j), total: Number(j.total) || 0 };
+    }
     if (body.report === "intel") {
       const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nESCRIBÍ PROSA LIMPIA Y DIRECTA: NADA de preámbulos ("Voy a investigar…") ni meta-comentarios; integrá cada cita como un enlace entre paréntesis AL FINAL de la afirmación, SIN cortar las frases a la mitad.\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".${bizctx}`;
       return { reply: await intelRun(sys, String(body.text ?? "")) };
