@@ -35,7 +35,8 @@ function QuotesPage() {
   }, [quote, openedId, m.list]);
   if (!can("quotes", "view")) return <Navigate to="/dashboard" />;
   const onStatus = (s: QuoteStatus) => { if (viewing) { void m.setStatus(viewing.id, s); setViewing(null); } };
-  const onConvert = () => { if (viewing) { void m.convert(viewing.id).then((r) => window.alert(r.ok ? t("invoiceSaved") : r.error)); setViewing(null); } };
+  const onConvert = () => { if (viewing) { void m.convert(viewing.id).then((r) => { if (r.ok) void navigate({ to: "/billing", search: { invoice: r.value } }); else window.alert(r.error); }); setViewing(null); } };
+  const onOpenInvoice = (invId: string) => { setViewing(null); void navigate({ to: "/billing", search: { invoice: invId } }); };
   const onCreateOrder = () => { if (viewing) { void supabaseSalesOrderRepository.createFromQuote(viewing.id).then((r) => { if (r.ok) void navigate({ to: "/sales-orders" }); else window.alert(r.error); }); setViewing(null); } };
   return (
     <div className="space-y-6 p-4 md:p-8">
@@ -52,7 +53,7 @@ function QuotesPage() {
         onSubmit={editing ? (d) => m.update(editing.id, d) : m.save}
         onCancel={() => { setCreating(false); setEditing(null); }} />}
       <QuoteTable rows={m.list} onView={setViewing} />
-      {viewing && <QuoteDetail quote={viewing} canManage={can("quotes", "edit")} onStatus={onStatus} onConvert={onConvert} onCreateOrder={onCreateOrder}
+      {viewing && <QuoteDetail quote={viewing} canManage={can("quotes", "edit")} onStatus={onStatus} onConvert={onConvert} onOpenInvoice={onOpenInvoice} onCreateOrder={onCreateOrder}
         onEdit={() => { setEditing(viewing); setViewing(null); }} onSend={() => { setSending(viewing); setViewing(null); }} onClose={() => setViewing(null)} />}
       {sending && <SendQuoteDialog quote={sending} tenantId={session?.tenantId ?? ""}
         onClose={() => setSending(null)} onSent={() => { setSending(null); void m.reload(); }} />}
