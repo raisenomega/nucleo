@@ -162,6 +162,29 @@ async function intelRun(system: string, userContent: string): Promise<string> {
   const data = await ai.json() as Resp;
   return textOf(data.content) || "(sin contenido)";
 }
+// Contexto del negocio para TODOS los agentes: industria, región, competidores LOCALES reales, metas.
+// Vacío si no hay perfil (comportamiento actual intacto). Lee tenant_profile con el JWT del usuario (RLS).
+async function businessContext(sb: ReturnType<typeof createClient>): Promise<string> {
+  const p = (await sb.from("tenant_profile").select("*").maybeSingle()).data as Record<string, unknown> | null;
+  if (!p) return "";
+  const head: string[] = [];
+  const regions = Array.isArray(p.regions) ? (p.regions as string[]) : [];
+  if (p.industry) head.push(`Industria: ${p.industry}`);
+  if (regions.length) head.push(`Región: ${regions.join(", ")}${p.municipio ? ` (${p.municipio})` : ""}`);
+  if (p.business_size) head.push(`Tamaño: ${p.business_size}`);
+  if (p.years_operating) head.push(`${p.years_operating} años operando`);
+  const lines: string[] = [];
+  if (head.length) lines.push(head.join(" · "));
+  if (p.business_what) lines.push(`Qué hace: ${p.business_what}.`);
+  if (p.business_to_whom) lines.push(`Para quién: ${p.business_to_whom}.`);
+  if (p.business_diff) lines.push(`Diferenciador: ${p.business_diff}.`);
+  const names = (Array.isArray(p.competitors) ? p.competitors : []).map((c) => (c as { name?: string })?.name).filter(Boolean);
+  if (names.length) lines.push(`Competidores LOCALES reales: ${names.join(", ")}.`);
+  const goals = Array.isArray(p.primary_goal) ? (p.primary_goal as string[]) : [];
+  if (goals.length || p.revenue_target) lines.push(`Metas: ${goals.join(", ")}${p.revenue_target ? ` · meta de ingresos $${p.revenue_target}` : ""}.`);
+  if (!lines.length) return "";
+  return `\n\n# CONTEXTO DEL NEGOCIO\nUsá esto SIEMPRE: compará con los competidores LOCALES reales listados (NO con gigantes genéricos de otro país/tamaño) y anclá prioridades y benchmarks en esta realidad.\n${lines.join("\n")}`;
+}
 type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number; mesa?: string; period?: string; job_id?: string };
 async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBody): Promise<Record<string, unknown>> {
   try {
@@ -170,11 +193,12 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
     const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
     const tn = await sb.from("tenants").select("legal_name").maybeSingle();
     const biz = (typeof (tn.data as { legal_name?: string } | null)?.legal_name === "string" && (tn.data as { legal_name: string }).legal_name.trim()) || "tu negocio";
+    const bizctx = await businessContext(sb);
     if (body.report === "agent") {
       if (!body.agent_code) return { error: "agent_code requerido" };
       const persona = personaFor(body.agent_code, { name: body.agent_code, description: "", persona: "" });
       const count = Math.min(Math.max(Number(body.count) || 3, 1), 15);
-      const sys = `${persona}\n\n# NEGOCIO\nEl negocio es "${biz}" (NUNCA lo llames "NÚCLEO").\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\n${country}.${body.period ? `\n\n# PERÍODO DEL INFORME\n${body.period}` : ""}\n\n# TAREA — DIAGNÓSTICO CRUDO DE TU MESA (informe de junta, grado de guerra)\nNO es un resumen ni una lista "conciso". Entregá el diagnóstico COMPLETO y PROFUNDO de tu área, con el detalle que la data real amerite (PROFUNDIDAD por frente, priorizando los de MAYOR impacto en $). Usá SIEMPRE datos REALES de tus herramientas, con su periodo.\nIncluí, con profundidad:\n1) EL DOLOR DE TU MESA: qué está roto o en riesgo, con cifras y su origen. Directo, sin anestesia.\n2) LO QUE ESTÁ GANANDO: lo que funciona y la palanca de crecimiento.\n3) LO QUE EXIJO COMO DUEÑO DE ESTA MESA: el cuello de botella #1, qué se necesita, y el riesgo en $ si no se actúa.\n4) COMPARATIVAS: si tus herramientas dan histórico/serie, traé el periodo actual Y el comparativo (semana / mes / año anteriores al mismo corte) y compará explícitamente (WoW/MoM/YoY) con los números. Si tu herramienta es SOLO foto (snapshot) sin histórico, decilo honesto ("sin histórico comparativo en mi herramienta"). NUNCA inventes una tendencia.\nCubrí los ${count} frentes de MAYOR impacto en $ de tu mesa, cada uno A FONDO (calidad por frente, NO cantidad de frentes): si identificás más, CONSOLIDÁ los más críticos dentro de esos ${count} — NO agregues frentes extra (tope firme para entrar en tiempo sin sacrificar profundidad). Donde tengas cifras, incluí una o más TABLAS markdown con los números y su periodo. Ordená por impacto en $. NO ofrezcas notas de agenda ni backlog: solo el diagnóstico. Si de plano no tenés datos, decilo honesto (no rellenes).`;
+      const sys = `${persona}\n\n# NEGOCIO\nEl negocio es "${biz}" (NUNCA lo llames "NÚCLEO").\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\n${country}.${bizctx}${body.period ? `\n\n# PERÍODO DEL INFORME\n${body.period}` : ""}\n\n# TAREA — DIAGNÓSTICO CRUDO DE TU MESA (informe de junta, grado de guerra)\nNO es un resumen ni una lista "conciso". Entregá el diagnóstico COMPLETO y PROFUNDO de tu área, con el detalle que la data real amerite (PROFUNDIDAD por frente, priorizando los de MAYOR impacto en $). Usá SIEMPRE datos REALES de tus herramientas, con su periodo.\nIncluí, con profundidad:\n1) EL DOLOR DE TU MESA: qué está roto o en riesgo, con cifras y su origen. Directo, sin anestesia.\n2) LO QUE ESTÁ GANANDO: lo que funciona y la palanca de crecimiento.\n3) LO QUE EXIJO COMO DUEÑO DE ESTA MESA: el cuello de botella #1, qué se necesita, y el riesgo en $ si no se actúa.\n4) COMPARATIVAS: si tus herramientas dan histórico/serie, traé el periodo actual Y el comparativo (semana / mes / año anteriores al mismo corte) y compará explícitamente (WoW/MoM/YoY) con los números. Si tu herramienta es SOLO foto (snapshot) sin histórico, decilo honesto ("sin histórico comparativo en mi herramienta"). NUNCA inventes una tendencia.\nCubrí los ${count} frentes de MAYOR impacto en $ de tu mesa, cada uno A FONDO (calidad por frente, NO cantidad de frentes): si identificás más, CONSOLIDÁ los más críticos dentro de esos ${count} — NO agregues frentes extra (tope firme para entrar en tiempo sin sacrificar profundidad). Donde tengas cifras, incluí una o más TABLAS markdown con los números y su periodo. Ordená por impacto en $. NO ofrezcas notas de agenda ni backlog: solo el diagnóstico. Si de plano no tenés datos, decilo honesto (no rellenes).`;
       const reply = await reportAgentRun(sb, body.agent_code, sys, String(body.text ?? `Entregá el diagnóstico CRUDO y PROFUNDO de tu mesa para el informe de junta: el dolor con cifras reales y su periodo, lo que exigís como dueño, y comparativas (WoW/MoM/YoY) donde tu herramienta lo permita.`));
       return { reply };
     }
@@ -207,7 +231,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       return { reply: JSON.stringify(j), total };
     }
     if (body.report === "intel") {
-      const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nESCRIBÍ PROSA LIMPIA Y DIRECTA: NADA de preámbulos ("Voy a investigar…") ni meta-comentarios; integrá cada cita como un enlace entre paréntesis AL FINAL de la afirmación, SIN cortar las frases a la mitad.\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".`;
+      const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nESCRIBÍ PROSA LIMPIA Y DIRECTA: NADA de preámbulos ("Voy a investigar…") ni meta-comentarios; integrá cada cita como un enlace entre paréntesis AL FINAL de la afirmación, SIN cortar las frases a la mitad.\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".${bizctx}`;
       return { reply: await intelRun(sys, String(body.text ?? "")) };
     }
     if (body.report === "brief") {
@@ -250,9 +274,10 @@ Deno.serve(async (req) => {
     const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
     const tn = await sb.from("tenants").select("legal_name").maybeSingle();
     const biz = (typeof tn.data?.legal_name === "string" && tn.data.legal_name.trim()) || "tu negocio";
+    const bizctx = await businessContext(sb);
     const negocio = `\n\n# NEGOCIO (regla global)\nEl negocio que asesorás se llama "${biz}". Refierete a él SIEMPRE por ese nombre (o "tu negocio"), incluido el título de cualquier informe. NUNCA lo llames "NÚCLEO": NÚCLEO es la plataforma SaaS que el negocio usa, no el negocio.`;
     const dg = await sb.rpc("get_agent_backlog_digest", { p_agent_code: body.agent_code });
-    const system = `${personaFor(body.agent_code, ctx)}${negocio}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}`;
+    const system = `${personaFor(body.agent_code, ctx)}${negocio}${bizctx}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}`;
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
     const tools = ws ? [...custom, ws] : custom;
