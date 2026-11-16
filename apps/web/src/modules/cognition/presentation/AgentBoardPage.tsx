@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, PanelLeft } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { useSession } from "@shared/providers/SessionProvider";
 import { useAgentBoard } from "@cognition/application/useAgentBoard.hook";
 import { supabaseAgentReportRepository } from "@cognition/infrastructure/supabase-agent-report.repository";
 import { supabaseAgentChatRepository } from "@cognition/infrastructure/supabase-agent-chat.repository";
@@ -10,6 +11,7 @@ import { agentPhoto } from "@cognition/presentation/agent-photo";
 import { AgentBoardChips } from "@cognition/presentation/AgentBoardChips";
 import { AgentReportRender } from "@cognition/presentation/AgentReportRender";
 import { AgentReportMessage } from "@cognition/presentation/AgentReportMessage";
+import { AgentBoardJudge } from "@cognition/presentation/AgentBoardJudge";
 import { AgentComposer } from "@cognition/presentation/AgentComposer";
 
 const AGENTS = Object.keys(AGENT_META).filter((c) => c !== "coo_virtual");
@@ -22,6 +24,8 @@ export function AgentBoardPage({ onToggle, sessionId, nonce, onNew, onSaved }: {
 }) {
   const { locale, t } = useI18n();
   const en = locale === "en";
+  const { session } = useSession();
+  const canJudge = session?.role === "ceo" || session?.role === "superadmin"; // COO-Juez = solo-dueño
   const b = useAgentBoard(supabaseAgentReportRepository, supabaseAgentChatRepository, onSaved);
   const { openSession, reset } = b;
   const [sel, setSel] = useState<string[]>(["cfo_virtual", "vendedor", "benchmark", "collector", "customer_success"]);
@@ -30,7 +34,7 @@ export function AgentBoardPage({ onToggle, sessionId, nonce, onNew, onSaved }: {
   useEffect(() => { if (sessionId) void openSession(sessionId); else { reset(); setTopic(""); } }, [sessionId, nonce, openSession, reset]);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [b.msgs, b.busy, b.cooMd, b.saved]);
   const toggle = (c: string) => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
-  const ask = (q: string) => { if (!b.busy && q.trim() && sel.length) { setTopic(q.trim()); void b.run(q.trim(), sel, locale); } };
+  const ask = (q: string) => { if (!b.busy && q.trim() && sel.length) { setTopic(q.trim()); void b.run(q.trim(), sel, locale, canJudge); } };
   const title = en ? "Collective Board" : "Mesa Colectiva";
   const shownTopic = b.saved.doc ? b.saved.topic : topic;
   const contrib = boardContribMd(b.msgs);
@@ -53,6 +57,7 @@ export function AgentBoardPage({ onToggle, sessionId, nonce, onNew, onSaved }: {
             ? <AgentReportMessage title={`${title} — ${b.saved.topic}`} md={b.saved.doc} />
             : b.cooMd ? <AgentReportMessage title={`${title} — ${topic}`} md={boardFullDoc(b.msgs, b.cooMd, en)} />
             : contrib ? <AgentReportRender md={contrib} /> : null}
+          {canJudge && b.judge && <AgentBoardJudge raw={b.judge} en={en} />}
           {b.busy && <div className="flex items-center gap-2 text-sm text-foreground"><Loader2 className="h-4 w-4 animate-spin text-accent" /><span className="font-bold">{en ? "The table is working…" : "La mesa está trabajando…"}</span>{b.progress && <span className="text-xs text-muted-foreground">{b.progress}</span>}<span className="ml-auto tabular-nums text-muted-foreground">{fmt(b.elapsed)}</span></div>}
           <div ref={end} />
         </div>

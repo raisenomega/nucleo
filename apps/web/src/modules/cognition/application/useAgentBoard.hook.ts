@@ -20,6 +20,7 @@ export function useAgentBoard(repo: AgentReportRepo, chat: AgentChatRepo, onSave
   const [msgs, setMsgs] = useState<BoardMsg[]>([]);
   const [turn, setTurn] = useState<Record<string, Turn>>({});
   const [cooMd, setCooMd] = useState("");
+  const [judge, setJudge] = useState("");                       // veredicto del COO-Juez (JSON), solo-dueño
   const [saved, setSaved] = useState({ topic: "", doc: "" });   // hilo REABIERTO (histórico), vacío durante una corrida
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
@@ -32,17 +33,18 @@ export function useAgentBoard(repo: AgentReportRepo, chat: AgentChatRepo, onSave
     setMsgs((data as BoardMsg[] | null) ?? []);
   }, []);
 
-  const reset = useCallback(() => { setMsgs([]); setTurn({}); setCooMd(""); setSaved({ topic: "", doc: "" }); setProgress(""); }, []);
+  const reset = useCallback(() => { setMsgs([]); setTurn({}); setCooMd(""); setJudge(""); setSaved({ topic: "", doc: "" }); setProgress(""); }, []);
 
   const openSession = useCallback(async (sessionId: string) => {
     const rows = await chat.loadMessages(sessionId);
     setMsgs([]); setTurn({}); setCooMd("");
     setSaved({ topic: rows.find((r) => r.role === "user")?.content ?? "", doc: rows.find((r) => r.role === "assistant")?.content ?? "" });
+    setJudge(await chat.loadBoardJudge(sessionId));
   }, [chat]);
 
-  const run = useCallback(async (topic: string, codes: string[], locale?: string) => {
+  const run = useCallback(async (topic: string, codes: string[], locale?: string, judgeOn?: boolean) => {
     if (busy || !topic.trim() || !codes.length) return;
-    setBusy(true); setMsgs([]); setCooMd(""); setSaved({ topic: "", doc: "" }); setElapsed(0);
+    setBusy(true); setMsgs([]); setCooMd(""); setJudge(""); setSaved({ topic: "", doc: "" }); setElapsed(0);
     setTurn(Object.fromEntries(codes.map((c) => [c, "pending" as Turn])));
     timer.current = setInterval(() => setElapsed((s) => s + 1), 1000);
     try {
@@ -52,10 +54,12 @@ export function useAgentBoard(repo: AgentReportRepo, chat: AgentChatRepo, onSave
       for (const c of targets) { mark(c, "running"); setProgress(`Ronda 2 · ${c}`); await repo.board(c, topic, 2, locale); mark(c, "done"); await load(topic); }
       setProgress("COO…"); const synth = cooText(await repo.board("coo_virtual", topic, 3, locale)); setCooMd(synth);
       const fin = (await supabase.from("agent_board").select(BSEL).eq("topic", topic).order("created_at")).data as BoardMsg[] | null;
-      const sid = await chat.saveBoard(topic, boardFullDoc(fin ?? [], synth, locale === "en"));
+      const doc = boardFullDoc(fin ?? [], synth, locale === "en");
+      const sid = await chat.saveBoard(topic, doc);
       if (sid && onSaved) onSaved(sid);
+      if (sid && judgeOn) { setProgress("COO-Juez…"); setJudge(await chat.judgeBoard(sid, doc)); }
     } finally { if (timer.current) clearInterval(timer.current); setBusy(false); setProgress(""); }
   }, [busy, load, repo, chat, onSaved]);
 
-  return { msgs, turn, cooMd, saved, busy, progress, elapsed, run, openSession, reset };
+  return { msgs, turn, cooMd, judge, saved, busy, progress, elapsed, run, openSession, reset };
 }

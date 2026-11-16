@@ -34,6 +34,8 @@ export type ChatResult =
 export interface AgentChatRepo {
   send(agentCode: string, sessionId: string | null, text: string, doc?: AgentDoc, mode?: string, search?: boolean, locale?: string): Promise<ChatResult>;
   saveBoard(topic: string, md: string): Promise<string>; // Mesa Colectiva: persiste el hilo reabrible (board_start_session + reply)
+  judgeBoard(sessionId: string, doc: string): Promise<string>; // COO-Juez de la Mesa (solo-dueño): puntúa + persiste 'mesa-judge'
+  loadBoardJudge(sessionId: string): Promise<string>;          // último veredicto 'mesa-judge' de la sesión
   listSessions(agentCode: string): Promise<AgentSession[]>;
   loadMessages(sessionId: string): Promise<ChatMsg[]>;
   renameSession(sessionId: string, title: string): Promise<void>;
