@@ -73,7 +73,7 @@ const HR_TOOLS = [
 ];
 
 const INVENTORY_TOOLS = [
-  { name: "get_inventory_dashboard", description: "Tablero de inventario: stock, artículos bajo stock, valor, merma.",
+  { name: "get_inventory_dashboard", description: "Tablero de inventario: stock, bajo stock, agotados, valor total, costo de ventas del mes, valor por almacén y más consumidos del mes.",
     input_schema: { type: "object", properties: {} } },
 ];
 
