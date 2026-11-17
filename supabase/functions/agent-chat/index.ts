@@ -355,9 +355,9 @@ Deno.serve(async (req) => {
         { type: "text", text: body.text },
       ] };
     }
-    let reply = "", tin = 0, tout = 0, loggedBacklog = false, a2aUsed = 0;
+    let reply = "", tin = 0, tout = 0, loggedBacklog = false, a2aUsed = 0, forced = 0;
 
-    for (let i = 0; i < MAX_ITERS; i++) {
+    for (let i = 0; i < MAX_ITERS + 3; i++) {
       const payload: Record<string, unknown> = { model: AI_MODEL, max_tokens: AI_MAX, system, messages };
       if (tools.length > 0) payload.tools = tools;
       const ai = await aiFetch(headers, JSON.stringify(payload));
@@ -371,7 +371,18 @@ Deno.serve(async (req) => {
       tin += data.usage?.input_tokens ?? 0;
       tout += data.usage?.output_tokens ?? 0;
       reply = textOf(data.content);
-      if (data.stop_reason !== "tool_use") break;
+      // Candado Ley A: NUNCA cerramos un turno sin respuesta sustantiva en pantalla. Si el modelo
+      // terminó sin texto (p.ej. solo registró un backlog/nota), lo obligamos a contestar AMABLE y
+      // FLUIDO con lo que ya tiene; la nota va al final, nunca como respuesta. Hasta 3 reintentos extra.
+      const wantsTools = data.stop_reason === "tool_use" && i < MAX_ITERS;
+      if (!wantsTools) {
+        if (reply.length === 0 && forced++ < 3) {
+          messages.push({ role: "assistant", content: "…" });
+          messages.push({ role: "user", content: "FALTA TU RESPUESTA. Contestá AHORA la pregunta del usuario de forma AMABLE, FLUIDA y CLARA, con los datos REALES de tus herramientas (si no los pediste, pedilos ya). Si querés dejar una nota de backlog o agenda, que sea UNA sola línea al final — NUNCA la nota en lugar de la respuesta." });
+          continue;
+        }
+        break;
+      }
       messages.push({ role: "assistant", content: data.content });
       const blocks = (data.content ?? []).filter((b) => b.type === "tool_use");
       // Tools en paralelo pero EN TANDAS de 3: acota memoria/concurrencia. El COO puede disparar
@@ -405,7 +416,10 @@ Deno.serve(async (req) => {
     // tool. Se borra cualquier afirmación del modelo de haberlo registrado (no puede "mentir").
     const bkAssert = /(registr[ée]|anot[ée]|dej[ée])[^?\n]*backlog/i;
     reply = reply.split("\n").filter((ln) => !ln.includes("📝") && !(bkAssert.test(ln) && !ln.includes("?"))).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-    if (loggedBacklog) reply += `\n\n📝 Lo registré en el backlog para que el equipo de raisen.dev lo evalúe y te traiga un resultado más puntual.`;
+    if (loggedBacklog) reply += `\n\n📝 Dejé anotada una mejora pendiente sobre este punto; tu respuesta de arriba está completa.`;
+    // Último recurso: si tras el candado AÚN no hay respuesta sustantiva, nunca dejamos SOLO la nota.
+    if (reply.replace(/\n*📝[^\n]*/g, "").trim().length === 0)
+      reply = "Disculpá, no pude completar la respuesta esta vez. ¿Podés reformular la pregunta?" + (loggedBacklog ? "\n\n📝 Dejé anotada una mejora pendiente sobre este punto." : "");
 
     const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: AI_MODEL, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
