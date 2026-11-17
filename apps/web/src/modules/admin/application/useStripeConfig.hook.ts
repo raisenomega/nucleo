@@ -8,6 +8,7 @@ export interface StripeConfig {
 }
 type SaveRes = { saved?: boolean; error?: string } | null;
 type ValRes = { valid?: boolean; error?: string; account_id?: string } | null;
+export type SyncRes = { created?: number; updated?: number; errors?: unknown[]; error?: string } | null;
 
 // Config de Stripe del tenant (STRIPE-1). Todo vía RPCs definer (get/save/validate); el secret nunca sale.
 export function useStripeConfig() {
@@ -37,12 +38,12 @@ export function useStripeConfig() {
     return data as ValRes;
   }, [refresh]);
 
-  const syncCatalog = useCallback(async (): Promise<{ created?: number; error?: string } | null> => {
+  const syncCatalog = useCallback(async (): Promise<SyncRes> => {
     setBusy(true);
     const { data } = await supabase.rpc("sync_catalog_to_stripe");
     setBusy(false);
     await refresh();
-    return data as { created?: number; error?: string } | null;
+    return data as SyncRes;
   }, [refresh]);
 
   return { config, busy, save, validate, syncCatalog };
