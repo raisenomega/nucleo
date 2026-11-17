@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "@shared/i18n";
-import { useStripeConfig } from "@admin/application/useStripeConfig.hook";
+import { useStripeConfig, type SyncRes } from "@admin/application/useStripeConfig.hook";
 import { StripeConfigForm } from "@admin/presentation/StripeConfigForm";
 
 // Ajustes → Métodos de pago (STRIPE-1). 3 estados: sin configurar / editar / conectado.
@@ -8,7 +8,7 @@ export function StripeConfigPanel() {
   const { t } = useI18n();
   const { config, busy, save, validate, syncCatalog } = useStripeConfig();
   const [editing, setEditing] = useState(false);
-  const [synced, setSynced] = useState<number | null>(null);
+  const [syncRes, setSyncRes] = useState<SyncRes>(null);
 
   const onSave = async (pk: string, sk: string, wh: string): Promise<string | null> => {
     const e = await save(pk, sk, wh);
@@ -43,9 +43,15 @@ export function StripeConfigPanel() {
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => void validate()} className="rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold disabled:opacity-50">{t("stripeRevalidate")}</button>
         <button type="button" onClick={() => setEditing(true)} className="rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold">{t("stripeEditKeys")}</button>
-        {config.stripeEnabled && <button type="button" disabled={busy} onClick={() => void syncCatalog().then((r) => setSynced(r?.created ?? 0))} className="rounded-lg bg-green-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">{t("stripeSyncNow")}</button>}
+        {config.stripeEnabled && <button type="button" disabled={busy} onClick={() => void syncCatalog().then(setSyncRes)} className="rounded-lg bg-green-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">{t("stripeSyncNow")}</button>}
       </div>
-      {synced !== null && <p className="text-sm text-green-600">{t("stripeSynced")}: {synced}</p>}
+      {syncRes?.error && <p className="text-sm text-destructive">{t("stripeSynced")}: {syncRes.error}</p>}
+      {syncRes && !syncRes.error && (
+        <p className="text-sm text-green-600">
+          {t("stripeSynced")}: {syncRes.created ?? 0} {t("stripeCreated")} · {syncRes.updated ?? 0} {t("stripeUpdated")}
+          {(syncRes.errors?.length ?? 0) > 0 && <span className="text-destructive"> · {syncRes.errors?.length} {t("stripeSyncErrors")}</span>}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">{t("stripeNextSteps")}</p>
     </div>
   );
