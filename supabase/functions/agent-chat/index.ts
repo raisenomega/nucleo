@@ -89,17 +89,33 @@ const textOf = (content: Block[] | undefined): string =>
 // Detecta una línea de puro "acuse" (registré/anoté/dejé para el equipo/backlog/agenda, mejora
 // pendiente) SIN contenido sustantivo. Sirve para cazar un "punteo": un turno que no responde y solo
 // acusa recibo (p.ej. "Quedó registrado el hallazgo para que el equipo técnico lo revise").
-const isAck = (ln: string): boolean =>
-  ln.includes("📝") ||
-  /mejora pendiente/i.test(ln) ||
-  // Verbo de registro en CUALQUIER conjugación (registr/anot/dej → registré/registrado/registrada/
-  // anotó/dejé/dejado) JUNTO a un destino de "punteo": backlog, raisen.dev, el equipo (técnico/de
-  // desarrollo/soporte/ingeniería), o "para que … confirme/revise/evalúe". NO cuenta la agenda que el usuario pidió.
-  (/(registr|anot|dej)\w*/i.test(ln) &&
-   /(backlog|raisen\.?dev|equipo\s+(t[ée]cnic|de\s+(raisen|desarrollo|soporte|ingenier))|para\s+que\s+[^?\n]{0,30}(confirm|revis|eval|valid|lo\s+mire))/i.test(ln));
+const isAck = (ln: string): boolean => {
+  if (ln.includes("📝") || /mejora pendiente/i.test(ln)) return true;
+  // Cierre de puro deferimiento sin verbo de registro ("Queda/está/sigue pendiente de revisión"),
+  // siempre que NO traiga datos (sin dígitos) — si trae cifras es contenido, no un punteo.
+  if (/^\W*(queda|est[áa]|sigue|lo\s+dejo)\s+pendiente\b/i.test(ln.trim()) && !/\d/.test(ln)) return true;
+  // Debe haber un verbo de registro/deferimiento en CUALQUIER conjugación (registr/anot/apunt/dej →
+  // registré/registrado/anotó/apunté/dejé/dejado). Sin él, la línea es contenido, no acuse.
+  if (!/(registr|anot|apunt|dej)\w*/i.test(ln)) return false;
+  // Confirmar una AGENDA que el usuario pidió SÍ es respuesta → nunca es acuse.
+  if (/agenda/i.test(ln)) return false;
+  // Destino/propósito de "punteo": el equipo (técnico/desarrollo/soporte/ingeniería), backlog,
+  // raisen.dev, "para (su) revisión/revisar/análisis/evaluación/seguimiento", "para que … revise",
+  // o "pendiente de revisión/análisis". Así caza "Quedó registrado para revisión" (sin destino explícito).
+  return /(backlog|raisen\.?dev|equipo\s+(t[ée]cnic|de\s+(raisen|desarrollo|soporte|ingenier))|para\s+(su\s+)?(revisi|revisar|an[áa]lis|evaluaci|evaluar|seguimiento)|para\s+que\s+[^?\n]{0,40}(confirm|revis|eval|valid|lo\s+mire)|pendiente\s+de\s+(revis|anális))/i.test(ln);
+};
 // Lo que queda de una respuesta tras sacar las líneas de acuse: si esto está vacío, NO hubo respuesta.
 const substanceOf = (t: string): string =>
   t.split("\n").filter((ln) => !isAck(ln)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+// ¿La respuesta es un "punteo" (sin respuesta sustantiva)? Robusto por CONTENIDO, no por frase: tras
+// quitar las líneas de acuse, es punteo si (a) no queda nada, o (b) el agente registró backlog y lo que
+// queda NO tiene ni un dígito ni 12+ palabras (un acuse corto tipo "Quedó registrado para revisión").
+// Caza cualquier redacción, no solo las previstas, y aplica a los 21 agentes.
+const isPunt = (t: string, logged: boolean): boolean => {
+  const s = substanceOf(t);
+  if (s.length === 0) return true;
+  return logged && !/\d/.test(s) && s.split(/\s+/).filter(Boolean).length < 12;
+};
 
 // A2A: agentes que el COO puede consultar. La llamada es anidada y el target NO tiene ask_agent
 // (toolsFor sólo lo da al COO), así que no hay recursión. Corre con el mismo JWT del usuario (RLS).
@@ -391,8 +407,8 @@ Deno.serve(async (req) => {
       // FLUIDO con lo que ya tiene; la nota va al final, nunca como respuesta. Hasta 3 reintentos extra.
       const wantsTools = data.stop_reason === "tool_use" && i < MAX_ITERS;
       if (!wantsTools) {
-        if (substanceOf(reply).length === 0 && forced++ < 3) {
-          messages.push({ role: "assistant", content: "…" });
+        if (isPunt(reply, loggedBacklog) && forced++ < 3) {
+          messages.push({ role: "assistant", content: reply || "…" });
           messages.push({ role: "user", content: "FALTA TU RESPUESTA. No registres NADA más en el backlog (eso ya quedó). Contestá AHORA la pregunta, de forma AMABLE, FLUIDA y CLARA, con los datos REALES de tus herramientas (si no los pediste, pedilos ya). Un dato faltante o una señal vieja (p.ej. GPS sin reportar) NO te exime: decilo como parte de la respuesta. Prohibido responder con un acuse tipo 'quedó registrado para que el equipo lo revise' — eso NO es una respuesta." });
           continue;
         }
@@ -434,6 +450,8 @@ Deno.serve(async (req) => {
     if (loggedBacklog) reply += `\n\n📝 Dejé anotada una mejora pendiente sobre este punto; tu respuesta de arriba está completa.`;
     // Último recurso: si tras el candado AÚN no hay respuesta sustantiva (vacío o puro acuse/punteo),
     // nunca dejamos SOLO la nota.
+    // Reemplazo conservador: solo si NO quedó NADA de texto (nunca sustituimos una respuesta real,
+    // aunque sea breve). El forzado de arriba es quien empuja a elaborar un punteo con sustancia pobre.
     if (substanceOf(reply).length === 0)
       reply = "Disculpá, no pude completar la respuesta esta vez. ¿Podés reformular la pregunta?" + (loggedBacklog ? "\n\n📝 Dejé anotada una mejora pendiente sobre este punto." : "");
 
