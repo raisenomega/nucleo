@@ -91,9 +91,12 @@ const textOf = (content: Block[] | undefined): string =>
 // acusa recibo (p.ej. "Quedó registrado el hallazgo para que el equipo técnico lo revise").
 const isAck = (ln: string): boolean =>
   ln.includes("📝") ||
-  /\bmejora pendiente\b/i.test(ln) ||
-  /(registr[ée]|anot[ée]|dej[ée])[^?\n]*backlog/i.test(ln) ||
-  /(qued[óo]|ya|lo)\b[^?\n]{0,24}(registrad|anotad|registr[ée]|anot[ée]|dej[ée])\b[^?\n]{0,60}(backlog|equipo t[ée]cnic|equipo de raisen|revis|eval)/i.test(ln);
+  /mejora pendiente/i.test(ln) ||
+  // Verbo de registro en CUALQUIER conjugación (registr/anot/dej → registré/registrado/registrada/
+  // anotó/dejé/dejado) JUNTO a un destino de "punteo": backlog, raisen.dev, el equipo (técnico/de
+  // desarrollo/soporte/ingeniería), o "para que … confirme/revise/evalúe". NO cuenta la agenda que el usuario pidió.
+  (/(registr|anot|dej)\w*/i.test(ln) &&
+   /(backlog|raisen\.?dev|equipo\s+(t[ée]cnic|de\s+(raisen|desarrollo|soporte|ingenier))|para\s+que\s+[^?\n]{0,30}(confirm|revis|eval|valid|lo\s+mire))/i.test(ln));
 // Lo que queda de una respuesta tras sacar las líneas de acuse: si esto está vacío, NO hubo respuesta.
 const substanceOf = (t: string): string =>
   t.split("\n").filter((ln) => !isAck(ln)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -390,7 +393,7 @@ Deno.serve(async (req) => {
       if (!wantsTools) {
         if (substanceOf(reply).length === 0 && forced++ < 3) {
           messages.push({ role: "assistant", content: "…" });
-          messages.push({ role: "user", content: "FALTA TU RESPUESTA. Contestá AHORA la pregunta del usuario de forma AMABLE, FLUIDA y CLARA, con los datos REALES de tus herramientas (si no los pediste, pedilos ya). Si querés dejar una nota de backlog o agenda, que sea UNA sola línea al final — NUNCA la nota en lugar de la respuesta." });
+          messages.push({ role: "user", content: "FALTA TU RESPUESTA. No registres NADA más en el backlog (eso ya quedó). Contestá AHORA la pregunta, de forma AMABLE, FLUIDA y CLARA, con los datos REALES de tus herramientas (si no los pediste, pedilos ya). Un dato faltante o una señal vieja (p.ej. GPS sin reportar) NO te exime: decilo como parte de la respuesta. Prohibido responder con un acuse tipo 'quedó registrado para que el equipo lo revise' — eso NO es una respuesta." });
           continue;
         }
         break;
