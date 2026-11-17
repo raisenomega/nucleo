@@ -86,6 +86,18 @@ type ToolResultMsg = { type: string; tool_use_id: string | undefined; content: s
 const textOf = (content: Block[] | undefined): string =>
   (content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
 
+// Detecta una línea de puro "acuse" (registré/anoté/dejé para el equipo/backlog/agenda, mejora
+// pendiente) SIN contenido sustantivo. Sirve para cazar un "punteo": un turno que no responde y solo
+// acusa recibo (p.ej. "Quedó registrado el hallazgo para que el equipo técnico lo revise").
+const isAck = (ln: string): boolean =>
+  ln.includes("📝") ||
+  /\bmejora pendiente\b/i.test(ln) ||
+  /(registr[ée]|anot[ée]|dej[ée])[^?\n]*backlog/i.test(ln) ||
+  /(qued[óo]|ya|lo)\b[^?\n]{0,24}(registrad|anotad|registr[ée]|anot[ée]|dej[ée])\b[^?\n]{0,60}(backlog|equipo t[ée]cnic|equipo de raisen|revis|eval)/i.test(ln);
+// Lo que queda de una respuesta tras sacar las líneas de acuse: si esto está vacío, NO hubo respuesta.
+const substanceOf = (t: string): string =>
+  t.split("\n").filter((ln) => !isAck(ln)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+
 // A2A: agentes que el COO puede consultar. La llamada es anidada y el target NO tiene ask_agent
 // (toolsFor sólo lo da al COO), así que no hay recursión. Corre con el mismo JWT del usuario (RLS).
 // Solo agentes CON persona+herramientas reales (nunca uno genérico → el COO no surfacea respuestas vacías).
@@ -376,7 +388,7 @@ Deno.serve(async (req) => {
       // FLUIDO con lo que ya tiene; la nota va al final, nunca como respuesta. Hasta 3 reintentos extra.
       const wantsTools = data.stop_reason === "tool_use" && i < MAX_ITERS;
       if (!wantsTools) {
-        if (reply.length === 0 && forced++ < 3) {
+        if (substanceOf(reply).length === 0 && forced++ < 3) {
           messages.push({ role: "assistant", content: "…" });
           messages.push({ role: "user", content: "FALTA TU RESPUESTA. Contestá AHORA la pregunta del usuario de forma AMABLE, FLUIDA y CLARA, con los datos REALES de tus herramientas (si no los pediste, pedilos ya). Si querés dejar una nota de backlog o agenda, que sea UNA sola línea al final — NUNCA la nota en lugar de la respuesta." });
           continue;
@@ -417,8 +429,9 @@ Deno.serve(async (req) => {
     const bkAssert = /(registr[ée]|anot[ée]|dej[ée])[^?\n]*backlog/i;
     reply = reply.split("\n").filter((ln) => !ln.includes("📝") && !(bkAssert.test(ln) && !ln.includes("?"))).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (loggedBacklog) reply += `\n\n📝 Dejé anotada una mejora pendiente sobre este punto; tu respuesta de arriba está completa.`;
-    // Último recurso: si tras el candado AÚN no hay respuesta sustantiva, nunca dejamos SOLO la nota.
-    if (reply.replace(/\n*📝[^\n]*/g, "").trim().length === 0)
+    // Último recurso: si tras el candado AÚN no hay respuesta sustantiva (vacío o puro acuse/punteo),
+    // nunca dejamos SOLO la nota.
+    if (substanceOf(reply).length === 0)
       reply = "Disculpá, no pude completar la respuesta esta vez. ¿Podés reformular la pregunta?" + (loggedBacklog ? "\n\n📝 Dejé anotada una mejora pendiente sobre este punto." : "");
 
     const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: AI_MODEL, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
