@@ -66,10 +66,12 @@ const CONTRALOR_TOOLS = [
 ];
 
 const HR_TOOLS = [
-  { name: "get_payroll_cost_snapshot", description: "Costo de nómina AGREGADO del mes (bruto, neto, costo patronal, retenido, headcount) — SIN datos por empleado.",
+  { name: "get_payroll_cost_snapshot", description: "Costo de nómina AGREGADO del mes (bruto, neto, costo patronal, retenido, headcount) — SIN datos por empleado. Si un mes devuelve 0/headcount 0, ESE mes aún no tiene nómina posteada: consultá el mes anterior y entrégalo como referencia.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
   { name: "get_employee_performance", description: "Desempeño por empleado en un rango (paradas completadas/no atendidas, cobrado).",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
+  { name: "get_income_statement", description: "Estado de resultados (P&L) de un año; opcional por rango de meses. Úsalo como el INGRESO REAL del negocio al evaluar si la nómina es sostenible (costo de nómina ÷ ingreso real), no una meta.",
+    input_schema: { type: "object", properties: { year: { type: "integer" }, month_from: { type: "integer" }, month_to: { type: "integer" } }, required: ["year"] } },
 ];
 
 const INVENTORY_TOOLS = [
