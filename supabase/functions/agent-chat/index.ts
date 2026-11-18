@@ -96,7 +96,7 @@ const isAck = (ln: string): boolean => {
   if (/^\W*(queda|est[áa]|sigue|lo\s+dejo)\s+pendiente\b/i.test(ln.trim()) && !/\d/.test(ln)) return true;
   // Debe haber un verbo de registro/deferimiento en CUALQUIER conjugación (registr/anot/apunt/dej →
   // registré/registrado/anotó/apunté/dejé/dejado). Sin él, la línea es contenido, no acuse.
-  if (!/(registr|anot|apunt|dej)\w*/i.test(ln)) return false;
+  if (!/(registr|anot|apunt|dej|report)\w*/i.test(ln)) return false;
   // Confirmar una AGENDA que el usuario pidió SÍ es respuesta → nunca es acuse.
   if (/agenda/i.test(ln)) return false;
   // Destino/propósito de "punteo": el equipo (técnico/desarrollo/soporte/ingeniería), backlog,
@@ -107,14 +107,16 @@ const isAck = (ln: string): boolean => {
 // Lo que queda de una respuesta tras sacar las líneas de acuse: si esto está vacío, NO hubo respuesta.
 const substanceOf = (t: string): string =>
   t.split("\n").filter((ln) => !isAck(ln)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-// ¿La respuesta es un "punteo" (sin respuesta sustantiva)? Robusto por CONTENIDO, no por frase: tras
-// quitar las líneas de acuse, es punteo si (a) no queda nada, o (b) el agente registró backlog y lo que
-// queda NO tiene ni un dígito ni 12+ palabras (un acuse corto tipo "Quedó registrado para revisión").
-// Caza cualquier redacción, no solo las previstas, y aplica a los 21 agentes.
+// ¿La respuesta es un "punteo" (sin respuesta sustantiva)? Robusto por CONTENIDO, no por frase ni por
+// largo: tras quitar las líneas de acuse, es punteo si (a) no queda nada, o (b) el agente registró
+// backlog (= topó con un gap de datos) pero la respuesta NO trae NI UN SOLO número. Un punteo puede ser
+// largo y charlatán ("ya quedó reportado el bache… dime si querés que te traiga octubre"), así que NO
+// nos fiamos del número de palabras: cuando justo hubo un gap de datos, una respuesta sin una sola cifra
+// es un no-answer (no entregó lo que SÍ tiene, p.ej. el último mes con datos). Aplica a los 21 agentes.
 const isPunt = (t: string, logged: boolean): boolean => {
   const s = substanceOf(t);
   if (s.length === 0) return true;
-  return logged && !/\d/.test(s) && s.split(/\s+/).filter(Boolean).length < 12;
+  return logged && !/\d/.test(s);
 };
 // Honestidad del backlog (#117): el modelo NO puede auto-atribuirse haber registrado algo — la
 // confirmación 📝 la pone el servidor al final y sólo si hubo tool real. Aquí borramos esas frases
@@ -123,7 +125,7 @@ const isPunt = (t: string, logged: boolean): boolean => {
 // subjuntivo/futuro: "quedó/fue registrado", "lo registré/anoté") HACIA un destino de deferimiento
 // (backlog, lado técnico, equipo de desarrollo/soporte, para revisión/análisis, "para que … revise").
 // NO toca preguntas ni confirmaciones de AGENDA que el usuario pidió.
-const bkCompleted = /((qued[óo]|fue|est[áa]|ha\s+sido)\s+(registrad|anotad|apuntad|guardad)|(ya\s+)?(lo\s+)?(registr[éoó]|anot[éoó]|apunt[éoó]))/i;
+const bkCompleted = /((qued[óo]|fue|est[áa]|ha\s+sido)\s+(registrad|anotad|apuntad|guardad|reportad)|(ya\s+)?(lo\s+)?(registr[éoó]|anot[éoó]|apunt[éoó]|report[éoó]))/i;
 const bkDest = /(backlog|lado\s+t[ée]cnic|del\s+lado|equipo\s+(t[ée]cnic|de\s+(desarrollo|soporte|ingenier|raisen))|raisen\.?dev|para\s+(su\s+)?(revisi|an[áa]lis|seguimiento)|para\s+que\s+[^.!?\n]{0,40}(revis|confirm|eval))/i;
 const isBacklogClaim = (s: string): boolean => {
   if (s.includes("📝")) return true;
