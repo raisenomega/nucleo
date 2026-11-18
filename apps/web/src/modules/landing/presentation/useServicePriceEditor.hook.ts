@@ -4,8 +4,10 @@ import { useOrderFormActions } from "@order-forms/application/useOrderFormAction
 import { supabaseOrderFormsRepository } from "@order-forms/infrastructure/supabase-order-forms.repository";
 import type { EditorField, FieldPatch } from "@order-forms/domain/order-form-field.types";
 import type { OrderFormFull } from "@order-forms/domain/order-form.types";
+import { isFrequencyField } from "@landing/presentation/frequency.util";
 
 const isAddon = (f: EditorField) => (f.validation as { unit_price?: unknown })?.unit_price != null;
+const isFreq = (f: EditorField) => isFrequencyField(f.options.map((o) => o.value));
 const isPriced = (f: EditorField) => f.options.some((o) => o.price != null);
 const makeAddon = (order: number): EditorField => {
   const id = crypto.randomUUID();
@@ -32,9 +34,12 @@ export function useServicePriceEditor(form: OrderFormFull) {
     if (r.ok) { setDeletedIds([]); setDirty(false); }
     return r;
   }
+  const freqFields = fields.filter((f) => !isAddon(f) && isFreq(f));
   return {
-    priceFields: fields.filter((f) => !isAddon(f) && isPriced(f)),
+    freqFields,
+    priceFields: fields.filter((f) => !isAddon(f) && !isFreq(f) && isPriced(f)),
     addonFields: fields.filter(isAddon),
+    freqIncomplete: freqFields.some((f) => f.options.some((o) => o.price == null)),
     patch, remove, addAddon, save, dirty, busy: a.busy,
   };
 }

@@ -71,5 +71,5 @@ export const enLanding = {
   mediaExceedsVideoSize: "Video exceeds {mb} MB.",
   heroMediaMovedHint: "The home hero image/video is now uploaded from LANDING → Service pages.", heroSubtitleHint: "Leave empty to hide the subtitle.", heroCtaEmptyHint: "Leave empty to hide the CTA button.",
   spHeroMediaDedicated: "Dedicated page image/video (/servicios/...)", spHeroMediaHome: "Hero image/video on the home page",
-  spHeroMediaHomeHelp: "Shown in the secondary hero section of the home", lpLogin: "Log in", servicePricesTitle: "Prices & options", servicePricesHint: "Edit frequency/option prices and manage this service's add-ons. Saved separately from the rest of the form.", servicePriceAddons: "Add-ons (per-unit price)", servicePriceAddAddon: "Add add-on",
+  spHeroMediaHomeHelp: "Shown in the secondary hero section of the home", lpLogin: "Log in", servicePricesTitle: "Prices & options", servicePricesHint: "Edit frequency/option prices and manage this service's add-ons. Saved separately from the rest of the form.", servicePriceAddons: "Add-ons (per-unit price)", servicePriceAddAddon: "Add add-on", freqEvery: "Every", freqWeeksUnit: "weeks", freqMonthsUnit: "months", freqAddFrequency: "Add frequency", freqNeedsPrice: "Set a price for every frequency before saving.",
 } satisfies Partial<Record<TranslationKey, string>>;

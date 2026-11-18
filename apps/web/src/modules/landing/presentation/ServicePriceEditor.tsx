@@ -3,6 +3,7 @@ import { useI18n } from "@shared/i18n";
 import { useToast } from "@shared/providers/toast-context";
 import { OptionsEditor } from "@order-forms/presentation/editor/OptionsEditor";
 import { AddonRowEditor } from "@landing/presentation/AddonRowEditor";
+import { FrequencyEditor } from "@landing/presentation/FrequencyEditor";
 import { useServicePriceEditor } from "@landing/presentation/useServicePriceEditor.hook";
 import type { OrderFormFull } from "@order-forms/domain/order-form.types";
 
@@ -13,6 +14,7 @@ export function ServicePriceEditor({ form }: { form: OrderFormFull }) {
   const toast = useToast();
   const p = useServicePriceEditor(form);
   async function onSave() {
+    if (p.freqIncomplete) { toast.error(t("freqNeedsPrice")); return; }
     const r = await p.save();
     if (r?.ok) toast.success(t("saved")); else toast.error(t("uploadError"));
   }
@@ -22,6 +24,12 @@ export function ServicePriceEditor({ form }: { form: OrderFormFull }) {
         <h3 className="font-display text-sm font-bold text-foreground">{t("servicePricesTitle")}</h3>
         <p className="text-xs text-muted-foreground">{t("servicePricesHint")}</p>
       </div>
+      {p.freqFields.map((f) => (
+        <div key={f.id} className="space-y-1 border-t border-border pt-2">
+          <span className="text-xs font-semibold text-foreground">{f.labelEs || f.fieldKey}</span>
+          <FrequencyEditor options={f.options} onChange={(o) => p.patch(f.id, { options: o })} />
+        </div>
+      ))}
       {p.priceFields.map((f) => (
         <div key={f.id} className="space-y-1 border-t border-border pt-2">
           <span className="text-xs font-semibold text-foreground">{f.labelEs || f.fieldKey}</span>
