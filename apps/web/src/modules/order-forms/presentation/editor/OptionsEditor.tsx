@@ -5,7 +5,7 @@ import type { FieldOption } from "@order-forms/domain/order-form-field.types";
 // Opciones de un select/radio. Si el campo tiene regla de precio (alguna opción trae price) se muestran inputs de
 // precio por opción (matrix_1d = price + unit_price; tiered_qty = solo price) y el `value` se BLOQUEA: editar el
 // label ya no regenera el value (rompería el link con las tiers de la regla). El backend sincroniza regla + display.
-export function OptionsEditor({ options, onChange }: { options: FieldOption[]; onChange: (o: FieldOption[]) => void }) {
+export function OptionsEditor({ options, onChange, canAdd = true }: { options: FieldOption[]; onChange: (o: FieldOption[]) => void; canAdd?: boolean }) {
   const { t } = useI18n();
   const hasPrice = options.some((o) => o.price != null);
   const hasUnit = options.some((o) => o.unit_price != null);
@@ -27,7 +27,7 @@ export function OptionsEditor({ options, onChange }: { options: FieldOption[]; o
           <button type="button" onClick={() => onChange(options.filter((_, k) => k !== i))} aria-label={t("delete")}><X className="h-4 w-4 text-destructive" /></button>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...options, { value: `opt${options.length + 1}`, label_es: "", label_en: "" }])} className="text-xs font-medium text-foreground underline">+ {t("ofAddOption")}</button>
+      {canAdd && <button type="button" onClick={() => onChange([...options, { value: `opt${options.length + 1}`, label_es: "", label_en: "" }])} className="text-xs font-medium text-foreground underline">+ {t("ofAddOption")}</button>}
     </div>
   );
 }

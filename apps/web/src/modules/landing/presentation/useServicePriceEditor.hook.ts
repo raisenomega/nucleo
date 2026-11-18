@@ -1,0 +1,40 @@
+import { useState } from "react";
+import { useSession } from "@shared/providers/SessionProvider";
+import { useOrderFormActions } from "@order-forms/application/useOrderFormActions.hook";
+import { supabaseOrderFormsRepository } from "@order-forms/infrastructure/supabase-order-forms.repository";
+import type { EditorField, FieldPatch } from "@order-forms/domain/order-form-field.types";
+import type { OrderFormFull } from "@order-forms/domain/order-form.types";
+
+const isAddon = (f: EditorField) => (f.validation as { unit_price?: unknown })?.unit_price != null;
+const isPriced = (f: EditorField) => f.options.some((o) => o.price != null);
+const makeAddon = (order: number): EditorField => {
+  const id = crypto.randomUUID();
+  return { id, kind: "select", fieldKey: `addon_${id.slice(0, 5)}`, orderIndex: order,
+    labelEs: "", labelEn: "", placeholderEs: "", placeholderEn: "", required: false, groupName: "",
+    validation: { unit_price: 0, min: 0, max: 20, default: "0" },
+    options: [0, 1, 2, 3, 4].map((n) => ({ value: String(n), label_es: n === 0 ? "Ninguno" : `+${n}`, label_en: n === 0 ? "None" : `+${n}` })),
+    conditionalOn: null };
+};
+
+// Carril A: edita precios de opciones (frecuencia/tier: solo editar, sin añadir → evita el $0) y hace CRUD de
+// add-ons (unit_price por unidad). Guarda por saveFields (el trigger _sync_field_pricing sincroniza la regla).
+export function useServicePriceEditor(form: OrderFormFull) {
+  const { session } = useSession();
+  const a = useOrderFormActions(supabaseOrderFormsRepository);
+  const [fields, setFields] = useState<EditorField[]>(form.fields);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [dirty, setDirty] = useState(false);
+  const patch = (id: string, p: FieldPatch) => { setFields((fs) => fs.map((f) => (f.id === id ? { ...f, ...p } : f))); setDirty(true); };
+  const remove = (id: string) => { setFields((fs) => fs.filter((f) => f.id !== id)); setDeletedIds((d) => [...d, id]); setDirty(true); };
+  const addAddon = () => { setFields((fs) => [...fs, makeAddon(fs.length)]); setDirty(true); };
+  async function save() {
+    const r = await a.saveFields(session?.tenantId ?? "", form.id, fields, deletedIds);
+    if (r.ok) { setDeletedIds([]); setDirty(false); }
+    return r;
+  }
+  return {
+    priceFields: fields.filter((f) => !isAddon(f) && isPriced(f)),
+    addonFields: fields.filter(isAddon),
+    patch, remove, addAddon, save, dirty, busy: a.busy,
+  };
+}
