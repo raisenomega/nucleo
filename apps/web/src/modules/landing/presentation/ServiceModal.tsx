@@ -6,6 +6,7 @@ import { ScreenModal } from "@shared/components/ScreenModal";
 import { useServiceForm } from "@landing/presentation/service-modal.hooks";
 import { ServiceBasicInfoSection } from "@landing/presentation/ServiceBasicInfoSection";
 import { ServicePricingSection } from "@landing/presentation/ServicePricingSection";
+import { ServicePriceOptionsSection } from "@landing/presentation/ServicePriceOptionsSection";
 import { ServiceDurationSection } from "@landing/presentation/ServiceDurationSection";
 import { ServiceImageSection } from "@landing/presentation/ServiceImageSection";
 import { GalleryImagesEditor } from "@landing/presentation/GalleryImagesEditor";
@@ -39,6 +40,7 @@ export function ServiceModal({ initial, categories, onSave, onClose }: {
       <div className="space-y-4 p-4 text-foreground">
         <ServiceBasicInfoSection form={form} set={set} categories={categories} />
         <ServicePricingSection form={form} set={set} />
+        {initial?.formId && <ServicePriceOptionsSection formId={initial.formId} />}
         <ServiceDurationSection form={form} set={set} />
         <ServiceImageSection form={form} set={set} />
         <GalleryImagesEditor value={form.galleryImages} onChange={(v) => set("galleryImages", v)} />

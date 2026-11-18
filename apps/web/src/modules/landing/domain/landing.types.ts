@@ -65,7 +65,7 @@ export interface LandingService {
   metaTitle: string; metaDescription: string; isPublished: boolean; ctaLabel: string | null;
 }
 export type ServiceInput = Omit<LandingService, "id">;
-export type ServiceWithCategory = LandingService & { categoryName: string | null };
+export type ServiceWithCategory = LandingService & { categoryName: string | null; formId: string | null };
 export interface ILandingServicesRepository {
   list(): Promise<ServiceWithCategory[]>;
   get(id: string): Promise<ServiceWithCategory | null>;
