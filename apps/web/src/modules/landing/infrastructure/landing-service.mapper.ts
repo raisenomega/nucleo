@@ -10,6 +10,7 @@ export interface ServiceRow {
   primary_image_url: string | null; gallery_images: string[] | null; highlights: ItemHighlight[] | null; landing_hero: Record<string, unknown> | null;
   is_active: boolean; is_featured: boolean; display_order: number;
   meta_title: string | null; meta_description: string | null; is_published: boolean; cta_label?: string | null;
+  form_id?: string | null;
   tenant_landing_categories?: { name: string }[] | { name: string } | null;
 }
 const catName = (c: ServiceRow["tenant_landing_categories"]): string | null =>
@@ -23,7 +24,7 @@ export const toLandingService = (r: ServiceRow): ServiceWithCategory => ({
   primaryImageUrl: r.primary_image_url, galleryImages: r.gallery_images ?? [], highlights: r.highlights ?? [], landingHero: r.landing_hero ?? null,
   isActive: r.is_active, isFeatured: r.is_featured, displayOrder: r.display_order,
   metaTitle: r.meta_title ?? "", metaDescription: r.meta_description ?? "", isPublished: r.is_published, ctaLabel: r.cta_label ?? null,
-  categoryName: catName(r.tenant_landing_categories),
+  categoryName: catName(r.tenant_landing_categories), formId: r.form_id ?? null,
 });
 
 export const toServiceInput = (s: LandingService): ServiceInput => ({
