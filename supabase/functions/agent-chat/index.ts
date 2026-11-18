@@ -116,6 +116,25 @@ const isPunt = (t: string, logged: boolean): boolean => {
   if (s.length === 0) return true;
   return logged && !/\d/.test(s) && s.split(/\s+/).filter(Boolean).length < 12;
 };
+// Honestidad del backlog (#117): el modelo NO puede auto-atribuirse haber registrado algo — la
+// confirmación 📝 la pone el servidor al final y sólo si hubo tool real. Aquí borramos esas frases
+// POR ORACIÓN (no por línea): el modelo mete el acuse y la respuesta en el mismo párrafo, así que un
+// corte por línea perdería la respuesta. Una oración es acuse si afirma un registro COMPLETADO (no
+// subjuntivo/futuro: "quedó/fue registrado", "lo registré/anoté") HACIA un destino de deferimiento
+// (backlog, lado técnico, equipo de desarrollo/soporte, para revisión/análisis, "para que … revise").
+// NO toca preguntas ni confirmaciones de AGENDA que el usuario pidió.
+const bkCompleted = /((qued[óo]|fue|est[áa]|ha\s+sido)\s+(registrad|anotad|apuntad|guardad)|(ya\s+)?(lo\s+)?(registr[éoó]|anot[éoó]|apunt[éoó]))/i;
+const bkDest = /(backlog|lado\s+t[ée]cnic|del\s+lado|equipo\s+(t[ée]cnic|de\s+(desarrollo|soporte|ingenier|raisen))|raisen\.?dev|para\s+(su\s+)?(revisi|an[áa]lis|seguimiento)|para\s+que\s+[^.!?\n]{0,40}(revis|confirm|eval))/i;
+const isBacklogClaim = (s: string): boolean => {
+  if (s.includes("📝")) return true;
+  if (s.includes("?") || /agenda/i.test(s)) return false;
+  return bkCompleted.test(s) && bkDest.test(s);
+};
+const stripBacklogClaims = (t: string): string =>
+  t.split("\n")
+    .map((ln) => ln.split(/(?<=[.!?])\s+/).filter((s) => !isBacklogClaim(s)).join(" ").trim())
+    .filter((ln) => ln.length > 0)
+    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
 
 // A2A: agentes que el COO puede consultar. La llamada es anidada y el target NO tiene ask_agent
 // (toolsFor sólo lo da al COO), así que no hay recursión. Corre con el mismo JWT del usuario (RLS).
@@ -444,9 +463,9 @@ Deno.serve(async (req) => {
     }
 
     // Honestidad del backlog: la confirmación 📝 la pone el SISTEMA y SOLO si hubo llamada real al
-    // tool. Se borra cualquier afirmación del modelo de haberlo registrado (no puede "mentir").
-    const bkAssert = /(registr[ée]|anot[ée]|dej[ée])[^?\n]*backlog/i;
-    reply = reply.split("\n").filter((ln) => !ln.includes("📝") && !(bkAssert.test(ln) && !ln.includes("?"))).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    // tool. Se borran POR ORACIÓN las auto-afirmaciones del modelo de haber registrado algo (no puede
+    // "mentir" ni liderar la respuesta con un acuse); la respuesta sustantiva del mismo párrafo se conserva.
+    reply = stripBacklogClaims(reply);
     if (loggedBacklog) reply += `\n\n📝 Dejé anotada una mejora pendiente sobre este punto; tu respuesta de arriba está completa.`;
     // Último recurso: si tras el candado AÚN no hay respuesta sustantiva (vacío o puro acuse/punteo),
     // nunca dejamos SOLO la nota.
