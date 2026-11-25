@@ -31,6 +31,7 @@ export function OrderDynamicSummary({ totals, footer, title, recurring, hookPric
           animate={glow ? { scale: [1, 1.1, 1] } : { scale: 1 }} transition={{ duration: 0.4 }}>{money(todayTotal)}</motion.span>
       </div>
       {hookPrice != null && <p className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{t("offNextCycle")}</span><span>{money(totals.total)}</span></p>}
+      {hookPrice != null && totals.total - hookPrice > 0 && <p className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{t("offReversalLine")}</span><span>{money(totals.total - hookPrice)}</span></p>}
       {recurring != null && <p className="mt-2 text-xs font-medium text-foreground">{t("opRecurringPrefix")} {money(recurring)} {t("opRecurringSuffix")}</p>}
       {footer && <p className="mt-2 text-xs text-muted-foreground">{footer}</p>}
     </div>
