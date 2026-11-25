@@ -8,7 +8,7 @@ export interface StripeConfig {
 }
 type SaveRes = { saved?: boolean; error?: string } | null;
 type ValRes = { valid?: boolean; error?: string; account_id?: string } | null;
-export type SyncRes = { created?: number; updated?: number; errors?: unknown[]; error?: string } | null;
+export type SyncRes = { created?: number; updated?: number; archived?: number; errors?: unknown[]; error?: string } | null;
 
 // Config de Stripe del tenant (STRIPE-1). Todo vía RPCs definer (get/save/validate); el secret nunca sale.
 export function useStripeConfig() {

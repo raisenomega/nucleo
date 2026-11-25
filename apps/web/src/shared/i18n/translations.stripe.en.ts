@@ -23,7 +23,7 @@ export const enStripe = {
   stripeSyncNow: "Sync catalog",
   stripeSynced: "Catalog synced",
   stripeCreated: "created",
-  stripeUpdated: "updated",
+  stripeUpdated: "updated", stripeArchived: "archived",
   stripeSyncErrors: "with errors",
   secTabPayments: "Payments",
   payTenant: "Tenant",

@@ -23,7 +23,7 @@ export const esStripe = {
   stripeSyncNow: "Sincronizar catálogo",
   stripeSynced: "Catálogo sincronizado",
   stripeCreated: "creados",
-  stripeUpdated: "actualizados",
+  stripeUpdated: "actualizados", stripeArchived: "archivados",
   stripeSyncErrors: "con error",
   secTabPayments: "Pagos",
   payTenant: "Tenant",
