@@ -20,6 +20,7 @@ export const esOrderForms = {
   tcHint: "Estos son los T&C que el cliente acepta al comprar este ítem. Ajustalos al scope real del producto, servicio o paquete. No es asesoría legal.",
   tcEs: "Términos (ES)", tcEn: "Términos (EN)",
   tcBoldHint: "Usá **texto** para negrita. El cliente los lee en un acordeón y debe aceptarlos (queda firma digital con fecha, hora e IP).",
+  tcItemHint: "Lo que el cliente acepta al comprar este ítem; se guarda en su formulario de pedido.",
   tcSaveDefault: "Guardar como plantilla del negocio", tcDefaultSaved: "Plantilla del negocio guardada",
   tcSaveDefaultHint: "Opcional: nuevos productos, servicios y paquetes de este negocio nacerán con estos términos.",
 } satisfies Partial<Record<TranslationKey, string>>;
