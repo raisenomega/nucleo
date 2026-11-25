@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useToast } from "@shared/providers/toast-context";
-import { OptionsEditor } from "@order-forms/presentation/editor/OptionsEditor";
+import { TierEditor } from "@landing/presentation/TierEditor";
 import { AddonRowEditor } from "@landing/presentation/AddonRowEditor";
 import { FrequencyEditor } from "@landing/presentation/FrequencyEditor";
 import { useServicePriceEditor } from "@landing/presentation/useServicePriceEditor.hook";
@@ -15,6 +15,7 @@ export function ServicePriceEditor({ form }: { form: OrderFormFull }) {
   const p = useServicePriceEditor(form);
   async function onSave() {
     if (p.freqIncomplete) { toast.error(t("freqNeedsPrice")); return; }
+    if (p.tierIncomplete) { toast.error(t("tierNeedsValuePrice")); return; }
     const r = await p.save();
     if (r?.ok) toast.success(t("saved")); else toast.error(t("uploadError"));
   }
@@ -33,7 +34,7 @@ export function ServicePriceEditor({ form }: { form: OrderFormFull }) {
       {p.priceFields.map((f) => (
         <div key={f.id} className="space-y-1 border-t border-border pt-2">
           <span className="text-xs font-semibold text-foreground">{f.labelEs || f.fieldKey}</span>
-          <OptionsEditor options={f.options} onChange={(o) => p.patch(f.id, { options: o })} canAdd={false} />
+          <TierEditor options={f.options} locked={p.lockedFor(f.id)} onChange={(o) => p.patch(f.id, { options: o })} />
         </div>
       ))}
       <div className="space-y-2 border-t border-border pt-2">
