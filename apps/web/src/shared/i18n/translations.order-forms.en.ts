@@ -16,4 +16,10 @@ export const enOrderForms = {
   ofItemFormLabel: "Order form", ofItemFormDefault: "— Use default form —",
   ofItemFormHint: "The form the customer sees when ordering this item. Default = the tenant's form marked as default.",
   ofDepsTitle: "You can't delete this form", ofDepsBody: "{n} catalog items are using it. Reassign them before deleting.", ofClose: "Close",
+  tcButton: "T&C", tcTitle: "Form terms & conditions",
+  tcHint: "These are the T&C the customer accepts when buying this item. Tailor them to the real scope of the product, service or package. This is not legal advice.",
+  tcEs: "Terms (ES)", tcEn: "Terms (EN)",
+  tcBoldHint: "Use **text** for bold. The customer reads them in an accordion and must accept them (a digital signature with date, time and IP is kept).",
+  tcSaveDefault: "Save as business template", tcDefaultSaved: "Business template saved",
+  tcSaveDefaultHint: "Optional: new products, services and packages of this business will be born with these terms.",
 } satisfies Partial<Record<TranslationKey, string>>;

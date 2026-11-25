@@ -21,7 +21,7 @@ export const supabaseOrderFormsRepository: IOrderFormsRepository = {
     return { products: d.products ?? [], services: d.services ?? [], packages: d.packages ?? [] };
   },
   async get(id) {
-    const { data: f } = await supabase.from("tenant_order_forms").select("id,name,description,is_default,applies_to_kind").eq("id", id).maybeSingle();
+    const { data: f } = await supabase.from("tenant_order_forms").select("id,name,description,is_default,applies_to_kind,terms_es,terms_en").eq("id", id).maybeSingle();
     if (!f) return null;
     const { data: fields } = await supabase.from("tenant_order_form_fields").select(FSEL).eq("form_id", id).order("order_index");
     return toFullForm(f as FormRow, (fields ?? []) as FieldRow[]);
@@ -32,6 +32,15 @@ export const supabaseOrderFormsRepository: IOrderFormsRepository = {
   },
   async saveForm(id, name, description) {
     return ok((await supabase.from("tenant_order_forms").update({ name, description: description || null }).eq("id", id)).error);
+  },
+  async saveTerms(id, termsEs, termsEn) {
+    return ok((await supabase.from("tenant_order_forms").update({ terms_es: termsEs.trim() || null, terms_en: termsEn.trim() || null }).eq("id", id)).error);
+  },
+  async saveTenantDefaultTerms(tenantId, termsEs, termsEn) {
+    const patch = { default_order_terms_es: termsEs.trim() || null, default_order_terms_en: termsEn.trim() || null };
+    const { data } = await supabase.from("tenant_payment_config").update(patch).eq("tenant_id", tenantId).select("tenant_id");
+    if (data && (data as unknown[]).length) return { ok: true };
+    return ok((await supabase.from("tenant_payment_config").insert({ tenant_id: tenantId, ...patch })).error);
   },
   async saveFields(tenantId, formId, fields, deletedIds) {
     if (deletedIds.length) { const { error } = await supabase.from("tenant_order_form_fields").delete().in("id", deletedIds); if (error) return ok(error); }

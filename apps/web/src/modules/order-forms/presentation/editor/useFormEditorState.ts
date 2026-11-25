@@ -13,16 +13,20 @@ const reindex = (fs: EditorField[]) => fs.map((f, i) => ({ ...f, orderIndex: i }
 export function useFormEditorState(initial: OrderFormFull) {
   const [name, setNameS] = useState(initial.name);
   const [description, setDescS] = useState(initial.description);
+  const [termsEs, setTermsEsS] = useState(initial.termsEs);
+  const [termsEn, setTermsEnS] = useState(initial.termsEn);
   const [fields, setFields] = useState<EditorField[]>(initial.fields);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
   const touch = () => setDirty(true);
   return {
-    name, description, fields, selectedId, deletedIds, dirty,
+    name, description, termsEs, termsEn, fields, selectedId, deletedIds, dirty,
     selected: fields.find((f) => f.id === selectedId) ?? null,
     setName: (v: string) => { setNameS(v); touch(); },
     setDescription: (v: string) => { setDescS(v); touch(); },
+    setTermsEs: (v: string) => { setTermsEsS(v); touch(); },
+    setTermsEn: (v: string) => { setTermsEnS(v); touch(); },
     setSelectedId,
     addField: (kind: FieldKind) => { const f = makeField(kind, fields.length); setFields((p) => [...p, f]); setSelectedId(f.id); touch(); },
     updateField: (id: string, patch: FieldPatch) => { setFields((p) => p.map((f) => (f.id === id ? { ...f, ...patch } : f))); touch(); },

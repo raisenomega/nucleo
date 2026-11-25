@@ -16,4 +16,10 @@ export const esOrderForms = {
   ofItemFormLabel: "Formulario de pedido", ofItemFormDefault: "— Usar formulario default —",
   ofItemFormHint: "El formulario que verá el cliente al ordenar este item. Default = el formulario del tenant marcado como default.",
   ofDepsTitle: "No podés eliminar este formulario", ofDepsBody: "{n} items del catálogo lo están usando. Reasignalos antes de eliminar.", ofClose: "Cerrar",
+  tcButton: "T&C", tcTitle: "Términos y Condiciones del formulario",
+  tcHint: "Estos son los T&C que el cliente acepta al comprar este ítem. Ajustalos al scope real del producto, servicio o paquete. No es asesoría legal.",
+  tcEs: "Términos (ES)", tcEn: "Términos (EN)",
+  tcBoldHint: "Usá **texto** para negrita. El cliente los lee en un acordeón y debe aceptarlos (queda firma digital con fecha, hora e IP).",
+  tcSaveDefault: "Guardar como plantilla del negocio", tcDefaultSaved: "Plantilla del negocio guardada",
+  tcSaveDefaultHint: "Opcional: nuevos productos, servicios y paquetes de este negocio nacerán con estos términos.",
 } satisfies Partial<Record<TranslationKey, string>>;

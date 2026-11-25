@@ -8,7 +8,7 @@ export interface OrderFormSummary {
 }
 export interface OrderFormFull {
   id: string; name: string; description: string; isDefault: boolean;
-  appliesToKind: string | null; fields: EditorField[];
+  appliesToKind: string | null; termsEs: string; termsEn: string; fields: EditorField[];
 }
 
 export interface DepItem { id: string; name: string; }
@@ -21,6 +21,8 @@ export interface IOrderFormsRepository {
   dependencies(id: string): Promise<FormDeps>;
   create(tenantId: string, name: string, description: string): Promise<string | null>;
   saveForm(id: string, name: string, description: string): Promise<Result>;
+  saveTerms(id: string, termsEs: string, termsEn: string): Promise<Result>;
+  saveTenantDefaultTerms(tenantId: string, termsEs: string, termsEn: string): Promise<Result>;
   saveFields(tenantId: string, formId: string, fields: EditorField[], deletedIds: string[]): Promise<Result>;
   duplicate(tenantId: string, id: string): Promise<string | null>;
   remove(id: string): Promise<Result>;

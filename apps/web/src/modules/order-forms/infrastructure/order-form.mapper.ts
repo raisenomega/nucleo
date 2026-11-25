@@ -7,7 +7,7 @@ export interface FieldRow {
   label_es: string; label_en: string | null; placeholder_es: string | null; placeholder_en: string | null;
   required: boolean; group_name: string | null; validation_rules: unknown; options: unknown; conditional_on: unknown;
 }
-export interface FormRow { id: string; name: string; description: string | null; is_default: boolean; applies_to_kind: string | null; }
+export interface FormRow { id: string; name: string; description: string | null; is_default: boolean; applies_to_kind: string | null; terms_es?: string | null; terms_en?: string | null; }
 
 export const toEditorField = (r: FieldRow): EditorField => ({
   id: r.id, kind: r.kind as FieldKind, fieldKey: r.field_key, orderIndex: r.order_index,
@@ -20,6 +20,7 @@ export const toEditorField = (r: FieldRow): EditorField => ({
 
 export const toFullForm = (f: FormRow, fields: FieldRow[]): OrderFormFull => ({
   id: f.id, name: f.name, description: f.description ?? "", isDefault: f.is_default, appliesToKind: f.applies_to_kind,
+  termsEs: f.terms_es ?? "", termsEn: f.terms_en ?? "",
   fields: fields.map(toEditorField).sort((a, b) => a.orderIndex - b.orderIndex),
 });
 
