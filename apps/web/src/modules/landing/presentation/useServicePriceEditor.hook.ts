@@ -26,6 +26,8 @@ export function useServicePriceEditor(form: OrderFormFull) {
   const [fields, setFields] = useState<EditorField[]>(form.fields);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
+  // Values originales por campo: bloquean el `value` de los tiers ya ligados a una regla (editar un tier nuevo sí).
+  const [origValues] = useState(() => new Map(form.fields.map((f) => [f.id, new Set(f.options.map((o) => o.value))] as const)));
   const patch = (id: string, p: FieldPatch) => { setFields((fs) => fs.map((f) => (f.id === id ? { ...f, ...p } : f))); setDirty(true); };
   const remove = (id: string) => { setFields((fs) => fs.filter((f) => f.id !== id)); setDeletedIds((d) => [...d, id]); setDirty(true); };
   const addAddon = () => { setFields((fs) => [...fs, makeAddon(fs.length)]); setDirty(true); };
@@ -35,11 +37,18 @@ export function useServicePriceEditor(form: OrderFormFull) {
     return r;
   }
   const freqFields = fields.filter((f) => !isAddon(f) && isFreq(f));
+  const priceFields = fields.filter((f) => !isAddon(f) && !isFreq(f) && isPriced(f));
+  // Un tier de cantidad incompleto (value vacío, precio nulo, o value duplicado) cobraría $0 → bloquea el guardado.
+  const tierIncomplete = priceFields.some((f) => {
+    const vals = f.options.map((o) => o.value.trim());
+    return f.options.some((o) => o.value.trim() === "" || o.price == null) || new Set(vals).size !== vals.length;
+  });
   return {
-    freqFields,
-    priceFields: fields.filter((f) => !isAddon(f) && !isFreq(f) && isPriced(f)),
+    freqFields, priceFields,
     addonFields: fields.filter(isAddon),
     freqIncomplete: freqFields.some((f) => f.options.some((o) => o.price == null)),
+    tierIncomplete,
+    lockedFor: (id: string) => origValues.get(id) ?? new Set<string>(),
     patch, remove, addAddon, save, dirty, busy: a.busy,
   };
 }
