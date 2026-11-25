@@ -48,7 +48,7 @@ export function StripeConfigPanel() {
       {syncRes?.error && <p className="text-sm text-destructive">{t("stripeSynced")}: {syncRes.error}</p>}
       {syncRes && !syncRes.error && (
         <p className="text-sm text-green-600">
-          {t("stripeSynced")}: {syncRes.created ?? 0} {t("stripeCreated")} · {syncRes.updated ?? 0} {t("stripeUpdated")}
+          {t("stripeSynced")}: {syncRes.created ?? 0} {t("stripeCreated")} · {syncRes.updated ?? 0} {t("stripeUpdated")} · {syncRes.archived ?? 0} {t("stripeArchived")}
           {(syncRes.errors?.length ?? 0) > 0 && <span className="text-destructive"> · {syncRes.errors?.length} {t("stripeSyncErrors")}</span>}
         </p>
       )}
