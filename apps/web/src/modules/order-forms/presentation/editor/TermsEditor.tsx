@@ -5,9 +5,9 @@ import { TermsAccordion } from "@orders-public/presentation/TermsAccordion";
 // Editor de T&C por-formulario (= por producto/servicio/paquete). Escribe tenant_order_forms.terms_es/en vía el
 // Guardar principal. "Plantilla del negocio" escribe tenant_payment_config.default_order_terms_* → nuevos forms
 // la heredan (trigger migr 84). Preview leíble con TermsAccordion (mismo patrón que ve el cliente al comprar).
-export function TermsEditor({ es, en, onEs, onEn, onClose, onSaveDefault, savingDefault }: {
-  es: string; en: string; onEs: (v: string) => void; onEn: (v: string) => void;
-  onClose: () => void; onSaveDefault: () => void; savingDefault: boolean;
+export function TermsEditor({ es, en, onEs, onEn, onClose, onSave, saving, onSaveDefault, savingDefault }: {
+  es: string; en: string; onEs: (v: string) => void; onEn: (v: string) => void; onClose: () => void;
+  onSave?: () => void; saving?: boolean; onSaveDefault?: () => void; savingDefault?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -36,11 +36,15 @@ export function TermsEditor({ es, en, onEs, onEn, onClose, onSaveDefault, saving
           <p className="text-xs text-muted-foreground">{t("tcBoldHint")}</p>
         </div>
         <div className="flex flex-col gap-2 border-t border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">{t("tcSaveDefaultHint")}</p>
-          <button type="button" disabled={savingDefault} onClick={onSaveDefault}
-            className="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-bold text-foreground disabled:opacity-50">
-            {savingDefault ? t("sending") : t("tcSaveDefault")}
-          </button>
+          {onSaveDefault ? <p className="text-xs text-muted-foreground">{t("tcSaveDefaultHint")}</p> : <span />}
+          <div className="flex shrink-0 gap-2">
+            {onSaveDefault && <button type="button" disabled={savingDefault} onClick={onSaveDefault}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-bold text-foreground disabled:opacity-50">
+              {savingDefault ? t("sending") : t("tcSaveDefault")}</button>}
+            {onSave && <button type="button" disabled={saving} onClick={onSave}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
+              {saving ? t("sending") : t("save")}</button>}
+          </div>
         </div>
       </div>
     </div>
