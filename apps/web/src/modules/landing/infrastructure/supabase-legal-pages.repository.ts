@@ -12,7 +12,7 @@ const toPage = (r: Row): LegalPage => ({
 });
 const slugify = (s: string) =>
   (s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "termino") + "-" + Math.random().toString(16).slice(2, 6);
-const fields = (p: LegalPageInput) => ({ title_es: p.titleEs.trim() || null, title_en: p.titleEn.trim() || null, content_es: p.contentEs.trim() || null, content_en: p.contentEn.trim() || null });
+const fields = (p: LegalPageInput) => ({ title_es: p.titleEs.trim() || null, title_en: p.titleEn.trim() || null, content_es: p.contentEs.trim() || null, content_en: p.contentEn.trim() || null, is_active: p.active });
 
 export const supabaseLegalPagesRepository: ILegalPagesRepository = {
   async list(): Promise<LegalPage[]> {
