@@ -13,6 +13,7 @@ export async function resolvePublicBrand(hostname: string): Promise<PublicBrand 
   const d = data as Record<string, unknown> | null;
   if (!d || d.status === "error" || !d.tenant_id) return null;
   const s = (d.social_links ?? {}) as Record<string, string | null>;
+  const lg = (d.legal ?? {}) as Record<string, boolean>;
   const brand: PublicBrand = {
     tenantId: d.tenant_id as string, slug: d.slug as string, displayName: d.display_name as string,
     landingEnabled: d.landing_enabled as boolean, stripeEnabled: d.stripe_enabled as boolean,
@@ -22,6 +23,7 @@ export async function resolvePublicBrand(hostname: string): Promise<PublicBrand 
     logoUrl: (d.logo_url as string | null) ?? null, faviconUrl: (d.favicon_url as string | null) ?? null,
     contactPhone: (d.contact_phone as string | null) ?? null, contactEmail: (d.contact_email as string | null) ?? null,
     socialLinks: { facebook: s.facebook ?? null, instagram: s.instagram ?? null, youtube: s.youtube ?? null, tiktok: s.tiktok ?? null, linkedin: s.linkedin ?? null, x: s.x ?? null },
+    legal: { terms: !!lg.terms, privacy: !!lg.privacy, data: !!lg.data, refund: !!lg.refund },
   };
   cache.set(hostname, brand);
   return brand;

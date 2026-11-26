@@ -32,7 +32,7 @@ export function PublicFooter({ brand, tagline, blogUrl }: { brand: PublicBrand; 
       </div>
       <div className="mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[color:var(--glass-border)] pt-6 text-xs text-[color:hsl(var(--lp-muted))]">
         <span>© {year} {brand.displayName}. {t("lpFooterRights")}.</span>
-        <div className="flex flex-wrap items-center gap-4"><Link to="/portal/login">{t("lpLogin")}</Link>{blogUrl && <a href={blogUrl} target="_blank" rel="noreferrer">{t("lpFooterBlog")}</a>}<Link to="/privacy">{t("lpFooterPrivacy")}</Link><Link to="/terms">{t("lpFooterTerms")}</Link></div>
+        <div className="flex flex-wrap items-center gap-4"><Link to="/portal/login">{t("lpLogin")}</Link>{blogUrl && <a href={blogUrl} target="_blank" rel="noreferrer">{t("lpFooterBlog")}</a>}{brand.legal.terms && <Link to="/terms">{t("lpFooterTerms")}</Link>}{brand.legal.privacy && <Link to="/privacy">{t("lpFooterPrivacy")}</Link>}{brand.legal.data && <Link to="/data-policy">{t("lpFooterData")}</Link>}{brand.legal.refund && <Link to="/refund">{t("lpFooterRefund")}</Link>}</div>
       </div>
     </footer>
   );
