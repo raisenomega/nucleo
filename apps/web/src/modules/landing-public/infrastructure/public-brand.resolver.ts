@@ -14,6 +14,7 @@ export async function resolvePublicBrand(hostname: string): Promise<PublicBrand 
   if (!d || d.status === "error" || !d.tenant_id) return null;
   const s = (d.social_links ?? {}) as Record<string, string | null>;
   const lg = (d.legal ?? {}) as Record<string, boolean>;
+  const lx = (d.legal_extra ?? []) as Array<Record<string, unknown>>;
   const brand: PublicBrand = {
     tenantId: d.tenant_id as string, slug: d.slug as string, displayName: d.display_name as string,
     landingEnabled: d.landing_enabled as boolean, stripeEnabled: d.stripe_enabled as boolean,
@@ -24,6 +25,7 @@ export async function resolvePublicBrand(hostname: string): Promise<PublicBrand 
     contactPhone: (d.contact_phone as string | null) ?? null, contactEmail: (d.contact_email as string | null) ?? null,
     socialLinks: { facebook: s.facebook ?? null, instagram: s.instagram ?? null, youtube: s.youtube ?? null, tiktok: s.tiktok ?? null, linkedin: s.linkedin ?? null, x: s.x ?? null },
     legal: { terms: !!lg.terms, privacy: !!lg.privacy, data: !!lg.data, refund: !!lg.refund },
+    legalExtra: lx.map((e) => ({ slug: e.slug as string, titleEs: (e.title_es as string) ?? "", titleEn: (e.title_en as string) ?? "" })),
   };
   cache.set(hostname, brand);
   return brand;
