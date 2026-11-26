@@ -7,6 +7,7 @@ export interface PublicBrand {
   contactPhone: string | null; contactEmail: string | null;
   socialLinks: { facebook: string | null; instagram: string | null; youtube: string | null; tiktok: string | null; linkedin: string | null; x: string | null };
   legal: { terms: boolean; privacy: boolean; data: boolean; refund: boolean };
+  legalExtra: { slug: string; titleEs: string; titleEn: string }[];
 }
 
 // loading -> resolviendo; ready -> tenant válido con landing_enabled; fallback -> hostname no matchea o landing off.

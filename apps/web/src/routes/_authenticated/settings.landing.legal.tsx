@@ -6,6 +6,7 @@ import { useToast } from "@shared/providers/toast-context";
 import { useLandingLegal } from "@landing/application/useLandingLegal.hook";
 import { supabaseLandingLegalRepository } from "@landing/infrastructure/supabase-landing-legal.repository";
 import { LegalPolicyField } from "@landing/presentation/legal/LegalPolicyField";
+import { CustomLegalTermsSection } from "@landing/presentation/legal/CustomLegalTermsSection";
 import type { LegalKey, LegalPolicies } from "@landing/domain/legal.types";
 
 export const Route = createFileRoute("/_authenticated/settings/landing/legal")({ component: Page });
@@ -38,6 +39,7 @@ function Page() {
       ))}
       <button type="button" disabled={m.saving} onClick={() => void save()}
         className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{m.saving ? t("sending") : t("save")}</button>
+      <CustomLegalTermsSection />
     </div>
   );
 }
