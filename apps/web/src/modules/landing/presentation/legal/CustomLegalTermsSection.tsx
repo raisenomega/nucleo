@@ -28,7 +28,7 @@ export function CustomLegalTermsSection() {
       </div>
       {(m.pages ?? []).map((pg) => (
         <CustomLegalTermEditor key={pg.id} busy={m.busy}
-          initial={{ titleEs: pg.titleEs, titleEn: pg.titleEn, contentEs: pg.contentEs, contentEn: pg.contentEn }}
+          initial={{ titleEs: pg.titleEs, titleEn: pg.titleEn, contentEs: pg.contentEs, contentEn: pg.contentEn, active: pg.active }}
           onSave={(p) => void save(pg.id, p)} onDelete={() => void del(pg.id)} />
       ))}
       {adding

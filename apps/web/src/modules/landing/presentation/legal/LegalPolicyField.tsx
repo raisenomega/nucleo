@@ -3,10 +3,10 @@ import { useI18n } from "@shared/i18n";
 import { legalTemplate } from "@landing/presentation/legal/legal-templates";
 import type { LegalKey } from "@landing/domain/legal.types";
 
-interface Props { policyKey: LegalKey; label: string; es: string; en: string; onEs: (v: string) => void; onEn: (v: string) => void; }
+interface Props { policyKey: LegalKey; label: string; es: string; en: string; active: boolean; onEs: (v: string) => void; onEn: (v: string) => void; onActive: (v: boolean) => void; }
 
-// Editor de UNA política (ES/EN markdown) con botones para cargar una plantilla genérica de arranque.
-export function LegalPolicyField({ policyKey, label, es, en, onEs, onEn }: Props) {
+// Editor de UNA política (ES/EN markdown) + toggle "visible en footer" + plantilla genérica de arranque.
+export function LegalPolicyField({ policyKey, label, es, en, active, onEs, onEn, onActive }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ta = "w-full rounded-lg border border-border bg-background p-2 font-mono text-xs";
@@ -14,10 +14,13 @@ export function LegalPolicyField({ policyKey, label, es, en, onEs, onEn }: Props
   return (
     <div className="rounded-lg border border-border">
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center justify-between p-3 text-left font-bold">
-        {label}<span className="text-muted-foreground">{es.trim() || en.trim() ? "●" : "○"} {open ? "–" : "+"}</span>
+        {label}<span className="text-muted-foreground">{!active ? "🚫 " : ""}{es.trim() || en.trim() ? "●" : "○"} {open ? "–" : "+"}</span>
       </button>
       {open && (
         <div className="space-y-2 border-t border-border p-3">
+          <label className="flex items-center gap-2 text-xs font-bold text-foreground">
+            <input type="checkbox" checked={active} onChange={(e) => onActive(e.target.checked)} />{t("legalActive")}
+          </label>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{t("legalLoadTemplate")}:</span>
             <button type="button" className={tpl} onClick={() => onEs(legalTemplate(policyKey, "es"))}>ES</button>

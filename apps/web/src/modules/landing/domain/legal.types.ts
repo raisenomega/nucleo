@@ -5,10 +5,10 @@ export type { Result };
 export type LegalKey = "terms" | "privacy" | "data" | "refund";
 
 export interface LegalPolicies {
-  termsEs: string; termsEn: string;
-  privacyEs: string; privacyEn: string;
-  dataEs: string; dataEn: string;
-  refundEs: string; refundEn: string;
+  termsEs: string; termsEn: string; termsActive: boolean;
+  privacyEs: string; privacyEn: string; privacyActive: boolean;
+  dataEs: string; dataEn: string; dataActive: boolean;
+  refundEs: string; refundEn: string; refundActive: boolean;
 }
 
 export interface ILegalRepository {
