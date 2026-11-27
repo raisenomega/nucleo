@@ -17,6 +17,7 @@ import { AdminThemesTab } from "@admin/presentation/AdminThemesTab";
 import { AccountingAuditTab } from "@admin/presentation/AccountingAuditTab";
 import { MfaEnrollment } from "@identity/presentation/MfaEnrollment";
 import { StripeConfigPanel } from "@admin/presentation/StripeConfigPanel";
+import { AIConfigPanel } from "@admin/presentation/AIConfigPanel";
 import { useSession } from "@shared/providers/SessionProvider";
 
 export const Route = createFileRoute("/_authenticated/settings/")({ component: SettingsPage });
@@ -59,7 +60,7 @@ function SettingsPage() {
       {tab === "themes" && isCeo && <AdminThemesTab tenantId={session?.tenantId ?? ""} />}
       {tab === "audit" && isCeo && <AccountingAuditTab />}
       {tab === "security" && <MfaEnrollment />}
-      {tab === "payments" && isCeo && <StripeConfigPanel />}
+      {tab === "payments" && isCeo && <div className="space-y-8"><StripeConfigPanel /><AIConfigPanel /></div>}
     </div>
   );
 }
