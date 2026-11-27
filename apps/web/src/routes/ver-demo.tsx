@@ -18,6 +18,12 @@ function VerDemo() {
   useEffect(() => {
     if (!mounted) return;
     let off = false;
+    // BLINDAJE: el auto-login del demo SOLO corre en el host de Wudy. En cualquier otro host (p.ej.
+    // app.zramos.com) NO auto-loguea — va al login normal. Evita entrar al demo desde el host de otro tenant.
+    const host = window.location.hostname;
+    if (host !== "app.wudy.site" && host !== "localhost" && host !== "127.0.0.1") {
+      void nav({ to: "/login" }); return;
+    }
     void (async () => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
