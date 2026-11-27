@@ -61,7 +61,7 @@ if [ -n "$SE" ]; then fail_block "$SE"; else ok_line; fi
 # 6. SECRETS EN CODIGO
 section "6. Secrets en codigo fuente:"
 SECRETS=$(grep -rn \
-  "sk_live_\|sk_test_\|service_role\|PRIVATE_KEY\|SUPABASE_SERVICE\|password\s*=\s*['\"]" \
+  "sk_live_\|sk_test_\|sk-ant-\|eyJhbGciOi\|postgres\(ql\)\?://\|service_role\|PRIVATE_KEY\|SUPABASE_SERVICE\|password\s*=\s*['\"]" \
   "$SRC_DIR" "$SVC_DIR" --include="*.ts" --include="*.tsx" --include="*.py" 2>/dev/null \
   | grep -v "\.env\|example\|placeholder" | head -10)
 if [ -n "$SECRETS" ]; then fail_block "$SECRETS"; else ok_line; fi
