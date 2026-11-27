@@ -17,11 +17,15 @@ begin
   select id into _uid from auth.users where lower(email) = _email;
   if _uid is null then
     _uid := gen_random_uuid();
+    -- Columnas de token en '' (NO NULL): GoTrue falla al leer NULL ("Database error querying schema").
     insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-      raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change, email_change_token_new, email_change_token_current,
+      phone_change, phone_change_token, reauthentication_token)
     values (_uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', _email, _pw, now(),
       '{"provider":"email","providers":["email"]}'::jsonb,
-      jsonb_build_object('full_name','Wudy Demo'), now(), now());
+      jsonb_build_object('full_name','Wudy Demo'), now(), now(),
+      '', '', '', '', '', '', '', '');
   else
     update auth.users set encrypted_password = _pw,
       email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now() where id = _uid;
