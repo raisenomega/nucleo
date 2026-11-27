@@ -9,6 +9,12 @@
 do $$
 declare _n int;
 begin
+  -- El trigger _demo_write_guard bloquea escrituras sobre un tenant demo salvo superadmin/owner.
+  -- Impersonamos superadmin SOLO en esta transacción (set_config is_local=true → se descarta al cerrar).
+  -- Gotcha G2: is_superadmin() lee el claim 'user_role' (no 'role'); incluimos ambos por robustez.
+  perform set_config('request.jwt.claims',
+    json_build_object('user_role','superadmin','role','superadmin')::text, true);
+
   -- Guarda anti-colisión: wudy.site no puede pertenecer ya a un tenant NO-demo (índice único en primary_domain).
   if exists (
     select 1 from public.tenants
