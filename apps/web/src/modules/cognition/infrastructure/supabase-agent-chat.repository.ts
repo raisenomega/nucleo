@@ -14,6 +14,9 @@ export const supabaseAgentChatRepository: AgentChatRepo = {
       return { ok: false, error: (body as { error?: string } | null)?.error ?? error.message };
     }
     const d = (data ?? {}) as { session_id?: string; reply?: string; message_id?: string; error?: string };
+    if (d.error === "ai_not_configured_tenant") return { ok: false, error: locale === "en"
+      ? "The AI Agents aren't set up yet. Connect your own Claude API key in Settings → Payments → AI Agents · Claude to turn them on."
+      : "Los Agentes IA aún no están activados. Conecta tu propia API key de Claude en Config → Métodos de pago → Agentes IA · Claude para encenderlos." };
     if (d.error || !d.session_id) return { ok: false, error: d.error ?? "sin respuesta" };
     return { ok: true, sessionId: d.session_id, reply: d.reply ?? "", messageId: d.message_id ?? null };
   },

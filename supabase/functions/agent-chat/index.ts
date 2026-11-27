@@ -259,6 +259,11 @@ async function businessContext(sb: ReturnType<typeof createClient>): Promise<str
 type ReportBody = { report?: string; agent_code?: string; text?: string; title?: string; count?: number; mesa?: string; period?: string; job_id?: string; locale?: string; roster?: string[] };
 async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBody, aic: AI): Promise<Record<string, unknown>> {
   try {
+    if (body.report === "ping") { // "Probar conexión" (Capa 3): llamada mínima con la key resuelta del tenant
+      const r = await aiFetch({ "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" },
+        JSON.stringify({ model: aic.model, max_tokens: 1, messages: [{ role: "user", content: "ping" }] }), 1);
+      return { ok: r.ok, status: r.status };
+    }
     const today = new Date().toISOString().slice(0, 10);
     const fc = await sb.from("settings").select("value").eq("key", "fiscal_country").maybeSingle();
     const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
