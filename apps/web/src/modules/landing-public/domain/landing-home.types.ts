@@ -11,4 +11,5 @@ export interface LandingHome {
   hero: Record<string, unknown> | null;
   categories: HomeCategory[]; featured_products: HomeProduct[]; featured_services: HomeService[];
   featured_packages: HomePackage[]; testimonials: HomeTestimonial[]; faqs_preview: HomeFaq[];
+  is_demo?: boolean; // true solo en el tenant demo → habilita el botón "Ver el sistema" de la landing
 }

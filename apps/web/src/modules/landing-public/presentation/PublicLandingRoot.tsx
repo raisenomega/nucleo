@@ -39,7 +39,7 @@ export function PublicLandingRoot() {
       <div className="lp-root min-h-screen">
         <PublicNav displayName={s.brand.displayName} logoUrl={s.brand.logoUrl} />
         <HeroContainer mediaSlot={<HeroMedia videoUrl={(hero?.hero_video_url as string) ?? null} imageUrl={(hero?.hero_image_url as string) ?? null} />}>
-          <HeroFlat hero={hero} displayName={s.brand.displayName} />
+          <HeroFlat hero={hero} displayName={s.brand.displayName} isDemo={!!home?.is_demo} />
         </HeroContainer>
         <LandingHeroSections />
         <HomeSections home={home} />
