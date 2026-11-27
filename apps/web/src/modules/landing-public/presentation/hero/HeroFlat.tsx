@@ -4,7 +4,7 @@ import { FadeInUp } from "@landing-public/motion/FadeInUp";
 import { FloatingButton } from "@landing-public/primitives/FloatingButton";
 
 const CTA_HREF: Record<string, string> = { quote: "#quote", order: "#order", contact: "#contact" };
-const DEMO_LOGIN_URL = "https://nucleoraisen.com/login"; // ERP demo (host núcleo; wudy.site redirige rutas de app)
+const DEMO_URL = "https://app.wudy.site/ver-demo"; // acceso directo: auto-login al demo (host de app white-label)
 
 // Hero flat: título/subtítulo/CTA reales del config. El título cae a display_name si está vacío; el subtítulo y el
 // botón CTA se OCULTAN cuando su campo está vacío (así el owner los controla desde Ajustes del sitio).
@@ -24,13 +24,11 @@ export function HeroFlat({ hero, displayName, isDemo = false }: { hero: Record<s
       {ctaLabel && <FloatingButton href={href} variant="primary" size="lg" className="mt-8">{ctaLabel}</FloatingButton>}
       {isDemo && (
         <div className="mt-6 flex flex-col items-center gap-2">
-          <a href={DEMO_LOGIN_URL} target="_blank" rel="noopener noreferrer"
+          <a href={DEMO_URL} target="_blank" rel="noopener noreferrer"
              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20">
             <MonitorPlay className="h-5 w-5" />{es ? "Ver el sistema (demo en vivo)" : "See the live system (demo)"}
           </a>
-          <span className="text-sm text-white/85 drop-shadow">
-            {es ? "Entra con" : "Sign in with"} <code className="font-mono font-bold text-white">demo@nucleo.com</code> · <code className="font-mono font-bold text-white">Demo12345</code>
-          </span>
+          <span className="text-sm text-white/85 drop-shadow">{es ? "Entra con un clic — sin registro" : "One-click access — no sign-up"}</span>
         </div>
       )}
     </FadeInUp>
