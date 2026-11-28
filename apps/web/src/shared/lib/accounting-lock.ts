@@ -1,7 +1,8 @@
 // Candado de las áreas financieras sensibles (Contabilidad, CxC, Conciliación, Nómina): UN solo desbloqueo con
-// EXPIRACIÓN POR INACTIVIDAD (10 min) cubre todas. sessionStorage guarda el timestamp de la última actividad y la
-// sesión: razón/propósito declarados + las secciones ya registradas en bitácora (para no duplicar). Se limpia en
-// logout (acctLock). Fuera del TTL → vuelve a pedir PIN.
+// TOPE ABSOLUTO de 10 min (desde que se ingresa el PIN; NO se renueva por actividad) cubre todas. sessionStorage
+// guarda el timestamp del desbloqueo y la sesión: razón/propósito declarados + las secciones ya registradas en
+// bitácora (para no duplicar). Se limpia en logout (acctLock). Vencido el tope → pide PIN de nuevo, y esa nueva
+// entrada vuelve a quedar en bitácora (mide cuánto/cuántas veces entra el empleado, no "desbloquea y listo").
 const KEY = "acct_unlock_at";
 const SKEY = "acct_session";
 const TTL = 10 * 60 * 1000;
@@ -16,7 +17,7 @@ export function acctTouch(): void {
 export function acctLock(): void {
   try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(SKEY); } catch { /* ignore */ }
 }
-// Abre la sesión de acceso: fija razón/propósito, resetea las secciones logueadas y marca actividad.
+// Abre la sesión de acceso: fija razón/propósito, resetea las secciones logueadas y marca el inicio del tope de 10 min.
 export function acctSetSession(reason: string, purpose: string): void {
   try { sessionStorage.setItem(SKEY, JSON.stringify({ reason, purpose, logged: [] } satisfies Sess)); acctTouch(); } catch { /* ignore */ }
 }
