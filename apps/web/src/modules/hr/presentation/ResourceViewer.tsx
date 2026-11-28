@@ -3,6 +3,7 @@ import { ExternalLink, Download } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { VideoEmbed } from "@shared/components/VideoEmbed";
+import { safeHref } from "@shared/lib/safe-href";
 import { formatBytes } from "@hr/presentation/res-ui";
 import type { Resource } from "@hr/domain/resource.types";
 
@@ -14,7 +15,7 @@ export function ResourceViewer({ res, sign, onClose }: {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { if (res.fileUrl) void sign(res.fileUrl).then(setUrl); }, [res.fileUrl, sign]);
   const linkBtn = (href: string, label: string, Icon: typeof ExternalLink) => (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+    <a href={safeHref(href)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
       <Icon className="h-4 w-4" /> {label}</a>);
   return (
     <ScreenModal onClose={onClose}>

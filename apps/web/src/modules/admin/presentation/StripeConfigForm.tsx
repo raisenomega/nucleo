@@ -14,12 +14,12 @@ export function StripeConfigForm({ initialPk, busy, onSave, onCancel }: {
   const submit = async () => { setErr(""); const e = await onSave(pk.trim(), sk.trim(), wh.trim()); if (e) setErr(e); };
   return (
     <div className="max-w-md space-y-3">
-      <div><label className="mb-1 block text-xs font-bold text-muted-foreground">{t("stripePk")}</label>
-        <input value={pk} onChange={(e) => setPk(e.target.value)} placeholder="pk_test_..." className={inp} /></div>
-      <div><label className="mb-1 block text-xs font-bold text-muted-foreground">{t("stripeSk")}</label>
-        <input value={sk} onChange={(e) => setSk(e.target.value)} type="password" placeholder="sk_test_..." className={inp} /></div>
-      <div><label className="mb-1 block text-xs font-bold text-muted-foreground">{t("stripeWh")}</label>
-        <input value={wh} onChange={(e) => setWh(e.target.value)} type="password" placeholder="whsec_..." className={inp} /></div>
+      <div><label htmlFor="stripe-pk" className="mb-1 block text-xs font-bold text-muted-foreground">{t("stripePk")}</label>
+        <input id="stripe-pk" value={pk} onChange={(e) => setPk(e.target.value)} placeholder="pk_test_..." className={inp} /></div>
+      <div><label htmlFor="stripe-sk" className="mb-1 block text-xs font-bold text-muted-foreground">{t("stripeSk")}</label>
+        <input id="stripe-sk" value={sk} onChange={(e) => setSk(e.target.value)} type="password" placeholder="sk_test_..." className={inp} /></div>
+      <div><label htmlFor="stripe-wh" className="mb-1 block text-xs font-bold text-muted-foreground">{t("stripeWh")}</label>
+        <input id="stripe-wh" value={wh} onChange={(e) => setWh(e.target.value)} type="password" placeholder="whsec_..." className={inp} /></div>
       {err && <p className="text-sm text-destructive">{err}</p>}
       <div className="flex gap-2">
         <button type="button" disabled={busy || !pk || !sk} onClick={() => void submit()}
