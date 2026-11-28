@@ -33,7 +33,12 @@ export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: (
       setBusy(false); void finish(); return;
     }
     if (!/^\d{4}$/.test(np) || np !== np2) { setBusy(false); setErr("PIN de 4 dígitos; deben coincidir."); return; }
-    await supabase.rpc("set_my_pin", { new_pin: np }); setBusy(false); void finish();
+    // old_pin: en "primer uso" (sin PIN) `pin` va vacío → null; en must_change ya se verificó el PIN
+    // actual arriba, así que `pin` lo lleva y set_my_pin lo exige (una sesión no puede re-setearlo a ciegas).
+    const { error } = await supabase.rpc("set_my_pin", { new_pin: np, old_pin: pin || null });
+    setBusy(false);
+    if (error) { setErr("No se pudo guardar el PIN. Verifica tu PIN actual."); return; }
+    void finish();
   }
   return (
     <ScreenModal onClose={onCancel}>
