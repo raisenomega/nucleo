@@ -1,4 +1,4 @@
-import { defineHandler, getRequestHeader, getRequestHost, readBody } from "h3";
+import { defineHandler, getRequestHeader, readBody } from "h3";
 import { createElement as h } from "react";
 import { buildContractEmail } from "./contract-email";
 
@@ -151,9 +151,10 @@ export default defineHandler(async (event) => {
   // Resend vive hoy SÓLO en el Vault de Postgres (lo usan los triggers SQL con la extensión http), no en
   // el entorno de Vercel → sin RESEND_API_KEY aquí no se envía nada y se declara como pendiente.
   let emailed = false;
-  const host = getRequestHost(event) || "";
-  const base = (body.base_url || (host ? `https://${host}` : "")).replace(/\/$/, "");
-  const link = token && base ? `${base}/contrato/${token}` : null;
+  // G8-6/7: la base del enlace NO sale del request (Host/body.base_url son manipulables → relay/phishing).
+  // Fuente de confianza server-side (env); v2a.6 puede refinar a dominio por-tenant.
+  const base = (process.env.CONTRACT_PUBLIC_BASE_URL || "https://www.nucleoraisen.com").replace(/\/$/, "");
+  const link = token ? `${base}/contrato/${token}` : null;
   if (!RESEND() || !MAIL_FROM()) {
     pending.push(`email:faltan ${[!RESEND() && "RESEND_API_KEY", !MAIL_FROM() && "CONTRACT_EMAIL_FROM"].filter(Boolean).join(" + ")}`);
   } else if (!link) {

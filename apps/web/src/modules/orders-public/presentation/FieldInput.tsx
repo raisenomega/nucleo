@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "@shared/i18n";
 import { DisclaimerField } from "@orders-public/presentation/DisclaimerField";
 import type { FieldOption, OrderFormField } from "@orders-public/domain/order-form.types";
+import { safeHref } from "@shared/lib/safe-href";
 
 export function FieldInput({ field, value, onChange }: { field: OrderFormField; value: unknown; onChange: (v: unknown) => void }) {
   const { t, locale } = useI18n();
@@ -24,7 +25,7 @@ export function FieldInput({ field, value, onChange }: { field: OrderFormField; 
       <div>
         <label className="flex items-start gap-2 text-sm text-foreground">
           <input type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4" />
-          <span className="flex-1">{label}{link && <a href={link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="ml-1 text-primary underline">{linkLabel || t("viewTermsLink")}</a>}</span>
+          <span className="flex-1">{label}{link && <a href={safeHref(link)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="ml-1 text-primary underline">{linkLabel || t("viewTermsLink")}</a>}</span>
           {price && <span className="ml-auto shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{price}</span>}
         </label>
         {helpEl}

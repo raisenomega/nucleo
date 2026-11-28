@@ -1,5 +1,6 @@
 import { useI18n } from "@shared/i18n";
 import type { OrderFormField } from "@orders-public/domain/order-form.types";
+import { safeHref } from "@shared/lib/safe-href";
 
 // Pseudo-field kind='disclaimer': texto informativo entre secciones, sin input ni value. style: info|warning|neutral.
 // Opcional: validation.link + link_label_es/en → agrega un CTA clickeable al final (ej. cotización personalizada).
@@ -17,7 +18,7 @@ export function DisclaimerField({ field }: { field: OrderFormField }) {
   return (
     <p className={`rounded-lg border p-3 text-xs leading-relaxed ${style}`}>
       {text}
-      {link && linkLabel && <> <a href={link} className="font-bold underline">{linkLabel}</a></>}
+      {link && linkLabel && <> <a href={safeHref(link)} className="font-bold underline">{linkLabel}</a></>}
     </p>
   );
 }
