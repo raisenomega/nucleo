@@ -406,8 +406,17 @@ Deno.serve(async (req) => {
     if (aic.key === "" && isDemo) { aic.key = AI_KEY; aic.model = aic.model || AI_MODEL; }   // fallback DEMO → key global del dueño
     if (aic.model === "") aic.model = "claude-sonnet-5-5";                                   // modelo por defecto si el tenant no eligió
     if (aic.key === "") return json({ error: "ai_not_configured_tenant" }, 200);            // tenant real sin key → la UI muestra el mensaje guía
+    // Rate-limit por usuario (anti-abuso/costo contra la API de IA; protege sobre todo la key global del demo).
+    // fail-open: si el RPC aún no existe (orden de despliegue) no bloquea; una vez aplicada la migr, limita.
+    const rl = await sb.rpc("_agent_rate_hit", { p_limit: 20, p_window_secs: 60 });
+    if (!rl.error && rl.data !== true) return json({ error: "rate_limited" }, 429);
     // Informe de Junta: orquestación asíncrona (1 agente por llamada, o consolidación). Sin sesión.
-    if (body.report) return json(await handleReport(sb, body, aic));
+    // Solo superadmin, igual que la ruta /agent-report — control server-side, no confiar en el gate del frontend.
+    if (body.report) {
+      const su = await sb.rpc("is_superadmin");
+      if (su.data !== true) return json({ error: "forbidden" }, 403);
+      return json(await handleReport(sb, body, aic));
+    }
     if (!body.agent_code || !body.text) return json({ error: "bad_request" }, 400);
 
     const start = await sb.rpc("agent_start_turn", { p_agent_code: body.agent_code, p_session_id: body.session_id ?? null, p_user_text: body.text });
