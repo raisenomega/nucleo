@@ -22,12 +22,13 @@ export const supabasePurchaseOrderRepository: IPurchaseOrderRepository = {
     return error ? { ok: false, error: error.message } : { ok: true, value: (data as Record<string, unknown>[]).map(toPO) };
   },
   async create(d): Promise<Result<string, string>> {
-    const total = d.lines.reduce((s, l) => s + l.quantity * l.unitCost, 0);
-    const { data, error } = await supabase.from("inventory_purchase_orders").insert({ supplier_id: d.supplierId, status: d.markOrdered ? "ordered" : "draft", ordered_at: d.markOrdered ? new Date().toISOString() : null, expected_at: d.expectedAt || null, notes: d.notes || null, total_cost: total, warehouse_id: d.warehouseId }).select("id").single();
-    if (error || !data) return { ok: false, error: error?.message ?? "error" };
-    const id = (data as { id: string }).id;
-    const { error: e2 } = await supabase.from("inventory_purchase_order_items").insert(d.lines.map((l) => ({ order_id: id, item_id: l.itemId, quantity: l.quantity, unit_cost: l.unitCost })));
-    return e2 ? { ok: false, error: e2.message } : { ok: true, value: id };
+    // Inserción atómica server-side: total_cost lo deriva la BD (no el cliente); header+items en 1 transacción.
+    const { data, error } = await supabase.rpc("create_purchase_order", {
+      p_supplier_id: d.supplierId, p_warehouse_id: d.warehouseId,
+      p_expected_at: d.expectedAt || null, p_notes: d.notes || null, p_mark_ordered: d.markOrdered,
+      p_lines: d.lines.map((l) => ({ item_id: l.itemId, quantity: l.quantity, unit_cost: l.unitCost })),
+    });
+    return error || !data ? { ok: false, error: error?.message ?? "error" } : { ok: true, value: data as string };
   },
   async setStatus(id, status): Promise<Result<null, string>> {
     const patch: Record<string, unknown> = { status };
