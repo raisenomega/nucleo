@@ -57,11 +57,11 @@ function Registro() {
     <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-3">
         <h1 className="font-display text-3xl font-bold text-foreground text-center">Prueba NÚCLEO gratis</h1>
-        <input value={form.name} onChange={set("name")} placeholder="tu nombre" autoComplete="name" className={field} />
-        <input type="email" value={form.email} onChange={set("email")} placeholder="correo" autoComplete="email" className={field} />
+        <input value={form.name} onChange={set("name")} placeholder="tu nombre" aria-label="tu nombre" autoComplete="name" className={field} />
+        <input type="email" value={form.email} onChange={set("email")} placeholder="correo" aria-label="correo" autoComplete="email" className={field} />
         <PasswordInput value={form.password} onChange={set("password")} placeholder="contraseña" autoComplete="new-password" className={field} />
-        <input value={form.business_name} onChange={set("business_name")} placeholder="nombre del negocio" className={field} />
-        <input value={form.phone} onChange={set("phone")} placeholder="teléfono" autoComplete="tel" className={field} />
+        <input value={form.business_name} onChange={set("business_name")} placeholder="nombre del negocio" aria-label="nombre del negocio" className={field} />
+        <input value={form.phone} onChange={set("phone")} placeholder="teléfono" aria-label="teléfono" autoComplete="tel" className={field} />
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <button type="submit" disabled={busy} className="w-full rounded-lg bg-primary text-primary-foreground p-3 font-body font-bold disabled:opacity-50">
           {busy ? "Creando tu prueba…" : "Empezar 7 días gratis"}

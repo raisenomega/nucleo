@@ -50,10 +50,10 @@ function AgendarConsulta() {
     <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-3">
         <h1 className="font-display text-2xl font-bold text-primary text-center">Agenda una consulta</h1>
-        <input value={form.business_type} onChange={set("business_type")} placeholder="tipo de negocio" className={field} />
-        <input value={form.employee_count} onChange={set("employee_count")} placeholder="cuántos empleados" className={field} />
-        <textarea value={form.main_problem} onChange={set("main_problem")} placeholder="problema principal" rows={3} className={field} />
-        <input value={form.desired_start} onChange={set("desired_start")} placeholder="cuándo quieres empezar" className={field} />
+        <input value={form.business_type} onChange={set("business_type")} placeholder="tipo de negocio" aria-label="tipo de negocio" className={field} />
+        <input value={form.employee_count} onChange={set("employee_count")} placeholder="cuántos empleados" aria-label="cuántos empleados" className={field} />
+        <textarea value={form.main_problem} onChange={set("main_problem")} placeholder="problema principal" aria-label="problema principal" rows={3} className={field} />
+        <input value={form.desired_start} onChange={set("desired_start")} placeholder="cuándo quieres empezar" aria-label="cuándo quieres empezar" className={field} />
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <button type="submit" disabled={busy} className="w-full rounded-lg bg-primary text-primary-foreground p-3 font-body font-bold disabled:opacity-50">
           {busy ? "Enviando…" : "Enviar"}

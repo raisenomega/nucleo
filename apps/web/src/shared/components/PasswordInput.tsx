@@ -10,15 +10,16 @@ type Props = {
   autoComplete?: string;
   className?: string;
   id?: string;
+  ariaLabel?: string;
 };
 
-export function PasswordInput({ value, onChange, placeholder, autoComplete, className, id }: Props) {
+export function PasswordInput({ value, onChange, placeholder, autoComplete, className, id, ariaLabel }: Props) {
   const { t } = useI18n();
   const [show, setShow] = useState(false);
   return (
     <div className="relative">
       <input id={id} type={show ? "text" : "password"} value={value} onChange={onChange}
-        placeholder={placeholder} autoComplete={autoComplete} className={`${className ?? ""} pr-10`} />
+        placeholder={placeholder} aria-label={ariaLabel ?? placeholder} autoComplete={autoComplete} className={`${className ?? ""} pr-10`} />
       <button type="button" tabIndex={-1} onClick={() => setShow((s) => !s)}
         aria-label={show ? t("hidePassword") : t("showPassword")}
         className="absolute inset-y-0 right-3 flex items-center text-muted-foreground">

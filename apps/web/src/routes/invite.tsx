@@ -41,9 +41,9 @@ function Invite() {
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-3">
         <h1 className="text-center font-display text-3xl font-bold text-foreground">{t("joinTeam")}</h1>
         <p className="text-center text-sm text-muted-foreground">{t("invitedSubtitle")}</p>
-        <input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder={t("email")} autoComplete="email" className={field} />
-        <input type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder={t("createPassword")} autoComplete="new-password" className={field} />
-        <input type="password" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} placeholder={t("confirmPassword")} autoComplete="new-password" className={field} />
+        <input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder={t("email")} aria-label={t("email")} autoComplete="email" className={field} />
+        <input type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder={t("createPassword")} aria-label={t("createPassword")} autoComplete="new-password" className={field} />
+        <input type="password" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} placeholder={t("confirmPassword")} aria-label={t("confirmPassword")} autoComplete="new-password" className={field} />
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <button type="submit" disabled={busy} className="w-full rounded-lg bg-primary text-primary-foreground p-3 font-body font-bold disabled:opacity-50">
           {busy ? "…" : t("createPassword")}
