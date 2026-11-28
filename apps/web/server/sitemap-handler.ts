@@ -4,13 +4,17 @@ import { trackAiCrawl } from "@shared/analytics/track-server";
 const RAISEN = new Set(["nucleoraisen.com", "www.nucleoraisen.com", "nucleo-blush.vercel.app", "localhost"]);
 const BASE = "https://www.nucleoraisen.com";
 
-const url = (loc: string, freq: string, pri: string, lastmod?: string, alt = false) =>
-  `  <url>\n    <loc>${loc}</loc>\n` +
-  (alt ? `    <xhtml:link rel="alternate" hreflang="es" href="${loc}"/>\n` +
-         `    <xhtml:link rel="alternate" hreflang="en" href="${loc}?lang=en"/>\n` +
-         `    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}"/>\n` : "") +
+// G8-8: escape XML de la URL (puede traer slugs de catálogo del tenant con & < > " ').
+const xmlEsc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c] as string));
+const url = (loc: string, freq: string, pri: string, lastmod?: string, alt = false) => {
+  const L = xmlEsc(loc);
+  return `  <url>\n    <loc>${L}</loc>\n` +
+  (alt ? `    <xhtml:link rel="alternate" hreflang="es" href="${L}"/>\n` +
+         `    <xhtml:link rel="alternate" hreflang="en" href="${L}?lang=en"/>\n` +
+         `    <xhtml:link rel="alternate" hreflang="x-default" href="${L}"/>\n` : "") +
   (lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : "") +
   `    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+};
 
 // Legales activas desde la DB (marketing_legal_pages tiene RLS pública de lectura → basta la anon key).
 async function legalUrls(): Promise<string> {

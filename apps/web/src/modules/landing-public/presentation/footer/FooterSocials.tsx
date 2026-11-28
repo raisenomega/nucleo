@@ -1,4 +1,5 @@
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
+import { safeHref } from "@shared/lib/safe-href";
 
 // lucide-react ya no trae iconos de marca → SVG inline (single-path, Simple Icons), fill=currentColor.
 type Net = keyof PublicBrand["socialLinks"];
@@ -18,7 +19,7 @@ export function FooterSocials({ links }: { links: PublicBrand["socialLinks"] }) 
   return (
     <div className="flex flex-wrap gap-2">
       {active.map((k) => (
-        <a key={k} href={links[k]!} target="_blank" rel="noreferrer" aria-label={k}
+        <a key={k} href={safeHref(links[k])} target="_blank" rel="noreferrer" aria-label={k}
           className="grid h-9 w-9 place-items-center rounded-full border border-[color:var(--glass-border)] text-[color:hsl(var(--lp-fg))] transition hover:text-primary">
           <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden><path d={ICONS[k]} /></svg>
         </a>
