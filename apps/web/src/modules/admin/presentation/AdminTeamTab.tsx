@@ -3,6 +3,7 @@ import { useI18n } from "@shared/i18n";
 import { useToast } from "@shared/providers/toast-context";
 import { TeamList, ROLES } from "@admin/presentation/TeamList";
 import { PendingInvites } from "@admin/presentation/PendingInvites";
+import { PinResetRequests } from "@admin/presentation/PinResetRequests";
 import type { TeamMember, AppRole, UserStatus, InviteData, RepoResult, InviteResult } from "@admin/domain/admin.types";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -39,6 +40,7 @@ export function AdminTeamTab({ team, onInvite, onStatus, onRole }: {
         </select>
         <button type="button" onClick={() => void invite()} className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold">{t("inviteEmployee")}</button>
       </div>
+      <PinResetRequests />
       <PendingInvites refreshKey={invNonce} />
       <TeamList team={team} onStatus={onStatus} onRole={onRole} />
     </div>

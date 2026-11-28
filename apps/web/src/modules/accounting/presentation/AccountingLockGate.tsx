@@ -11,7 +11,7 @@ type PinState = { has_pin?: boolean; must_change?: boolean } | null;
 export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: () => void; onCancel: () => void; entity: string }) {
   const [reason, setReason] = useState(""); const [purpose, setPurpose] = useState("");
   const [pin, setPin] = useState(""); const [np, setNp] = useState(""); const [np2, setNp2] = useState("");
-  const [needNew, setNeedNew] = useState(false);
+  const [needNew, setNeedNew] = useState(false); const [reqSent, setReqSent] = useState(false);
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   useEffect(() => { void supabase.rpc("my_pin_state").then(({ data }) => { if (!(data as PinState)?.has_pin) setNeedNew(true); }); }, []);
   const d = (v: string) => v.replace(/\D/g, "").slice(0, 4);
@@ -40,6 +40,11 @@ export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: (
     if (error) { setErr("No se pudo guardar el PIN. Verifica tu PIN actual."); return; }
     void finish();
   }
+  async function requestReset() {
+    const { error } = await supabase.rpc("request_pin_reset", { p_note: reason.trim() || null });
+    if (error) { setErr("No se pudo enviar la solicitud."); return; }
+    setReqSent(true); setErr(null);
+  }
   return (
     <ScreenModal onClose={onCancel}>
       <div className="space-y-3 p-5">
@@ -55,6 +60,9 @@ export function AccountingLockGate({ onUnlock, onCancel, entity }: { onUnlock: (
             </>}
         {err && <p className="text-sm text-destructive">{err}</p>}
         <button type="button" disabled={busy} onClick={() => void submit()} className={btn}>{busy ? "Procesando…" : needNew ? "Crear PIN y entrar" : "Entrar"}</button>
+        {!needNew && (reqSent
+          ? <p className="text-xs text-muted-foreground">Solicitud enviada. Un CEO debe aprobarla; luego podrás crear tu PIN nuevo.</p>
+          : <button type="button" onClick={() => void requestReset()} className="w-full text-center text-xs text-muted-foreground underline">¿Olvidaste tu PIN? Solicitar restablecimiento</button>)}
       </div>
     </ScreenModal>
   );
