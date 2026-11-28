@@ -6,6 +6,7 @@ import { LEGAL_LINKS_FALLBACK } from "@raisen-marketing/data/legal-fallback";
 import { useMarketingFooterSocials } from "@raisen-marketing/hooks/useMarketingFooterSocials";
 import { socialIcon } from "@raisen-marketing/components/social-icons";
 import { type Lang } from "@raisen-marketing/data/copy";
+import { safeHref } from "@shared/lib/safe-href";
 
 // Footer (réplica OMEGA): marca + tagline + contacto (email/phone si hay) · redes (solo las que tienen URL) ·
 // copyright con {year} → año actual · links legales dinámicos (páginas is_active → /legal/{slug}). Lee la DB + fallback.
@@ -31,7 +32,7 @@ export function MarketingFooter({ lang }: { lang: Lang }) {
             <div className="flex gap-4">
               {socials.map((s) => {
                 const Icon = socialIcon(s.iconName, s.platform);
-                return <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.platform} className="text-white/60 transition-colors hover:text-primary"><Icon size={20} /></a>;
+                return <a key={s.id} href={safeHref(s.url)} target="_blank" rel="noopener noreferrer" aria-label={s.platform} className="text-white/60 transition-colors hover:text-primary"><Icon size={20} /></a>;
               })}
             </div>
           )}

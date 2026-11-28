@@ -1,5 +1,6 @@
 import { MonitorPlay } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { safeHref } from "@shared/lib/safe-href";
 import { FadeInUp } from "@landing-public/motion/FadeInUp";
 import { FloatingButton } from "@landing-public/primitives/FloatingButton";
 
@@ -16,7 +17,7 @@ export function HeroFlat({ hero, displayName, isDemo = false }: { hero: Record<s
   const subtitle = ((hero?.hero_subtitle as string) ?? "").trim();
   const ctaLabel = ((hero?.hero_cta_label as string) ?? "").trim();
   const ctaType = (hero?.hero_cta_type as string) || "contact";
-  const href = ctaType === "custom" ? ((hero?.hero_cta_href as string) || "#contact") : (CTA_HREF[ctaType] || "#contact");
+  const href = ctaType === "custom" ? safeHref((hero?.hero_cta_href as string) ?? "", "#contact") : (CTA_HREF[ctaType] || "#contact");
   return (
     <FadeInUp className="text-center">
       <h1 style={{ fontSize: "var(--text-hero)" }} className="font-bold leading-tight text-white drop-shadow-lg">{title}</h1>
