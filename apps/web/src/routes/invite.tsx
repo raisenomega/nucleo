@@ -10,7 +10,7 @@ function Invite() {
   const [f, setF] = useState({ email: "", password: "", confirm: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<"ok" | "exists" | null>(null);
+  const [done, setDone] = useState<"ok" | null>(null);
   const field = "w-full rounded-lg bg-secondary text-foreground p-3 font-body";
 
   async function onSubmit(e: React.FormEvent) {
@@ -21,8 +21,8 @@ function Invite() {
     setBusy(true);
     const { error: err } = await supabase.auth.signUp({ email: f.email, password: f.password });
     setBusy(false);
-    if (!err) return void setDone("ok");
-    if (/already registered/i.test(err.message)) return void setDone("exists");
+    // G5-4: no revelar si el email ya existe (enumeración) → resultado neutro idéntico.
+    if (!err || /already registered/i.test(err.message)) return void setDone("ok");
     setError(err.message);
   }
 
@@ -30,7 +30,7 @@ function Invite() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
         <div className="max-w-sm space-y-4 text-center">
-          <h1 className="font-display text-2xl font-bold text-foreground">{done === "ok" ? t("accountCreated") : t("alreadyRegistered")}</h1>
+          <h1 className="font-display text-2xl font-bold text-foreground">{t("accountCreated")}</h1>
           <Link to="/login" className="inline-block font-body font-bold text-foreground">{t("goToLogin")}</Link>
         </div>
       </main>
