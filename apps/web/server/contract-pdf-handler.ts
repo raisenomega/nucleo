@@ -118,7 +118,8 @@ export default defineHandler(async (event) => {
     if (!ContractPdf) return json(500, { error: "pdf_component_missing" });
     buf = await renderToBuffer(h(ContractPdf, { ...data, locale, labels }) as never);
   } catch (e) {
-    return json(500, { error: "render_failed", detail: (e as Error)?.message?.slice(0, 300) });
+    console.error("[contract-pdf] render_failed:", (e as Error)?.message);
+    return json(500, { error: "render_failed" });
   }
   const b64 = Buffer.from(buf).toString("base64");
   const filename = `${data.contract_number}.pdf`;
@@ -138,7 +139,7 @@ export default defineHandler(async (event) => {
       method: "POST", headers: { authorization: `Bearer ${SERVICE()}`, "content-type": "application/pdf", "x-upsert": "true" },
       body: buf as unknown as BodyInit,
     });
-    if (!up.ok) return json(502, { error: "storage_failed", status: up.status, detail: (await up.text()).slice(0, 300) });
+    if (!up.ok) { console.error("[contract-pdf] storage_failed:", up.status, (await up.text()).slice(0, 300)); return json(502, { error: "storage_failed", status: up.status }); }
     // pdf_path se persiste en la fila para que el panel no tenga que reconstruir la convención de ruta.
     await fetch(`${SUPA_URL()}/rest/v1/tenant_signed_contracts?id=eq.${contractId}`, {
       method: "PATCH", headers: { apikey: SERVICE(), authorization: `Bearer ${SERVICE()}`, "content-type": "application/json", prefer: "return=minimal" },
@@ -167,7 +168,7 @@ export default defineHandler(async (event) => {
       body: JSON.stringify({ from: `${data.tenant_name} <${MAIL_FROM()}>`, to: data.signer_email, subject,
         html, attachments: [{ filename, content: b64 }] }),
     });
-    if (!send.ok) return json(502, { error: "email_failed", status: send.status, detail: (await send.text()).slice(0, 300) });
+    if (!send.ok) { console.error("[contract-pdf] email_failed:", send.status, (await send.text()).slice(0, 300)); return json(502, { error: "email_failed", status: send.status }); }
     emailed = true;
   }
 
