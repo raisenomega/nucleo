@@ -23,7 +23,7 @@ function PortalLogin() {
       <form onSubmit={login} className="w-full max-w-sm space-y-4">
         {logoUrl ? <img src={logoUrl} alt={name} className="mx-auto max-h-16 w-auto" /> : <h1 className="text-center font-display text-2xl font-bold">{name}</h1>}
         <p className="text-center text-sm text-muted-foreground">{t("pLoginSubtitle")}</p>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("email")} autoComplete="email" className={fld} />
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("email")} aria-label={t("email")} autoComplete="email" className={fld} />
         <PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} placeholder={t("pPassword")} autoComplete="current-password" className={fld} />
         {err && <p className="text-sm text-destructive">{err}</p>}
         {sent && <p className="text-sm text-green-600">{t("pMagicSent")}</p>}

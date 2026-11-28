@@ -24,7 +24,7 @@ export function DemoPinModal({ onClose, onSuccess }: { onClose: () => void; onSu
       <div className="mx-auto w-full max-w-xs space-y-4 p-6 text-center">
         <h2 className="font-display text-lg font-bold text-foreground">🔑 {t("demoOwnerTitle")}</h2>
         <input value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, "").slice(0, 4)); setBad(false); }}
-          type="password" inputMode="numeric" maxLength={4} autoFocus placeholder="••••"
+          type="password" inputMode="numeric" maxLength={4} autoFocus placeholder="••••" aria-label={t("demoOwnerTitle")}
           className={`w-full rounded-lg border bg-background p-3 text-center text-3xl tracking-[0.5em] text-foreground ${bad ? "border-destructive" : "border-border"}`} />
         {bad && <p className="text-sm text-destructive">{t("demoPinBad")}</p>}
         <button type="button" disabled={busy || pin.length !== 4} onClick={() => void verify()}
