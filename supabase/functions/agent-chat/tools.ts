@@ -5,7 +5,7 @@ type Sb = ReturnType<typeof createClient>;
 type ToolResult = { data: unknown; error: { message: string } | null };
 
 const CFO_TOOLS = [
-  { name: "get_financial_snapshot", description: "Resumen financiero del mes (ingresos, gastos, balance). Úsalo para «¿cómo viene el mes?».",
+  { name: "get_financial_snapshot", description: "Resumen financiero del mes: ingresos, gastos y 'balance' (= ingresos − gastos = UTILIDAD del periodo, NO es la caja/efectivo). Para la posición de caja real usá get_income_statement/get_balance_sheet. Úsalo para «¿cómo viene el mes?».",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
   { name: "get_report_series", description: "Serie del negocio entre dos fechas: devuelve 'months' (buckets por mes, para tendencias/forecast) y 'period_totals' (totales EXACTOS del rango from/to — usá ESTE para un rango sub-mes como una semana; 'months' da el mes completo).",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
@@ -35,7 +35,7 @@ const OFICIAL_RENTAS_TOOLS = [
 ];
 
 const TREASURY_TOOLS = [
-  { name: "get_financial_snapshot", description: "Resumen financiero del mes (ingresos, gastos, balance) — la foto de caja del mes.",
+  { name: "get_financial_snapshot", description: "Resumen del mes: ingresos, gastos y 'balance' (= ingresos − gastos = UTILIDAD del periodo). OJO: NO es la caja/efectivo — para la posición de efectivo real usá get_balance_sheet o get_reconciliation_snapshot. No confundas utilidad con caja.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
   { name: "get_balance_sheet", description: "Balance general a una fecha (activos, pasivos, patrimonio) — posición y liquidez.",
     input_schema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; omite para hoy." } } } },
