@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { formatCurrency } from "@shared/lib/format";
 import { fmtTok } from "@admin/presentation/AILedgerPage";
@@ -22,7 +23,10 @@ export function AgentTasksModal({ agentRow, tenantName, loadTasks, onSavePrice, 
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-5xl">
       <div className="space-y-3 p-5">
-        <h2 className="font-display text-lg font-bold text-foreground">{agentRow.agent} <span className="text-sm font-normal text-muted-foreground">· {tenantName} · detalle por tarea</span></h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-display text-lg font-bold text-foreground">{agentRow.agent} <span className="text-sm font-normal text-muted-foreground">· {tenantName} · detalle por tarea</span></h2>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-6 w-6" /></button>
+        </div>
         <div className="flex flex-wrap items-end gap-4 rounded-lg border border-border p-3 text-sm">
           <label className="text-xs text-muted-foreground">Precio del agente/mes<br /><input value={price} onChange={(e) => { setPrice(e.target.value); setSaved(false); }} className="mt-1 w-28 rounded border border-border bg-background p-1 font-mono text-sm" /></label>
           <button type="button" onClick={() => void save()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Guardar precio</button>

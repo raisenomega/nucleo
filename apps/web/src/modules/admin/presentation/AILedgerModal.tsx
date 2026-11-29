@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { formatCurrency } from "@shared/lib/format";
 import { fmtTok } from "@admin/presentation/AILedgerPage";
 import { taskLabel } from "@admin/presentation/AILedgerLabels";
+import { AILedgerKpis } from "@admin/presentation/AILedgerKpis";
 import { AILedgerBilling } from "@admin/presentation/AILedgerBilling";
 import { AgentTasksModal } from "@admin/presentation/AgentTasksModal";
 import type { LedgerRow, LedgerDetail, LedgerAgentRow, AgentTask } from "@admin/application/useAILedger.hook";
@@ -24,16 +26,16 @@ export function AILedgerModal({ row, loadDetail, saveBilling, agentTasks, saveAg
     if (ok) void loadDetail(row.tenant_id).then(setD);
     return ok;
   };
-  const Kpi = ({ l, v }: { l: string; v: string }) => <div className="rounded-lg bg-secondary p-2"><div className="text-xs text-muted-foreground">{l}</div><div className="font-mono font-bold text-foreground">{v}</div></div>;
   const td = "px-2 py-1.5";
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="space-y-4 p-5">
-        <h2 className="font-display text-lg font-bold text-foreground">{row.name} — Libro Mayor <span className="text-sm font-normal text-muted-foreground">· 90d{d?.billing.plan_name ? ` · plan ${d.billing.plan_name}` : ""}</span></h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-display text-lg font-bold text-foreground">{row.name} — Libro Mayor <span className="text-sm font-normal text-muted-foreground">· 90d{d?.billing.plan_name ? ` · plan ${d.billing.plan_name}` : ""}</span></h2>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-6 w-6" /></button>
+        </div>
         {!d ? <p className="text-sm text-muted-foreground">…</p> : <>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Kpi l="Costo" v={formatCurrency(d.cost)} /><Kpi l="Conversaciones" v={String(d.sessions)} /><Kpi l="Tokens" v={fmtTok(d.tokens)} /><Kpi l="Llamadas LLM" v={String(d.calls)} />
-          </div>
+          <AILedgerKpis d={d} />
           <div className="rounded-lg border border-border p-3 text-sm">
             <div className="mb-1 font-bold text-foreground">Pronóstico (ritmo 30d: {formatCurrency(d.rate_per_day)}/día)</div>
             <div className="flex flex-wrap gap-4 text-muted-foreground"><span>30d: <b className="text-foreground">{formatCurrency(d.proj30)}</b></span><span>60d: <b className="text-foreground">{formatCurrency(d.proj60)}</b></span><span>90d: <b className="text-foreground">{formatCurrency(d.proj90)}</b></span></div>

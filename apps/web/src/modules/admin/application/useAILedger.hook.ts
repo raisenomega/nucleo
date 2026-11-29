@@ -7,6 +7,7 @@ export type LedgerTaskRow = { task: string; cost: number; tokens: number; calls:
 export type LedgerAgentRow = { agent: string; cost: number; tokens: number; calls: number; price: number; margin: number };
 export type LedgerDetail = {
   cost: number; tokens: number; calls: number; sessions: number;
+  saved_usd: number; cost_original: number; saved_pct: number;
   rate_per_day: number; proj30: number; proj60: number; proj90: number;
   billing: LedgerBilling;
   daily: { date: string; cost: number }[];
