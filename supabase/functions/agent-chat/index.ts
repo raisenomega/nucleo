@@ -84,6 +84,12 @@ const CORS: Record<string, string> = {
 
 type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
 type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } };
+
+// Libro Mayor: registra UNA llamada LLM (fire-and-forget; NUNCA rompe la respuesta del agente). migr 139.
+// deno-lint-ignore no-explicit-any
+function logU(sb: any, agent: string, task: string, model: string, tin: number, tout: number, status: string): void {
+  try { void sb.rpc("log_ai_usage", { p_agent_code: agent || "", p_task_type: task, p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: status }).then(() => {}, () => {}); } catch { /* nunca romper */ }
+}
 type Ctx = { session_id: string; name: string; description: string; persona: string; history: { role: string; content: unknown }[] };
 type ToolResultMsg = { type: string; tool_use_id: string | undefined; content: string };
 // BYOK: credenciales de IA del TENANT (su key + modelo). Se resuelve por request y se pasa a cada
@@ -193,14 +199,17 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: firstPrompt }];
   const captured: { tool: string; data: unknown }[] = []; // dato REAL para el piso si el modelo flaquea
   const floor = () => (captured.length ? floorFrom(code, captured) : "");
+  let uin = 0, uout = 0;  // Libro Mayor: acumula tokens de todas las llamadas de este reporte.
+  const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", aic.model, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok"); return r; };
   for (let i = 0; i < (board ? 5 : 4); i++) {
     const payload: Record<string, unknown> = { model: aic.model, max_tokens: AI_MAX, system, messages };
     if (tools.length > 0) payload.tools = tools;
     const ai = await aiFetch(headers, JSON.stringify(payload));
-    if (!ai.ok) return board ? "(sin contenido)" : (floor() || `(error IA ${ai.status})`);
+    if (!ai.ok) return fin(board ? "(sin contenido)" : (floor() || `(error IA ${ai.status})`));
     const data = await ai.json() as Resp;
+    uin += data.usage?.input_tokens ?? 0; uout += data.usage?.output_tokens ?? 0;
     const reply = textOf(data.content);
-    if (data.stop_reason !== "tool_use") return board ? (reply || "(sin contenido)") : (isThin(reply) ? ([reply, floor()].filter(Boolean).join("\n\n") || "(sin contenido)") : reply);
+    if (data.stop_reason !== "tool_use") return fin(board ? (reply || "(sin contenido)") : (isThin(reply) ? ([reply, floor()].filter(Boolean).join("\n\n") || "(sin contenido)") : reply));
     messages.push({ role: "assistant", content: data.content });
     const results: ToolResultMsg[] = [];
     for (const b of data.content ?? []) {
@@ -213,10 +222,10 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   }
   if (board) { // cierre FORZADO sin tools: con todo el dato ya en messages, el modelo debe escribir el JSON del aporte
     const ai = await aiFetch(headers, JSON.stringify({ model: aic.model, max_tokens: AI_MAX, system, messages }));
-    if (ai.ok) return textOf((await ai.json() as Resp).content) || "(sin contenido)";
-    return "(sin contenido)";
+    if (ai.ok) { const d2 = await ai.json() as Resp; uin += d2.usage?.input_tokens ?? 0; uout += d2.usage?.output_tokens ?? 0; return fin(textOf(d2.content) || "(sin contenido)"); }
+    return fin("(sin contenido)");
   }
-  return floor() || "(sin respuesta)";
+  return fin(floor() || "(sin respuesta)");
 }
 // Una sola llamada sin tools (consolidación McKinsey).
 async function oneShot(system: string, userContent: string, aic: AI): Promise<string> {
@@ -266,6 +275,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
     if (body.report === "ping") { // "Probar conexión" (Capa 3): llamada mínima con la key resuelta del tenant
       const r = await aiFetch({ "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" },
         JSON.stringify({ model: aic.model, max_tokens: 1, messages: [{ role: "user", content: "ping" }] }), 1);
+      logU(sb, "", "ping", aic.model, 0, 1, r.ok ? "ok" : "failed");
       return { ok: r.ok, status: r.status };
     }
     const today = new Date().toISOString().slice(0, 10);
@@ -519,6 +529,7 @@ Deno.serve(async (req) => {
 
     const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: aic.model, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
+    logU(sb, body.agent_code, "chat", aic.model, tin, tout, substanceOf(reply).length ? "ok" : "partial");
     return json({ session_id: ctx.session_id, reply, message_id: rec.data });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "error" }, 500);
