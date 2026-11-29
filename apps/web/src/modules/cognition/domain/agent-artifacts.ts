@@ -30,7 +30,7 @@ const ARTIFACT_AGENTS = new Set(["cfo_virtual", "contralor", "benchmark", "ma_va
 export const canArtifact = (code: string): boolean => ARTIFACT_AGENTS.has(code);
 
 // Agentes de investigación que pueden buscar en la web (opt-in por chip): citan fuentes externas.
-const WEB_SEARCH_AGENTS = new Set(["oficial_rentas", "legal_pr", "geopolitica", "benchmark"]);
+const WEB_SEARCH_AGENTS = new Set(["oficial_rentas", "legal_pr", "geopolitica", "benchmark", "aduanas_pr", "ma_valuation"]);
 export const canWebSearch = (code: string): boolean => WEB_SEARCH_AGENTS.has(code);
 
 const KINDS = "chart3d|chart|report|metrics|table|gauge|treemap|funnel|heatmap|timeline|map";
