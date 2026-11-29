@@ -171,6 +171,11 @@ const SAFETY_TOOLS = [
     input_schema: { type: "object", properties: {} } },
 ];
 
+const LEGAL_PR_TOOLS = [
+  { name: "get_labor_compliance_snapshot", description: "Expediente laboral DETERMINISTA y PII-safe para cumplimiento (Ley 80 / FLSA / probatorio / clasificación): por empleado trae nombre, puesto/departamento, hire_date, pre_reform (contratado antes del 26-ene-2017 → qué fórmula de mesada aplica), termination_date, active, contract_type, flsa_classification (exento/no-exento), probation_end_date, bonus_applies, y has_detail_record (si falta el expediente). Más roster_count y details_on_file. NO trae SSN, salario, datos médicos ni dirección. Úsalo para «¿cumplo con la Ley 80?» y antes de asesorar un despido.",
+    input_schema: { type: "object", properties: {} } },
+];
+
 const AUDITOR_TOOLS = [
   { name: "get_audit_findings", description: "Hallazgos de control DETERMINISTAS en la ventana: gastos duplicados (mismo monto+categoría), asientos en borrador viejos, asientos anulados y gastos grandes «redondos». Son banderas a REVISAR, no pruebas de fraude.",
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 90)." } } } },
@@ -214,6 +219,7 @@ const TOOLS: Record<string, unknown[]> = {
   vendedor: VENDEDOR_TOOLS, customer_success: CS_TOOLS, contador: CONTADOR_TOOLS, credit_intel: CREDIT_INTEL_TOOLS,
   procurement: PROCUREMENT_TOOLS, auditor_interno: AUDITOR_TOOLS, safety: SAFETY_TOOLS,
   benchmark: BENCHMARK_TOOLS, ma_valuation: MA_VALUATION_TOOLS, geopolitica: GEOPOLITICA_TOOLS,
+  legal_pr: LEGAL_PR_TOOLS,
 };
 // Solo las tools de DATO del agente (sin note/ask/backlog/websearch): base para el piso determinista.
 export const dataToolsFor = (code: string): { name: string }[] => (TOOLS[code] ?? []) as { name: string }[];
@@ -269,6 +275,7 @@ export async function runTool(sb: Sb, name: string, input: Record<string, unknow
   if (name === "get_audit_findings") return call("get_audit_findings", input.days ? { p_days: input.days } : {});
   if (name === "get_accounting_audit") return call("get_accounting_audit", input.limit ? { p_limit: input.limit } : {});
   if (name === "get_safety_snapshot") return call("get_safety_snapshot", input.days ? { p_days: input.days } : {});
+  if (name === "get_labor_compliance_snapshot") return call("get_labor_compliance_snapshot", {});
   if (name === "get_training_summary") return call("get_training_summary", {});
   if (name === "get_cash_flow_statement")
     return call("get_cash_flow_statement", input.year ? { p_year: input.year, p_month_from: input.month_from ?? 1, p_month_to: input.month_to ?? 12 } : {});
