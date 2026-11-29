@@ -120,7 +120,11 @@ type Ctx = { session_id: string; name: string; description: string; persona: str
 type ToolResultMsg = { type: string; tool_use_id: string | undefined; content: string };
 // BYOK: credenciales de IA del TENANT (su key + modelo). Se resuelve por request y se pasa a cada
 // función que llama a Anthropic (ya no se usan los globales AI_KEY/AI_MODEL salvo el fallback demo).
-type AI = { key: string; model: string };
+// `perAgent` = override de modelo POR-AGENTE del tenant (lever 5); vacío = todos usan `model`.
+type AI = { key: string; model: string; perAgent?: Record<string, string> };
+// Modelo EFECTIVO de un agente: su override del tenant, o el modelo único del tenant. Así cada agente
+// corre en el modelo más barato que pasa su 1×1 (Haiku floor / Sonnet standard) sin tocar a los demás.
+const modelFor = (aic: AI, code: string): string => (code && aic.perAgent?.[code]) || aic.model;
 
 const textOf = (content: Block[] | undefined): string =>
   (content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
@@ -189,7 +193,7 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: question }];
   for (let i = 0; i < 4; i++) {
-    const payload: Record<string, unknown> = { model: aic.model, max_tokens: 4096, system, messages };
+    const payload: Record<string, unknown> = { model: modelFor(aic, code), max_tokens: 4096, system, messages };
     if (tools.length > 0 && i < 3) payload.tools = tools; // última ronda SIN tools: obliga a síntesis final (adiós "(sin respuesta)")
     const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return { agent: code, error: `ia_${ai.status}` };
@@ -226,9 +230,10 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   const captured: { tool: string; data: unknown }[] = []; // dato REAL para el piso si el modelo flaquea
   const floor = () => (captured.length ? floorFrom(code, captured) : "");
   let uin = 0, uout = 0;  // Libro Mayor: acumula tokens de todas las llamadas de este reporte.
-  const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", aic.model, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok"); return r; };
+  const rmodel = modelFor(aic, code);  // modelo efectivo del agente (override del tenant o el único)
+  const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", rmodel, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok"); return r; };
   for (let i = 0; i < (board ? 5 : 4); i++) {
-    const payload: Record<string, unknown> = { model: aic.model, max_tokens: AI_MAX, system, messages };
+    const payload: Record<string, unknown> = { model: rmodel, max_tokens: AI_MAX, system, messages };
     if (tools.length > 0) payload.tools = tools;
     const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return fin(board ? "(sin contenido)" : (floor() || `(error IA ${ai.status})`));
@@ -247,7 +252,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
     messages.push({ role: "user", content: results });
   }
   if (board) { // cierre FORZADO sin tools: con todo el dato ya en messages, el modelo debe escribir el JSON del aporte
-    const ai = await aiFetch(headers, JSON.stringify({ model: aic.model, max_tokens: AI_MAX, system, messages }));
+    const ai = await aiFetch(headers, JSON.stringify({ model: rmodel, max_tokens: AI_MAX, system, messages }));
     if (ai.ok) { const d2 = await ai.json() as Resp; uin += d2.usage?.input_tokens ?? 0; uout += d2.usage?.output_tokens ?? 0; return fin(textOf(d2.content) || "(sin contenido)"); }
     return fin("(sin contenido)");
   }
@@ -438,6 +443,9 @@ Deno.serve(async (req) => {
         aic.key = String((await sbAdmin.rpc("get_tenant_ai_key", { p_tenant_id: tenantId })).data ?? "");
         aic.model = String((cfg.data as { model?: string } | null)?.model ?? "");
       }
+      // Lever 5: overrides de modelo POR-AGENTE del tenant (vacío = todos usan aic.model).
+      const mm = await sbAdmin.rpc("get_agent_model_map", { p_tenant_id: tenantId });
+      aic.perAgent = (mm.data as Record<string, string> | null) ?? {};
     }
     if (aic.key === "" && isDemo) { aic.key = AI_KEY; aic.model = aic.model || AI_MODEL; }   // fallback DEMO → key global del dueño
     if (aic.model === "") aic.model = "claude-sonnet-5-5";                                   // modelo por defecto si el tenant no eligió
@@ -477,7 +485,8 @@ Deno.serve(async (req) => {
     // solo reordenado (estable primero, volátil último): el modelo lee los mismos bytes, nada agregado ni quitado.
     const sysStatic = `${personaFor(body.agent_code, ctx)}${negocio}${bizctx}\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${RESPONSE_LAWS}${INJECTION_GUARD}`;
     const sysTail = `\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.${artifactInstruction(body.agent_code, body.mode)}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}${langLaw(body.locale)}`;
-    const system = systemField(sysStatic, sysTail, aic.model);
+    const chatModel = modelFor(aic, body.agent_code);  // lever 5: modelo efectivo de ESTE agente
+    const system = systemField(sysStatic, sysTail, chatModel);
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
     const tools = ws ? [...custom, ws] : custom;
@@ -490,11 +499,11 @@ Deno.serve(async (req) => {
         { type: "text", text: body.text },
       ] };
     }
-    markHistoryCache(messages, aic.model);   // Lever 2B: cachea el historial (breakpoint en el último bloque).
+    markHistoryCache(messages, chatModel);   // Lever 2B: cachea el historial (breakpoint en el último bloque).
     let reply = "", tin = 0, tout = 0, cread = 0, loggedBacklog = false, a2aUsed = 0, forced = 0;
 
     for (let i = 0; i < MAX_ITERS + 3; i++) {
-      const payload: Record<string, unknown> = { model: aic.model, max_tokens: AI_MAX, system, messages };
+      const payload: Record<string, unknown> = { model: chatModel, max_tokens: AI_MAX, system, messages };
       if (tools.length > 0) payload.tools = tools;
       const ai = await aiFetch(headers, JSON.stringify(payload));
       if (!ai.ok) {
@@ -561,9 +570,9 @@ Deno.serve(async (req) => {
     if (substanceOf(reply).length === 0)
       reply = "Disculpá, no pude completar la respuesta esta vez. ¿Podés reformular la pregunta?" + (loggedBacklog ? "\n\n📝 Dejé anotada una mejora pendiente sobre este punto." : "");
 
-    const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: aic.model, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
+    const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: chatModel, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
-    logU(sb, body.agent_code, "chat", aic.model, tin, tout, substanceOf(reply).length ? "ok" : "partial", cread);
+    logU(sb, body.agent_code, "chat", chatModel, tin, tout, substanceOf(reply).length ? "ok" : "partial", cread);
     return json({ session_id: ctx.session_id, reply, message_id: rec.data });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "error" }, 500);
