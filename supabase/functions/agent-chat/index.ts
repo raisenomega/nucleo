@@ -100,6 +100,22 @@ function systemField(staticPart: string, tail: string, model: string): unknown {
   if (!CACHE_MODELS.has(model)) return staticPart + tail;
   return [{ type: "text", text: staticPart, cache_control: { type: "ephemeral" } }, { type: "text", text: tail }];
 }
+
+// Lever 2B: cachea el HISTORIAL. Marca el último bloque del último mensaje como breakpoint UNA vez (antes del
+// loop) → la conversación-hasta-aquí queda cacheada y se relee en los turnos/iteraciones siguientes. Un solo
+// breakpoint de mensajes (total 2 con el system, muy por debajo del tope de 4). try/catch → nunca rompe.
+function markHistoryCache(messages: { role: string; content: unknown }[], model: string): void {
+  if (!CACHE_MODELS.has(model) || messages.length === 0) return;
+  try {
+    const last = messages[messages.length - 1];
+    if (typeof last.content === "string") {
+      last.content = [{ type: "text", text: last.content, cache_control: { type: "ephemeral" } }];
+    } else if (Array.isArray(last.content) && last.content.length > 0) {
+      const blocks = last.content as Record<string, unknown>[];
+      blocks[blocks.length - 1] = { ...blocks[blocks.length - 1], cache_control: { type: "ephemeral" } };
+    }
+  } catch { /* nunca romper la respuesta del agente */ }
+}
 type Ctx = { session_id: string; name: string; description: string; persona: string; history: { role: string; content: unknown }[] };
 type ToolResultMsg = { type: string; tool_use_id: string | undefined; content: string };
 // BYOK: credenciales de IA del TENANT (su key + modelo). Se resuelve por request y se pasa a cada
@@ -455,10 +471,12 @@ Deno.serve(async (req) => {
     const bizctx = await businessContext(sb);
     const negocio = `\n\n# NEGOCIO (regla global)\nEl negocio que asesorás se llama "${biz}". Refierete a él SIEMPRE por ese nombre (o "tu negocio"), incluido el título de cualquier informe. NUNCA lo llames "NÚCLEO": NÚCLEO es la plataforma SaaS que el negocio usa, no el negocio.`;
     const dg = await sb.rpc("get_agent_backlog_digest", { p_agent_code: body.agent_code });
-    // Estable por (agente, tenant) → cacheable. El tail arranca en "# FECHA" (volátil) y NO se reordena nada:
-    // staticPart + tail reproduce exactamente el system de antes, así que el modelo lee lo mismo.
-    const sysStatic = `${personaFor(body.agent_code, ctx)}${negocio}${bizctx}`;
-    const sysTail = `\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${INJECTION_GUARD}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}${langLaw(body.locale)}`;
+    // Lever 2A: todo lo ESTABLE por (agente, tenant) va al bloque cacheado → persona + negocio + contexto +
+    // jurisdicción (país fijo) + las LEYES globales (RESPONSE_LAWS + INJECTION_GUARD, constantes). El tail
+    // volátil = FECHA (diaria) + artifact/chips/backlog/idioma (por request). Mismo CONTENIDO exacto que antes,
+    // solo reordenado (estable primero, volátil último): el modelo lee los mismos bytes, nada agregado ni quitado.
+    const sysStatic = `${personaFor(body.agent_code, ctx)}${negocio}${bizctx}\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${RESPONSE_LAWS}${INJECTION_GUARD}`;
+    const sysTail = `\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.${artifactInstruction(body.agent_code, body.mode)}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}${langLaw(body.locale)}`;
     const system = systemField(sysStatic, sysTail, aic.model);
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
@@ -472,6 +490,7 @@ Deno.serve(async (req) => {
         { type: "text", text: body.text },
       ] };
     }
+    markHistoryCache(messages, aic.model);   // Lever 2B: cachea el historial (breakpoint en el último bloque).
     let reply = "", tin = 0, tout = 0, cread = 0, loggedBacklog = false, a2aUsed = 0, forced = 0;
 
     for (let i = 0; i < MAX_ITERS + 3; i++) {
