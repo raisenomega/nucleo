@@ -100,6 +100,12 @@ function systemField(staticPart: string, tail: string, model: string): unknown {
   if (!CACHE_MODELS.has(model)) return staticPart + tail;
   return [{ type: "text", text: staticPart, cache_control: { type: "ephemeral" } }, { type: "text", text: tail }];
 }
+// Caché en los paths de REPORTE/A2A: el system (persona ± leyes) se repite IDÉNTICO en cada iteración del
+// tool-loop → cachear el bloque entero ahorra desde la 2ª llamada. En modelo no-cacheable, string plano idéntico.
+function cachedSystem(system: string, model: string): unknown {
+  if (!CACHE_MODELS.has(model)) return system;
+  return [{ type: "text", text: system, cache_control: { type: "ephemeral" } }];
+}
 
 // Lever 2B: cachea el HISTORIAL. Marca el último bloque del último mensaje como breakpoint UNA vez (antes del
 // loop) → la conversación-hasta-aquí queda cacheada y se relee en los turnos/iteraciones siguientes. Un solo
@@ -188,12 +194,14 @@ const ORCHESTRATABLE = new Set(["cfo_virtual", "oficial_rentas", "contralor", "t
 async function askAgent(sb: ReturnType<typeof createClient>, code: string, question: string, today: string, country: string, aic: AI): Promise<unknown> {
   if (!ORCHESTRATABLE.has(code) || !question) return { error: "agente no disponible para consulta" };
   try {
-  const system = `${personaFor(code, { name: code, description: "", persona: "" })}\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}.`;
-  const tools = toolsFor(code) ?? [];
+  const rmodel = modelFor(aic, code);
+  const system = `${personaFor(code, { name: code, description: "", persona: "" })}\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}.${INJECTION_GUARD}`;
+  // A2A: sub-agente SIN la escritura de agenda (evita que una consulta del COO cree notas como efecto lateral).
+  const tools = (toolsFor(code) ?? []).filter((t) => (t as { name?: string }).name !== "leave_agenda_note");
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: question }];
   for (let i = 0; i < 4; i++) {
-    const payload: Record<string, unknown> = { model: modelFor(aic, code), max_tokens: 4096, system, messages };
+    const payload: Record<string, unknown> = { model: rmodel, max_tokens: 4096, system: cachedSystem(system, rmodel), messages };
     if (tools.length > 0 && i < 3) payload.tools = tools; // última ronda SIN tools: obliga a síntesis final (adiós "(sin respuesta)")
     const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return { agent: code, error: `ia_${ai.status}` };
@@ -233,7 +241,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   const rmodel = modelFor(aic, code);  // modelo efectivo del agente (override del tenant o el único)
   const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", rmodel, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok"); return r; };
   for (let i = 0; i < (board ? 5 : 4); i++) {
-    const payload: Record<string, unknown> = { model: rmodel, max_tokens: AI_MAX, system, messages };
+    const payload: Record<string, unknown> = { model: rmodel, max_tokens: AI_MAX, system: cachedSystem(system, rmodel), messages };
     if (tools.length > 0) payload.tools = tools;
     const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return fin(board ? "(sin contenido)" : (floor() || `(error IA ${ai.status})`));
@@ -252,7 +260,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
     messages.push({ role: "user", content: results });
   }
   if (board) { // cierre FORZADO sin tools: con todo el dato ya en messages, el modelo debe escribir el JSON del aporte
-    const ai = await aiFetch(headers, JSON.stringify({ model: rmodel, max_tokens: AI_MAX, system, messages }));
+    const ai = await aiFetch(headers, JSON.stringify({ model: rmodel, max_tokens: AI_MAX, system: cachedSystem(system, rmodel), messages }));
     if (ai.ok) { const d2 = await ai.json() as Resp; uin += d2.usage?.input_tokens ?? 0; uout += d2.usage?.output_tokens ?? 0; return fin(textOf(d2.content) || "(sin contenido)"); }
     return fin("(sin contenido)");
   }
@@ -328,8 +336,15 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const code = body.agent_code;
       if (!code) return { error: "agent_code requerido" };
       const sections: { tool: string; data: unknown }[] = [];
+      // Defaults para las tools con args requeridos (si no, PostgREST no matchea la firma → el piso queda en blanco).
+      // Las keys son las del ESQUEMA de la tool (year/from/to), que runTool mapea a p_year/p_from/p_to.
+      const nowF = new Date(); const yr = nowF.getUTCFullYear(); const todayF = nowF.toISOString().slice(0, 10);
+      const dflt = (name: string): Record<string, unknown> =>
+        name === "get_income_statement" ? { year: yr }
+        : name === "get_report_series" ? { from: `${yr}-01-01`, to: todayF }
+        : {};
       for (const t of dataToolsFor(code)) {
-        const r = await runTool(sb, t.name, {}, code);
+        const r = await runTool(sb, t.name, dflt(t.name), code);
         sections.push({ tool: t.name, data: r.error ? null : r.data });
       }
       return { reply: floorFrom(code, sections) };
