@@ -2,17 +2,21 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 
 export type LedgerRow = { tenant_id: string; name: string; cost: number; tokens: number; calls: number; sessions: number };
-export type LedgerBilling = { plan_hub_monthly: number; plan_calls_monthly: number; has_calls_plan: boolean; income_monthly: number; cost_monthly: number; margin_monthly: number; margin_pct: number };
+export type LedgerBilling = { plan_name: string; plan_hub_monthly: number; plan_calls_monthly: number; has_calls_plan: boolean; income_monthly: number; cost_monthly: number; margin_monthly: number; margin_pct: number };
+export type LedgerTaskRow = { task: string; cost: number; tokens: number; calls: number; failed: number; partial: number };
+export type LedgerAgentRow = { agent: string; cost: number; tokens: number; calls: number; price: number; margin: number };
 export type LedgerDetail = {
   cost: number; tokens: number; calls: number; sessions: number;
   rate_per_day: number; proj30: number; proj60: number; proj90: number;
   billing: LedgerBilling;
   daily: { date: string; cost: number }[];
-  by_agent: { agent: string; cost: number; tokens: number; calls: number }[];
+  by_task: LedgerTaskRow[];
+  by_agent: LedgerAgentRow[];
   by_model: { model: string; cost: number; tokens: number; calls: number }[];
 } | null;
+export type AgentTask = { at: string; task: string; model: string; tokens_in: number; tokens_out: number; cost: number; status: string };
 
-// Libro Mayor de IA (superadmin, BYOK): lee el costo por tenant del logging propio (agent_messages).
+// Libro Mayor de IA (superadmin, BYOK): costo/tokens por tenant del logging propio (ai_usage_log).
 export function useAILedger(days = 90) {
   const [rows, setRows] = useState<LedgerRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,9 +29,17 @@ export function useAILedger(days = 90) {
     const { data } = await supabase.rpc("get_ai_ledger_detail", { p_tenant_id: tenantId, p_days: days });
     return (data as LedgerDetail) ?? null;
   }, [days]);
-  const saveBilling = useCallback(async (tenantId: string, hub: number, calls: number, has: boolean): Promise<boolean> => {
-    const { error } = await supabase.rpc("set_tenant_ai_billing", { p_tenant_id: tenantId, p_hub: hub, p_calls: calls, p_has_calls: has });
+  const saveBilling = useCallback(async (tenantId: string, hub: number, calls: number, has: boolean, plan: string): Promise<boolean> => {
+    const { error } = await supabase.rpc("set_tenant_ai_billing", { p_tenant_id: tenantId, p_hub: hub, p_calls: calls, p_has_calls: has, p_plan_name: plan });
     return !error;
   }, []);
-  return { rows, loading, detail, saveBilling };
+  const agentTasks = useCallback(async (tenantId: string, agent: string): Promise<AgentTask[]> => {
+    const { data } = await supabase.rpc("get_ai_agent_tasks", { p_tenant_id: tenantId, p_agent: agent, p_days: days, p_limit: 200 });
+    return (data as AgentTask[] | null) ?? [];
+  }, [days]);
+  const saveAgentPrice = useCallback(async (agent: string, price: number): Promise<boolean> => {
+    const { error } = await supabase.rpc("set_agent_price", { p_agent_code: agent, p_price: price });
+    return !error;
+  }, []);
+  return { rows, loading, detail, saveBilling, agentTasks, saveAgentPrice };
 }
