@@ -5,7 +5,7 @@ type Sb = ReturnType<typeof createClient>;
 type ToolResult = { data: unknown; error: { message: string } | null };
 
 const CFO_TOOLS = [
-  { name: "get_financial_snapshot", description: "Resumen financiero del mes: ingresos, gastos y 'balance' (= ingresos − gastos = UTILIDAD del periodo, NO es la caja/efectivo). Para la posición de caja real usá get_income_statement/get_balance_sheet. Úsalo para «¿cómo viene el mes?».",
+  { name: "get_financial_snapshot", description: "Resumen financiero del mes: ingresos, gastos y 'balance' (= ingresos − gastos = UTILIDAD del periodo, NO es la caja/efectivo). 'balance' es UTILIDAD, no caja. Úsalo para «¿cómo viene el mes?» (tendencia y márgenes); la caja fina es de Treasury.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
   { name: "get_report_series", description: "Serie del negocio entre dos fechas: devuelve 'months' (buckets por mes, para tendencias/forecast) y 'period_totals' (totales EXACTOS del rango from/to — usá ESTE para un rango sub-mes como una semana; 'months' da el mes completo).",
     input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD" }, to: { type: "string", description: "YYYY-MM-DD" } }, required: ["from", "to"] } },
@@ -46,7 +46,7 @@ const TREASURY_TOOLS = [
 ];
 
 const COLLECTOR_TOOLS = [
-  { name: "get_ar_aging", description: "Aging de cuentas por cobrar: buckets (corriente/30/60/90+), total pendiente y desglose por cliente. La foto de tu cartera.",
+  { name: "get_ar_aging", description: "Aging de cuentas por cobrar: buckets (corriente/30/60/90+), total pendiente y desglose por cliente, MÁS la deuda de campo: field_debt_total + field_debt_by_customer + field_debt_stops (paradas de ruta pendientes de cobro, atribuidas por cliente y las sin cliente con su detalle). La foto completa de tu cartera.",
     input_schema: { type: "object", properties: {} } },
   { name: "get_accounts_receivable", description: "Cuentas por cobrar del mes.",
     input_schema: { type: "object", properties: { month: { type: "string", description: "Primer día del mes YYYY-MM-DD; omite para el mes actual." } } } },
@@ -139,7 +139,7 @@ const CREDIT_INTEL_TOOLS = [
 const PROCUREMENT_TOOLS = [
   { name: "generate_reorder_suggestions", description: "Qué reordenar AHORA: ítems con stock bajo el punto de reorden, con cantidad sugerida, proveedor y costo unitario.",
     input_schema: { type: "object", properties: {} } },
-  { name: "get_procurement_snapshot", description: "Panorama de compras: gasto por proveedor, órdenes de compra abiertas (y su total) y alertas de precio (ítems cuyo último costo subió vs su promedio histórico). Para «¿dónde estoy pagando de más?» y «¿a qué proveedor le compro más?».",
+  { name: "get_procurement_snapshot", description: "Panorama de compras: total_spend, gasto por proveedor con pct_of_spend (% de concentración), unattributed_spend (gasto sin proveedor asignado), órdenes de compra abiertas (y su total) y alertas de precio con overpay_usd (SOBREPAGO real en $ = cantidad × diferencia vs promedio) por ítem. Para «¿dónde pago de más?» (liderá con el mayor overpay_usd) y «¿a qué proveedor le compro más?».",
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 180)." } } } },
 ];
 
@@ -167,7 +167,7 @@ const BENCHMARK_TOOLS = [
 ];
 
 const SAFETY_TOOLS = [
-  { name: "get_safety_snapshot", description: "Estado de seguridad ocupacional: certificaciones VENCIDAS (bandera dura) y por vencer (30d), incidentes recientes (observaciones tipo INCIDENTE) y seguimientos abiertos con fecha. Para «¿quién tiene una certificación vencida?» y «¿qué incidentes hubo?».",
+  { name: "get_safety_snapshot", description: "Estado de seguridad ocupacional: certificaciones VENCIDAS (bandera dura) y por vencer (30d), incidentes recientes (observaciones tipo INCIDENTE), seguimientos abiertos, MÁS roster + roster_count (personas del negocio), certs_on_file (cuántas certs cargadas) y equipment (equipos) — para armar la matriz 'quién necesita qué cert' aun con las tablas vacías. Para «¿quién tiene una certificación vencida?» y «¿qué incidentes hubo?».",
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana de incidentes en días (default 90)." } } } },
   { name: "get_training_summary", description: "Resumen de capacitación del personal (cursos, cumplimiento) — contexto de entrenamiento requerido.",
     input_schema: { type: "object", properties: {} } },
@@ -188,7 +188,7 @@ const LEGAL_PR_TOOLS = [
 ];
 
 const AUDITOR_TOOLS = [
-  { name: "get_audit_findings", description: "Hallazgos de control DETERMINISTAS en la ventana: gastos duplicados (mismo monto+categoría), asientos en borrador viejos, asientos anulados y gastos grandes «redondos». Son banderas a REVISAR, no pruebas de fraude.",
+  { name: "get_audit_findings", description: "Hallazgos de control DETERMINISTAS en la ventana: gastos duplicados (mismo monto+categoría), asientos en borrador viejos, asientos anulados, gastos grandes «redondos» y anomalous_balances (cuentas con saldo contrario a su naturaleza — activo/gasto en acreedor, pasivo/patrimonio/ingreso en deudor). Son banderas a REVISAR, no pruebas de fraude.",
     input_schema: { type: "object", properties: { days: { type: "integer", description: "Ventana en días (default 90)." } } } },
   { name: "get_accounting_audit", description: "Bitácora de accesos a contabilidad (quién consultó datos contables y cuándo) — control de acceso.",
     input_schema: { type: "object", properties: { limit: { type: "integer", description: "Máximo de registros (default 100)." } } } },
