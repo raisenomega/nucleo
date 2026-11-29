@@ -7,12 +7,12 @@ import { AIConfigForm } from "@admin/presentation/AIConfigForm";
 export function AIConfigPanel() {
   const { locale } = useI18n();
   const es = locale !== "en";
-  const { config, busy, save, clear, ping } = useAIConfig();
+  const { config, busy, save, saveModel, clear, ping } = useAIConfig();
   const [editing, setEditing] = useState(false);
   const [pingRes, setPingRes] = useState<PingRes>(null);
 
   const onSave = async (key: string, model: string): Promise<string | null> => {
-    const e = await save(key, model);
+    const e = key ? await save(key, model) : await saveModel(model);  // sin key = cambia solo el modelo (mantiene la del Vault)
     if (e) return e;
     setEditing(false);
     return null;
@@ -28,7 +28,7 @@ export function AIConfigPanel() {
     <div className="space-y-4">
       <div className="flex items-center gap-2"><span className="font-display font-bold text-foreground">🤖 {es ? "Agentes IA · Claude" : "AI Agents · Claude"}</span></div>
       <p className="max-w-md text-sm text-muted-foreground">{intro}</p>
-      <AIConfigForm initialModel={config.model} busy={busy} onSave={onSave} onCancel={editing ? () => setEditing(false) : undefined} />
+      <AIConfigForm initialModel={config.model} canKeepKey={config.configured} busy={busy} onSave={onSave} onCancel={editing ? () => setEditing(false) : undefined} />
     </div>
   );
 

@@ -34,6 +34,17 @@ export function useAIConfig() {
     return null;
   }, [refresh]);
 
+  // Cambiar SOLO el modelo (sin re-ingresar la key): mantiene la key cifrada del Vault.
+  const saveModel = useCallback(async (model: string): Promise<string | null> => {
+    setBusy(true);
+    const { data, error } = await supabase.rpc("update_ai_model", { p_model: model });
+    setBusy(false);
+    const r = data as SaveRes;
+    if (error || !r?.saved) return r?.error ?? error?.message ?? "Error";
+    await refresh();
+    return null;
+  }, [refresh]);
+
   const clear = useCallback(async (): Promise<void> => {
     setBusy(true); await supabase.rpc("clear_ai_credentials"); setBusy(false); await refresh();
   }, [refresh]);
@@ -46,5 +57,5 @@ export function useAIConfig() {
     return data as PingRes;
   }, []);
 
-  return { config, busy, save, clear, ping };
+  return { config, busy, save, saveModel, clear, ping };
 }
