@@ -83,12 +83,22 @@ const CORS: Record<string, string> = {
 };
 
 type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
-type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } };
+type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
 
 // Libro Mayor: registra UNA llamada LLM (fire-and-forget; NUNCA rompe la respuesta del agente). migr 139.
 // deno-lint-ignore no-explicit-any
-function logU(sb: any, agent: string, task: string, model: string, tin: number, tout: number, status: string): void {
-  try { void sb.rpc("log_ai_usage", { p_agent_code: agent || "", p_task_type: task, p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: status }).then(() => {}, () => {}); } catch { /* nunca romper */ }
+function logU(sb: any, agent: string, task: string, model: string, tin: number, tout: number, status: string, cacheRead = 0): void {
+  try { void sb.rpc("log_ai_usage", { p_agent_code: agent || "", p_task_type: task, p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: status, p_cache_read: cacheRead }).then(() => {}, () => {}); } catch { /* nunca romper */ }
+}
+
+// Prompt caching: SOLO en modelos que lo soportan (en claude-sonnet-5 / desconocidos, cache_control puede dar 400 →
+// mandamos el system como STRING plano, idéntico a hoy: cero riesgo). El breakpoint en el bloque estático cachea
+// tools + persona + negocio + contexto (orden de render: tools → system → messages). El tail volátil (FECHA/chips/
+// backlog/idioma) queda sin cachear. Para no-caché, staticPart+tail === el string original (comportamiento intacto).
+const CACHE_MODELS = new Set(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5", "claude-opus-4-8"]);
+function systemField(staticPart: string, tail: string, model: string): unknown {
+  if (!CACHE_MODELS.has(model)) return staticPart + tail;
+  return [{ type: "text", text: staticPart, cache_control: { type: "ephemeral" } }, { type: "text", text: tail }];
 }
 type Ctx = { session_id: string; name: string; description: string; persona: string; history: { role: string; content: unknown }[] };
 type ToolResultMsg = { type: string; tool_use_id: string | undefined; content: string };
@@ -445,7 +455,11 @@ Deno.serve(async (req) => {
     const bizctx = await businessContext(sb);
     const negocio = `\n\n# NEGOCIO (regla global)\nEl negocio que asesorás se llama "${biz}". Refierete a él SIEMPRE por ese nombre (o "tu negocio"), incluido el título de cualquier informe. NUNCA lo llames "NÚCLEO": NÚCLEO es la plataforma SaaS que el negocio usa, no el negocio.`;
     const dg = await sb.rpc("get_agent_backlog_digest", { p_agent_code: body.agent_code });
-    const system = `${personaFor(body.agent_code, ctx)}${negocio}${bizctx}\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${INJECTION_GUARD}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}${langLaw(body.locale)}`;
+    // Estable por (agente, tenant) → cacheable. El tail arranca en "# FECHA" (volátil) y NO se reordena nada:
+    // staticPart + tail reproduce exactamente el system de antes, así que el modelo lee lo mismo.
+    const sysStatic = `${personaFor(body.agent_code, ctx)}${negocio}${bizctx}`;
+    const sysTail = `\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${artifactInstruction(body.agent_code, body.mode)}${RESPONSE_LAWS}${INJECTION_GUARD}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}${langLaw(body.locale)}`;
+    const system = systemField(sysStatic, sysTail, aic.model);
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
     const tools = ws ? [...custom, ws] : custom;
@@ -458,7 +472,7 @@ Deno.serve(async (req) => {
         { type: "text", text: body.text },
       ] };
     }
-    let reply = "", tin = 0, tout = 0, loggedBacklog = false, a2aUsed = 0, forced = 0;
+    let reply = "", tin = 0, tout = 0, cread = 0, loggedBacklog = false, a2aUsed = 0, forced = 0;
 
     for (let i = 0; i < MAX_ITERS + 3; i++) {
       const payload: Record<string, unknown> = { model: aic.model, max_tokens: AI_MAX, system, messages };
@@ -471,8 +485,9 @@ Deno.serve(async (req) => {
         return json({ error: `El motor de IA devolvió ${ai.status}. ${detail}`, session_id: ctx.session_id }, 200);
       }
       const data = await ai.json() as Resp;
-      tin += data.usage?.input_tokens ?? 0;
+      tin += (data.usage?.input_tokens ?? 0) + (data.usage?.cache_creation_input_tokens ?? 0);
       tout += data.usage?.output_tokens ?? 0;
+      cread += data.usage?.cache_read_input_tokens ?? 0;
       reply = textOf(data.content);
       // Candado Ley A: NUNCA cerramos un turno sin respuesta sustantiva en pantalla. Si el modelo
       // terminó sin texto (p.ej. solo registró un backlog/nota), lo obligamos a contestar AMABLE y
@@ -529,7 +544,7 @@ Deno.serve(async (req) => {
 
     const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: aic.model, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
-    logU(sb, body.agent_code, "chat", aic.model, tin, tout, substanceOf(reply).length ? "ok" : "partial");
+    logU(sb, body.agent_code, "chat", aic.model, tin, tout, substanceOf(reply).length ? "ok" : "partial", cread);
     return json({ session_id: ctx.session_id, reply, message_id: rec.data });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "error" }, 500);
