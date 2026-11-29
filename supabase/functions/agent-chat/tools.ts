@@ -179,6 +179,10 @@ const ADUANAS_PR_TOOLS = [
 ];
 
 const LEGAL_PR_TOOLS = [
+  { name: "get_business_profile", description: "Perfil legal/corporativo REAL de la compañía (razón social, tipo de entidad, número patronal/EIN, cuenta SURI/comerciante, número de incorporación, dirección fiscal, póliza de seguro, cierre de año fiscal). Úsalo para cumplimiento corporativo (informe anual LLC, permisos, quién/qué está registrado); si falta un dato, dilo (no lo inventes).",
+    input_schema: { type: "object", properties: {} } },
+  { name: "get_company_people", description: "Jerarquía corporativa REAL: representantes legales, dueños, socios, junta ejecutiva, asesores (nombre, cargo, identificación, % de participación). Úsalo para saber quién tiene autoridad para firmar/certificar y para cláusulas de partes; si falta un dato, dilo (no lo inventes).",
+    input_schema: { type: "object", properties: {} } },
   { name: "get_labor_compliance_snapshot", description: "Expediente laboral DETERMINISTA y PII-safe para cumplimiento (Ley 80 / FLSA / probatorio / clasificación): por empleado trae nombre, puesto/departamento, hire_date, pre_reform (contratado antes del 26-ene-2017 → qué fórmula de mesada aplica), termination_date, active, contract_type, flsa_classification (exento/no-exento), probation_end_date, bonus_applies, y has_detail_record (si falta el expediente). Más roster_count y details_on_file. NO trae SSN, salario, datos médicos ni dirección. Úsalo para «¿cumplo con la Ley 80?» y antes de asesorar un despido.",
     input_schema: { type: "object", properties: {} } },
 ];
