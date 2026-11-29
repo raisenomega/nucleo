@@ -12,3 +12,16 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   partial: { label: "⚠️ A mitad", cls: "text-amber-600" },
 };
 export const statusLabel = (s: string) => STATUS[s] ?? { label: s, cls: "text-muted-foreground" };
+
+// Modelos (solo los que soportan caché; nunca claude-sonnet-5) + su etiqueta corta por tier.
+export const MODEL_OPTIONS: { value: string; label: string }[] = [
+  { value: "claude-haiku-5-5", label: "Haiku 5.5 · barato ($0.10/$0.50)" },
+  { value: "claude-sonnet-5-5", label: "Sonnet 5.5 · estándar ($2/$10)" },
+  { value: "claude-opus-5-5", label: "Opus 5.5 · premium ($4/$20)" },
+];
+const MODEL_SHORT: Record<string, string> = {
+  "claude-haiku-5-5": "Haiku 5.5", "claude-sonnet-5-5": "Sonnet 5.5",
+  "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5": "Sonnet 5", "claude-opus-5": "Opus 5", "claude-opus-4-8": "Opus 4.8",
+};
+export const modelLabel = (m: string) => MODEL_SHORT[m] ?? m;
+export const tierLabel = (t: string) => t === "floor" ? "Piso" : t === "premium" ? "Premium" : "Estándar";

@@ -7,7 +7,8 @@ export const fmtTok = (n: number) => n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >
 
 // Libro Mayor de IA (superadmin): grilla con una fila por tenant; clic → modal con el desglose.
 export function AILedgerPage() {
-  const { rows, loading, detail, saveBilling, agentTasks, saveAgentPrice } = useAILedger(90);
+  const ledger = useAILedger(90);
+  const { rows, loading } = ledger;
   const [open, setOpen] = useState<LedgerRow | null>(null);
   const total = rows.reduce((a, r) => a + r.cost, 0);
   const td = "px-3 py-2";
@@ -32,7 +33,7 @@ export function AILedgerPage() {
                 <td className={`${td} text-right font-mono text-muted-foreground`}>{r.sessions}</td>
               </tr>))}
             </tbody></table></div>}
-      {open && <AILedgerModal row={open} loadDetail={detail} saveBilling={saveBilling} agentTasks={agentTasks} saveAgentPrice={saveAgentPrice} onClose={() => setOpen(null)} />}
+      {open && <AILedgerModal row={open} ledger={ledger} onClose={() => setOpen(null)} />}
     </div>
   );
 }

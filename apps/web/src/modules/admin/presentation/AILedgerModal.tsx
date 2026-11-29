@@ -1,32 +1,34 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { formatCurrency } from "@shared/lib/format";
-import { fmtTok } from "@admin/presentation/AILedgerPage";
-import { taskLabel } from "@admin/presentation/AILedgerLabels";
 import { AILedgerKpis } from "@admin/presentation/AILedgerKpis";
 import { AILedgerBilling } from "@admin/presentation/AILedgerBilling";
+import { AILedgerModelBar } from "@admin/presentation/AILedgerModelBar";
+import { AILedgerBreakdown } from "@admin/presentation/AILedgerBreakdown";
 import { AgentTasksModal } from "@admin/presentation/AgentTasksModal";
-import type { LedgerRow, LedgerDetail, LedgerAgentRow, AgentTask } from "@admin/application/useAILedger.hook";
+import type { useAILedger, LedgerRow, LedgerDetail, LedgerAgentRow, ModelBoard, AgentModelRow } from "@admin/application/useAILedger.hook";
 
-// Modal widescreen del Libro Mayor por tenant: KPIs + pronóstico + facturación/plan + por tarea/agente/modelo + drill-down.
-export function AILedgerModal({ row, loadDetail, saveBilling, agentTasks, saveAgentPrice, onClose }: {
+// Modal widescreen del Libro Mayor por tenant: KPIs + pronóstico + facturación + modelo por-agente (lever 5) + drill-down.
+export function AILedgerModal({ row, ledger, onClose }: {
   row: LedgerRow;
-  loadDetail: (id: string) => Promise<LedgerDetail>;
-  saveBilling: (id: string, hub: number, calls: number, has: boolean, plan: string) => Promise<boolean>;
-  agentTasks: (id: string, agent: string) => Promise<AgentTask[]>;
-  saveAgentPrice: (agent: string, price: number) => Promise<boolean>;
+  ledger: ReturnType<typeof useAILedger>;
   onClose: () => void;
 }) {
+  const id = row.tenant_id;
+  const { detail, saveBilling, agentTasks, saveAgentPrice, modelBoard, saveAgentModel, applyPolicy, resetModels } = ledger;
   const [d, setD] = useState<LedgerDetail>(null);
+  const [board, setBoard] = useState<ModelBoard | null>(null);
   const [drill, setDrill] = useState<LedgerAgentRow | null>(null);
-  useEffect(() => { void loadDetail(row.tenant_id).then(setD); }, [row.tenant_id, loadDetail]);
+  const loadBoard = useCallback(() => void modelBoard(id).then(setBoard), [id, modelBoard]);
+  useEffect(() => { void detail(id).then(setD); loadBoard(); }, [id, detail, loadBoard]);
   const onSaveBilling = async (hub: number, calls: number, has: boolean, plan: string) => {
-    const ok = await saveBilling(row.tenant_id, hub, calls, has, plan);
-    if (ok) void loadDetail(row.tenant_id).then(setD);
+    const ok = await saveBilling(id, hub, calls, has, plan);
+    if (ok) void detail(id).then(setD);
     return ok;
   };
-  const td = "px-2 py-1.5";
+  const byAgent: Record<string, AgentModelRow> = {};
+  for (const a of board?.agents ?? []) byAgent[a.agent] = a;
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="space-y-4 p-5">
@@ -41,33 +43,14 @@ export function AILedgerModal({ row, loadDetail, saveBilling, agentTasks, saveAg
             <div className="flex flex-wrap gap-4 text-muted-foreground"><span>30d: <b className="text-foreground">{formatCurrency(d.proj30)}</b></span><span>60d: <b className="text-foreground">{formatCurrency(d.proj60)}</b></span><span>90d: <b className="text-foreground">{formatCurrency(d.proj90)}</b></span></div>
           </div>
           <AILedgerBilling b={d.billing} onSave={onSaveBilling} />
-          <div className="grid gap-4 lg:grid-cols-3">
-            <section>
-              <div className="mb-1 text-xs font-bold uppercase text-muted-foreground">Por tipo de tarea</div>
-              <table className="w-full text-sm"><tbody>{d.by_task.map((t) => (
-                <tr key={t.task} className="border-t border-border"><td className={td}>{taskLabel(t.task)} <span className="text-xs text-muted-foreground">· {t.calls}{t.failed ? ` · ${t.failed}❌` : ""}{t.partial ? ` · ${t.partial}⚠️` : ""}</span></td><td className={`${td} text-right font-mono`}>{formatCurrency(t.cost)}</td></tr>
-              ))}</tbody></table>
-            </section>
-            <section>
-              <div className="mb-1 text-xs font-bold uppercase text-muted-foreground">Por agente — clic para detalle · precio vs costo</div>
-              <table className="w-full text-sm"><tbody>{d.by_agent.map((a) => (
-                <tr key={a.agent} onClick={() => setDrill(a)} className="cursor-pointer border-t border-border hover:bg-secondary">
-                  <td className={td}>{a.agent} <span className="text-xs text-muted-foreground">· {a.calls}</span></td>
-                  <td className={`${td} text-right font-mono text-muted-foreground`}>{formatCurrency(a.cost)}</td>
-                  <td className={`${td} text-right font-mono`}>{a.price ? <span className={a.margin >= 0 ? "text-green-600" : "text-destructive"}>{formatCurrency(a.margin)}</span> : <span className="text-muted-foreground">sin precio</span>}</td>
-                </tr>
-              ))}</tbody></table>
-            </section>
-            <section>
-              <div className="mb-1 text-xs font-bold uppercase text-muted-foreground">Por modelo</div>
-              <table className="w-full text-sm"><tbody>{d.by_model.map((m) => (
-                <tr key={m.model} className="border-t border-border"><td className={td}>{m.model} <span className="text-xs text-muted-foreground">· {fmtTok(m.tokens)}</span></td><td className={`${td} text-right font-mono`}>{formatCurrency(m.cost)}</td></tr>
-              ))}</tbody></table>
-            </section>
-          </div>
+          {board && <AILedgerModelBar board={board} onApply={async () => { const ok = await applyPolicy(id); if (ok) loadBoard(); return ok; }} onReset={async () => { const ok = await resetModels(id); if (ok) loadBoard(); return ok; }} />}
+          <AILedgerBreakdown d={d} modelByAgent={byAgent} onDrill={setDrill} />
         </>}
       </div>
-      {drill && <AgentTasksModal agentRow={drill} tenantName={row.name} loadTasks={() => agentTasks(row.tenant_id, drill.agent)} onSavePrice={(p) => saveAgentPrice(drill.agent, p)} onClose={() => setDrill(null)} />}
+      {drill && <AgentTasksModal agentRow={drill} tenantName={row.name} modelInfo={byAgent[drill.agent] ?? null}
+        loadTasks={() => agentTasks(id, drill.agent)} onSavePrice={(p) => saveAgentPrice(drill.agent, p)}
+        onSaveModel={async (m) => { const ok = await saveAgentModel(id, drill.agent, m); if (ok) loadBoard(); return ok; }}
+        onClose={() => setDrill(null)} />}
     </ScreenModal>
   );
 }

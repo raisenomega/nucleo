@@ -16,6 +16,8 @@ export type LedgerDetail = {
   by_model: { model: string; cost: number; tokens: number; calls: number }[];
 } | null;
 export type AgentTask = { at: string; task: string; model: string; tokens_in: number; tokens_out: number; cost: number; status: string };
+export type AgentModelRow = { agent: string; tier: string; recommended: string; rationale: string; override: string | null; effective: string };
+export type ModelBoard = { tenant_model: string; agents: AgentModelRow[] };
 
 // Libro Mayor de IA (superadmin, BYOK): costo/tokens por tenant del logging propio (ai_usage_log).
 export function useAILedger(days = 90) {
@@ -42,5 +44,21 @@ export function useAILedger(days = 90) {
     const { error } = await supabase.rpc("set_agent_price", { p_agent_code: agent, p_price: price });
     return !error;
   }, []);
-  return { rows, loading, detail, saveBilling, agentTasks, saveAgentPrice };
+  const modelBoard = useCallback(async (tenantId: string): Promise<ModelBoard | null> => {
+    const { data } = await supabase.rpc("get_agent_model_board", { p_tenant_id: tenantId });
+    return (data as ModelBoard) ?? null;
+  }, []);
+  const saveAgentModel = useCallback(async (tenantId: string, agent: string, model: string): Promise<boolean> => {
+    const { error } = await supabase.rpc("set_tenant_agent_model", { p_tenant_id: tenantId, p_agent: agent, p_model: model });
+    return !error;
+  }, []);
+  const applyPolicy = useCallback(async (tenantId: string): Promise<boolean> => {
+    const { error } = await supabase.rpc("apply_agent_model_policy", { p_tenant_id: tenantId });
+    return !error;
+  }, []);
+  const resetModels = useCallback(async (tenantId: string): Promise<boolean> => {
+    const { error } = await supabase.rpc("reset_tenant_agent_models", { p_tenant_id: tenantId });
+    return !error;
+  }, []);
+  return { rows, loading, detail, saveBilling, agentTasks, saveAgentPrice, modelBoard, saveAgentModel, applyPolicy, resetModels };
 }

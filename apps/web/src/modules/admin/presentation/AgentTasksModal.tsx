@@ -4,13 +4,15 @@ import { ScreenModal } from "@shared/components/ScreenModal";
 import { formatCurrency } from "@shared/lib/format";
 import { fmtTok } from "@admin/presentation/AILedgerPage";
 import { taskLabel, statusLabel } from "@admin/presentation/AILedgerLabels";
-import type { AgentTask, LedgerAgentRow } from "@admin/application/useAILedger.hook";
+import { AgentModelControl } from "@admin/presentation/AgentModelControl";
+import type { AgentTask, LedgerAgentRow, AgentModelRow } from "@admin/application/useAILedger.hook";
 
-// Drill-down (2º modal, encima): rentabilidad del agente + detalle de CADA tarea (fecha/hora/tipo/estado/tokens/costo).
-export function AgentTasksModal({ agentRow, tenantName, loadTasks, onSavePrice, onClose }: {
-  agentRow: LedgerAgentRow; tenantName: string;
+// Drill-down (2º modal, encima): modelo del agente (lever 5) + rentabilidad + detalle de CADA tarea (fecha/hora/tipo/estado/tokens/costo).
+export function AgentTasksModal({ agentRow, tenantName, modelInfo, loadTasks, onSavePrice, onSaveModel, onClose }: {
+  agentRow: LedgerAgentRow; tenantName: string; modelInfo: AgentModelRow | null;
   loadTasks: () => Promise<AgentTask[]>;
   onSavePrice: (price: number) => Promise<boolean>;
+  onSaveModel: (model: string) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [tasks, setTasks] = useState<AgentTask[] | null>(null);
@@ -35,6 +37,7 @@ export function AgentTasksModal({ agentRow, tenantName, loadTasks, onSavePrice, 
           <span className="text-muted-foreground">Rentabilidad/mes: <b className={margin >= 0 ? "text-green-600" : "text-destructive"}>{formatCurrency(margin)}</b></span>
           <span className="text-muted-foreground">Llamadas: <b className="text-foreground">{agentRow.calls}</b> · {fmtTok(agentRow.tokens)} tok</span>
         </div>
+        {modelInfo && <AgentModelControl info={modelInfo} onSave={onSaveModel} />}
         {!tasks ? <p className="text-sm text-muted-foreground">…</p>
           : tasks.length === 0 ? <p className="text-sm text-muted-foreground">Sin tareas en el rango.</p>
           : <div className="overflow-x-auto rounded-xl border border-border"><table className="w-full text-sm">
