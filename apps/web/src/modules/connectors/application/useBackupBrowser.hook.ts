@@ -10,20 +10,22 @@ export type BackupSession = {
 };
 export type BackupBrowser = {
   sessions: BackupSession[]; byEntity: Record<string, QbRecord[]>;
-  total: number; loading: boolean; download: () => void;
+  total: number; loading: boolean; error: string; download: () => void;
 };
 
 export function useBackupBrowser(key: string): BackupBrowser {
   const [sessions, setSessions] = useState<BackupSession[]>([]);
   const [records, setRecords] = useState<QbRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   useEffect(() => {
-    let on = true; setLoading(true);
+    let on = true; setLoading(true); setError("");
     void Promise.all([
       supabase.rpc("connector_backup_sessions", { p_key: key }),
       supabase.rpc("connector_backup_export", { p_key: key }),
     ]).then(([s, r]) => {
       if (!on) return;
+      if (s.error || r.error) { setError((s.error ?? r.error)?.message ?? "error"); setLoading(false); return; }
       setSessions((s.data as BackupSession[] | null) ?? []);
       setRecords((r.data as QbRecord[] | null) ?? []);
       setLoading(false);
@@ -41,5 +43,5 @@ export function useBackupBrowser(key: string): BackupBrowser {
     a.href = url; a.download = `backup-${key}-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     URL.revokeObjectURL(url);
   }, [records, key]);
-  return { sessions, byEntity, total: records.length, loading, download };
+  return { sessions, byEntity, total: records.length, loading, error, download };
 }

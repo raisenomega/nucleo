@@ -37,11 +37,17 @@ Deno.serve(async (req) => {
     const isStart = parts.includes("start");
     const isRevoke = parts.includes("revoke");
     if (!TOKEN_URL[provider]) return json({ error: "proveedor no soportado" }, 400);
-    const clientId = Deno.env.get(`${ENVP[provider]}_CLIENT_ID`) ?? "";
-    const clientSecret = Deno.env.get(`${ENVP[provider]}_CLIENT_SECRET`) ?? "";
+    let clientId = Deno.env.get(`${ENVP[provider]}_CLIENT_ID`) ?? "";
+    let clientSecret = Deno.env.get(`${ENVP[provider]}_CLIENT_SECRET`) ?? "";
+    if (!clientId || !clientSecret) { // fallback: llaves de la app guardadas por UI (Vault), a prueba de rotaciones de Supabase
+      try {
+        const c = (await createClient(SUPABASE_URL, SERVICE).rpc("connector_platform_app_creds", { p_key: provider })).data as any;
+        clientId = clientId || c?.client_id || ""; clientSecret = clientSecret || c?.client_secret || "";
+      } catch { /* sin creds en DB: queda lo del entorno */ }
+    }
 
     if (isStart) {
-      if (!clientId) return json({ error: "app_global_no_configurada" }, 400);
+      if (!clientId || !clientSecret) return json({ error: "app_global_no_configurada" }, 400);
       const authz = req.headers.get("Authorization") ?? "";
       const body = await req.json().catch(() => ({})) as any;
       const sbUser = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: authz } } });
@@ -60,18 +66,23 @@ Deno.serve(async (req) => {
     if (isRevoke) {
       const authz = req.headers.get("Authorization") ?? "";
       const sbUser = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: authz } } });
-      const r = (await sbUser.rpc("connector_oauth_revoke_begin", { p_key: provider })).data as any;
-      if (!r?.ok) return json({ error: "no_autorizado" }, 403);
-      const refresh = (r.refresh ?? "") as string;
-      if (refresh && provider === "quickbooks" && clientId && clientSecret) {
-        try {
+      const rb = await sbUser.rpc("connector_oauth_revoke_begin", { p_key: provider });
+      const d = rb.data as any;
+      if (rb.error || !d?.ok) return json({ error: rb.error?.message ?? "no_autorizado" }, 403);
+      const sb = createClient(SUPABASE_URL, SERVICE);
+      const tenantId = d.tenant_id as string | undefined;
+      let refresh = (d.refresh ?? "") as string; // compat: revoke_begin viejo devolvía el refresh; el nuevo da tenant_id
+      try {
+        if (!refresh && tenantId) refresh = ((await sb.rpc("connector_oauth_tokens", { p_tenant: tenantId, p_key: provider })).data as any)?.refresh ?? "";
+        if (refresh && provider === "quickbooks" && clientId && clientSecret) {
           await fetch("https://developer.api.intuit.com/v2/oauth2/tokens/revoke", {
             method: "POST",
             headers: { "Authorization": `Basic ${btoa(`${clientId}:${clientSecret}`)}`, "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify({ token: refresh }),
           });
-        } catch { /* best-effort: ya quedó desconectado localmente */ }
-      }
+        }
+      } catch { /* best-effort: la revocación en Intuit es opcional */ }
+      try { if (tenantId) await sb.rpc("connector_oauth_disconnect", { p_tenant: tenantId, p_key: provider }); } catch { /* revoke_begin viejo ya desconectó local */ }
       return json({ ok: true });
     }
 
@@ -80,6 +91,7 @@ Deno.serve(async (req) => {
     const sb = createClient(SUPABASE_URL, SERVICE);
     const pend = (await sb.rpc("connector_oauth_pending", { p_state: state })).data as any;
     if (!pend?.found) return new Response("state inválido o expirado", { status: 400 });
+    if (provider === "quickbooks" && !realmId) return back(pend.return_url, provider, false, "no_realm"); // sin compañía = conexión inválida
     const cid = clientId || pend.client_id; const csec = clientSecret || pend.client_secret; // global, o BYO de respaldo
     const b = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${CALLBACK_BASE}/${provider}` });
     const tok = await fetch(TOKEN_URL[provider], {

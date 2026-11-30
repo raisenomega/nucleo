@@ -10,7 +10,7 @@ type Row = { r: QbRecord; dept: string; title: string; desc: string; date: strin
 
 export function BackupDocsTable({ name, browser, onOpenDoc }: { name: string; browser: BackupBrowser; onOpenDoc: (r: QbRecord) => void }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const { byEntity, loading, total, download } = browser;
+  const { byEntity, loading, total, download, error } = browser;
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
     for (const [e, list] of Object.entries(byEntity)) for (const r of list) out.push({
@@ -21,6 +21,7 @@ export function BackupDocsTable({ name, browser, onOpenDoc }: { name: string; br
   }, [byEntity, es]);
   const fmt = (d: string) => (d ? new Date(d).toLocaleDateString(locale) : "—");
   if (loading) return <p className="text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>;
+  if (error) return <p role="alert" className="text-sm text-destructive">{(es ? "No se pudo leer el respaldo: " : "Could not read backup: ") + error}</p>;
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{es ? "Aún no bajaste data de este servicio. Conectalo en Configuración → Conectores y pulsá Sincronizar." : "No data pulled yet. Connect it under Settings → Connectors and press Sync."}</p>;
   return (
     <div className="space-y-3">
