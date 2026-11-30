@@ -1,20 +1,27 @@
-// Callback OAuth de conectores (QuickBooks/Zoho). Intuit/Zoho redirige acá tras el consentimiento del usuario
-// (sin JWT → deploy con --no-verify-jwt). Intercambia el `code` por tokens usando el client_secret del Vault
-// y los guarda (connector_oauth_connected). Luego redirige al usuario de vuelta a la app.
+// Callback + START de OAuth de conectores (QuickBooks/Zoho) en modo PLATAFORMA: la app es UNA de la plataforma
+// (client_id/secret en secretos del Edge: QB_CLIENT_ID/QB_CLIENT_SECRET, ZOHO_CLIENT_ID/ZOHO_CLIENT_SECRET).
+// start → arma la URL de autorización (el usuario solo da clic y entra a SU cuenta). callback → intercambia el
+// code por tokens y los guarda. Sin JWT en el callback (Intuit no manda) → deploy con --no-verify-jwt.
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const CALLBACK_BASE = "https://ultwflbebsdhkphntjkw.supabase.co/functions/v1/connector-oauth";
 const TOKEN_URL: Record<string, string> = {
   quickbooks: "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
   zoho: "https://accounts.zoho.com/oauth/v2/token",
 };
+const AUTHORIZE: Record<string, string> = {
+  quickbooks: "https://appcenter.intuit.com/connect/oauth2",
+  zoho: "https://accounts.zoho.com/oauth/v2/auth",
+};
+const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all" };
+const ENVP: Record<string, string> = { quickbooks: "QB", zoho: "ZOHO" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 
-// URL base del callback = debe coincidir EXACTO con el redirect_uri registrado en Intuit/Zoho y con el de la
-// autorización. Se hardcodea (no se deriva del path, que Supabase puede recortar y romper el match).
-const CALLBACK_BASE = "https://ultwflbebsdhkphntjkw.supabase.co/functions/v1/connector-oauth";
-
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 function back(url: string, provider: string, ok: boolean, reason = ""): Response {
   const base = (url || "https://app.wudy.site").replace(/\/$/, "");
   const q = `tab=connectors&connector=${provider}&status=${ok ? "connected" : "error"}${reason ? `&reason=${encodeURIComponent(reason)}` : ""}`;
@@ -22,37 +29,50 @@ function back(url: string, provider: string, ok: boolean, reason = ""): Response
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
     const url = new URL(req.url);
-    const provider = url.pathname.split("/").filter(Boolean).pop() ?? "";
-    const code = url.searchParams.get("code");
-    const state = url.searchParams.get("state");
-    const realmId = url.searchParams.get("realmId") ?? "";
-    if (!TOKEN_URL[provider]) return new Response("proveedor no soportado", { status: 400 });
-    if (!code || !state) return new Response("faltan code/state", { status: 400 });
+    const parts = url.pathname.split("/").filter(Boolean);
+    const provider = parts[parts.length - 1];
+    const isStart = parts.includes("start");
+    if (!TOKEN_URL[provider]) return json({ error: "proveedor no soportado" }, 400);
+    const clientId = Deno.env.get(`${ENVP[provider]}_CLIENT_ID`) ?? "";
+    const clientSecret = Deno.env.get(`${ENVP[provider]}_CLIENT_SECRET`) ?? "";
 
+    if (isStart) {
+      if (!clientId) return json({ error: "app_global_no_configurada" }, 400);
+      const authz = req.headers.get("Authorization") ?? "";
+      const body = await req.json().catch(() => ({})) as any;
+      const sbUser = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: authz } } });
+      const started = (await sbUser.rpc("connector_oauth_platform_start", { p_key: provider, p_return_url: body.return_url ?? "https://app.wudy.site" })).data as any;
+      if (!started?.state) return json({ error: "no_autorizado" }, 403);
+      const u = new URL(AUTHORIZE[provider]);
+      u.searchParams.set("client_id", clientId);
+      u.searchParams.set("redirect_uri", `${CALLBACK_BASE}/${provider}`);
+      u.searchParams.set("response_type", "code");
+      u.searchParams.set("scope", SCOPES[provider]);
+      u.searchParams.set("state", started.state);
+      if (provider === "zoho") u.searchParams.set("access_type", "offline");
+      return json({ authorize_url: u.toString() });
+    }
+
+    const code = url.searchParams.get("code"); const state = url.searchParams.get("state"); const realmId = url.searchParams.get("realmId") ?? "";
+    if (!code || !state) return new Response("faltan code/state", { status: 400 });
     const sb = createClient(SUPABASE_URL, SERVICE);
     const pend = (await sb.rpc("connector_oauth_pending", { p_state: state })).data as any;
     if (!pend?.found) return new Response("state inválido o expirado", { status: 400 });
-
-    const redirectUri = `${CALLBACK_BASE}/${provider}`; // EXACTO al registrado + al de la autorización
-    const basic = btoa(`${pend.client_id}:${pend.client_secret}`);
-    const body = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri });
+    const cid = clientId || pend.client_id; const csec = clientSecret || pend.client_secret; // global, o BYO de respaldo
+    const b = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${CALLBACK_BASE}/${provider}` });
     const tok = await fetch(TOKEN_URL[provider], {
       method: "POST",
-      headers: { "Authorization": `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
-      body: body.toString(),
+      headers: { "Authorization": `Basic ${btoa(`${cid}:${csec}`)}`, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+      body: b.toString(),
     });
     if (!tok.ok) { const t = await tok.text(); return back(pend.return_url, provider, false, `http_${tok.status}:${t.slice(0, 80)}`); }
     const data = await tok.json() as any;
     if (!data.access_token) return back(pend.return_url, provider, false, "no_access_token");
     const expires = new Date(Date.now() + ((data.expires_in ?? 3600) * 1000)).toISOString();
-    await sb.rpc("connector_oauth_connected", {
-      p_tenant_id: pend.tenant_id, p_key: pend.connector_key, p_realm: realmId,
-      p_access: data.access_token, p_refresh: data.refresh_token ?? "", p_expires: expires,
-    });
+    await sb.rpc("connector_oauth_connected", { p_tenant_id: pend.tenant_id, p_key: pend.connector_key, p_realm: realmId, p_access: data.access_token, p_refresh: data.refresh_token ?? "", p_expires: expires });
     return back(pend.return_url, provider, true);
-  } catch {
-    return new Response("error", { status: 500 });
-  }
+  } catch { return new Response("error", { status: 500 }); }
 });
