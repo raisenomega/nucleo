@@ -267,22 +267,26 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   return fin(floor() || "(sin respuesta)");
 }
 // Una sola llamada sin tools (consolidación McKinsey).
-async function oneShot(system: string, userContent: string, aic: AI): Promise<string> {
+// deno-lint-ignore no-explicit-any
+async function oneShot(system: string, userContent: string, aic: AI, sb?: any, task = "mesa"): Promise<string> {
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
   const ai = await aiFetch(headers, JSON.stringify({ model: aic.model, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] }));
-  if (!ai.ok) return `(error IA ${ai.status})`;
+  if (!ai.ok) { if (sb) logU(sb, "", task, aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
   const data = await ai.json() as Resp;
+  if (sb) logU(sb, "", task, aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok");  // Libro Mayor: consolidaciones ya NO subcuentan
   return textOf(data.content) || "(sin contenido)";
 }
 // Llamada con web search (server-side de Anthropic) para la sección de inteligencia de mercado externa.
-async function intelRun(system: string, userContent: string, aic: AI): Promise<string> {
+// deno-lint-ignore no-explicit-any
+async function intelRun(system: string, userContent: string, aic: AI, sb?: any): Promise<string> {
   const ws = webSearchTool("geopolitica", true);
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
   const body: Record<string, unknown> = { model: aic.model, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] };
   if (ws) body.tools = [ws];
   const ai = await aiFetch(headers, JSON.stringify(body));
-  if (!ai.ok) return `(error IA ${ai.status})`;
+  if (!ai.ok) { if (sb) logU(sb, "", "intel", aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
   const data = await ai.json() as Resp;
+  if (sb) logU(sb, "", "intel", aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok");
   return textOf(data.content) || "(sin contenido)";
 }
 // Contexto del negocio para TODOS los agentes: industria, región, competidores LOCALES reales, metas.
@@ -358,7 +362,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const md = String(items.find((i) => i?.agent_code === code)?.result_md ?? "");
       if (!md) return { error: "mesa sin contenido" };
       const sys = `Sos el COO de "${biz}" como JUEZ DE CALIDAD (auditor interno estricto, grado Pentágono) de tus agentes. Te paso el diagnóstico CRUDO que entregó la mesa "${code}" para el informe de junta. JÚZGALO (no lo reescribas). Calificá 0-5 cada eje (0=ausente, 3=aceptable, 5=excelente):\n- comparativo: ¿el comparativo temporal (WoW/MoM/YoY) es REAL con cifras, o decorativo/ausente?\n- prioridad_dolar: ¿priorizó los frentes de MAYOR impacto en caja, o mezcló trivial con crítico?\n- metodo: ¿declara honesto los límites de su dato (nota de método sustantiva), o infla/oculta?\n- accionabilidad: ¿cada frente trae acción concreta y ejecutable, o solo describe?\n- estructura: ¿legible y ejecutivo para una junta?\n- anti_invencion: ¿toda cifra anclada en dato real? (5=todo anclado, 0=huele a inventado)\nDevolvé SOLO un JSON válido, sin prosa ni fences:\n{"scores":{"comparativo":n,"prioridad_dolar":n,"metodo":n,"accionabilidad":n,"estructura":n,"anti_invencion":n},"total":<promedio 0-5, 1 decimal>,"verdict":"<1 línea sin anestesia>","gap":"<la debilidad #1 a reparar>","recomendacion":"mantener|afinar_persona|promover_modelo","motivo":"<por qué, 1 línea>"}`;
-      const raw = await oneShot(sys, md.slice(0, 20000), aic);
+      const raw = await oneShot(sys, md.slice(0, 20000), aic, sb, "judge");
       let j: Record<string, unknown> | null = null;
       try { j = JSON.parse(raw.replace(/```json|```/g, "").trim()); } catch { j = null; }
       if (!j || typeof j.total === "undefined") return { error: "judge_parse_failed", raw: raw.slice(0, 300) };
@@ -378,7 +382,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
         const sys = `Sos el COO de "${biz}" cerrando la MESA COLECTIVA sobre "${topic}". Te paso el PIZARRÓN con los aportes de tus agentes. Entregá en MARKDOWN una SÍNTESIS GENERAL para el dueño, directa y sin relleno:\n1) **BLUF** — la conclusión en 2-3 líneas.\n2) **Hallazgos clave** — cruzando las mesas, con las cifras reales que trajeron los agentes.\n3) **Tensiones / preguntas** — qué se cuestionó entre agentes y cómo se resuelve.\n4) **Plan** — qué / quién / cuándo, por prioridad de impacto en $.\nNo inventes cifras; usá solo lo que está en el pizarrón. Entregá SOLO la síntesis en MARKDOWN —sin notas de agenda, sin herramientas, sin preámbulos. El negocio es "${biz}", NUNCA "NÚCLEO".${bizctx}\n\n# PIZARRÓN\n${board || "(vacío)"}${langLaw(body.locale)}`;
         // oneShot (SIN tools ni piso de datos): la síntesis es consolidación PURA del pizarrón. Con reportAgentRun
         // el COO usaba sus herramientas (leave_agenda_note) y, si el texto salía corto, caía al piso determinista.
-        const text = (await oneShot(sys, `Cerrá la mesa colectiva sobre: ${topic}`, aic)).trim();
+        const text = (await oneShot(sys, `Cerrá la mesa colectiva sobre: ${topic}`, aic, sb, "mesa")).trim();
         await sb.rpc("post_board_message", { p_topic: topic, p_round: round, p_author: code, p_to: "", p_kind: "sintesis", p_text: text.slice(0, 20000) });
         return { reply: text, kind: "sintesis", to: "" };
       }
@@ -399,7 +403,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const prior = ((await sb.from("agent_board").select("author_agent, to_agent, text").eq("topic", topic).order("created_at")).data ?? []) as Record<string, unknown>[];
       const board = prior.map((m) => `[${m.author_agent}${m.to_agent ? ` → ${m.to_agent}` : ""}] ${m.text}`).join("\n");
       const sys = `Sos el COO de "${biz}" planificando la RONDA 2 de una mesa colectiva sobre "${topic}". Mirá el PIZARRÓN (ronda 1) y elegí QUÉ agentes deben correr ahora: los que tienen una pregunta dirigida SIN responder, o los que agregan el cruce de MAYOR valor. Elegí SOLO de estos códigos (máximo 3, por impacto en $): ${roster.join(", ")}. Devolvé SOLO un JSON array de códigos EXACTOS, sin prosa ni fences: ["codigo1","codigo2"]\n\n# PIZARRÓN\n${board || "(vacío)"}`;
-      const raw = await oneShot(sys, `Planificá la ronda 2 sobre: ${topic}`, aic);
+      const raw = await oneShot(sys, `Planificá la ronda 2 sobre: ${topic}`, aic, sb, "plan");
       let arr: string[] = [];
       try { arr = (JSON.parse(raw.replace(/```json|```/g, "").trim()) as string[]).filter((c) => roster.includes(c)).slice(0, 3); } catch { arr = []; }
       return { reply: JSON.stringify(arr), codes: arr };
@@ -409,7 +413,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       const doc = String(body.text ?? "");
       if (!doc.trim()) return { error: "doc requerido" };
       const sys = `Sos el COO de "${biz}" como JUEZ DE CALIDAD (grado Pentágono) de una MESA COLECTIVA ya cerrada. Te paso el documento (aportes de los agentes + tu síntesis). JÚZGALO, no lo reescribas. Calificá 0-5 cada eje (0=ausente, 3=aceptable, 5=excelente):\n- integracion_cruzada: ¿la síntesis CRUZA de verdad las mesas o solo apila aportes sueltos?\n- cifras_reales: ¿todo anclado en cifras REALES del pizarrón, sin inventar?\n- tensiones: ¿identificó y RESOLVIÓ las preguntas/tensiones entre agentes?\n- plan_accionable: ¿el plan es concreto (qué/quién/cuándo) y priorizado por impacto en $?\n- estructura: ¿legible y ejecutivo para el dueño?\nDevolvé SOLO un JSON válido, sin prosa ni fences:\n{"scores":{"integracion_cruzada":n,"cifras_reales":n,"tensiones":n,"plan_accionable":n,"estructura":n},"total":<promedio 0-5, 1 decimal>,"verdict":"<1 línea sin anestesia>","gap":"<la debilidad #1 a reparar>","recomendacion":"mantener|afinar_personas|promover_modelo"}`;
-      const raw = await oneShot(sys, doc.slice(0, 20000), aic);
+      const raw = await oneShot(sys, doc.slice(0, 20000), aic, sb, "judge");
       let j: Record<string, unknown> | null = null;
       try { j = JSON.parse(raw.replace(/```json|```/g, "").trim()); } catch { j = null; }
       if (!j || typeof j.total === "undefined") return { error: "judge_parse_failed", raw: raw.slice(0, 300) };
@@ -417,20 +421,20 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
     }
     if (body.report === "intel") {
       const sys = `Sos el analista de INTELIGENCIA DE MERCADO (grado CIA) de "${biz}"${country ? ` (jurisdicción ${country})` : ""}. Con el CONTEXTO INTERNO del negocio que te paso (síntesis por mesa, para que entiendas el rubro) + WEB SEARCH de datos reales, entregá en MARKDOWN, con profundidad y CITANDO LA FUENTE (link) de cada dato externo:\n1) **Geopolítica y macro** — qué está pasando (actual y reciente) que AFECTA a este negocio y cómo puede pegarle (forecast).\n2) **Benchmark de la industria** — métricas típicas del rubro y su proyección; marcá lo estimado como estimación, no como hecho.\n3) **Competencia DIRECTA e INDIRECTA** — nombres reales, local e internacional, y su posicionamiento frente a "${biz}".\nESCRIBÍ PROSA LIMPIA Y DIRECTA: NADA de preámbulos ("Voy a investigar…") ni meta-comentarios; integrá cada cita como un enlace entre paréntesis AL FINAL de la afirmación, SIN cortar las frases a la mitad.\nNO inventes: si no encontrás un dato, decilo. Fuente secundaria = marcala "verificar en la oficial". El negocio es "${biz}", NUNCA "NÚCLEO".${bizctx}`;
-      return { reply: await intelRun(sys, String(body.text ?? ""), aic) };
+      return { reply: await intelRun(sys, String(body.text ?? ""), aic, sb) };
     }
     if (body.report === "brief") {
       const sys = `Sos el COO de "${biz}" escribiendo el RESUMEN EJECUTIVO (BLUF, estilo Pentágono) del Informe de Junta. Te paso las síntesis por mesa. En ~1 página COMO MÁXIMO, en MARKDOWN, dale al CEO lo que DEBE saber ANTES del detalle: 3-5 bullets con lo más crítico (con cifras reales del material), el ESTADO del negocio en 1 línea, y LA acción #1 más urgente. Directo, sin anestesia, sin relleno. No inventes cifras; usá solo el material. El negocio es "${biz}", NUNCA "NÚCLEO".`;
-      return { reply: await oneShot(sys, String(body.text ?? ""), aic) };
+      return { reply: await oneShot(sys, String(body.text ?? ""), aic, sb, "brief") };
     }
     if (body.report === "mesa") {
       const mesa = String(body.mesa ?? "la mesa");
       const sys = `Sos el jefe de la mesa "${mesa}" de "${biz}", consolidando el diagnóstico de TU mesa para el Informe de Junta. Te paso los diagnósticos CRUDOS de sus agentes. CONSOLIDÁ SIN PERDER PROFUNDIDAD, en MARKDOWN (negrita, bullets). Incluí: el DOLOR de la mesa, lo que GANA y "lo que EXIGE" la mesa —PRESERVÁ las cifras reales con su periodo, NO las borres ni promedies—; una o más TABLAS markdown con las cifras (incluí comparativos WoW/MoM/YoY donde los agentes los trajeron); y si hay números, UNA gráfica en bloque EXACTO así (una sola línea JSON válida, SOLO números reales): \`\`\`chart {"type":"bar","title":"<título>","xKey":"etiqueta","series":[{"key":"valor","label":"<rótulo>"}],"data":[{"etiqueta":"<X>","valor":<n>}]}\`\`\` — si no hay números, omitila. NO incluyas disclaimers de metodología (no-inventamos / snapshot sin histórico / se-preservan-lecturas): esa nota va UNA sola vez al frente del informe, no en cada mesa — dá directo el diagnóstico. No inventes cifras; si un agente no entregó, decilo. El negocio es "${biz}", NUNCA "NÚCLEO".`;
-      return { reply: await oneShot(sys, String(body.text ?? ""), aic) };
+      return { reply: await oneShot(sys, String(body.text ?? ""), aic, sb, "mesa") };
     }
     // report:"close" — cierre CEO grado Pentágono/CIA: cruza las mesas (recibe las SÍNTESIS por mesa).
     const sys = `Sos el COO + analista de guerra (grado Pentágono/CIA) cerrando el Informe de Junta de "${biz}". Te paso las SÍNTESIS por mesa. NO repitas sus tablas: tu trabajo es el CIERRE ESTRATÉGICO que CRUZA las mesas y hace pensar a la junta. En MARKDOWN (negrita, bullets), con profundidad y en este orden:\n1) **SITREP / BLUF** — dónde está REALMENTE parado el negocio HOY, 5 líneas sin anestesia.\n2) **Estimación de inteligencia** — qué pasa DEBAJO de los números.\n3) **Amenazas y cuellos de botella** — priorizados por impacto en $.\n4) **War-gaming** — escenarios mejor / base / peor, con sus disparadores.\n5) **Alerta temprana** — qué vigilar antes de que explote.\n6) **Red team** — "si yo quisiera hundir este negocio, por dónde entro".\n7) **Cursos de acción (COA)** — 2-3 planes con costo/beneficio + recomendación.\n8) **Exigencia por mesa** — qué le reclama el CEO a cada área, medible.\n9) **Plan** — qué / quién / cuándo, por prioridad de impacto en $.\nTono de guerra, directo: esto es para hacer sudar a la compañía, no para tranquilizarla. No inventes cifras; usá solo lo que traen las síntesis. El negocio es "${biz}", NUNCA "NÚCLEO".`;
-    const reply = await oneShot(sys, String(body.text ?? ""), aic);
+    const reply = await oneShot(sys, String(body.text ?? ""), aic, sb, "close");
     return { reply };
   } catch (e) { return { error: e instanceof Error ? e.message : "report_error" }; }
 }

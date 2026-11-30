@@ -2,6 +2,7 @@
 const TASKS: Record<string, string> = {
   chat: "Chat", informe: "Informe de Junta", mesa: "Mesa Colectiva", ping: "Prueba de conexión",
   board: "Mesa Colectiva", plan: "Plan de mesa", floor: "Mesa interna", intel: "Inteligencia", brief: "Resumen",
+  judge: "Juez de calidad", close: "Cierre de junta",
 };
 export const taskLabel = (t: string) => TASKS[t] ?? t;
 
