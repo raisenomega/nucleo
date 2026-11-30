@@ -33,7 +33,7 @@ export function BackupDocModal({ name, rec, onClose }: { name: string; rec: QbRe
           <summary className="cursor-pointer px-3 py-2 text-xs font-bold text-muted-foreground">{es ? "Ver documento original (JSON crudo de QuickBooks)" : "View original document (raw QuickBooks JSON)"}</summary>
           <pre className="max-h-80 overflow-auto px-3 py-2 text-[11px] text-foreground">{JSON.stringify(rec.payload, null, 2)}</pre>
         </details>
-        <p className="text-[11px] text-muted-foreground">{es ? "Este es el respaldo original tal cual lo entregó QuickBooks. El dato ya vive, mapeado, en su departamento de núcleo." : "This is the original backup exactly as QuickBooks returned it. The data already lives, mapped, in its núcleo department."}</p>
+        <p className="text-[11px] text-muted-foreground">{es ? "Este es el respaldo original tal cual lo entregó QuickBooks, bajo el departamento al que pertenece. El mapeo que lo inserta en ese módulo de núcleo llega en R3e." : "This is the original backup exactly as QuickBooks returned it, under the department it belongs to. The mapping that inserts it into that núcleo module arrives in R3e."}</p>
       </div>
     </ScreenModal>
   );
