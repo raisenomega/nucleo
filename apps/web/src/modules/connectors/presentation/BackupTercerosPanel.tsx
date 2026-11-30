@@ -1,32 +1,38 @@
 import { useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { useBackupBrowser } from "@connectors/application/useBackupBrowser.hook";
-import { BackupSessionsTable } from "@connectors/presentation/BackupSessionsTable";
-import { BackupDepartments } from "@connectors/presentation/BackupDepartments";
+import { BackupDocsTable } from "@connectors/presentation/BackupDocsTable";
 import { BackupDocModal } from "@connectors/presentation/BackupDocModal";
 import type { QbRecord } from "@connectors/domain/backup-ui";
 
-// R3d · Vista "Backup de terceros" (Gestión → Documentos): respaldo del dato ORIGINAL bajado de cada servicio
-// conectado. Drill-down: sesiones (tabla) → departamentos → documento renderizado con procedencia honesta.
-// Hoy: QuickBooks (Customer/Invoice/Item). El mapeo del dato REAL a cada departamento es R3e+; aquí es el respaldo.
-const KEY = "quickbooks"; const NAME = "QuickBooks";
+// R3d · Vista "Backup de terceros" (Gestión → Documentos): conectores como PESTAÑAS (estilo Configuración). Hoy solo
+// QuickBooks baja data; el resto se muestra como pestaña honesta "aún no disponible". Dentro de la pestaña: los
+// documentos del respaldo por departamento (tabla tipo archivo) → clic en fila → documento renderizado con procedencia.
+const TABS = [
+  { key: "quickbooks", name: "QuickBooks", live: true },
+  { key: "zoho", name: "Zoho Books", live: false },
+  { key: "odoo", name: "Odoo", live: false },
+  { key: "xero", name: "Xero", live: false },
+] as const;
 
 export function BackupTercerosPanel() {
   const { locale } = useI18n(); const es = locale === "es";
-  const browser = useBackupBrowser(KEY);
-  const [open, setOpen] = useState(false);
+  const browser = useBackupBrowser("quickbooks");
+  const [active, setActive] = useState<string>("quickbooks");
   const [doc, setDoc] = useState<QbRecord | null>(null);
+  const tab = TABS.find((x) => x.key === active);
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">
-        {es
-          ? "Respaldo del dato ORIGINAL que bajaste de cada servicio conectado (snapshot crudo, re-descargable). Aquí lo ves agrupado por el departamento al que pertenece, con su procedencia. El mapeo que INSERTA cada registro en su módulo de núcleo (CRM, Cuentas por cobrar, inventario) llega en la próxima fase (R3e)."
-          : "A backup of the ORIGINAL data pulled from each connected service (raw snapshot, re-downloadable). Here you see it grouped by the department it belongs to, with its provenance. The mapping that INSERTS each record into its núcleo module (CRM, receivables, inventory) arrives in the next phase (R3e)."}
+      <div className="flex flex-wrap gap-2 border-b border-border">
+        {TABS.map((x) => (
+          <button key={x.key} type="button" onClick={() => setActive(x.key)}
+            className={`px-4 py-2 text-sm font-bold ${active === x.key ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`}>{x.name}</button>
+        ))}
       </div>
-      {open
-        ? <BackupDepartments name={NAME} browser={browser} onBack={() => setOpen(false)} onOpenDoc={setDoc} />
-        : <BackupSessionsTable name={NAME} browser={browser} onOpen={() => setOpen(true)} />}
-      {doc && <BackupDocModal name={NAME} rec={doc} onClose={() => setDoc(null)} />}
+      {tab?.live
+        ? <BackupDocsTable name={tab.name} browser={browser} onOpenDoc={setDoc} />
+        : <p className="text-sm text-muted-foreground">{es ? `${tab?.name}: aún no disponible. Se activa en una próxima fase; el motor de respaldo es el mismo que el de QuickBooks.` : `${tab?.name}: not available yet. It uses the same backup engine as QuickBooks.`}</p>}
+      {doc && <BackupDocModal name="QuickBooks" rec={doc} onClose={() => setDoc(null)} />}
     </div>
   );
 }

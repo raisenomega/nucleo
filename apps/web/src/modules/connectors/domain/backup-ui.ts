@@ -44,3 +44,19 @@ export function recordFields(e: string, p: Record<string, unknown>, es: boolean)
   ];
   return [["Id", str(p.Id)]];
 }
+
+// Fecha del documento (orden secuencial, como un archivo): usa la metadata de QuickBooks o la fecha de transacción.
+export function recordDate(p: Record<string, unknown>): string {
+  const md = obj(p.MetaData);
+  return str(md.LastUpdatedTime) || str(md.CreateTime) || str(p.TxnDate) || "";
+}
+
+// Descripción corta para la fila (resumen honesto del documento).
+export function recordDescription(e: string, p: Record<string, unknown>, es: boolean): string {
+  if (e === "Customer" || e === "Vendor") return str(obj(p.PrimaryEmailAddr).Address) || str(p.CompanyName) || "";
+  if (e === "Invoice") return `${es ? "Factura a" : "Invoice to"} ${str(obj(p.CustomerRef).name)} · ${money(p.TotalAmt)}`;
+  if (e === "Bill") return `${es ? "Cta. por pagar" : "Bill"} ${str(obj(p.VendorRef).name)} · ${money(p.TotalAmt)}`;
+  if (e === "Item") return `${str(p.Type)} · ${money(p.UnitPrice)}`.replace(/^ · /, "");
+  if (e === "Payment") return money(p.TotalAmt);
+  return `ID ${str(p.Id)}`;
+}

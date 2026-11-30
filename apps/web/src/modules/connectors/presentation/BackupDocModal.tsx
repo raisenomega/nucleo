@@ -1,7 +1,7 @@
 import { X, Database } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { ScreenModal } from "@shared/components/ScreenModal";
-import { ENTITY_DEPT, recordLabel, recordFields, type QbRecord } from "@connectors/domain/backup-ui";
+import { ENTITY_DEPT, recordLabel, recordFields, recordDate, type QbRecord } from "@connectors/domain/backup-ui";
 
 // R3d · Nivel 3 — documento renderizado: campos clave + JSON crudo completo, con badge/logo HONESTO de procedencia
 // (icono + "Origen: QuickBooks" + ID externo). Deja claro que el dato ya vive, mapeado, en su departamento.
@@ -9,12 +9,15 @@ export function BackupDocModal({ name, rec, onClose }: { name: string; rec: QbRe
   const { locale } = useI18n(); const es = locale === "es";
   const e = rec.entity_type;
   const title = (es ? ENTITY_DEPT[e]?.es : ENTITY_DEPT[e]?.en) ?? e;
+  const dept = (es ? ENTITY_DEPT[e]?.dept_es : ENTITY_DEPT[e]?.dept_en) ?? e;
+  const date = recordDate(rec.payload);
   const fields = recordFields(e, rec.payload, es).filter(([, v]) => v);
   return (
     <ScreenModal onClose={onClose}>
       <div className="flex items-start justify-between border-b border-border p-4">
         <div>
           <h2 className="font-display text-lg font-bold text-foreground">{title} · {recordLabel(e, rec.payload)}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{dept}{date ? ` · ${new Date(date).toLocaleDateString(locale)}` : ""}</p>
           <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-foreground">
             <Database className="h-3 w-3 text-primary" />{es ? "Origen:" : "Source:"} {name} · ID {rec.external_id}</span>
         </div>
