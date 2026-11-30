@@ -15,3 +15,9 @@ export const CATEGORY_ES: Record<string, string> = {
   payments: "Pagos", ai: "Agentes IA", accounting: "Contabilidad",
   einvoice: "Factura electrónica", banking: "Banca", payroll: "Nómina", commerce: "Comercio",
 };
+
+// Marca por conector: slug de simple-icons (logo oficial vía CDN) + color. La card cae a un ícono si el logo falla.
+export const BRAND: Record<string, { slug: string }> = {
+  stripe: { slug: "stripe" }, anthropic: { slug: "anthropic" }, quickbooks: { slug: "quickbooks" },
+  zoho: { slug: "zoho" }, odoo: { slug: "odoo" }, xero: { slug: "xero" },
+};
