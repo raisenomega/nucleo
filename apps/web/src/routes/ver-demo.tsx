@@ -26,7 +26,14 @@ function VerDemo() {
     }
     void (async () => {
       const { data } = await supabase.auth.getSession();
-      if (!data.session) {
+      let session = data.session;
+      if (session) {
+        // Sesión del demo ya existe: refrescar re-ejecuta custom_access_token_hook → claims frescos (cura un JWT
+        // viejo sin user_role tras una rotación de llaves de Supabase). Si el refresh falla, relogin limpio.
+        const { error } = await supabase.auth.refreshSession();
+        if (error) { await supabase.auth.signOut(); session = null; }
+      }
+      if (!session) {
         const { error } = await supabase.auth.signInWithPassword({ email: EMAIL, password: PASS });
         if (error) { if (!off) setErr(error.message); return; }
       }
