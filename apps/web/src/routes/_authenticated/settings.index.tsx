@@ -18,19 +18,24 @@ import { AccountingAuditTab } from "@admin/presentation/AccountingAuditTab";
 import { MfaEnrollment } from "@identity/presentation/MfaEnrollment";
 import { StripeConfigPanel } from "@admin/presentation/StripeConfigPanel";
 import { AIConfigPanel } from "@admin/presentation/AIConfigPanel";
+import { ConnectorsCatalog } from "@connectors/presentation/ConnectorsCatalog";
 import { useSession } from "@shared/providers/SessionProvider";
 
-export const Route = createFileRoute("/_authenticated/settings/")({ component: SettingsPage });
+export const Route = createFileRoute("/_authenticated/settings/")({
+  component: SettingsPage,
+  validateSearch: (s: Record<string, unknown>) => ({ tab: typeof s.tab === "string" ? s.tab : undefined }),
+});
 
-type Tab = "team" | "categories" | "general" | "brand" | "themes" | "audit" | "security" | "payments";
+type Tab = "team" | "categories" | "general" | "brand" | "themes" | "audit" | "security" | "connectors";
 
 function SettingsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { can } = useModuleAccess();
   const m = useAdmin(supabaseAdminRepository);
   const { session } = useSession();
+  const { tab: urlTab } = Route.useSearch();
   const isCeo = can("settings", "edit");
-  const [tab, setTab] = useState<Tab>(isCeo ? "team" : "categories");
+  const [tab, setTab] = useState<Tab>((urlTab as Tab) ?? (isCeo ? "team" : "categories"));
 
   if (!can("settings", "view")) return <Navigate to="/dashboard" />;
 
@@ -42,7 +47,7 @@ function SettingsPage() {
     { id: "themes", label: t("themesTab"), show: isCeo },
     { id: "audit", label: "Bitácora", show: isCeo },
     { id: "security", label: t("mfaTitle"), show: true },
-    { id: "payments", label: t("stripePayments"), show: isCeo },
+    { id: "connectors", label: locale === "es" ? "Conectores" : "Connectors", show: isCeo },
   ];
   return (
     <div className="space-y-6 p-4 md:p-8">
@@ -60,7 +65,7 @@ function SettingsPage() {
       {tab === "themes" && isCeo && <AdminThemesTab tenantId={session?.tenantId ?? ""} />}
       {tab === "audit" && isCeo && <AccountingAuditTab />}
       {tab === "security" && <MfaEnrollment />}
-      {tab === "payments" && isCeo && <div className="space-y-8"><StripeConfigPanel /><AIConfigPanel /></div>}
+      {tab === "connectors" && isCeo && <div className="space-y-8"><StripeConfigPanel /><AIConfigPanel /><ConnectorsCatalog /></div>}
     </div>
   );
 }
