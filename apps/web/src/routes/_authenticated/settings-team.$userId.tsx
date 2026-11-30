@@ -49,7 +49,7 @@ function MemberPage() {
           <div><h1 className="font-display text-2xl font-bold text-foreground">{m.fullName}</h1>
             <p className="text-xs text-muted-foreground">{m.role ?? "—"} · {m.email} · {m.phone || "—"}</p></div>
         </div>
-        <Link to="/settings" className="text-sm font-bold text-foreground">← {t("backToTeam")}</Link>
+        <Link to="/settings" search={{ tab: undefined }} className="text-sm font-bold text-foreground">← {t("backToTeam")}</Link>
       </div>
       <div className="flex flex-wrap gap-2 border-b border-border">
         {TABS.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} className={`px-3 py-2 text-sm font-bold ${tab === x.id ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`}>{t(x.k)}</button>)}
@@ -66,7 +66,7 @@ function MemberPage() {
         {active
           ? <button type="button" onClick={() => { if (window.confirm(`${t("deactivate")}?`)) void notify(tm.setStatus("rejected")); }} className="rounded-lg bg-destructive px-4 py-2 text-sm font-bold text-primary-foreground">{t("deactivate")}</button>
           : <button type="button" onClick={() => void notify(tm.setStatus("approved"))} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-white">{t("reactivate")}</button>}
-        <button type="button" onClick={() => void navigate({ to: "/settings" })} className="rounded-lg bg-secondary text-foreground px-4 py-2 text-sm font-body">{t("backToTeam")}</button>
+        <button type="button" onClick={() => void navigate({ to: "/settings", search: { tab: undefined } })} className="rounded-lg bg-secondary text-foreground px-4 py-2 text-sm font-body">{t("backToTeam")}</button>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ function splitLine(line: string): string[] {
 export function parseCsv(text: string): Csv {
   const lines = text.replace(/\r\n?/g, "\n").split("\n").filter((l) => l.trim() !== "");
   if (lines.length === 0) return { headers: [], rows: [] };
-  const headers = splitLine(lines[0]).map((h) => h.trim());
+  const headers = splitLine(lines[0] ?? "").map((h) => h.trim());
   const rows = lines.slice(1).map((l) => {
     const cells = splitLine(l); const o: Record<string, string> = {};
     headers.forEach((h, i) => { o[h] = (cells[i] ?? "").trim(); });
