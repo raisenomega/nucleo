@@ -33,7 +33,7 @@ export function QuickBooksConnected() {
       <div className="rounded-lg border border-border p-3">
         <p className="text-sm font-semibold text-foreground">{es ? "Bajar mi data de QuickBooks" : "Pull my QuickBooks data"}</p>
         <p className="mt-1 text-xs text-muted-foreground">{es ? "Trae clientes, facturas e ítems a tu respaldo de núcleo (snapshot original)." : "Brings customers, invoices and items into your núcleo backup."}</p>
-        {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {summary || "—"}{latest.status === "error" ? ` · ⚠️ ${latest.error ?? "error"}` : ""}</p>}
+        {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {new Date(latest.finished_at).toLocaleString(locale)} · {summary || "—"}{latest.status === "error" ? ` · ⚠️ ${latest.error ?? "error"}` : ""}</p>}
         {err && <p role="alert" className="mt-1 text-xs text-destructive">{err}</p>}
         <button type="button" disabled={syncing} onClick={() => void sync()} aria-busy={syncing}
           className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{syncing ? (es ? "Sincronizando…" : "Syncing…") : (es ? "Sincronizar ahora" : "Sync now")}</button>
