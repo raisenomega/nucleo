@@ -3,7 +3,7 @@ import { useI18n } from "@shared/i18n";
 import { supabase } from "@shared/lib/supabase";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useConnectors } from "@connectors/application/useConnectors.hook";
-import { fnErrorMessage } from "@connectors/application/fnError";
+import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError";
 import { QuickBooksConnected } from "@connectors/presentation/QuickBooksConnected";
 import { PlatformAppKeysPanel } from "@connectors/presentation/PlatformAppKeysPanel";
 
@@ -23,9 +23,7 @@ export function QuickBooksPanel() {
     const authUrl = (data as { authorize_url?: string } | null)?.authorize_url;
     if (e || !authUrl) {
       const reason = await fnErrorMessage(e);
-      setErr(reason === "app_global_no_configurada"
-        ? (es ? "La app de QuickBooks de la plataforma no está configurada (faltan las llaves)." : "The platform QuickBooks app isn't configured (keys missing).")
-        : (es ? "No se pudo iniciar la conexión." : "Could not start the connection.") + (reason ? ` (${reason})` : ""));
+      setErr(reason ? friendlyConnErr(reason, es) : (es ? "No se pudo iniciar la conexión." : "Could not start the connection."));
       setBusy(false); return;
     }
     window.location.href = authUrl;
