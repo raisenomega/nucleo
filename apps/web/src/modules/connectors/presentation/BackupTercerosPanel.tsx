@@ -20,8 +20,8 @@ export function BackupTercerosPanel() {
     <div className="space-y-4">
       <div className="rounded-xl border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">
         {es
-          ? "Respaldo del dato ORIGINAL que bajaste de cada servicio conectado (snapshot crudo, re-descargable). El dato real ya vive en su departamento de núcleo; esto conserva de dónde vino y te deja verlo tal cual."
-          : "A backup of the ORIGINAL data pulled from each connected service (raw snapshot, re-downloadable). The real data already lives in its núcleo department; this keeps its provenance and lets you view it as-is."}
+          ? "Respaldo del dato ORIGINAL que bajaste de cada servicio conectado (snapshot crudo, re-descargable). Aquí lo ves agrupado por el departamento al que pertenece, con su procedencia. El mapeo que INSERTA cada registro en su módulo de núcleo (CRM, Cuentas por cobrar, inventario) llega en la próxima fase (R3e)."
+          : "A backup of the ORIGINAL data pulled from each connected service (raw snapshot, re-downloadable). Here you see it grouped by the department it belongs to, with its provenance. The mapping that INSERTS each record into its núcleo module (CRM, receivables, inventory) arrives in the next phase (R3e)."}
       </div>
       {open
         ? <BackupDepartments name={NAME} browser={browser} onBack={() => setOpen(false)} onOpenDoc={setDoc} />
