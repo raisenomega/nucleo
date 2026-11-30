@@ -9,7 +9,7 @@ export function ConnectorsCatalog() {
   const { locale } = useI18n();
   const es = locale === "es";
   const { items, loading } = useConnectors();
-  const soon = items.filter((c) => c.status !== "built");
+  const soon = items.filter((c) => c.status === "soon");
   if (loading || soon.length === 0) return null;
   return (
     <section className="space-y-3">

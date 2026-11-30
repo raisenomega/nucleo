@@ -1,0 +1,51 @@
+{
+  "version": "5",
+  "redirects": {
+    "https://esm.sh/@supabase/supabase-js@2": "https://esm.sh/@supabase/supabase-js@2.119.2"
+  },
+  "remote": {
+    "https://esm.sh/@supabase/supabase-js@2.119.2": "e7729dec88af13b1d17953717407c06705450383f619c26efa6d542b8f73f8c3"
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@dnd-kit/core@^6.3.1",
+        "npm:@dnd-kit/modifiers@9",
+        "npm:@fontsource/dm-sans@^5.3.0",
+        "npm:@fontsource/inter@^5.2.8",
+        "npm:@fontsource/syne@^5.3.0",
+        "npm:@react-pdf/renderer@^4.5.1",
+        "npm:@react-three/drei@^10.7.7",
+        "npm:@react-three/fiber@^9.6.1",
+        "npm:@supabase/supabase-js@^2.45.0",
+        "npm:@tailwindcss/vite@4",
+        "npm:@tanstack/react-router@^1.170.46",
+        "npm:@tanstack/react-start@^1.169.4",
+        "npm:@types/leaflet@^1.9.21",
+        "npm:@types/react-dom@19",
+        "npm:@types/react@19",
+        "npm:@types/three@~0.185.1",
+        "npm:@vitejs/plugin-react@5",
+        "npm:eslint@^9.15.0",
+        "npm:framer-motion@^12.42.2",
+        "npm:jsbarcode@^3.12.3",
+        "npm:leaflet@^1.9.4",
+        "npm:lucide-react@^1.23.0",
+        "npm:nitro-nightly@3.0.1-20260702-173353-03122331",
+        "npm:react-dom@19",
+        "npm:react-image-crop@^11.1.2",
+        "npm:react-markdown@^10.1.0",
+        "npm:react@19",
+        "npm:recharts@^3.9.2",
+        "npm:remark-gfm@^4.0.1",
+        "npm:tailwindcss@4",
+        "npm:three@~0.185.1",
+        "npm:typescript-eslint@^8.15.0",
+        "npm:typescript@^5.6.0",
+        "npm:vite@8",
+        "npm:vitest@^4.1.0",
+        "npm:zod@4"
+      ]
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { useI18n } from "@shared/i18n";
 import { StripeConfigPanel } from "@admin/presentation/StripeConfigPanel";
 import { AIConfigPanel } from "@admin/presentation/AIConfigPanel";
 import { ConnectorsCatalog } from "@connectors/presentation/ConnectorsCatalog";
+import { QuickBooksPanel } from "@connectors/presentation/QuickBooksPanel";
 import { MigrationWizard } from "@connectors/presentation/MigrationWizard";
 
 // Sección "Conectores" de Config: conectores construidos (Migración, Stripe, Agentes IA) + catálogo próximamente.
@@ -22,6 +23,7 @@ export function ConnectorsSection() {
       </button>
       <StripeConfigPanel />
       <AIConfigPanel />
+      <QuickBooksPanel />
       <ConnectorsCatalog />
       {wizard && <MigrationWizard onClose={() => setWizard(false)} />}
     </div>
