@@ -1,30 +1,32 @@
 import { useState } from "react";
 import { useI18n } from "@shared/i18n";
-import { useOAuthConnect } from "@connectors/application/useOAuthConnect.hook";
+import { supabase } from "@shared/lib/supabase";
 import { useConnectors } from "@connectors/application/useConnectors.hook";
 
-// Conectar QuickBooks (R3a): pegar Client ID + Secret → Vault + consentimiento OAuth. Estado desde el entitlement.
+// Conectar QuickBooks (modo PLATAFORMA): el usuario solo da clic → inicia sesión en SU QuickBooks → autoriza.
+// No registra app ni pega keys (la app es una sola de la plataforma; el Edge arma la URL con el client_id global).
 export function QuickBooksPanel() {
   const { locale } = useI18n(); const es = locale === "es";
-  const { start } = useOAuthConnect();
   const { items } = useConnectors();
   const connected = items.find((c) => c.key === "quickbooks")?.active ?? false;
-  const [id, setId] = useState(""); const [secret, setSecret] = useState(""); const [busy, setBusy] = useState(false);
-  const connect = async () => { if (!id.trim() || !secret.trim()) return; setBusy(true); const ok = await start("quickbooks", id.trim(), secret.trim()); if (!ok) setBusy(false); };
-  const inp = "w-full rounded border border-border bg-background p-2 text-sm text-foreground";
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const connect = async () => {
+    setBusy(true); setErr("");
+    const { data, error } = await supabase.functions.invoke("connector-oauth/start/quickbooks", { body: { return_url: window.location.origin } });
+    const authUrl = (data as { authorize_url?: string } | null)?.authorize_url;
+    if (error || !authUrl) { setErr(es ? "No se pudo iniciar la conexión." : "Could not start."); setBusy(false); return; }
+    window.location.href = authUrl;
+  };
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-      <div className="flex items-center gap-2">
-        <span className="font-display font-bold text-foreground">📘 QuickBooks Online</span>
-        {connected && <span className="rounded bg-green-600/15 px-2 py-0.5 text-xs font-bold text-green-600">{es ? "Conectado" : "Connected"}</span>}
-      </div>
-      <p className="text-sm text-muted-foreground">{es ? "Conectá QuickBooks (sandbox o real) para bajar tus clientes/facturas a núcleo. El secret se cifra en el Vault." : "Connect QuickBooks to import your data. The secret is encrypted in the Vault."}</p>
-      {!connected && <>
-        <input value={id} onChange={(e) => setId(e.target.value)} placeholder="Client ID" className={inp} />
-        <input value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="Client Secret" type="password" className={inp} />
-        <button type="button" disabled={busy || !id.trim() || !secret.trim()} onClick={() => void connect()}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{busy ? "…" : (es ? "Conectar" : "Connect")}</button>
-      </>}
+    <div className="space-y-3">
+      {connected
+        ? <p className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-sm text-foreground">✓ {es ? "QuickBooks conectado. Ya podés bajar tu data al CRM." : "QuickBooks connected."}</p>
+        : <>
+            <p className="text-sm text-muted-foreground">{es ? "Conectá tu QuickBooks en un clic: iniciás sesión en TU cuenta real y autorizás a núcleo. No tenés que crear ni configurar nada." : "Connect your QuickBooks in one click — sign in to your account and authorize."}</p>
+            {err && <p className="text-sm text-destructive">{err}</p>}
+            <button type="button" disabled={busy} onClick={() => void connect()}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{busy ? "…" : (es ? "Conectar QuickBooks" : "Connect QuickBooks")}</button>
+          </>}
     </div>
   );
 }
