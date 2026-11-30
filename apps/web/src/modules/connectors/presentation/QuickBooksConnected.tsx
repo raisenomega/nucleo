@@ -12,7 +12,7 @@ const LABELS: Record<string, { es: string; en: string }> = {
 
 export function QuickBooksConnected() {
   const { locale } = useI18n(); const es = locale === "es";
-  const { latest, mapped, syncing, err, sync } = useQbSync(es);
+  const { latest, mapped, paid, syncing, err, sync } = useQbSync(es);
   const [busy, setBusy] = useState(false); const [dErr, setDErr] = useState("");
   const disconnect = async () => {
     setBusy(true); setDErr("");
@@ -35,6 +35,7 @@ export function QuickBooksConnected() {
         <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja el respaldo (snapshot original) Y reparte a tus departamentos: clientes→CRM, ítems→Inventario, facturas→Cuentas por cobrar. Con procedencia e idempotente." : "Pulls the backup AND distributes to your departments: customers→CRM, items→Inventory, invoices→Receivables. With provenance, idempotent."}</p>
         {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {new Date(latest.finished_at).toLocaleString(locale)} · {summary || "—"}{latest.status === "error" ? ` · ⚠️ ${latest.error ?? "error"}` : ""}</p>}
         {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido a departamentos:" : "Distributed:"} +{mapped.customers ?? 0} {es ? "clientes" : "customers"} · +{mapped.items ?? 0} {es ? "ítems" : "items"} · +{mapped.invoices ?? 0} {es ? "facturas" : "invoices"}</p>}
+        {paid && (paid.payments ?? 0) > 0 && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Cobros posteados al Libro Mayor:" : "Payments posted to the ledger:"} {paid.payments} · ${paid.collected ?? 0}</p>}
         {err && <p role="alert" className="mt-1 text-xs text-destructive">{err}</p>}
         <button type="button" disabled={syncing} onClick={() => void sync()} aria-busy={syncing}
           className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{syncing ? (es ? "Sincronizando y repartiendo…" : "Syncing…") : (es ? "Sincronizar ahora" : "Sync now")}</button>
