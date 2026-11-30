@@ -34,21 +34,19 @@ function DocumentsPage() {
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("documents")}</h1>
-          {view === "docs" && (
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
+            {view === "docs" && (
               <select value={filter} onChange={(e) => setFilter(e.target.value)} className={fld}>
-                <option value="">{t("allTypes")}</option>{DOC_CATEGORIES.map((c) => <option key={c} value={c}>{t(DOC_CAT_KEY[c])}</option>)}</select>
-              {can("documents", "create") && <button type="button" onClick={() => setCreating((v) => !v)}
-                className="flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-body font-bold">
-                <Plus className="h-4 w-4" /> {t("newDocument")}</button>}
-            </div>)}
+                <option value="">{t("allTypes")}</option>{DOC_CATEGORIES.map((c) => <option key={c} value={c}>{t(DOC_CAT_KEY[c])}</option>)}</select>)}
+            <button type="button" onClick={() => setView(view === "backup" ? "docs" : "backup")}
+              title={es ? "Respaldo del dato bajado de servicios conectados" : "Backup of data pulled from connected services"} className={chip(view === "backup")}>
+              <Database className="mr-1 inline h-3 w-3" />Backup</button>
+            {view === "docs" && can("documents", "create") && <button type="button" onClick={() => setCreating((v) => !v)}
+              className="flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-body font-bold">
+              <Plus className="h-4 w-4" /> {t("newDocument")}</button>}
+          </div>
         </div>
-        <p className="text-xs text-muted-foreground">{t("documentsSubtitle")}</p>
-        <div className="flex items-center gap-2 pt-1">
-          <button type="button" onClick={() => setView("docs")} className={chip(view === "docs")}>{t("documents")}</button>
-          <button type="button" onClick={() => setView("backup")} className={chip(view === "backup")}>
-            <Database className="mr-1 inline h-3 w-3" />{es ? "Backup de terceros" : "Third-party backup"}</button>
-        </div>
+        {view === "docs" && <p className="text-xs text-muted-foreground">{t("documentsSubtitle")}</p>}
       </div>
       {view === "backup" ? <BackupTercerosPanel /> : (
         <>

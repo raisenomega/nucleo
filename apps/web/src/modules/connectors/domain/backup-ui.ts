@@ -1,0 +1,46 @@
+// R3d · Presentación del respaldo de terceros: mapa honesto entidad (QuickBooks) → departamento de núcleo,
+// renglón de cada documento y campos clave para el render. NO inserta nada (el dato real ya vive en su depto).
+
+export type QbRecord = { entity_type: string; external_id: string; payload: Record<string, unknown> };
+
+export const ENTITY_DEPT: Record<string, { es: string; en: string; dept_es: string; dept_en: string }> = {
+  Customer: { es: "Clientes", en: "Customers", dept_es: "CRM / Clientes", dept_en: "CRM / Customers" },
+  Invoice: { es: "Facturas", en: "Invoices", dept_es: "Cuentas por cobrar", dept_en: "Accounts receivable" },
+  Item: { es: "Ítems", en: "Items", dept_es: "Inventario", dept_en: "Inventory" },
+  Vendor: { es: "Proveedores", en: "Vendors", dept_es: "Compras", dept_en: "Purchasing" },
+  Bill: { es: "Ctas. por pagar", en: "Bills", dept_es: "Cuentas por pagar", dept_en: "Accounts payable" },
+  Payment: { es: "Pagos", en: "Payments", dept_es: "Cobros", dept_en: "Collections" },
+  Account: { es: "Cuentas", en: "Accounts", dept_es: "Plan de cuentas", dept_en: "Chart of accounts" },
+};
+
+const str = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+const money = (v: unknown): string => (v == null || v === "" ? "" : `$${str(v)}`);
+
+// Renglón que se ve en la fila de la lista de documentos.
+export function recordLabel(e: string, p: Record<string, unknown>): string {
+  if (e === "Customer" || e === "Vendor") return str(p.DisplayName) || str(p.CompanyName) || str(p.Id);
+  if (e === "Invoice" || e === "Bill") return `#${str(p.DocNumber) || str(p.Id)}`;
+  if (e === "Item" || e === "Account") return str(p.Name) || str(p.Id);
+  return `#${str(p.Id)}`;
+}
+
+// Campos clave (clave→valor) para el documento renderizado; el JSON crudo completo se muestra aparte.
+export function recordFields(e: string, p: Record<string, unknown>, es: boolean): [string, string][] {
+  if (e === "Customer" || e === "Vendor") return [
+    [es ? "Nombre" : "Name", str(p.DisplayName) || str(p.CompanyName)],
+    [es ? "Correo" : "Email", str(obj(p.PrimaryEmailAddr).Address)],
+    [es ? "Teléfono" : "Phone", str(obj(p.PrimaryPhone).FreeFormNumber)],
+    [es ? "Saldo" : "Balance", money(p.Balance)],
+  ];
+  if (e === "Invoice" || e === "Bill") return [
+    [es ? "Contraparte" : "Party", str(obj(p.CustomerRef).name) || str(obj(p.VendorRef).name)],
+    [es ? "Fecha" : "Date", str(p.TxnDate)], [es ? "Vence" : "Due", str(p.DueDate)],
+    [es ? "Total" : "Total", money(p.TotalAmt)], [es ? "Saldo" : "Balance", money(p.Balance)],
+  ];
+  if (e === "Item") return [
+    [es ? "Nombre" : "Name", str(p.Name)], [es ? "Tipo" : "Type", str(p.Type)],
+    [es ? "Precio" : "Price", money(p.UnitPrice)], [es ? "En mano" : "On hand", str(p.QtyOnHand)],
+  ];
+  return [["Id", str(p.Id)]];
+}
