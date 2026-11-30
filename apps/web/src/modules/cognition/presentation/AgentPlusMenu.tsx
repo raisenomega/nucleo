@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Plus, Paperclip, MessageSquarePlus, Boxes, Puzzle, Lightbulb } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 
-// Botón "+" a la izquierda del input (estilo claude.ai). Funcionan Nuevo chat, Glosario y Adjuntar; el resto, próximamente.
+// Botón "+" a la izquierda del input (estilo claude.ai). Funcionan Nuevo chat, Glosario, Adjuntar y Conectores; Skills/Drive próximamente.
 export function AgentPlusMenu({ onNewChat, onAttach, onGlossary }: { onNewChat: () => void; onAttach: () => void; onGlossary: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const item = "flex w-full items-center gap-2 px-3 py-1.5 text-left";
   return (
@@ -19,7 +21,7 @@ export function AgentPlusMenu({ onNewChat, onAttach, onGlossary }: { onNewChat: 
           <button type="button" onClick={() => { setOpen(false); onGlossary(); }} className={`${item} text-foreground hover:bg-secondary`}><Lightbulb className="h-4 w-4" /> {t("agGlossary")}</button>
           <button type="button" onClick={() => { setOpen(false); onAttach(); }} className={`${item} text-foreground hover:bg-secondary`}><Paperclip className="h-4 w-4" /> {t("agAttach")}</button>
           <div className="my-1 border-t border-border" />
-          <span className={`${item} cursor-not-allowed text-muted-foreground opacity-60`}><Boxes className="h-4 w-4" /> {t("agSoonConnectors")}</span>
+          <button type="button" onClick={() => { setOpen(false); void nav({ to: "/settings", search: { tab: "connectors" } }); }} className={`${item} text-foreground hover:bg-secondary`}><Boxes className="h-4 w-4" /> {locale === "es" ? "Conectores" : "Connectors"}</button>
           <span className={`${item} cursor-not-allowed text-muted-foreground opacity-60`}><Puzzle className="h-4 w-4" /> {t("agSoonSkills")}</span>
           <span className={`${item} cursor-not-allowed text-muted-foreground opacity-60`}><Boxes className="h-4 w-4" /> {t("agSoonDrive")}</span>
         </div>

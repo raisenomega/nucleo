@@ -40,6 +40,7 @@ export default defineConfig({
       "@tenant": r("apps/web/src/modules/tenant"),
       "@identity": r("apps/web/src/modules/identity"),
       "@cognition": r("apps/web/src/modules/cognition"),
+      "@connectors": r("apps/web/src/modules/connectors"),
       "@crm": r("apps/web/src/modules/crm"),
       "@operations": r("apps/web/src/modules/operations"),
       "@hr": r("apps/web/src/modules/hr"),
