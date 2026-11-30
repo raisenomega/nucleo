@@ -16,9 +16,7 @@ import { AdminBrandTab } from "@admin/presentation/AdminBrandTab";
 import { AdminThemesTab } from "@admin/presentation/AdminThemesTab";
 import { AccountingAuditTab } from "@admin/presentation/AccountingAuditTab";
 import { MfaEnrollment } from "@identity/presentation/MfaEnrollment";
-import { StripeConfigPanel } from "@admin/presentation/StripeConfigPanel";
-import { AIConfigPanel } from "@admin/presentation/AIConfigPanel";
-import { ConnectorsCatalog } from "@connectors/presentation/ConnectorsCatalog";
+import { ConnectorsSection } from "@connectors/presentation/ConnectorsSection";
 import { useSession } from "@shared/providers/SessionProvider";
 
 export const Route = createFileRoute("/_authenticated/settings/")({
@@ -65,7 +63,7 @@ function SettingsPage() {
       {tab === "themes" && isCeo && <AdminThemesTab tenantId={session?.tenantId ?? ""} />}
       {tab === "audit" && isCeo && <AccountingAuditTab />}
       {tab === "security" && <MfaEnrollment />}
-      {tab === "connectors" && isCeo && <div className="space-y-8"><StripeConfigPanel /><AIConfigPanel /><ConnectorsCatalog /></div>}
+      {tab === "connectors" && isCeo && <ConnectorsSection />}
     </div>
   );
 }

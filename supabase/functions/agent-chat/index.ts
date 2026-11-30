@@ -321,6 +321,13 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
       logU(sb, "", "ping", aic.model, 0, 1, r.ok ? "ok" : "failed");
       return { ok: r.ok, status: r.status };
     }
+    if (body.report === "migrate_map") { // Migration Agent: mapea columnas CSV → campos de un lead del CRM
+      const sys = `Sos el Migration Agent de NÚCLEO. Mapeás columnas de un CSV a los campos de un LEAD del CRM. Campos destino (claves EXACTAS): contact_name (REQUERIDO: nombre del contacto/cliente), phone (REQUERIDO), email, address, city, service_requested, quoted_price, lead_source, notes. Te paso {"headers":[...],"samples":[...]} del CSV. Devolvé SOLO un JSON que mapee cada campo destino al NOMBRE EXACTO de la columna CSV correspondiente, o null si no hay match. Sin prosa ni fences: {"contact_name":"<col|null>","phone":"<col|null>","email":...,"address":...,"city":...,"service_requested":...,"quoted_price":...,"lead_source":...,"notes":...}`;
+      const raw = await oneShot(sys, String(body.text ?? "").slice(0, 8000), aic, sb, "migrate");
+      let mp: Record<string, unknown> | null = null;
+      try { mp = JSON.parse(raw.replace(/```json|```/g, "").trim()); } catch { mp = null; }
+      return mp ? { mapping: mp } : { error: "map_parse_failed", raw: raw.slice(0, 300) };
+    }
     const today = new Date().toISOString().slice(0, 10);
     const fc = await sb.from("settings").select("value").eq("key", "fiscal_country").maybeSingle();
     const country = typeof fc.data?.value === "string" ? fc.data.value : "PR";
@@ -473,7 +480,7 @@ Deno.serve(async (req) => {
     // El resto (Informe de Junta / COO-Juez: agent/floor/judge/board_judge/intel/brief/mesa/close) = SOLO
     // superadmin, igual que la ruta /agent-report — control server-side, no confiar en el gate del frontend.
     if (body.report) {
-      const OPEN_REPORTS = ["ping", "board", "plan"];
+      const OPEN_REPORTS = ["ping", "board", "plan", "migrate_map"];
       if (!OPEN_REPORTS.includes(body.report)) {
         const su = await sb.rpc("is_superadmin");
         if (su.data !== true) return json({ error: "forbidden" }, 403);
