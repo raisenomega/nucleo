@@ -20,7 +20,7 @@ export function SidebarUser() {
   const navigate = useNavigate();
   const [pin, setPin] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const goSettings = () => void navigate({ to: "/settings" });
+  const goSettings = () => void navigate({ to: "/settings", search: { tab: undefined } });
   // En demo sin owner: la rueda pide PIN antes de abrir Ajustes.
   const onSettings = () => { if (isDemoTenant && !ownerMode) setPin(true); else goSettings(); };
   async function onLogout() {

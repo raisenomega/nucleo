@@ -35,6 +35,7 @@ Deno.serve(async (req) => {
     const parts = url.pathname.split("/").filter(Boolean);
     const provider = parts[parts.length - 1];
     const isStart = parts.includes("start");
+    const isRevoke = parts.includes("revoke");
     if (!TOKEN_URL[provider]) return json({ error: "proveedor no soportado" }, 400);
     const clientId = Deno.env.get(`${ENVP[provider]}_CLIENT_ID`) ?? "";
     const clientSecret = Deno.env.get(`${ENVP[provider]}_CLIENT_SECRET`) ?? "";
@@ -54,6 +55,24 @@ Deno.serve(async (req) => {
       u.searchParams.set("state", started.state);
       if (provider === "zoho") u.searchParams.set("access_type", "offline");
       return json({ authorize_url: u.toString() });
+    }
+
+    if (isRevoke) {
+      const authz = req.headers.get("Authorization") ?? "";
+      const sbUser = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: authz } } });
+      const r = (await sbUser.rpc("connector_oauth_revoke_begin", { p_key: provider })).data as any;
+      if (!r?.ok) return json({ error: "no_autorizado" }, 403);
+      const refresh = (r.refresh ?? "") as string;
+      if (refresh && provider === "quickbooks" && clientId && clientSecret) {
+        try {
+          await fetch("https://developer.api.intuit.com/v2/oauth2/tokens/revoke", {
+            method: "POST",
+            headers: { "Authorization": `Basic ${btoa(`${clientId}:${clientSecret}`)}`, "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ token: refresh }),
+          });
+        } catch { /* best-effort: ya quedó desconectado localmente */ }
+      }
+      return json({ ok: true });
     }
 
     const code = url.searchParams.get("code"); const state = url.searchParams.get("state"); const realmId = url.searchParams.get("realmId") ?? "";

@@ -16,7 +16,7 @@ export function MfaBanner() {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border border-orange-500/40 bg-orange-500/10 p-3 text-sm">
       <span className="text-orange-600">⚠️ {t("mfaBannerText")}</span>
-      <Link to="/settings" className="ml-auto font-bold text-accent">{t("mfaBannerCta")} →</Link>
+      <Link to="/settings" search={{ tab: undefined }} className="ml-auto font-bold text-accent">{t("mfaBannerCta")} →</Link>
     </div>
   );
 }
