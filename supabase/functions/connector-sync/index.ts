@@ -10,7 +10,7 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const QB_TOKEN = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer";
 const QB_ENTITIES = ["Customer", "Invoice", "Item"];
 const MINOR = "73";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 
 // Refresca el access token con el refresh (QuickBooks rota el refresh; se guarda el nuevo).
