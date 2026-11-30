@@ -11,10 +11,14 @@ const TOKEN_URL: Record<string, string> = {
   zoho: "https://accounts.zoho.com/oauth/v2/token",
 };
 
-function back(url: string, provider: string, ok: boolean): Response {
-  const base = (url || "https://wudy.site").replace(/\/$/, "");
-  const loc = `${base}/settings?tab=connectors&connector=${provider}&status=${ok ? "connected" : "error"}`;
-  return new Response(null, { status: 302, headers: { Location: loc } });
+// URL base del callback = debe coincidir EXACTO con el redirect_uri registrado en Intuit/Zoho y con el de la
+// autorización. Se hardcodea (no se deriva del path, que Supabase puede recortar y romper el match).
+const CALLBACK_BASE = "https://ultwflbebsdhkphntjkw.supabase.co/functions/v1/connector-oauth";
+
+function back(url: string, provider: string, ok: boolean, reason = ""): Response {
+  const base = (url || "https://app.wudy.site").replace(/\/$/, "");
+  const q = `tab=connectors&connector=${provider}&status=${ok ? "connected" : "error"}${reason ? `&reason=${encodeURIComponent(reason)}` : ""}`;
+  return new Response(null, { status: 302, headers: { Location: `${base}/settings?${q}` } });
 }
 
 Deno.serve(async (req) => {
@@ -31,7 +35,7 @@ Deno.serve(async (req) => {
     const pend = (await sb.rpc("connector_oauth_pending", { p_state: state })).data as any;
     if (!pend?.found) return new Response("state inválido o expirado", { status: 400 });
 
-    const redirectUri = url.origin + url.pathname; // DEBE coincidir con el registrado
+    const redirectUri = `${CALLBACK_BASE}/${provider}`; // EXACTO al registrado + al de la autorización
     const basic = btoa(`${pend.client_id}:${pend.client_secret}`);
     const body = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri });
     const tok = await fetch(TOKEN_URL[provider], {
@@ -39,9 +43,9 @@ Deno.serve(async (req) => {
       headers: { "Authorization": `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
       body: body.toString(),
     });
-    if (!tok.ok) return back(pend.return_url, provider, false);
+    if (!tok.ok) { const t = await tok.text(); return back(pend.return_url, provider, false, `http_${tok.status}:${t.slice(0, 80)}`); }
     const data = await tok.json() as any;
-    if (!data.access_token) return back(pend.return_url, provider, false);
+    if (!data.access_token) return back(pend.return_url, provider, false, "no_access_token");
     const expires = new Date(Date.now() + ((data.expires_in ?? 3600) * 1000)).toISOString();
     await sb.rpc("connector_oauth_connected", {
       p_tenant_id: pend.tenant_id, p_key: pend.connector_key, p_realm: realmId,
