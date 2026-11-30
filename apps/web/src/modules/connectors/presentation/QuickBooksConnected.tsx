@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { supabase } from "@shared/lib/supabase";
 import { useQbSync } from "@connectors/application/useQbSync.hook";
-import { fnErrorMessage } from "@connectors/application/fnError";
+import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError";
 
 // QuickBooks conectado: bajar la empresa (snapshot/respaldo) con conteo honesto + desconectar (robusto + mensaje real).
 const LABELS: Record<string, { es: string; en: string }> = {
@@ -18,7 +18,7 @@ export function QuickBooksConnected() {
     const { error } = await supabase.functions.invoke("connector-oauth/revoke/quickbooks", { body: {} });
     if (error) {
       const r = await fnErrorMessage(error);
-      setDErr((es ? "No se pudo desconectar." : "Could not disconnect.") + (r ? ` (${r})` : ""));
+      setDErr(r ? friendlyConnErr(r, es) : (es ? "No se pudo desconectar." : "Could not disconnect."));
       setBusy(false); return;
     }
     window.location.reload();

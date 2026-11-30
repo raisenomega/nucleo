@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
-import { fnErrorMessage } from "@connectors/application/fnError";
+import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError";
 
 // Estado de la última sync + acción de sincronizar (invoca el Edge connector-sync). Surface del error REAL del Edge.
 export type SyncResult = { status: string; counts: Record<string, number>; error?: string | null; finished_at?: string | null };
@@ -22,7 +22,7 @@ export function useQbSync(es: boolean) {
     let res = data as { ok?: boolean; error?: string } | null;
     if (error) { const m = await fnErrorMessage(error); res = { ok: false, error: m }; }
     if (error || !res?.ok) {
-      setErr(res?.error ? res.error : (es ? "No se pudo sincronizar (sin detalle del servidor)." : "Sync failed (no server detail)."));
+      setErr(res?.error ? friendlyConnErr(res.error, es) : (es ? "No se pudo sincronizar (sin detalle del servidor)." : "Sync failed (no server detail)."));
       if (alive.current) setSyncing(false); return;
     }
     await load(); if (alive.current) setSyncing(false);

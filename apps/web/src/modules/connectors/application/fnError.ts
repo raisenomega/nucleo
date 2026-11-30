@@ -8,3 +8,17 @@ export async function fnErrorMessage(error: unknown): Promise<string> {
   }
   return "";
 }
+
+// Traduce el código/mensaje del Edge a una instrucción ACCIONABLE y nativa (sin SQL). Devuelve el mismo texto si no matchea.
+export function friendlyConnErr(reason: string, es: boolean): string {
+  const r = reason.toLowerCase();
+  if (r.includes("no autorizado") || r.includes("no_autorizado"))
+    return es ? "Tu sesión perdió el rol de administrador. Cerrá sesión y volvé a entrar para reactivarlo." : "Your session lost its admin role. Log out and back in.";
+  if (r.includes("app_global_no_configurada") || r.includes("faltan las llaves"))
+    return es ? "Faltan las llaves de la app de QuickBooks (cargalas en el panel de superadmin, arriba)." : "The platform QuickBooks app keys are missing.";
+  if (r.includes("conector no activo"))
+    return es ? "El conector no está activo para este negocio." : "The connector is not active.";
+  if (r.includes("invalid_grant") || r.includes("refresh_") || r.includes("sin token"))
+    return es ? "La conexión con QuickBooks expiró o cambió. Desconectá y volvé a conectar." : "The QuickBooks connection expired. Disconnect and reconnect.";
+  return reason;
+}
