@@ -17,11 +17,14 @@ import { AdminThemesTab } from "@admin/presentation/AdminThemesTab";
 import { AccountingAuditTab } from "@admin/presentation/AccountingAuditTab";
 import { MfaEnrollment } from "@identity/presentation/MfaEnrollment";
 import { ConnectorsSection } from "@connectors/presentation/ConnectorsSection";
+import { ConnectorResultBanner } from "@connectors/presentation/ConnectorResultBanner";
 import { useSession } from "@shared/providers/SessionProvider";
 
 export const Route = createFileRoute("/_authenticated/settings/")({
   component: SettingsPage,
-  validateSearch: (s: Record<string, unknown>) => ({ tab: typeof s.tab === "string" ? s.tab : undefined }),
+  validateSearch: (s: Record<string, unknown>): { tab?: string; connector?: string; cstatus?: string; reason?: string } =>
+    ({ tab: typeof s.tab === "string" ? s.tab : undefined, connector: typeof s.connector === "string" ? s.connector : undefined,
+      cstatus: typeof s.status === "string" ? s.status : undefined, reason: typeof s.reason === "string" ? s.reason : undefined }),
 });
 
 type Tab = "team" | "categories" | "general" | "brand" | "themes" | "audit" | "security" | "connectors";
@@ -31,9 +34,10 @@ function SettingsPage() {
   const { can } = useModuleAccess();
   const m = useAdmin(supabaseAdminRepository);
   const { session } = useSession();
-  const { tab: urlTab } = Route.useSearch();
+  const { tab: urlTab, connector, cstatus, reason } = Route.useSearch();
   const isCeo = can("settings", "edit");
-  const [tab, setTab] = useState<Tab>((urlTab as Tab) ?? (isCeo ? "team" : "categories"));
+  const okTab = (u?: string) => !!u && ["team", "categories", "general", "brand", "themes", "audit", "security", "connectors"].includes(u) && (isCeo || !["team", "general", "brand", "themes", "audit", "connectors"].includes(u));
+  const [tab, setTab] = useState<Tab>(okTab(urlTab) ? (urlTab as Tab) : (isCeo ? "team" : "categories"));
 
   if (!can("settings", "view")) return <Navigate to="/dashboard" />;
 
@@ -56,6 +60,7 @@ function SettingsPage() {
             className={`px-4 py-2 text-sm font-bold ${tab === x.id ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`}>{x.label}</button>
         ))}
       </div>
+      {cstatus && <ConnectorResultBanner status={cstatus} connector={connector} reason={reason} />}
       {tab === "team" && isCeo && <AdminTeamTab team={m.team} onInvite={m.invite} onStatus={m.setStatus} onRole={m.changeRole} />}
       {tab === "categories" && <AdminCategoriesTab categories={m.categories} onSave={m.saveCategory} onToggle={m.toggleCategory} onCount={m.countCategoryUsage} onDelete={m.deleteCategory} />}
       {tab === "general" && isCeo && <div className="columns-1 md:columns-2 xl:columns-3 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid"><MyBusinessCard /><AdminSettingsTab settings={m.settings} onSave={m.upsertSetting} /><GlToggleCard /><CostingMethodCard /><GpsRealtimeToggleCard /><FulfillmentToggleCard /></div>}

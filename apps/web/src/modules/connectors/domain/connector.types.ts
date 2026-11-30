@@ -7,7 +7,8 @@ export type Connector = {
   category: string; // payments | ai | accounting | einvoice | banking | ...
   status: ConnectorStatus;
   icon: string | null;
-  active: boolean; // entitlement del tenant
+  active: boolean; // entitlement del tenant (SKU)
+  connected?: boolean; // estado REAL del OAuth (connector_oauth.status = 'connected'); si falta, usar active
 };
 
 // Etiqueta legible de categoría (bilingüe se resuelve en la vista).

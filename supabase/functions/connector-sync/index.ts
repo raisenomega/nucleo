@@ -7,7 +7,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const QB_BASE = Deno.env.get("QB_API_BASE") ?? "https://sandbox-quickbooks.api.intuit.com";
 const QB_TOKEN = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer";
 const QB_ENTITIES = ["Customer", "Invoice", "Item"];
 const MINOR = "73";
@@ -15,8 +14,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 
 // Refresca el access token con el refresh (QuickBooks rota el refresh; se guarda el nuevo).
-async function refresh(refreshTok: string): Promise<{ access: string; refresh: string; expires: string }> {
-  const cid = Deno.env.get("QB_CLIENT_ID") ?? ""; const csec = Deno.env.get("QB_CLIENT_SECRET") ?? "";
+async function refresh(refreshTok: string, cid: string, csec: string): Promise<{ access: string; refresh: string; expires: string }> {
   const r = await fetch(QB_TOKEN, {
     method: "POST",
     headers: { "Authorization": `Basic ${btoa(`${cid}:${csec}`)}`, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
@@ -28,11 +26,11 @@ async function refresh(refreshTok: string): Promise<{ access: string; refresh: s
 }
 
 // Pagina la Query API de QuickBooks para UNA entidad. Devuelve {external_id, payload} crudo.
-async function pull(realm: string, token: string, ent: string): Promise<{ external_id: string; payload: unknown }[]> {
+async function pull(realm: string, token: string, ent: string, base: string): Promise<{ external_id: string; payload: unknown }[]> {
   const out: { external_id: string; payload: unknown }[] = []; let start = 1; const page = 200;
   for (let i = 0; i < 15; i++) {
     const q = encodeURIComponent(`SELECT * FROM ${ent} STARTPOSITION ${start} MAXRESULTS ${page}`);
-    const r = await fetch(`${QB_BASE}/v3/company/${realm}/query?query=${q}&minorversion=${MINOR}`, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/json" } });
+    const r = await fetch(`${base}/v3/company/${realm}/query?query=${q}&minorversion=${MINOR}`, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/json" } });
     if (!r.ok) throw new Error(`${ent}_${r.status}:${(await r.text()).slice(0, 120)}`);
     const d = await r.json() as any;
     const arr = (d?.QueryResponse?.[ent] ?? []) as any[];
@@ -52,18 +50,27 @@ Deno.serve(async (req) => {
     const provider = (body.provider ?? "quickbooks") as string;
     if (provider !== "quickbooks") return json({ error: "proveedor no soportado" }, 400);
     const sbUser = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: authz } } });
-    const begin = (await sbUser.rpc("connector_sync_begin", { p_key: provider })).data as any;
-    if (!begin?.session_id) return json({ error: "no_autorizado" }, 403);
+    const beginRes = await sbUser.rpc("connector_sync_begin", { p_key: provider });
+    const begin = beginRes.data as any;
+    if (beginRes.error || !begin?.session_id) return json({ error: beginRes.error?.message ?? "no_autorizado" }, 403);
     sessionId = begin.session_id as string; const tenantId = begin.tenant_id as string;
     sbService = createClient(SUPABASE_URL, SERVICE);
+    // Credenciales de la app: entorno, con fallback a las llaves guardadas por UI (Vault) → a prueba de rotaciones.
+    let cid = Deno.env.get("QB_CLIENT_ID") ?? ""; let csec = Deno.env.get("QB_CLIENT_SECRET") ?? ""; let base = Deno.env.get("QB_API_BASE") ?? "";
+    if (!cid || !csec || !base) {
+      const c = (await sbService.rpc("connector_platform_app_creds", { p_key: provider })).data as any;
+      cid = cid || c?.client_id || ""; csec = csec || c?.client_secret || ""; base = base || c?.api_base || "";
+    }
+    if (!cid || !csec) throw new Error("Faltan las llaves de la app de QuickBooks (Configuración → Conectores → QuickBooks, superadmin).");
+    const apiBase = base || "https://sandbox-quickbooks.api.intuit.com";
     const tok = (await sbService.rpc("connector_oauth_tokens", { p_tenant: tenantId, p_key: provider })).data as any;
-    if (!tok?.found || !tok.refresh) throw new Error("sin_token");
+    if (!tok?.found || !tok.refresh) throw new Error("Conexión sin token válido: reconectá QuickBooks (Desconectar → Conectar).");
     const realm = tok.realm as string;
-    const fresh = await refresh(tok.refresh);
+    const fresh = await refresh(tok.refresh, cid, csec);
     await sbService.rpc("connector_oauth_connected", { p_tenant_id: tenantId, p_key: provider, p_realm: realm, p_access: fresh.access, p_refresh: fresh.refresh, p_expires: fresh.expires });
     const counts: Record<string, number> = {};
     for (const ent of QB_ENTITIES) {
-      const rows = await pull(realm, fresh.access, ent);
+      const rows = await pull(realm, fresh.access, ent, apiBase);
       await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: provider, p_session: sessionId, p_entity: ent, p_rows: rows });
       counts[ent] = rows.length;
     }
