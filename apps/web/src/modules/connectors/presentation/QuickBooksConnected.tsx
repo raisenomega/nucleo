@@ -3,6 +3,7 @@ import { useI18n } from "@shared/i18n";
 import { supabase } from "@shared/lib/supabase";
 import { useQbSync } from "@connectors/application/useQbSync.hook";
 import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError";
+import { ConnectorMapCard } from "@connectors/presentation/ConnectorMapCard";
 
 // QuickBooks conectado: bajar la empresa (snapshot/respaldo) con conteo honesto + desconectar (robusto + mensaje real).
 const LABELS: Record<string, { es: string; en: string }> = {
@@ -37,6 +38,7 @@ export function QuickBooksConnected() {
         <button type="button" disabled={syncing} onClick={() => void sync()} aria-busy={syncing}
           className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{syncing ? (es ? "Sincronizando…" : "Syncing…") : (es ? "Sincronizar ahora" : "Sync now")}</button>
       </div>
+      <ConnectorMapCard connectorKey="quickbooks" />
       {dErr && <p role="alert" className="text-sm text-destructive">{dErr}</p>}
       <button type="button" disabled={busy} onClick={() => void disconnect()} aria-busy={busy}
         className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-secondary disabled:opacity-50">{busy ? "…" : (es ? "Desconectar" : "Disconnect")}</button>
