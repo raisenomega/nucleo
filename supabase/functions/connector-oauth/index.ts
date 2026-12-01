@@ -17,7 +17,7 @@ const AUTHORIZE: Record<string, string> = {
   quickbooks: "https://appcenter.intuit.com/connect/oauth2",
   zoho: "https://accounts.zoho.com/oauth/v2/auth",
 };
-const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all" };
+const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all,ZohoCRM.modules.ALL,ZohoCRM.settings.READ" };
 const ENVP: Record<string, string> = { quickbooks: "QB", zoho: "ZOHO" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       u.searchParams.set("response_type", "code");
       u.searchParams.set("scope", SCOPES[provider]);
       u.searchParams.set("state", started.state);
-      if (provider === "zoho") u.searchParams.set("access_type", "offline");
+      if (provider === "zoho") { u.searchParams.set("access_type", "offline"); u.searchParams.set("prompt", "consent"); } // consent → garantiza refresh_token
       return json({ authorize_url: u.toString() });
     }
 
@@ -94,6 +94,7 @@ Deno.serve(async (req) => {
     if (provider === "quickbooks" && !realmId) return back(pend.return_url, provider, false, "no_realm"); // sin compañía = conexión inválida
     const cid = clientId || pend.client_id; const csec = clientSecret || pend.client_secret; // global, o BYO de respaldo
     const b = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${CALLBACK_BASE}/${provider}` });
+    if (provider === "zoho") { b.set("client_id", cid); b.set("client_secret", csec); } // Zoho lee las creds del body, no Basic
     const tok = await fetch(TOKEN_URL[provider], {
       method: "POST",
       headers: { "Authorization": `Basic ${btoa(`${cid}:${csec}`)}`, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
@@ -102,9 +103,10 @@ Deno.serve(async (req) => {
     if (!tok.ok) { const t = await tok.text(); return back(pend.return_url, provider, false, `http_${tok.status}:${t.slice(0, 80)}`); }
     const data = await tok.json() as any;
     if (!data.access_token) return back(pend.return_url, provider, false, "no_access_token");
-    if (provider === "quickbooks" && !data.refresh_token) return back(pend.return_url, provider, false, "no_refresh_token"); // sin refresh no hay sync futura → NO marcar conectado
+    if ((provider === "quickbooks" || provider === "zoho") && !data.refresh_token) return back(pend.return_url, provider, false, "no_refresh_token"); // sin refresh no hay sync futura → NO marcar conectado
     const expires = new Date(Date.now() + ((data.expires_in ?? 3600) * 1000)).toISOString();
-    await sb.rpc("connector_oauth_connected", { p_tenant_id: pend.tenant_id, p_key: pend.connector_key, p_realm: realmId, p_access: data.access_token, p_refresh: data.refresh_token ?? "", p_expires: expires });
+    const realm = provider === "zoho" ? (data.api_domain ?? "https://www.zohoapis.com") : realmId; // Zoho: guardamos el api_domain (region) en realm
+    await sb.rpc("connector_oauth_connected", { p_tenant_id: pend.tenant_id, p_key: pend.connector_key, p_realm: realm, p_access: data.access_token, p_refresh: data.refresh_token ?? "", p_expires: expires });
     return back(pend.return_url, provider, true);
   } catch { return new Response("error", { status: 500 }); }
 });
