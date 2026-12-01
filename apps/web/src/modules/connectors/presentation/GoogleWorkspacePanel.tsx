@@ -34,7 +34,7 @@ export function GoogleWorkspacePanel() {
         {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
         <button type="button" disabled={busy} onClick={() => void connect()} aria-busy={busy} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{busy ? "…" : (needsReauth ? (es ? "Reconectar Google" : "Reconnect Google") : (es ? "Conectar Google" : "Connect Google"))}</button>
       </>)}
-      <MailboxesPanel />
+      <MailboxesPanel provider="google" />
     </div>
   );
 }
