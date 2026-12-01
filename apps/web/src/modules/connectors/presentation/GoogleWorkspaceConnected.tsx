@@ -10,7 +10,7 @@ const LABELS: Record<string, string> = { "calendar.events": "eventos de calendar
 // El reparto a Agenda (Z2) se mapea contra los payloads reales. Desconectar + borrar datos robustos.
 export function GoogleWorkspaceConnected() {
   const { locale } = useI18n(); const es = locale === "es";
-  const { latest, syncing, err, sync } = useGoogleSync(es);
+  const { latest, mapped, syncing, err, sync } = useGoogleSync(es);
   const [busy, setBusy] = useState(false); const [dErr, setDErr] = useState(""); const [pMsg, setPMsg] = useState("");
   const disconnect = async () => {
     setBusy(true); setDErr("");
@@ -32,8 +32,9 @@ export function GoogleWorkspaceConnected() {
       <p className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-sm text-foreground">✓ {es ? "Google Workspace conectado." : "Google Workspace connected."}</p>
       <div className="rounded-lg border border-border p-3">
         <p className="text-sm font-semibold text-foreground">{es ? "Sincronizar mi Google Calendar" : "Sync my Google Calendar"}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja el respaldo crudo de los eventos de tu calendario. El reparto a Agenda llega en la próxima rebanada." : "Pulls the raw backup of your calendar events. Agenda distribution comes next."}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja los eventos de tu calendario Y los reparte a la Agenda (citas) con procedencia, sin enviar emails." : "Pulls your calendar events AND distributes them to the Agenda (appointments)."}</p>
         {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {new Date(latest.finished_at).toLocaleString(locale)} · {summary || "—"}{(latest.status === "error" || latest.status === "partial") ? ` · ⚠️ ${latest.error ?? latest.status}` : ""}</p>}
+        {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido a Agenda:" : "Distributed to Agenda:"} +{mapped.events ?? 0} {es ? "eventos" : "events"}</p>}
         {err && <p role="alert" className="mt-1 text-xs text-destructive">{err}</p>}
         <button type="button" disabled={syncing} onClick={() => void sync()} aria-busy={syncing} className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{syncing ? (es ? "Sincronizando…" : "Syncing…") : (es ? "Sincronizar ahora" : "Sync now")}</button>
       </div>
