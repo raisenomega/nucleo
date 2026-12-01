@@ -36,6 +36,23 @@ async function pullCalendar(token: string): Promise<{ external_id: string; paylo
   return out;
 }
 
+async function pullDrive(token: string): Promise<{ external_id: string; payload: unknown }[]> {
+  const out: { external_id: string; payload: unknown }[] = []; let pageToken = "";
+  const fields = "nextPageToken,files(id,name,mimeType,size,modifiedTime,webViewLink,owners(displayName))";
+  for (let i = 0; i < 50; i++) { // 50 páginas × 1000 = 50k archivos máx (solo metadata, sin contenido)
+    const u = new URL("https://www.googleapis.com/drive/v3/files");
+    u.searchParams.set("q", "trashed=false"); u.searchParams.set("pageSize", "1000"); u.searchParams.set("fields", fields);
+    if (pageToken) u.searchParams.set("pageToken", pageToken);
+    const r = await fetch(u.toString(), { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw new Error(`drive_${r.status}`);
+    const d = await r.json() as any;
+    for (const f of (d?.files ?? []) as any[]) out.push({ external_id: String(f.id), payload: f });
+    pageToken = d?.nextPageToken ?? "";
+    if (!pageToken) break;
+  }
+  return out;
+}
+
 async function pullContacts(token: string): Promise<{ external_id: string; payload: unknown }[]> {
   const out: { external_id: string; payload: unknown }[] = []; let pageToken = "";
   const fields = "names,emailAddresses,phoneNumbers,organizations,addresses";
@@ -92,6 +109,11 @@ Deno.serve(async (req) => {
       await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "people.connections", p_rows: rows });
       counts["people.connections"] = rows.length;
     } catch (e) { failed.push(`people.connections:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
+    try {
+      const rows = await pullDrive(access);
+      await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "drive.files", p_rows: rows });
+      counts["drive.files"] = rows.length;
+    } catch (e) { failed.push(`drive.files:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
     const allFailed = Object.keys(counts).length === 0;
     const status = allFailed ? "error" : (failed.length ? "partial" : "done");
     await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: status, p_counts: counts, p_error: failed.join(" | ") });

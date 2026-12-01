@@ -4,7 +4,7 @@ import { supabase } from "@shared/lib/supabase";
 import { useGoogleSync } from "@connectors/application/useGoogleSync.hook";
 import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError";
 
-const LABELS: Record<string, string> = { "calendar.events": "eventos de calendario", "people.connections": "contactos" };
+const LABELS: Record<string, string> = { "calendar.events": "eventos de calendario", "people.connections": "contactos", "drive.files": "archivos de Drive" };
 
 // Google Workspace conectado (Z1): "Sincronizar" baja el respaldo crudo de Calendar a Documentos→Backup.
 // El reparto a Agenda (Z2) se mapea contra los payloads reales. Desconectar + borrar datos robustos.
@@ -32,7 +32,7 @@ export function GoogleWorkspaceConnected() {
       <p className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-sm text-foreground">✓ {es ? "Google Workspace conectado." : "Google Workspace connected."}</p>
       <div className="rounded-lg border border-border p-3">
         <p className="text-sm font-semibold text-foreground">{es ? "Sincronizar mi Google Workspace" : "Sync my Google Workspace"}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja tus eventos de calendario y tus contactos, y los reparte a la Agenda (citas) y al CRM (clientes) con procedencia, sin enviar emails." : "Pulls your calendar events and contacts, and distributes them to the Agenda (appointments) and CRM (customers)."}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja calendario, contactos y Drive; reparte eventos → Agenda y contactos → CRM, y guarda tus archivos de Drive en el respaldo. Con procedencia, sin enviar emails." : "Pulls calendar, contacts and Drive; distributes events → Agenda and contacts → CRM, and archives your Drive files in the backup. With provenance, no emails."}</p>
         {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {new Date(latest.finished_at).toLocaleString(locale)} · {summary || "—"}{(latest.status === "error" || latest.status === "partial") ? ` · ⚠️ ${latest.error ?? latest.status}` : ""}</p>}
         {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido:" : "Distributed:"} +{mapped.events ?? 0} {es ? "eventos → Agenda" : "events → Agenda"} · +{mapped.contacts ?? 0} {es ? "contactos → CRM" : "contacts → CRM"}</p>}
         {err && <p role="alert" className="mt-1 text-xs text-destructive">{err}</p>}
