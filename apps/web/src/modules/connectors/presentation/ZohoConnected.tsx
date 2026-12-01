@@ -35,9 +35,9 @@ export function ZohoConnected() {
       <p className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-sm text-foreground">✓ {es ? "Zoho conectado (Books + CRM)." : "Zoho connected (Books + CRM)."}</p>
       <div className="rounded-lg border border-border p-3">
         <p className="text-sm font-semibold text-foreground">{es ? "Sincronizar mi cuenta de Zoho" : "Sync my Zoho account"}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja el respaldo (CRM: cuentas/contactos/leads/negocios) Y reparte cuentas+contactos a Clientes con procedencia. Leads/negocios → próxima rebanada." : "Pulls the backup (CRM) AND distributes accounts+contacts to Customers with provenance."}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja el respaldo (CRM) Y reparte: cuentas+contactos → Clientes · leads+negocios → Leads/pipeline (negocios con su monto). Con procedencia." : "Pulls the CRM backup AND distributes: accounts+contacts → Customers · leads+deals → Leads/pipeline. With provenance."}</p>
         {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {new Date(latest.finished_at).toLocaleString(locale)} · {summary || "—"}{(latest.status === "error" || latest.status === "partial") ? ` · ⚠️ ${latest.error ?? latest.status}` : ""}</p>}
-        {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido a Clientes:" : "Distributed to Customers:"} +{mapped.accounts ?? 0} {es ? "empresas" : "accounts"} · +{mapped.contacts ?? 0} {es ? "contactos" : "contacts"}</p>}
+        {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido:" : "Distributed:"} +{mapped.accounts ?? 0} {es ? "empresas" : "accounts"} · +{mapped.contacts ?? 0} {es ? "contactos" : "contacts"} · +{mapped.leads ?? 0} leads · +{mapped.deals ?? 0} {es ? "negocios" : "deals"}</p>}
         {err && <p role="alert" className="mt-1 text-xs text-destructive">{err}</p>}
         <button type="button" disabled={syncing} onClick={() => void sync()} aria-busy={syncing} className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{syncing ? (es ? "Sincronizando…" : "Syncing…") : (es ? "Sincronizar ahora" : "Sync now")}</button>
       </div>
