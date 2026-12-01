@@ -2,7 +2,7 @@ import { Database } from "lucide-react";
 
 // LEY de procedencia (UI): badge honesto del conector de origen de un registro importado. Un solo componente para
 // todos los departamentos y todos los conectores. Si el conector es desconocido, muestra la key tal cual.
-const NAMES: Record<string, string> = { quickbooks: "QuickBooks", zoho: "Zoho", odoo: "Odoo", xero: "Xero" };
+const NAMES: Record<string, string> = { quickbooks: "QuickBooks", zoho: "Zoho", google_workspace: "Google", odoo: "Odoo", xero: "Xero" };
 
 export function OriginBadge({ connectorKey }: { connectorKey: string }) {
   return (
