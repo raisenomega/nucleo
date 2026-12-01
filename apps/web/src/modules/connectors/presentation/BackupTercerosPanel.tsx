@@ -11,6 +11,7 @@ import type { QbRecord } from "@connectors/domain/backup-ui";
 const TABS = [
   { key: "quickbooks", name: "QuickBooks", live: true },
   { key: "zoho", name: "Zoho", live: true },
+  { key: "google_workspace", name: "Google", live: true },
   { key: "odoo", name: "Odoo", live: false },
   { key: "xero", name: "Xero", live: false },
 ] as const;
