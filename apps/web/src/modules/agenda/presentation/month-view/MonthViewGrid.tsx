@@ -9,8 +9,8 @@ import type { AgendaNote } from "@cognition/domain/agent-agenda.types";
 
 const DOW: TranslationKey[] = ["agendaDowMon", "agendaDowTue", "agendaDowWed", "agendaDowThu", "agendaDowFri", "agendaDowSat", "agendaDowSun"];
 
-export function MonthViewGrid({ month, appts, notes, blocked, onDay, onNote }: {
-  month: Date; appts: Appointment[]; notes: AgendaNote[]; blocked: BlockedPeriod[]; onDay: (d: Date) => void; onNote: (n: AgendaNote) => void;
+export function MonthViewGrid({ month, appts, origins, notes, blocked, onDay, onNote }: {
+  month: Date; appts: Appointment[]; origins: Record<string, string>; notes: AgendaNote[]; blocked: BlockedPeriod[]; onDay: (d: Date) => void; onNote: (n: AgendaNote) => void;
 }) {
   const { t } = useI18n();
   const byDay = (d: Date) => appts.filter((a) => localDate(new Date(a.startsAt)) === localDate(d));
@@ -21,7 +21,7 @@ export function MonthViewGrid({ month, appts, notes, blocked, onDay, onNote }: {
       <div className="grid grid-cols-7 text-center text-xs font-medium text-muted-foreground">{DOW.map((k) => <div key={k} className="p-1">{t(k)}</div>)}</div>
       {monthMatrix(month).map((week, i) => (
         <div key={i} className="grid grid-cols-7">
-          {week.map((d, j) => <MonthViewDayCell key={j} day={d} inMonth={d.getMonth() === month.getMonth()} appts={byDay(d)} notes={notesByDay(d)} blocked={isBlocked(d)} onClick={() => onDay(d)} onNote={onNote} />)}
+          {week.map((d, j) => <MonthViewDayCell key={j} day={d} inMonth={d.getMonth() === month.getMonth()} appts={byDay(d)} origins={origins} notes={notesByDay(d)} blocked={isBlocked(d)} onClick={() => onDay(d)} onNote={onNote} />)}
         </div>))}
     </div>
   );
