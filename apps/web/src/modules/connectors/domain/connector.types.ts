@@ -25,6 +25,7 @@ export const BRAND: Record<string, { slug?: string; logo?: string }> = {
   stripe: { slug: "stripe" }, anthropic: { slug: "anthropic" }, quickbooks: { slug: "quickbooks" },
   zoho: { slug: "zoho" }, odoo: { slug: "odoo" }, xero: { slug: "xero" },
   shopify: { slug: "shopify" }, square: { slug: "square" }, google_workspace: { slug: "google" },
+  corporate_email: { logo: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23475569'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='2'%20y='4'%20width='20'%20height='16'%20rx='2'/%3E%3Cpath%20d='m2%207%2010%206%2010-6'/%3E%3C/svg%3E" },
   plaid: { logo: "https://www.google.com/s2/favicons?domain=plaid.com&sz=64" },
   belvo: { logo: "https://www.google.com/s2/favicons?domain=belvo.com&sz=64" },
   hubspot: { slug: "hubspot" }, zoho_crm: { slug: "zoho" }, mailchimp: { slug: "mailchimp" },

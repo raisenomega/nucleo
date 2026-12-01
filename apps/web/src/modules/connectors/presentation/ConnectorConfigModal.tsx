@@ -5,6 +5,7 @@ import { AIConfigPanel } from "@admin/presentation/AIConfigPanel";
 import { QuickBooksPanel } from "@connectors/presentation/QuickBooksPanel";
 import { ZohoPanel } from "@connectors/presentation/ZohoPanel";
 import { GoogleWorkspacePanel } from "@connectors/presentation/GoogleWorkspacePanel";
+import { CorporateEmailPanel } from "@connectors/presentation/CorporateEmailPanel";
 
 // Modal central de configuración de UN conector: renderiza su panel según la key. Sin ruido visual.
 export function ConnectorConfigModal({ ckey, name, onClose }: { ckey: string; name: string; onClose: () => void }) {
@@ -20,6 +21,7 @@ export function ConnectorConfigModal({ ckey, name, onClose }: { ckey: string; na
         {ckey === "quickbooks" && <QuickBooksPanel />}
         {ckey === "zoho" && <ZohoPanel />}
         {ckey === "google_workspace" && <GoogleWorkspacePanel />}
+        {ckey === "corporate_email" && <CorporateEmailPanel />}
       </div>
     </ScreenModal>
   );
