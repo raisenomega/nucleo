@@ -33,7 +33,8 @@ function Dashboard() {
   const brand = useBrand();
   const [view, setView] = useState<DashView>("general");
   const [monthsAgo, setMonthsAgo] = useState(0);
-  const month = useMemo(() => (monthsAgo === 0 ? undefined : new Date(new Date().getFullYear(), new Date().getMonth() - monthsAgo, 1)), [monthsAgo]);
+  // Mes LOCAL del usuario (no el CURRENT_DATE/UTC del servidor): en fin de mes evita mostrar el mes siguiente vacío.
+  const month = useMemo(() => new Date(new Date().getFullYear(), new Date().getMonth() - monthsAgo, 1), [monthsAgo]);
   const { d, loading, errors } = useDashboard(supabaseDashboardRepository, month);
   if (isSuperAdmin) return <PlatformDashboard />;
   if (session?.role === "servicio" && !can("dashboard", "view")) return <Navigate to="/my-route" />;
