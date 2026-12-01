@@ -2,7 +2,7 @@ import {
   Route as RouteIcon, Package, Calendar, Truck, DollarSign, CreditCard, Users,
   AlertCircle, Scale, Repeat, HandCoins, RefreshCw, BarChart3, UserPlus, Megaphone, ShoppingCart, FileText,
   ShoppingBag, FileCheck, ClipboardCheck, NotebookPen, GraduationCap, LifeBuoy, Bell, Settings,
-  Cog, Wallet, Store, Briefcase, Palette, SlidersHorizontal, Tags, Wrench, Boxes, Quote, HelpCircle, FileInput, Layers, Ticket, MapPin, Navigation, Share2,
+  Cog, Wallet, Store, Briefcase, Palette, SlidersHorizontal, Tags, Wrench, Boxes, Quote, HelpCircle, FileInput, Layers, Ticket, MapPin, Navigation, Share2, Globe,
   BookOpen, BookMarked, ScrollText, TrendingUp, Lock, Receipt, Banknote, Clock, CalendarOff, ClipboardList, Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -20,7 +20,7 @@ export type NavSection = { title: TranslationKey; icon: LucideIcon; items: NavIt
 export const FULFILLMENT_NAV: NavItem[] = [{ key: "salesOrders", icon: ShoppingCart, to: "/sales-orders", mod: "sales" }, { key: "deliveryNotes", icon: Truck, to: "/delivery-notes", mod: "sales" }]; // salesCrm si fulfillment
 // Items fijos arriba (fuera de grupos colapsables), gated por su módulo. Órdenes Web lleva badge de órdenes sin ver.
 export const PINNED_ITEMS: NavItem[] = [
-  { key: "navClientes", icon: Users, to: "/customers", mod: "customers" }, { key: "navRedes", icon: Share2, to: "/redes", mod: "redes" },
+  { key: "navClientes", icon: Users, to: "/customers", mod: "customers" },
   { key: "navOrdersWeb", icon: ShoppingBag, to: "/orders", mod: "orders" }, { key: "myRoute", icon: Navigation, to: "/my-route", mod: "routes" },
   { key: "myPortal", icon: Briefcase, to: "/employee-portal" }]; // myPortal sin mod → visible para TODO empleado (incl. CEO)
 
@@ -72,4 +72,4 @@ export const HR_SECTION: NavSection = { title: "hr", icon: Users, items: [
   { key: "recruitment", icon: UserPlus, to: "/recruitment", mod: "settings" }, { key: "onboarding", icon: ClipboardList, to: "/onboarding" }, { key: "team", icon: Users, to: "/settings-team", mod: "settings" }, { key: "attendance", icon: Clock, to: "/attendance" }, { key: "leave", icon: CalendarOff, to: "/leave" }, { key: "payroll", icon: Banknote, to: "/payroll", mod: "payroll" }, { key: "evaluations", icon: ClipboardCheck, to: "/evaluations", mod: "evaluations" },
   { key: "training", icon: GraduationCap, to: "/training", mod: "training" }, { key: "observations", icon: NotebookPen, to: "/observations", mod: "observations" }, { key: "support", icon: LifeBuoy, to: "/support", mod: "support" },
   { key: "notifications", icon: Bell, to: "/notifications" }] };
-export const MANAGEMENT_SECTION: NavSection = { title: "management", icon: Briefcase, items: [{ key: "documents", icon: FileCheck, to: "/documents", mod: "documents" }, { key: "officialForms", icon: FileText, to: "/official-forms", mod: "documents" }] };
+export const MANAGEMENT_SECTION: NavSection = { title: "management", icon: Briefcase, items: [{ key: "documents", icon: FileCheck, to: "/documents", mod: "documents" }, { key: "officialForms", icon: FileText, to: "/official-forms", mod: "documents" }] }; export const REDES_SECTION: NavSection = { title: "navRedes", icon: Share2, items: [{ key: "redesGoogleWs", icon: Globe, to: "/redes", mod: "redes" }] };
