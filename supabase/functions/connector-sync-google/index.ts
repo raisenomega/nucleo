@@ -90,6 +90,28 @@ async function pullSheets(token: string): Promise<{ external_id: string; payload
   return out;
 }
 
+async function pullGmail(token: string): Promise<{ external_id: string; payload: unknown }[]> {
+  const out: { external_id: string; payload: unknown }[] = []; const h = { Authorization: `Bearer ${token}` };
+  const lu = new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages");
+  lu.searchParams.set("maxResults", "50"); // muestra: 50 correos más recientes, solo metadata (De/Para/Asunto/Fecha + snippet), SIN cuerpo
+  const lr = await fetch(lu.toString(), { headers: h });
+  if (!lr.ok) throw new Error(`gmail_list_${lr.status}`);
+  const ids = ((await lr.json() as any)?.messages ?? []) as any[];
+  for (const m of ids) {
+    try {
+      const mu = new URL(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}`);
+      mu.searchParams.set("format", "metadata");
+      for (const hd of ["From", "To", "Subject", "Date"]) mu.searchParams.append("metadataHeaders", hd);
+      const mr = await fetch(mu.toString(), { headers: h });
+      if (!mr.ok) continue;
+      const d = await mr.json() as any; const H: Record<string, string> = {};
+      for (const x of (d?.payload?.headers ?? []) as any[]) H[String(x.name).toLowerCase()] = String(x.value ?? "");
+      out.push({ external_id: String(d.id ?? m.id), payload: { id: d.id, threadId: d.threadId, from: H.from ?? "", to: H.to ?? "", subject: H.subject ?? "", date: H.date ?? "", snippet: d.snippet ?? "", labelIds: d.labelIds ?? [] } });
+    } catch { /* mensaje ilegible → saltar */ }
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   let sessionId = ""; let sbService: any = null;
@@ -139,6 +161,11 @@ Deno.serve(async (req) => {
       await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "sheets.values", p_rows: rows });
       counts["sheets.values"] = rows.length;
     } catch (e) { failed.push(`sheets.values:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
+    try {
+      const rows = await pullGmail(access);
+      await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "gmail.messages", p_rows: rows });
+      counts["gmail.messages"] = rows.length;
+    } catch (e) { failed.push(`gmail.messages:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
     const allFailed = Object.keys(counts).length === 0;
     const status = allFailed ? "error" : (failed.length ? "partial" : "done");
     await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: status, p_counts: counts, p_error: failed.join(" | ") });
