@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
         clientId = clientId || c?.client_id || ""; clientSecret = clientSecret || c?.client_secret || "";
       } catch { /* sin creds en DB: queda lo del entorno */ }
     }
+    clientId = clientId.trim(); clientSecret = clientSecret.trim(); // un espacio/salto pegado rompe el secret (invalid_client_secret)
 
     if (isStart) {
       if (!clientId || !clientSecret) return json({ error: "app_global_no_configurada" }, 400);
