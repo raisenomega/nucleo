@@ -16,7 +16,7 @@ export type Connector = {
 export const CATEGORY_ES: Record<string, string> = {
   payments: "Pagos", ai: "Agentes IA", accounting: "Contabilidad",
   einvoice: "Factura electrónica", banking: "Banca", payroll: "Nómina", commerce: "Comercio",
-  productivity: "Productividad",
+  productivity: "Productividad", crm: "CRM", marketing: "Marketing", comms: "Comunicación",
 };
 
 // Marca por conector: `slug` = logo oficial de simple-icons (vía CDN); `logo` = URL directa cuando simple-icons
@@ -27,4 +27,11 @@ export const BRAND: Record<string, { slug?: string; logo?: string }> = {
   shopify: { slug: "shopify" }, square: { slug: "square" }, google_workspace: { slug: "google" },
   plaid: { logo: "https://www.google.com/s2/favicons?domain=plaid.com&sz=64" },
   belvo: { logo: "https://www.google.com/s2/favicons?domain=belvo.com&sz=64" },
+  hubspot: { slug: "hubspot" }, zoho_crm: { slug: "zoho" }, mailchimp: { slug: "mailchimp" },
+  brevo: { slug: "brevo" }, whatsapp: { slug: "whatsapp" }, mercadopago: { slug: "mercadopago" },
+  woocommerce: { slug: "woocommerce" }, gusto: { slug: "gusto" }, adp: { slug: "adp" },
+  pipedrive: { logo: "https://www.google.com/s2/favicons?domain=pipedrive.com&sz=64" },
+  twilio: { logo: "https://www.google.com/s2/favicons?domain=twilio.com&sz=64" },
+  mercadolibre: { logo: "https://www.google.com/s2/favicons?domain=mercadolibre.com&sz=64" },
+  ath_movil: { logo: "https://www.google.com/s2/favicons?domain=athmovil.com&sz=64" },
 };
