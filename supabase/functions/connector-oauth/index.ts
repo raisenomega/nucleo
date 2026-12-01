@@ -101,7 +101,10 @@ Deno.serve(async (req) => {
     const tok = await fetch(TOKEN_URL[provider], { method: "POST", headers: _h, body: b.toString() });
     if (!tok.ok) { const t = await tok.text(); return back(pend.return_url, provider, false, `http_${tok.status}:${t.slice(0, 80)}`); }
     const data = await tok.json() as any;
-    if (!data.access_token) return back(pend.return_url, provider, false, `no_access_token:${String(data.error ?? "").slice(0, 50)}`);
+    if (!data.access_token) {
+      const _d = provider === "zoho" ? `:len${csec.length}${csec.startsWith("1000.") ? ":ES_EL_ID" : ""}` : ""; // diag: ¿el secret guardado es plausible o es el client_id por error?
+      return back(pend.return_url, provider, false, `no_access_token:${String(data.error ?? "").slice(0, 40)}${_d}`);
+    }
     if ((provider === "quickbooks" || provider === "zoho") && !data.refresh_token) return back(pend.return_url, provider, false, "no_refresh_token"); // sin refresh no hay sync futura → NO marcar conectado
     const expires = new Date(Date.now() + ((data.expires_in ?? 3600) * 1000)).toISOString();
     const realm = provider === "zoho" ? (data.api_domain ?? "https://www.zohoapis.com") : realmId; // Zoho: guardamos el api_domain (region) en realm
