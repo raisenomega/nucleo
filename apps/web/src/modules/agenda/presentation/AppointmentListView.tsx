@@ -3,7 +3,6 @@ import { CalendarClock } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { STATUS_LABEL, STATUS_COLOR } from "@agenda/presentation/appointment-status.const";
 import { Pagination } from "@shared/components/Pagination";
-import { useConnectorOrigins } from "@connectors/application/useConnectorOrigins.hook";
 import { OriginBadge } from "@connectors/presentation/OriginBadge";
 import type { Appointment } from "@agenda/domain/appointment.types";
 import type { AgendaNote } from "@cognition/domain/agent-agenda.types";
@@ -11,11 +10,10 @@ import { personaFor } from "@cognition/domain/agent-personas";
 
 const fmt = (s: string) => new Date(s).toLocaleString();
 
-export function AppointmentListView({ list, notes, onEdit, onDelete, onNote }: { list: Appointment[]; notes: AgendaNote[]; onEdit: (a: Appointment) => void; onDelete: (id: string) => void; onNote: (n: AgendaNote) => void }) {
+export function AppointmentListView({ list, origins, notes, onEdit, onDelete, onNote }: { list: Appointment[]; origins: Record<string, string>; notes: AgendaNote[]; onEdit: (a: Appointment) => void; onDelete: (id: string) => void; onNote: (n: AgendaNote) => void }) {
   const { t } = useI18n();
   const [page, setPage] = useState(1);
-  const origins = useConnectorOrigins("appointments");
-  const visible = list.slice((page - 1) * 25, page * 25);
+  const visible = list.slice((page - 1) * 15, page * 15);
   return (
     <div className="space-y-3">
       {notes.length > 0 && (
@@ -42,7 +40,7 @@ export function AppointmentListView({ list, notes, onEdit, onDelete, onNote }: {
         </div>))}
       {list.length === 0 && <p className="p-4 text-sm text-muted-foreground">{t("agendaNoAppointments")}</p>}
       </div>
-      <Pagination total={list.length} page={page} pageSize={25} onPageChange={setPage} />
+      <Pagination total={list.length} page={page} pageSize={15} onPageChange={setPage} />
     </div>
   );
 }
