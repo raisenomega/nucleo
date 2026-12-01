@@ -70,6 +70,26 @@ async function pullContacts(token: string): Promise<{ external_id: string; paylo
   return out;
 }
 
+async function pullSheets(token: string): Promise<{ external_id: string; payload: unknown }[]> {
+  const out: { external_id: string; payload: unknown }[] = []; const h = { Authorization: `Bearer ${token}` };
+  const lu = new URL("https://www.googleapis.com/drive/v3/files");
+  lu.searchParams.set("q", "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
+  lu.searchParams.set("orderBy", "modifiedTime desc"); lu.searchParams.set("pageSize", "25");
+  lu.searchParams.set("fields", "files(id,name,modifiedTime)");
+  const lr = await fetch(lu.toString(), { headers: h });
+  if (!lr.ok) throw new Error(`sheets_list_${lr.status}`);
+  const files = ((await lr.json() as any)?.files ?? []) as any[];
+  for (const f of files) { // genérico: primeras 25 hojas por fecha, 1er tab rango A1:Z200 (el reparto guiado va después)
+    try {
+      const vr = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${f.id}/values/A1:Z200`, { headers: h });
+      if (!vr.ok) continue;
+      const values = (await vr.json() as any)?.values ?? [];
+      out.push({ external_id: String(f.id), payload: { id: f.id, name: f.name, modifiedTime: f.modifiedTime, values } });
+    } catch { /* hoja ilegible → saltar */ }
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   let sessionId = ""; let sbService: any = null;
@@ -114,6 +134,11 @@ Deno.serve(async (req) => {
       await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "drive.files", p_rows: rows });
       counts["drive.files"] = rows.length;
     } catch (e) { failed.push(`drive.files:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
+    try {
+      const rows = await pullSheets(access);
+      await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "sheets.values", p_rows: rows });
+      counts["sheets.values"] = rows.length;
+    } catch (e) { failed.push(`sheets.values:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
     const allFailed = Object.keys(counts).length === 0;
     const status = allFailed ? "error" : (failed.length ? "partial" : "done");
     await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: status, p_counts: counts, p_error: failed.join(" | ") });

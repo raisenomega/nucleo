@@ -10,23 +10,29 @@ const when = (end: P): string => s(end.dateTime) || s(end.date); // evento con h
 const bytes = (v: unknown): string => { const n = Number(v); return n > 0 ? (n < 1e6 ? `${Math.round(n / 1024)} KB` : `${(n / 1e6).toFixed(1)} MB`) : ""; };
 const isPeople = (e: string): boolean => e.startsWith("people.");
 const isDrive = (e: string): boolean => e.startsWith("drive.");
+const isSheet = (e: string): boolean => e.startsWith("sheets.");
+const rowsOf = (p: P): unknown[][] => (Array.isArray(p.values) ? (p.values as unknown[][]) : []); // grilla cruda de la hoja
+const colsOf = (g: unknown[][]): number => g.reduce((m, r) => Math.max(m, Array.isArray(r) ? r.length : 0), 0);
 
 // Departamento de cada entidad de Google (se funde en ENTITY_DEPT de backup-ui.ts).
 export const GOOGLE_DEPT: Record<string, Dept> = {
   "calendar.events": { es: "Eventos", en: "Events", dept_es: "Agenda", dept_en: "Agenda" },
   "people.connections": { es: "Contactos", en: "Contacts", dept_es: "CRM / Clientes", dept_en: "CRM / Customers" },
   "drive.files": { es: "Archivos", en: "Files", dept_es: "Documentos / Archivo", dept_en: "Documents / Archive" },
+  "sheets.values": { es: "Hojas", en: "Sheets", dept_es: "Documentos / Hojas", dept_en: "Documents / Sheets" },
 };
 
 export function googleLabel(e: string, p: P): string {
   if (isPeople(e)) return s(a0(p.names).displayName) || "(Sin nombre)";
   if (isDrive(e)) return s(p.name) || "(archivo)";
+  if (isSheet(e)) return s(p.name) || "(hoja)";
   return s(p.summary) || "(Sin título)";
 }
 
 export function googleDesc(e: string, p: P): string {
   if (isPeople(e)) return [s(a0(p.emailAddresses).value), s(a0(p.organizations).name)].filter(Boolean).join(" · ");
   if (isDrive(e)) return [s(p.mimeType), bytes(p.size)].filter(Boolean).join(" · ");
+  if (isSheet(e)) { const g = rowsOf(p); return `${g.length} × ${colsOf(g)}`; }
   return [when(o(p.start)), s(p.location)].filter(Boolean).join(" · ");
 }
 
@@ -39,6 +45,10 @@ export function googleFields(e: string, p: P, es: boolean): [string, string][] {
     [es ? "Nombre" : "Name", s(p.name)], [es ? "Tipo" : "Type", s(p.mimeType)], [es ? "Tamaño" : "Size", bytes(p.size)],
     [es ? "Modificado" : "Modified", s(p.modifiedTime)], [es ? "Dueño" : "Owner", s(a0(p.owners).displayName)], [es ? "Enlace" : "Link", s(p.webViewLink)],
   ];
+  if (isSheet(e)) { const g = rowsOf(p); return [
+    [es ? "Nombre" : "Name", s(p.name)], [es ? "Filas" : "Rows", String(g.length)], [es ? "Columnas" : "Cols", String(colsOf(g))],
+    [es ? "Encabezados" : "Headers", Array.isArray(g[0]) ? g[0].map(s).join(", ") : ""],
+  ]; }
   const st = s(p.status);
   const estado = st === "cancelled" ? (es ? "Cancelado" : "Cancelled") : st === "tentative" ? (es ? "Tentativo" : "Tentative") : (es ? "Confirmado" : "Confirmed");
   return [
