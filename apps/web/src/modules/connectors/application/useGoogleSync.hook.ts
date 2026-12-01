@@ -4,7 +4,7 @@ import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError
 
 // GW-Z1: un botón "Sincronizar" baja el respaldo crudo de Google Calendar a connector_import (sin reparto aún).
 export type GoogleSyncResult = { status: string; counts: Record<string, number>; error?: string | null; finished_at?: string | null };
-export type GoogleMapResult = { events?: number };
+export type GoogleMapResult = { events?: number; contacts?: number };
 
 export function useGoogleSync(es: boolean) {
   const [latest, setLatest] = useState<GoogleSyncResult | null>(null);

@@ -36,6 +36,23 @@ async function pullCalendar(token: string): Promise<{ external_id: string; paylo
   return out;
 }
 
+async function pullContacts(token: string): Promise<{ external_id: string; payload: unknown }[]> {
+  const out: { external_id: string; payload: unknown }[] = []; let pageToken = "";
+  const fields = "names,emailAddresses,phoneNumbers,organizations,addresses";
+  for (let i = 0; i < 50; i++) { // 50 páginas × 500 = 25k contactos máx
+    const u = new URL("https://people.googleapis.com/v1/people/me/connections");
+    u.searchParams.set("pageSize", "500"); u.searchParams.set("personFields", fields);
+    if (pageToken) u.searchParams.set("pageToken", pageToken);
+    const r = await fetch(u.toString(), { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw new Error(`contacts_${r.status}`);
+    const d = await r.json() as any;
+    for (const pe of (d?.connections ?? []) as any[]) out.push({ external_id: String(pe.resourceName), payload: pe });
+    pageToken = d?.nextPageToken ?? "";
+    if (!pageToken) break;
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   let sessionId = ""; let sbService: any = null;
@@ -70,6 +87,11 @@ Deno.serve(async (req) => {
       await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "calendar.events", p_rows: rows });
       counts["calendar.events"] = rows.length;
     } catch (e) { failed.push(`calendar.events:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
+    try {
+      const rows = await pullContacts(access);
+      await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: KEY, p_session: sessionId, p_entity: "people.connections", p_rows: rows });
+      counts["people.connections"] = rows.length;
+    } catch (e) { failed.push(`people.connections:${String((e as Error)?.message ?? e).slice(0, 60)}`); }
     const allFailed = Object.keys(counts).length === 0;
     const status = allFailed ? "error" : (failed.length ? "partial" : "done");
     await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: status, p_counts: counts, p_error: failed.join(" | ") });

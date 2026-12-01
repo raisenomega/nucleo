@@ -19,7 +19,7 @@ const AUTHORIZE: Record<string, string> = {
   zoho: "https://accounts.zoho.com/oauth/v2/auth",
   google_workspace: "https://accounts.google.com/o/oauth2/v2/auth",
 };
-const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all,ZohoCRM.modules.ALL,ZohoCRM.settings.READ", google_workspace: "openid email https://www.googleapis.com/auth/calendar.readonly" };
+const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all,ZohoCRM.modules.ALL,ZohoCRM.settings.READ", google_workspace: "openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly" };
 const ENVP: Record<string, string> = { quickbooks: "QB", zoho: "ZOHO", google_workspace: "GOOGLE" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 

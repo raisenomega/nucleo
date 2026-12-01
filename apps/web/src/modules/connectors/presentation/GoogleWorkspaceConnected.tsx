@@ -4,7 +4,7 @@ import { supabase } from "@shared/lib/supabase";
 import { useGoogleSync } from "@connectors/application/useGoogleSync.hook";
 import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError";
 
-const LABELS: Record<string, string> = { "calendar.events": "eventos de calendario" };
+const LABELS: Record<string, string> = { "calendar.events": "eventos de calendario", "people.connections": "contactos" };
 
 // Google Workspace conectado (Z1): "Sincronizar" baja el respaldo crudo de Calendar a Documentos→Backup.
 // El reparto a Agenda (Z2) se mapea contra los payloads reales. Desconectar + borrar datos robustos.
@@ -31,10 +31,10 @@ export function GoogleWorkspaceConnected() {
     <div className="space-y-3">
       <p className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-sm text-foreground">✓ {es ? "Google Workspace conectado." : "Google Workspace connected."}</p>
       <div className="rounded-lg border border-border p-3">
-        <p className="text-sm font-semibold text-foreground">{es ? "Sincronizar mi Google Calendar" : "Sync my Google Calendar"}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja los eventos de tu calendario Y los reparte a la Agenda (citas) con procedencia, sin enviar emails." : "Pulls your calendar events AND distributes them to the Agenda (appointments)."}</p>
+        <p className="text-sm font-semibold text-foreground">{es ? "Sincronizar mi Google Workspace" : "Sync my Google Workspace"}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja tus eventos de calendario y tus contactos, y los reparte a la Agenda (citas) y al CRM (clientes) con procedencia, sin enviar emails." : "Pulls your calendar events and contacts, and distributes them to the Agenda (appointments) and CRM (customers)."}</p>
         {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {new Date(latest.finished_at).toLocaleString(locale)} · {summary || "—"}{(latest.status === "error" || latest.status === "partial") ? ` · ⚠️ ${latest.error ?? latest.status}` : ""}</p>}
-        {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido a Agenda:" : "Distributed to Agenda:"} +{mapped.events ?? 0} {es ? "eventos" : "events"}</p>}
+        {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido:" : "Distributed:"} +{mapped.events ?? 0} {es ? "eventos → Agenda" : "events → Agenda"} · +{mapped.contacts ?? 0} {es ? "contactos → CRM" : "contacts → CRM"}</p>}
         {err && <p role="alert" className="mt-1 text-xs text-destructive">{err}</p>}
         <button type="button" disabled={syncing} onClick={() => void sync()} aria-busy={syncing} className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{syncing ? (es ? "Sincronizando…" : "Syncing…") : (es ? "Sincronizar ahora" : "Sync now")}</button>
       </div>
