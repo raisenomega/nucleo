@@ -4,7 +4,7 @@ import { fnErrorMessage, friendlyConnErr } from "@connectors/application/fnError
 
 // Z1: un botón "Sincronizar" baja el respaldo crudo de Zoho (Books + CRM) a connector_import (sin reparto aún).
 export type ZohoSyncResult = { status: string; counts: Record<string, number>; error?: string | null; finished_at?: string | null };
-export type ZohoMapResult = { accounts?: number; contacts?: number };
+export type ZohoMapResult = { accounts?: number; contacts?: number; leads?: number; deals?: number };
 
 export function useZohoSync(es: boolean) {
   const [latest, setLatest] = useState<ZohoSyncResult | null>(null);
