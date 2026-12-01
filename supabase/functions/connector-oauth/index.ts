@@ -95,14 +95,12 @@ Deno.serve(async (req) => {
     const cid = clientId || pend.client_id; const csec = clientSecret || pend.client_secret; // global, o BYO de respaldo
     const b = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${CALLBACK_BASE}/${provider}` });
     if (provider === "zoho") { b.set("client_id", cid); b.set("client_secret", csec); } // Zoho lee las creds del body, no Basic
-    const tok = await fetch(TOKEN_URL[provider], {
-      method: "POST",
-      headers: { "Authorization": `Basic ${btoa(`${cid}:${csec}`)}`, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
-      body: b.toString(),
-    });
+    const _h: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" };
+    if (provider !== "zoho") _h["Authorization"] = `Basic ${btoa(`${cid}:${csec}`)}`; // QuickBooks usa Basic; Zoho lee las creds del body
+    const tok = await fetch(TOKEN_URL[provider], { method: "POST", headers: _h, body: b.toString() });
     if (!tok.ok) { const t = await tok.text(); return back(pend.return_url, provider, false, `http_${tok.status}:${t.slice(0, 80)}`); }
     const data = await tok.json() as any;
-    if (!data.access_token) return back(pend.return_url, provider, false, "no_access_token");
+    if (!data.access_token) return back(pend.return_url, provider, false, `no_access_token:${String(data.error ?? "").slice(0, 50)}`);
     if ((provider === "quickbooks" || provider === "zoho") && !data.refresh_token) return back(pend.return_url, provider, false, "no_refresh_token"); // sin refresh no hay sync futura → NO marcar conectado
     const expires = new Date(Date.now() + ((data.expires_in ?? 3600) * 1000)).toISOString();
     const realm = provider === "zoho" ? (data.api_domain ?? "https://www.zohoapis.com") : realmId; // Zoho: guardamos el api_domain (region) en realm
