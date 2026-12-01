@@ -3,6 +3,7 @@ import { ScreenModal } from "@shared/components/ScreenModal";
 import { StripeConfigPanel } from "@admin/presentation/StripeConfigPanel";
 import { AIConfigPanel } from "@admin/presentation/AIConfigPanel";
 import { QuickBooksPanel } from "@connectors/presentation/QuickBooksPanel";
+import { ZohoPanel } from "@connectors/presentation/ZohoPanel";
 
 // Modal central de configuración de UN conector: renderiza su panel según la key. Sin ruido visual.
 export function ConnectorConfigModal({ ckey, name, onClose }: { ckey: string; name: string; onClose: () => void }) {
@@ -16,6 +17,7 @@ export function ConnectorConfigModal({ ckey, name, onClose }: { ckey: string; na
         {ckey === "stripe" && <StripeConfigPanel />}
         {ckey === "anthropic" && <AIConfigPanel />}
         {ckey === "quickbooks" && <QuickBooksPanel />}
+        {ckey === "zoho" && <ZohoPanel />}
       </div>
     </ScreenModal>
   );
