@@ -29,7 +29,7 @@ export function GoogleWorkspacePanel() {
       {isSuper && <PlatformAppKeysPanel connectorKey="google_workspace" />}
       {connected ? <GoogleWorkspaceConnected /> : (<>
         {needsReauth && <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">⚠️ {es ? "La conexión con Google expiró. Reconectá." : "Your Google connection expired. Reconnect."}</p>}
-        <p className="text-sm text-muted-foreground">{es ? "Conectá tu Google Workspace en un clic: autorizás el acceso de solo-lectura a tu Calendar." : "Connect your Google Workspace in one click (read-only Calendar access)."}</p>
+        <p className="text-sm text-muted-foreground">{es ? "Conectá tu Google Workspace en un clic: autorizás el acceso de solo-lectura a tu Calendar y tus Contactos." : "Connect your Google Workspace in one click (read-only Calendar and Contacts access)."}</p>
         {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
         <button type="button" disabled={busy} onClick={() => void connect()} aria-busy={busy} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{busy ? "…" : (needsReauth ? (es ? "Reconectar Google" : "Reconnect Google") : (es ? "Conectar Google" : "Connect Google"))}</button>
       </>)}
