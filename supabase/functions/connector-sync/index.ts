@@ -26,19 +26,20 @@ async function refresh(refreshTok: string, cid: string, csec: string): Promise<{
 }
 
 // Pagina la Query API de QuickBooks para UNA entidad. Devuelve {external_id, payload} crudo.
-async function pull(realm: string, token: string, ent: string, base: string): Promise<{ external_id: string; payload: unknown }[]> {
-  const out: { external_id: string; payload: unknown }[] = []; let start = 1; const page = 200;
-  for (let i = 0; i < 15; i++) {
+async function pull(realm: string, token: string, ent: string, base: string): Promise<{ rows: { external_id: string; payload: unknown }[]; truncated: boolean }> {
+  const rows: { external_id: string; payload: unknown }[] = []; let start = 1; const page = 1000; let truncated = false;
+  for (let i = 0; i < 50; i++) { // 50 × 1000 = 50k/entidad; si aún no termina → truncated (honesto, no 'done' falso)
     const q = encodeURIComponent(`SELECT * FROM ${ent} STARTPOSITION ${start} MAXRESULTS ${page}`);
     const r = await fetch(`${base}/v3/company/${realm}/query?query=${q}&minorversion=${MINOR}`, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/json" } });
     if (!r.ok) throw new Error(`${ent}_${r.status}:${(await r.text()).slice(0, 120)}`);
     const d = await r.json() as any;
     const arr = (d?.QueryResponse?.[ent] ?? []) as any[];
-    for (const row of arr) out.push({ external_id: String(row.Id), payload: row });
+    for (const row of arr) rows.push({ external_id: String(row.Id), payload: row });
     if (arr.length < page) break;
     start += page;
+    if (i === 49) truncated = true;
   }
-  return out;
+  return { rows, truncated };
 }
 
 Deno.serve(async (req) => {
@@ -66,16 +67,34 @@ Deno.serve(async (req) => {
     const tok = (await sbService.rpc("connector_oauth_tokens", { p_tenant: tenantId, p_key: provider })).data as any;
     if (!tok?.found || !tok.refresh) throw new Error("Conexión sin token válido: reconectá QuickBooks (Desconectar → Conectar).");
     const realm = tok.realm as string;
-    const fresh = await refresh(tok.refresh, cid, csec);
-    await sbService.rpc("connector_oauth_connected", { p_tenant_id: tenantId, p_key: provider, p_realm: realm, p_access: fresh.access, p_refresh: fresh.refresh, p_expires: fresh.expires });
-    const counts: Record<string, number> = {};
-    for (const ent of QB_ENTITIES) {
-      const rows = await pull(realm, fresh.access, ent, apiBase);
-      await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: provider, p_session: sessionId, p_entity: ent, p_rows: rows });
-      counts[ent] = rows.length;
+    let fresh;
+    try {
+      fresh = await refresh(tok.refresh, cid, csec);
+    } catch (re) {
+      // Token muerto/rotado (invalid_grant). Marcar needs_reauth para que el panel deje de MENTIR "conectado"
+      // y ofrezca Reconectar. Solo ante 400/401 (no 5xx transitorio de Intuit).
+      const m = String((re as Error)?.message ?? re); const dead = /refresh_(400|401)/.test(m);
+      if (dead) { try { await sbService.rpc("connector_mark_needs_reauth", { p_tenant: tenantId, p_key: provider }); } catch { /* noop */ } }
+      await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: "error", p_counts: {}, p_error: dead ? "needs_reauth" : m.slice(0, 180) });
+      return json({ ok: false, error: dead ? "needs_reauth" : m.slice(0, 180) }, dead ? 409 : 502);
     }
-    await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: "done", p_counts: counts, p_error: "" });
-    return json({ ok: true, session_id: sessionId, counts });
+    await sbService.rpc("connector_oauth_connected", { p_tenant_id: tenantId, p_key: provider, p_realm: realm, p_access: fresh.access, p_refresh: fresh.refresh, p_expires: fresh.expires });
+    const counts: Record<string, number> = {}; const failed: string[] = []; const truncated: string[] = [];
+    for (const ent of QB_ENTITIES) {
+      try {
+        const res = await pull(realm, fresh.access, ent, apiBase); // un error por-entidad NO aborta el resto
+        await sbService.rpc("connector_import_batch", { p_tenant: tenantId, p_key: provider, p_session: sessionId, p_entity: ent, p_rows: res.rows });
+        counts[ent] = res.rows.length;
+        if (res.truncated) truncated.push(ent);
+      } catch (pe) {
+        failed.push(`${ent}:${String((pe as Error)?.message ?? pe).slice(0, 60)}`);
+      }
+    }
+    const allFailed = failed.length === QB_ENTITIES.length;
+    const status = allFailed ? "error" : (failed.length || truncated.length ? "partial" : "done");
+    const note = [failed.length ? `fallaron: ${failed.join(" | ")}` : "", truncated.length ? `truncadas: ${truncated.join(", ")}` : ""].filter(Boolean).join(" · ");
+    await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: status, p_counts: counts, p_error: note });
+    return json({ ok: !allFailed, session_id: sessionId, counts, status, failed, truncated }, allFailed ? 502 : 200);
   } catch (e) {
     const msg = String((e as Error)?.message ?? e).slice(0, 180);
     if (sbService && sessionId) { try { await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: "error", p_counts: {}, p_error: msg }); } catch { /* noop */ } }

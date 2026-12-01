@@ -8,7 +8,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const CALLBACK_BASE = "https://ultwflbebsdhkphntjkw.supabase.co/functions/v1/connector-oauth";
+const CALLBACK_BASE = `${SUPABASE_URL || "https://ultwflbebsdhkphntjkw.supabase.co"}/functions/v1/connector-oauth`; // deriva del proyecto; re-registrar el redirect en Intuit solo si cambia el ref
 const TOKEN_URL: Record<string, string> = {
   quickbooks: "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
   zoho: "https://accounts.zoho.com/oauth/v2/token",
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({ token: refresh }),
           });
         }
-      } catch { /* best-effort: la revocación en Intuit es opcional */ }
+      } catch { /* Intuit caído/transitorio: igual desconectamos local abajo. La revocación es REQUERIDA por Intuit y se intenta siempre que haya creds (env o Vault, ya cargadas arriba). */ }
       try { if (tenantId) await sb.rpc("connector_oauth_disconnect", { p_tenant: tenantId, p_key: provider }); } catch { /* revoke_begin viejo ya desconectó local */ }
       return json({ ok: true });
     }
@@ -102,6 +102,7 @@ Deno.serve(async (req) => {
     if (!tok.ok) { const t = await tok.text(); return back(pend.return_url, provider, false, `http_${tok.status}:${t.slice(0, 80)}`); }
     const data = await tok.json() as any;
     if (!data.access_token) return back(pend.return_url, provider, false, "no_access_token");
+    if (provider === "quickbooks" && !data.refresh_token) return back(pend.return_url, provider, false, "no_refresh_token"); // sin refresh no hay sync futura → NO marcar conectado
     const expires = new Date(Date.now() + ((data.expires_in ?? 3600) * 1000)).toISOString();
     await sb.rpc("connector_oauth_connected", { p_tenant_id: pend.tenant_id, p_key: pend.connector_key, p_realm: realmId, p_access: data.access_token, p_refresh: data.refresh_token ?? "", p_expires: expires });
     return back(pend.return_url, provider, true);
