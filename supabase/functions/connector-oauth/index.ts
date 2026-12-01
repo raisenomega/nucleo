@@ -13,14 +13,16 @@ const TOKEN_URL: Record<string, string> = {
   quickbooks: "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
   zoho: "https://accounts.zoho.com/oauth/v2/token",
   google_workspace: "https://oauth2.googleapis.com/token",
+  email_mailbox: "https://oauth2.googleapis.com/token",
 };
 const AUTHORIZE: Record<string, string> = {
   quickbooks: "https://appcenter.intuit.com/connect/oauth2",
   zoho: "https://accounts.zoho.com/oauth/v2/auth",
   google_workspace: "https://accounts.google.com/o/oauth2/v2/auth",
+  email_mailbox: "https://accounts.google.com/o/oauth2/v2/auth",
 };
-const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all,ZohoCRM.modules.ALL,ZohoCRM.settings.READ", google_workspace: "openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send" };
-const ENVP: Record<string, string> = { quickbooks: "QB", zoho: "ZOHO", google_workspace: "GOOGLE" };
+const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all,ZohoCRM.modules.ALL,ZohoCRM.settings.READ", google_workspace: "openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send", email_mailbox: "openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send" };
+const ENVP: Record<string, string> = { quickbooks: "QB", zoho: "ZOHO", google_workspace: "GOOGLE", email_mailbox: "GOOGLE" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
@@ -28,6 +30,15 @@ function back(url: string, provider: string, ok: boolean, reason = ""): Response
   const base = (url || "https://app.wudy.site").replace(/\/$/, "");
   const q = `tab=connectors&connector=${provider}&status=${ok ? "connected" : "error"}${reason ? `&reason=${encodeURIComponent(reason)}` : ""}`;
   return new Response(null, { status: 302, headers: { Location: `${base}/settings?${q}` } });
+}
+
+// email del id_token de Google (payload base64url). Si falla, "" → connected conserva el email tipeado.
+function emailFromIdToken(idt?: string): string {
+  try { if (!idt) return ""; const p = (idt.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/"); return String(JSON.parse(atob(p.padEnd(Math.ceil(p.length / 4) * 4, "="))).email ?? ""); } catch { return ""; }
+}
+// Buzón conectado vía popup → página que se cierra sola (sin redirect por-dominio).
+function htmlClose(msg: string): Response {
+  return new Response(`<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;padding:2rem;text-align:center">${msg}<script>setTimeout(function(){window.close();},1200)</script></body>`, { status: 200, headers: { ...CORS, "content-type": "text/html; charset=utf-8" } });
 }
 
 Deno.serve(async (req) => {
@@ -43,12 +54,30 @@ Deno.serve(async (req) => {
     let clientSecret = Deno.env.get(`${ENVP[provider]}_CLIENT_SECRET`) ?? "";
     if (!clientId || !clientSecret) { // fallback: llaves de la app guardadas por UI (Vault), a prueba de rotaciones de Supabase
       try {
-        const c = (await createClient(SUPABASE_URL, SERVICE).rpc("connector_platform_app_creds", { p_key: provider })).data as any;
+        const c = (await createClient(SUPABASE_URL, SERVICE).rpc("connector_platform_app_creds", { p_key: provider === "email_mailbox" ? "google_workspace" : provider })).data as any;
         clientId = clientId || c?.client_id || ""; clientSecret = clientSecret || c?.client_secret || "";
       } catch { /* sin creds en DB: queda lo del entorno */ }
     }
     clientId = clientId.trim(); clientSecret = clientSecret.trim(); // un espacio/salto pegado rompe el secret (invalid_client_secret)
 
+    if (isStart && provider === "email_mailbox") { // Buzón de departamento: crea pending (gate CEO en la RPC) + arma URL con login_hint.
+      if (!clientId || !clientSecret) return json({ error: "app_global_no_configurada" }, 400);
+      const authz = req.headers.get("Authorization") ?? "";
+      const body = await req.json().catch(() => ({})) as any;
+      const sbUser = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: authz } } });
+      const created = (await sbUser.rpc("email_mailbox_create", { p_email: body.email ?? "", p_label: body.label ?? null })).data as any;
+      if (!created?.state) return json({ error: "no_autorizado" }, 403);
+      const u = new URL(AUTHORIZE[provider]);
+      u.searchParams.set("client_id", clientId);
+      u.searchParams.set("redirect_uri", `${CALLBACK_BASE}/google_workspace`);
+      u.searchParams.set("response_type", "code");
+      u.searchParams.set("scope", SCOPES[provider]);
+      u.searchParams.set("state", created.state);
+      u.searchParams.set("access_type", "offline");
+      u.searchParams.set("prompt", "consent");
+      if (body.email) u.searchParams.set("login_hint", String(body.email));
+      return json({ authorize_url: u.toString() });
+    }
     if (isStart) {
       if (!clientId || !clientSecret) return json({ error: "app_global_no_configurada" }, 400);
       const authz = req.headers.get("Authorization") ?? "";
@@ -93,7 +122,19 @@ Deno.serve(async (req) => {
     if (!code || !state) return new Response("faltan code/state", { status: 400 });
     const sb = createClient(SUPABASE_URL, SERVICE);
     const pend = (await sb.rpc("connector_oauth_pending", { p_state: state })).data as any;
-    if (!pend?.found) return new Response("state inválido o expirado", { status: 400 });
+    if (!pend?.found) {
+      const mbx = (await sb.rpc("email_mailbox_pending", { p_state: state })).data as any; // ¿es la conexión de un buzón de depto?
+      if (mbx?.found) {
+        const b2 = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${CALLBACK_BASE}/${provider}`, client_id: clientId, client_secret: clientSecret });
+        const tok2 = await fetch(TOKEN_URL["email_mailbox"], { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: b2.toString() });
+        const d2 = await tok2.json() as any;
+        if (!tok2.ok || !d2.access_token || !d2.refresh_token) return htmlClose("No se pudo conectar el buzón / Could not connect the mailbox.");
+        const exp2 = new Date(Date.now() + ((d2.expires_in ?? 3600) * 1000)).toISOString();
+        await sb.rpc("email_mailbox_connected", { p_mailbox: mbx.mailbox_id, p_email: emailFromIdToken(d2.id_token), p_access: d2.access_token, p_refresh: d2.refresh_token, p_expires: exp2 });
+        return htmlClose("✅ Buzón conectado · Mailbox connected. Puedes cerrar esta ventana.");
+      }
+      return new Response("state inválido o expirado", { status: 400 });
+    }
     if (provider === "quickbooks" && !realmId) return back(pend.return_url, provider, false, "no_realm"); // sin compañía = conexión inválida
     const cid = clientId || pend.client_id; const csec = clientSecret || pend.client_secret; // global, o BYO de respaldo
     const b = new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${CALLBACK_BASE}/${provider}` });
