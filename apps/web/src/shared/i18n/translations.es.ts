@@ -14,7 +14,7 @@ export const es = {
   expenses: "Gastos", monthSummary: "Resumen del mes", panel: "Panel", agentes: "Agentes", agentBacklog: "Backlog de Agentes", agentQuality: "Rendimiento de Agentes", agentBoard: "Mesa Colectiva", agentReport: "Informe de Junta", aiLedger: "Libro Mayor IA", cogSubtitle: "Catálogo de agentes de NÚCLEO — qué hacen y su estado real.", payroll: "Nómina",
   routes: "Rutas", inventory: "Inventario", leads: "Leads", marketing: "Marketing",
   reports: "Reportes", settings: "Configuración", comingSoon: "Próximamente",
-  operations: "Operaciones", finance: "Finanzas", salesCrm: "Ventas y CRM", management: "Gestión", navClientes: "Clientes", navOrdersWeb: "Órdenes Web",
+  operations: "Operaciones", finance: "Finanzas", salesCrm: "Ventas y CRM", management: "Gestión", navClientes: "Clientes", navOrdersWeb: "Órdenes Web", navRedes: "Redes", redesSubtitle: "Tus cuentas conectadas (Gmail, Drive, Contactos…) en un solo lugar.", redesConnectHint: "Conecta Google en Configuración → Conectores para ver tus datos aquí.", redesGmail: "Gmail", redesDrive: "Drive", redesSheets: "Hojas", redesContacts: "Contactos", redesCalendar: "Calendario",
   agenda: "Agenda", extraordinary: "Extraordinarios", reconciliation: "Conciliación",
   orders: "Órdenes", quotes: "Cotizaciones", evaluations: "Evaluaciones",
   training: "Capacitación", support: "Soporte",

@@ -27,6 +27,7 @@ export const ACCESS_MODULES: { key: string; label: string; crud: Perm[]; note: s
   { key: "sales", label: "Órdenes de venta", crud: ALL, note: "SO → conduce → factura (ceo/coo/almacén)" },
   { key: "orders", label: "Órdenes", crud: [...ALL], note: "órdenes web (ceo/coo)" },
   { key: "customers", label: "Portal cliente", crud: ALL, note: "clientes del portal (ceo/coo)" },
+  { key: "redes", label: "Redes", crud: ["view", "create"], note: "Gmail/Drive/correos conectados (ceo/coo); create = enviar" },
   { key: "reports", label: "Reportes", crud: ["view"], note: "operaciones = solo su rendimiento" },
   { key: "evaluations", label: "Evaluaciones", crud: ALL, note: "desempeño (ceo/coo)" },
   { key: "observations", label: "Observaciones", crud: ALL, note: "coaching (ceo/coo)" },
