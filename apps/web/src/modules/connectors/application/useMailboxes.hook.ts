@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 
-export type Mailbox = { id: string; email: string; label: string | null; status: string };
+export type Mailbox = { id: string; email: string; label: string | null; status: string; provider?: string };
 export type Employee = { id: string; name: string };
 
-// Buzones de correo por departamento: listar (visibles al rol), conectar (OAuth popup), asignar empleados, borrar.
+// Buzones por departamento (híbrido): Google (OAuth popup) o IMAP/SMTP (credenciales). Listar/asignar/borrar común.
 export function useMailboxes() {
   const [list, setList] = useState<Mailbox[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -26,9 +26,14 @@ export function useMailboxes() {
     if (url) window.open(url, "mbx_oauth", "width=520,height=660");
     return !!url;
   }, []);
+  const connectImap = useCallback(async (email: string, label: string, password: string, imapHost: string, smtpHost: string) => {
+    const { error } = await supabase.rpc("email_mailbox_connect_imap", { p_email: email, p_label: label, p_password: password, p_imap_host: imapHost, p_smtp_host: smtpHost });
+    if (!error) await refresh();
+    return !error;
+  }, [refresh]);
   const assignees = useCallback(async (id: string): Promise<string[]> =>
     ((await supabase.rpc("email_mailbox_assignees", { p_mailbox: id })).data as string[] | null) ?? [], []);
   const assign = useCallback(async (id: string, ids: string[]) => { await supabase.rpc("email_mailbox_assign", { p_mailbox: id, p_user_ids: ids }); await refresh(); }, [refresh]);
   const remove = useCallback(async (id: string) => { await supabase.rpc("email_mailbox_delete", { p_mailbox: id }); await refresh(); }, [refresh]);
-  return { list, employees, loading, refresh, connect, assignees, assign, remove };
+  return { list, employees, loading, refresh, connect, connectImap, assignees, assign, remove };
 }
