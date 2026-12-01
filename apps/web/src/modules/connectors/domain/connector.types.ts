@@ -9,6 +9,7 @@ export type Connector = {
   icon: string | null;
   active: boolean; // entitlement del tenant (SKU)
   connected?: boolean; // estado REAL del OAuth (connector_oauth.status = 'connected'); si falta, usar active
+  needs_reauth?: boolean; // el token murió (invalid_grant); el panel ofrece Reconectar en vez de mentir "conectado"
 };
 
 // Etiqueta legible de categoría (bilingüe se resuelve en la vista).
