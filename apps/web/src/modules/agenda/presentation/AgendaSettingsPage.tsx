@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "@tanstack/react-router";
+import { Navigate, Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
@@ -17,6 +17,7 @@ export function AgendaSettingsPage() {
   if (!can("settings", "edit")) return <Navigate to="/dashboard" />;
   return (
     <div className="space-y-4 p-4 md:p-8">
+      <Link to="/agenda" className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">← {t("agenda")}</Link>
       <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("agendaTitle")}</h1>
       <div role="tablist" className="flex gap-1 border-b border-border">
         {TABS.map(([k, lbl]) => (
