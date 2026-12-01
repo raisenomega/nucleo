@@ -27,7 +27,7 @@ export function AppointmentWeekView({ monday, hourRange, appts, blocked, notes, 
         <span className="text-sm text-muted-foreground">{label}</span>
       </div>
       <div className="rounded-lg border border-border">
-        <WeekViewHeader days={days} />
+        <WeekViewHeader days={days} onDay={(d) => onCreate(d, hourRange[0] * 60)} />
         {inWeek.length > 0 && <div className="space-y-0.5 border-b border-border p-2">{inWeek.map((n) => <AgentNoteChip key={n.id} note={n} onClick={onNote} />)}</div>}
         <WeekViewGrid monday={monday} hourRange={hourRange} appts={appts} blocked={blocked} onCreate={onCreate} onEdit={onEdit} onReschedule={onReschedule} />
       </div>

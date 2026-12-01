@@ -38,6 +38,7 @@ export function AgendaPage({ search, onSearch }: { search: Search; onSearch: (p:
     <div className="space-y-4 p-4 md:p-8">
       <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("agenda")}</h1>
       <p className="text-sm capitalize text-muted-foreground">{new Date().toLocaleDateString(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p>
+      <AgendaToolbar view={view} onView={(v) => onSearch({ view: v })} onNew={() => setCreating("")} />
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setStatus("all")} className={chip("all")}>{t("agendaFilterAll")}</button>
         {STATUSES.map((s) => <button key={s} type="button" onClick={() => setStatus(s)} className={chip(s)}>{t(STATUS_LABEL[s])}</button>)}
@@ -45,7 +46,6 @@ export function AgendaPage({ search, onSearch }: { search: Search; onSearch: (p:
           className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${onlyGoogle ? "bg-blue-500/15 ring-1 ring-blue-500" : "bg-secondary"}`}>
           <img src="https://cdn.simpleicons.org/googlecalendar" alt="" className="h-3.5 w-3.5" /><span className="text-blue-600">Calendar</span></button>
       </div>
-      <AgendaToolbar view={view} onView={(v) => onSearch({ view: v })} onNew={() => setCreating("")} />
       {c.undoFn && <div className="flex items-center gap-3 rounded-lg bg-secondary p-2 text-sm"><span>{t("agendaRescheduled")}</span><button type="button" onClick={() => void c.undoFn?.()} className="font-bold text-foreground underline">{t("agendaUndo")}</button></div>}
       <AgendaViews view={view} monday={mondayFrom(search.week)} month={monthFrom(search.month)} hourRange={c.hourRange} appts={appts} origins={origins} blocked={c.blocked} notes={notes}
         onEdit={setEditing} onDelete={c.removeApt} onCreate={(day, mm) => setCreating(`${localDate(day)}T${pad(Math.floor(mm / 60))}:${pad(mm % 60)}`)} onReschedule={c.reschedule} onNote={setNoteSel}
