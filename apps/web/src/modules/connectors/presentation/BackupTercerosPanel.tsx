@@ -10,15 +10,15 @@ import type { QbRecord } from "@connectors/domain/backup-ui";
 // documentos del respaldo por departamento (tabla tipo archivo) → clic en fila → documento renderizado con procedencia.
 const TABS = [
   { key: "quickbooks", name: "QuickBooks", live: true },
-  { key: "zoho", name: "Zoho Books", live: false },
+  { key: "zoho", name: "Zoho", live: true },
   { key: "odoo", name: "Odoo", live: false },
   { key: "xero", name: "Xero", live: false },
 ] as const;
 
 export function BackupTercerosPanel() {
   const { locale } = useI18n(); const es = locale === "es";
-  const browser = useBackupBrowser("quickbooks");
   const [active, setActive] = useState<string>("quickbooks");
+  const browser = useBackupBrowser(active);
   const [doc, setDoc] = useState<QbRecord | null>(null);
   const tab = TABS.find((x) => x.key === active);
   return (
@@ -32,7 +32,7 @@ export function BackupTercerosPanel() {
       {tab?.live
         ? <BackupDocsTable name={tab.name} browser={browser} onOpenDoc={setDoc} />
         : <p className="text-sm text-muted-foreground">{es ? `${tab?.name}: aún no disponible. Se activa en una próxima fase; el motor de respaldo es el mismo que el de QuickBooks.` : `${tab?.name}: not available yet. It uses the same backup engine as QuickBooks.`}</p>}
-      {doc && <BackupDocModal name="QuickBooks" rec={doc} onClose={() => setDoc(null)} />}
+      {doc && <BackupDocModal name={tab?.name ?? ""} rec={doc} onClose={() => setDoc(null)} />}
     </div>
   );
 }
