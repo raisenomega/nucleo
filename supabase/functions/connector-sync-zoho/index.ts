@@ -41,7 +41,7 @@ async function pullBooks(api: string, token: string, org: string, path: string, 
 async function pullCrm(api: string, token: string, mod: string): Promise<{ external_id: string; payload: unknown }[]> {
   const out: { external_id: string; payload: unknown }[] = []; let page = 1;
   for (let i = 0; i < 50; i++) {
-    const r = await fetch(`${api}/crm/v6/${mod}?page=${page}&per_page=200`, { headers: { Authorization: `Zoho-oauthtoken ${token}` } });
+    const r = await fetch(`${api}/crm/v2/${mod}?page=${page}&per_page=200`, { headers: { Authorization: `Zoho-oauthtoken ${token}` } }); // v2: no exige el param 'fields' (v6 sí → 400)
     if (r.status === 204) break; // módulo vacío
     if (!r.ok) throw new Error(`crm_${mod}_${r.status}`);
     const d = await r.json() as any;
@@ -82,11 +82,12 @@ Deno.serve(async (req) => {
     }
     const api = fresh.api;
     await sbService.rpc("connector_oauth_connected", { p_tenant_id: tenantId, p_key: "zoho", p_realm: api, p_access: fresh.access, p_refresh: tok.refresh, p_expires: new Date(Date.now() + 3600 * 1000).toISOString() });
-    let org = "";
+    let org = ""; let orgNote = "";
     try {
       const o = await fetch(`${api}/books/v3/organizations`, { headers: { Authorization: `Zoho-oauthtoken ${fresh.access}` } });
-      if (o.ok) { const od = await o.json() as any; org = String(od?.organizations?.[0]?.organization_id ?? ""); }
-    } catch { /* sin Books o sin org accesible */ }
+      if (o.ok) { const od = await o.json() as any; org = String(od?.organizations?.[0]?.organization_id ?? ""); if (!org) orgNote = "books:sin_organizacion"; }
+      else orgNote = `books:org_${o.status}`;
+    } catch { orgNote = "books:org_error"; }
     const counts: Record<string, number> = {}; const failed: string[] = [];
     const booksEnts: [string, string, string, string][] = org
       ? [["contacts", "contacts", "contact_id", "books.contact"], ["items", "items", "item_id", "books.item"], ["invoices", "invoices", "invoice_id", "books.invoice"]]
@@ -102,8 +103,9 @@ Deno.serve(async (req) => {
     }
     const allFailed = Object.keys(counts).length === 0;
     const status = allFailed ? "error" : (failed.length ? "partial" : "done");
-    await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: status, p_counts: counts, p_error: failed.join(" | ") });
-    return json({ ok: !allFailed, session_id: sessionId, counts, status, failed, org_found: !!org }, allFailed ? 502 : 200);
+    const note = [failed.join(" | "), orgNote].filter(Boolean).join(" · ");
+    await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: status, p_counts: counts, p_error: note });
+    return json({ ok: !allFailed, session_id: sessionId, counts, status, failed, orgNote, org_found: !!org }, allFailed ? 502 : 200);
   } catch (e) {
     const msg = String((e as Error)?.message ?? e).slice(0, 180);
     if (sbService && sessionId) { try { await sbService.rpc("connector_sync_finish", { p_session: sessionId, p_status: "error", p_counts: {}, p_error: msg }); } catch { /* noop */ } }

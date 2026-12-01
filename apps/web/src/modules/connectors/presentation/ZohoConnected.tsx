@@ -13,7 +13,7 @@ const LABELS: Record<string, string> = {
 // departamentos llega en Z2 (se mapea contra los payloads reales). Desconectar + borrar datos robustos.
 export function ZohoConnected() {
   const { locale } = useI18n(); const es = locale === "es";
-  const { latest, syncing, err, sync } = useZohoSync(es);
+  const { latest, mapped, syncing, err, sync } = useZohoSync(es);
   const [busy, setBusy] = useState(false); const [dErr, setDErr] = useState(""); const [pMsg, setPMsg] = useState("");
   const disconnect = async () => {
     setBusy(true); setDErr("");
@@ -35,8 +35,9 @@ export function ZohoConnected() {
       <p className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-sm text-foreground">✓ {es ? "Zoho conectado (Books + CRM)." : "Zoho connected (Books + CRM)."}</p>
       <div className="rounded-lg border border-border p-3">
         <p className="text-sm font-semibold text-foreground">{es ? "Sincronizar mi cuenta de Zoho" : "Sync my Zoho account"}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja el respaldo crudo (Books: contactos/ítems/facturas · CRM: leads/cuentas/negocios). El reparto a departamentos llega en la próxima rebanada." : "Pulls the raw backup (Books + CRM). Department distribution comes next."}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{es ? "Baja el respaldo (CRM: cuentas/contactos/leads/negocios) Y reparte cuentas+contactos a Clientes con procedencia. Leads/negocios → próxima rebanada." : "Pulls the backup (CRM) AND distributes accounts+contacts to Customers with provenance."}</p>
         {latest?.finished_at && <p className="mt-2 text-xs text-muted-foreground">{es ? "Última sync:" : "Last sync:"} {new Date(latest.finished_at).toLocaleString(locale)} · {summary || "—"}{(latest.status === "error" || latest.status === "partial") ? ` · ⚠️ ${latest.error ?? latest.status}` : ""}</p>}
+        {mapped && <p className="mt-1 text-xs font-bold text-green-600">{es ? "Repartido a Clientes:" : "Distributed to Customers:"} +{mapped.accounts ?? 0} {es ? "empresas" : "accounts"} · +{mapped.contacts ?? 0} {es ? "contactos" : "contacts"}</p>}
         {err && <p role="alert" className="mt-1 text-xs text-destructive">{err}</p>}
         <button type="button" disabled={syncing} onClick={() => void sync()} aria-busy={syncing} className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{syncing ? (es ? "Sincronizando…" : "Syncing…") : (es ? "Sincronizar ahora" : "Sync now")}</button>
       </div>
