@@ -7,7 +7,7 @@ import { InboxModal } from "@connectors/presentation/InboxModal";
 import { MailboxFolders } from "@connectors/presentation/MailboxFolders";
 import { ComposeModal } from "@connectors/presentation/ComposeModal";
 import { MailContacts } from "@connectors/presentation/MailContacts";
-import { MailCalendar } from "@connectors/presentation/MailCalendar";
+import { MailCalendarView } from "@connectors/presentation/MailCalendarView";
 
 // Correo estilo Gmail: rail de carpetas (Hostinger) + lista + leer/responder/redactar en modal. Actualizar arriba-derecha.
 export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
@@ -17,10 +17,10 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<InboxMsg | null>(null); const [text, setText] = useState(""); const [bload, setBload] = useState(false); const [composing, setComposing] = useState(false);
-  const [contacts, setContacts] = useState(false); const [cal, setCal] = useState(false); const [composeTo, setComposeTo] = useState("");
+  const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState("");
   const load = async (f = folder) => { setLoading(true); const r = await inbox(mailboxId, f); setMsgs(r.messages); setErr(r.error); setLoading(false); };
   useEffect(() => { setFolder("INBOX"); setOpen(null); setSel(new Set()); void load("INBOX"); void folders(mailboxId).then(setFlds); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (f: string) => { setFolder(f); setSel(new Set()); setOpen(null); void load(f); };
+  const pick = (f: string) => { setView("mail"); setFolder(f); setSel(new Set()); setOpen(null); void load(f); };
   const patch = (uid: string, p: Partial<InboxMsg>) => setMsgs((xs) => xs.map((x) => x.uid === uid ? { ...x, ...p } : x));
   const doAct = async (uid: string, a: MailAction) => {
     if (a === "delete" || a === "archive") setMsgs((xs) => xs.filter((x) => x.uid !== uid));
@@ -35,8 +35,8 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const bb = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground";
   return (
     <div className="flex flex-col gap-4 md:flex-row">
-      <MailboxFolders folders={flds} current={folder} onSelect={pick} onCompose={() => { setComposeTo(""); setComposing(true); }} onContacts={() => setContacts(true)} onCalendar={() => setCal(true)} onCreateFolder={async (n, p) => { const e = await createFolder(mailboxId, n, p); if (!e) setFlds(await folders(mailboxId)); return e; }} />
-      <div className="min-w-0 flex-1 space-y-2">
+      <MailboxFolders folders={flds} current={folder} onSelect={pick} onCompose={() => { setView("mail"); setComposeTo(""); setComposing(true); }} onContacts={() => setContacts(true)} onCalendar={() => setView("calendar")} onCreateFolder={async (n, p) => { const e = await createFolder(mailboxId, n, p); if (!e) setFlds(await folders(mailboxId)); return e; }} />
+      <div className="min-w-0 flex-1 space-y-2">{view === "calendar" ? <MailCalendarView send={(to, s, b) => send(mailboxId, to, s, b)} /> : (<>
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-foreground">{titleLabel}</h3>
           {sel.size > 0 && <>
@@ -50,11 +50,11 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
         {loading ? <p className="text-sm text-muted-foreground">…</p>
           : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
           : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
+        </>)}
       </div>
       {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onSend} />}
       {composing && <ComposeModal to0={composeTo} onClose={() => setComposing(false)} onSend={onSend} />}
-      {contacts && <MailContacts onPick={(email) => { setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
-      {cal && <MailCalendar send={(to, subject, bodyTxt) => send(mailboxId, to, subject, bodyTxt)} onClose={() => setCal(false)} />}
+      {contacts && <MailContacts onPick={(email) => { setView("mail"); setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
     </div>
   );
 }
