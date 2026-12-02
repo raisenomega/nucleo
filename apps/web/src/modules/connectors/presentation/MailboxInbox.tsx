@@ -10,7 +10,7 @@ import { ComposeModal } from "@connectors/presentation/ComposeModal";
 // Correo estilo Gmail: rail de carpetas (Hostinger) + lista + leer/responder/redactar en modal. Actualizar arriba-derecha.
 export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const { inbox, folders, body, send, act } = useMailboxInbox();
+  const { inbox, folders, createFolder, body, send, act } = useMailboxInbox();
   const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -32,7 +32,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const bb = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground";
   return (
     <div className="flex flex-col gap-4 md:flex-row">
-      <MailboxFolders folders={flds} current={folder} onSelect={pick} onCompose={() => setComposing(true)} />
+      <MailboxFolders folders={flds} current={folder} onSelect={pick} onCompose={() => setComposing(true)} onCreateFolder={async (n, p) => { const e = await createFolder(mailboxId, n, p); if (!e) setFlds(await folders(mailboxId)); return e; }} />
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-foreground">{titleLabel}</h3>

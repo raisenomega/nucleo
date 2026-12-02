@@ -17,6 +17,11 @@ export function useMailboxInbox() {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "folders" } });
     return (data as { folders?: FolderInfo[] } | null)?.folders ?? [];
   }, []);
+  const createFolder = useCallback(async (mailboxId: string, name: string, parent?: string): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "create_folder", folder_name: name, parent } });
+    const d = data as { ok?: boolean; error?: string } | null;
+    return d?.ok ? "" : (d?.error ?? (error ? error.message : "no se pudo crear"));
+  }, []);
   const body = useCallback(async (mailboxId: string, uid: string, folder = "INBOX"): Promise<string> => {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "body", uid, folder } });
     const d = data as { text?: string; error?: string } | null;
@@ -32,5 +37,5 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "acción falló"));
   }, []);
-  return { inbox, folders, body, send, act };
+  return { inbox, folders, createFolder, body, send, act };
 }
