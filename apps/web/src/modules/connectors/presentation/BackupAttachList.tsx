@@ -32,9 +32,10 @@ export function BackupAttachList({ onPick }: { onPick: (a: Attach) => void }) {
         {b.loading ? <p className="p-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
           : rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Sin respaldo en este servicio" : "No backup for this service"}</p>
           : rows.map((r) => (
-            <button key={`${r.entity_type}-${r.external_id}`} type="button" disabled={busy} onClick={() => void attach(r)} className="block w-full rounded px-3 py-2 text-left hover:bg-secondary disabled:opacity-50">
-              <span className="block text-sm font-semibold text-foreground">{recordLabel(r.entity_type, r.payload)}</span>
-              <span className="block text-xs text-muted-foreground">{[recordDescription(r.entity_type, r.payload, es), recordDate(r.payload) ? new Date(recordDate(r.payload)).toLocaleDateString(locale) : ""].filter(Boolean).join(" · ")}</span>
+            <button key={`${r.entity_type}-${r.external_id}`} type="button" disabled={busy} onClick={() => void attach(r)} className="grid w-full grid-cols-[1.2fr_2fr_auto] items-baseline gap-4 rounded px-3 py-2.5 text-left hover:bg-secondary disabled:opacity-50">
+              <span className="truncate text-sm font-semibold text-foreground">{recordLabel(r.entity_type, r.payload)}</span>
+              <span className="truncate text-xs text-muted-foreground">{recordDescription(r.entity_type, r.payload, es)}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{recordDate(r.payload) ? new Date(recordDate(r.payload)).toLocaleDateString(locale) : ""}</span>
             </button>
           ))}
       </div>

@@ -35,7 +35,7 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
   const chip = (on: boolean) => `shrink-0 rounded-full px-3 py-1 text-xs font-bold ${on ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`;
   const fdate = (s: string | null) => (s ? new Date(s).toLocaleDateString(locale) : "");
   return (
-    <ScreenModal onClose={onClose} widthClass="md:max-w-md">
+    <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="flex max-h-[80vh] flex-col">
         <p className="border-b border-border p-3 font-bold text-foreground">{es ? "Backup / Archivos" : "Backup / Files"}</p>
         <div className="flex gap-2 border-b border-border p-3">
@@ -54,9 +54,10 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
               {busy && <p className="px-3 pb-1 text-xs text-muted-foreground">{es ? "Adjuntando…" : "Attaching…"}</p>}
               {rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Sin documentos" : "No documents"}</p>
                 : rows.map((d) => (
-                  <button key={d.id} type="button" disabled={busy} onClick={() => void pick(d.fileUrl, d.fileName)} className="block w-full rounded px-3 py-2 text-left hover:bg-secondary disabled:opacity-50">
-                    <span className="block text-sm font-semibold text-foreground">{d.title}</span>
-                    <span className="block text-xs text-muted-foreground">{[d.description || d.fileName, fdate(d.effectiveDate || d.createdAt)].filter(Boolean).join(" · ")}</span>
+                  <button key={d.id} type="button" disabled={busy} onClick={() => void pick(d.fileUrl, d.fileName)} className="grid w-full grid-cols-[1.2fr_2fr_auto] items-baseline gap-4 rounded px-3 py-2.5 text-left hover:bg-secondary disabled:opacity-50">
+                    <span className="truncate text-sm font-semibold text-foreground">{d.title}</span>
+                    <span className="truncate text-xs text-muted-foreground">{d.description || d.fileName}</span>
+                    <span className="whitespace-nowrap text-xs text-muted-foreground">{fdate(d.effectiveDate || d.createdAt)}</span>
                   </button>
                 ))}
             </div>
