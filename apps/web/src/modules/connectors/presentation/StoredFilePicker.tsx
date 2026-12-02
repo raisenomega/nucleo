@@ -17,7 +17,7 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
 }) {
   const { t, locale } = useI18n(); const es = locale === "es";
   const m = useDocuments(supabaseDocumentRepository);
-  const [mode, setMode] = useState<"docs" | "backup">("docs");
+  const [mode, setMode] = useState<"docs" | "backup" | "agents">("docs");
   const [cat, setCat] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const rows = cat ? m.list.filter((d) => d.category === cat) : m.list;
   const pick = async (fileUrl: string, fileName: string) => {
@@ -39,8 +39,10 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
         <div className="flex gap-2 border-b border-border p-3">
           <button type="button" onClick={() => setMode("docs")} className={chip(mode === "docs")}>{es ? "Todos" : "All"}</button>
           <button type="button" onClick={() => setMode("backup")} className={chip(mode === "backup")}>Backup</button>
+          <button type="button" onClick={() => setMode("agents")} className={chip(mode === "agents")}>{es ? "Agentes" : "Agents"}</button>
         </div>
-        {mode === "backup" ? <BackupAttachList onPick={onPick} /> : (
+        {mode === "backup" ? <BackupAttachList onPick={onPick} />
+        : mode === "agents" ? <p className="p-4 text-sm text-muted-foreground">{es ? "Aún no hay documentos de agentes. Se activa en una próxima fase." : "No agent documents yet. Coming in a next phase."}</p> : (
           <>
             <div className="flex gap-2 overflow-x-auto border-b border-border p-3">
               {DOC_CATEGORIES.map((c) => <button key={c} type="button" onClick={() => setCat(cat === c ? "" : c)} className={chip(cat === c)}>{t(DOC_CAT_KEY[c])}</button>)}
