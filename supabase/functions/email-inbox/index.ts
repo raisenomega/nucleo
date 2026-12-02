@@ -60,7 +60,7 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
   const r = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
-type InboxRow = { uid: string; seen: boolean; from: string; subject: string; date: string };
+type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string };
 async function imapList(host: string, port: number, email: string, pass: string): Promise<InboxRow[]> {
   const conn = await imapOpen(host, port);
   try {
@@ -74,7 +74,7 @@ async function imapList(host: string, port: number, email: string, pass: string)
     while ((m = re.exec(resp))) starts.push(m.index);
     const out: InboxRow[] = starts.map((p, i) => {
       const chunk = resp.slice(p, starts[i + 1] ?? resp.length);
-      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date") };
+      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date") };
     }).filter((x) => x.uid);
     out.reverse();
     return out;
@@ -125,7 +125,7 @@ async function gmailList(access: string) {
   return await Promise.all(ids.map(async (m) => {
     const mu = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`;
     const d = await (await fetch(mu, { headers: { Authorization: `Bearer ${access}` } })).json();
-    return { uid: m.id, seen: !(d.labelIds ?? []).includes("UNREAD"), from: gHeader(d.payload, "From"), subject: gHeader(d.payload, "Subject"), date: gHeader(d.payload, "Date") };
+    return { uid: m.id, seen: !(d.labelIds ?? []).includes("UNREAD"), flagged: (d.labelIds ?? []).includes("STARRED"), from: gHeader(d.payload, "From"), subject: gHeader(d.payload, "Subject"), date: gHeader(d.payload, "Date") };
   }));
 }
 
