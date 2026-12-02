@@ -56,7 +56,8 @@ async function imapOpen(host: string, port: number): Promise<Deno.Conn> {
   return conn;
 }
 async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<void> {
-  const r = await cmd(conn, "a1", `LOGIN "${email.replace(/"/g, '\\"')}" "${pass.replace(/"/g, '\\"')}"`);
+  const esc = (s: string) => s.replace(/([\\"])/g, "\\$1");
+  const r = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
 async function imapList(host: string, port: number, email: string, pass: string) {

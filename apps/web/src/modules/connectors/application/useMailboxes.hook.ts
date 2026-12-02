@@ -37,9 +37,14 @@ export function useMailboxes() {
     const d = data as Discovered | null;
     return d?.imap_host ? d : null;
   }, []);
+  const verifyImap = useCallback(async (email: string, password: string, imapHost: string, imapPort?: number): Promise<{ ok: boolean; error: string }> => {
+    const { data, error } = await supabase.functions.invoke("email-verify", { body: { email, password, imap_host: imapHost, imap_port: imapPort } });
+    const d = data as { ok?: boolean; error?: string } | null;
+    return { ok: !!d?.ok, error: d?.error ?? (error ? error.message : "") };
+  }, []);
   const assignees = useCallback(async (id: string): Promise<string[]> =>
     ((await supabase.rpc("email_mailbox_assignees", { p_mailbox: id })).data as string[] | null) ?? [], []);
   const assign = useCallback(async (id: string, ids: string[]) => { await supabase.rpc("email_mailbox_assign", { p_mailbox: id, p_user_ids: ids }); await refresh(); }, [refresh]);
   const remove = useCallback(async (id: string) => { await supabase.rpc("email_mailbox_delete", { p_mailbox: id }); await refresh(); }, [refresh]);
-  return { list, employees, loading, refresh, connect, connectImap, autodiscover, assignees, assign, remove };
+  return { list, employees, loading, refresh, connect, connectImap, autodiscover, verifyImap, assignees, assign, remove };
 }
