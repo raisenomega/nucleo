@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { X, ChevronDown, ChevronUp } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { MailboxReplyBar } from "@connectors/presentation/MailboxReplyBar";
+import { NucleoDocPicker } from "@connectors/presentation/NucleoDocPicker";
 import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
 // Redacción estilo Gmail: Para/Cc/Cco, asunto, cuerpo editable con formato (estado activo), adjuntos, colapsar original.
@@ -13,7 +14,7 @@ export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
   const { locale } = useI18n(); const es = locale === "es";
   const [to, setTo] = useState(to0); const [cc, setCc] = useState(""); const [bcc, setBcc] = useState(""); const [showCc, setShowCc] = useState(false);
   const [subject, setSubject] = useState(subject0.replace(/^(re:\s*)+/i, "Re: "));
-  const [atts, setAtts] = useState<Attach[]>([]); const [showOrig, setShowOrig] = useState(false);
+  const [atts, setAtts] = useState<Attach[]>([]); const [showOrig, setShowOrig] = useState(false); const [pickNucleo, setPickNucleo] = useState(false);
   const [active, setActive] = useState({ b: false, i: false, u: false });
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null); const fileRef = useRef<HTMLInputElement>(null);
@@ -51,8 +52,9 @@ export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
       {atts.length > 0 && <div className="flex flex-wrap gap-2 px-3 pb-2">{atts.map((a, i) => <span key={i} className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-1 text-xs text-foreground">{a.filename}<button type="button" onClick={() => setAtts((x) => x.filter((_, j) => j !== i))} className="text-muted-foreground">×</button></span>)}</div>}
       {err && <p role="alert" className="px-3 pb-1 text-xs text-destructive">{err}</p>}
       {ok && <p className="px-3 pb-1 text-xs text-green-600">{es ? "Enviado ✓" : "Sent ✓"}</p>}
-      <MailboxReplyBar busy={busy} es={es} active={active} onFmt={fmt} onSize={(v) => fmt("fontSize", v)} onSend={() => void go()} onAttach={() => fileRef.current?.click()} />
+      <MailboxReplyBar busy={busy} es={es} active={active} onFmt={fmt} onSize={(v) => fmt("fontSize", v)} onSend={() => void go()} onDevice={() => fileRef.current?.click()} onNucleo={() => setPickNucleo(true)} />
       <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+      {pickNucleo && <NucleoDocPicker onPick={(a) => { setAtts((x) => [...x, a]); setPickNucleo(false); }} onClose={() => setPickNucleo(false)} />}
     </div>
   );
 }
