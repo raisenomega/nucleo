@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { Pagination } from "@shared/components/Pagination";
 import { useI18n } from "@shared/i18n";
@@ -32,7 +33,7 @@ export function NucleoDocPicker({ onPick, onClose }: { onPick: (a: Attach) => vo
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-[1500px]">
       <div className="flex max-h-[85vh] flex-col">
-        <p className="shrink-0 border-b border-border px-4 py-3 font-bold text-foreground">{es ? "Documentos del negocio" : "Business documents"}</p>
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3"><p className="font-bold text-foreground">{es ? "Documentos del negocio" : "Business documents"}</p><button type="button" onClick={onClose} aria-label={es ? "Cerrar" : "Close"} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-5 w-5" /></button></div>
         <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-border px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {nucleoDocSources.map((s) => (
             <button key={s.key} type="button" onClick={() => setSrc(s)} className={chip(s.key === src.key)}>{s.label(es)}</button>
