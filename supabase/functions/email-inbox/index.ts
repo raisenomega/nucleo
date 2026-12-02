@@ -98,6 +98,20 @@ async function imapFolders(host: string, port: number, email: string, pass: stri
     return out;
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
+async function imapCreate(host: string, port: number, email: string, pass: string, name: string, parent?: string): Promise<{ ok: boolean; error?: string }> {
+  const conn = await imapOpen(host, port);
+  try {
+    await imapLogin(conn, email, pass);
+    const lines = (await cmd(conn, "f1", `LIST "" "*"`)).split("\r\n").filter((x) => x.startsWith("* LIST"));
+    const sample = lines.map((l) => l.match(/"([^"]*)"\s*$/)?.[1] ?? "").find((n) => /^INBOX[./]/.test(n));
+    const sep = sample ? sample.charAt(5) : ".";
+    const full = parent ? `${parent}${sep}${name}` : `${sample ? `INBOX${sep}` : ""}${name}`;
+    const r = await cmd(conn, "c1", `CREATE "${qf(full)}"`);
+    if (!/c1 OK/i.test(r)) return { ok: false, error: r.split("\r\n").find((l) => /\b(NO|BAD)\b/.test(l)) ?? "create_failed" };
+    try { await cmd(conn, "c2", `SUBSCRIBE "${qf(full)}"`); } catch { /* noop */ }
+    return { ok: true };
+  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
+}
 function decodeBody(part: string, mime: string): string {
   const cte = (mime.match(/Content-Transfer-Encoding:\s*(\S+)/i)?.[1] ?? "").toLowerCase();
   let txt = part;
@@ -151,7 +165,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, action, uid, folder } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string };
+    const { mailbox_id, action, uid, folder, folder_name, parent } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string; folder_name?: string; parent?: string };
     if (!mailbox_id) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
@@ -161,6 +175,7 @@ Deno.serve(async (req: Request) => {
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
     if (ic?.found) {
       if (action === "folders") return json({ folders: await imapFolders(ic.imap_host, ic.imap_port, ic.email, ic.password) });
+      if (action === "create_folder" && folder_name) return json(await imapCreate(ic.imap_host, ic.imap_port, ic.email, ic.password, folder_name, parent));
       if (action === "body" && uid) return json({ text: await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder) });
       return json({ messages: await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder) });
     }
