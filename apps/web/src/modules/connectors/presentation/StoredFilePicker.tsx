@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { Pagination } from "@shared/components/Pagination";
 import { useI18n } from "@shared/i18n";
@@ -39,7 +40,7 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-[1500px]">
       <div className="flex max-h-[85vh] flex-col">
-        <p className="shrink-0 border-b border-border px-4 py-3 font-bold text-foreground">{es ? "Backup / Archivos" : "Backup / Files"}</p>
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3"><p className="font-bold text-foreground">{es ? "Backup / Archivos" : "Backup / Files"}</p><button type="button" onClick={onClose} aria-label={es ? "Cerrar" : "Close"} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-5 w-5" /></button></div>
         <div className="flex shrink-0 gap-2 border-b border-border px-4 py-3">
           <button type="button" onClick={() => { setMode("docs"); setPage(1); }} className={chip(mode === "docs")}>{es ? "Todos" : "All"}</button>
           <button type="button" onClick={() => { setMode("backup"); setPage(1); }} className={chip(mode === "backup")}>Backup</button>
