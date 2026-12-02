@@ -11,8 +11,9 @@ const name = (i: Invoice) => `${i.invoiceNumber ?? i.id.slice(0, 8)} · ${i.clie
 export const invoiceDocSource: NucleoDocSource = {
   key: "invoice",
   label: (es) => (es ? "Factura" : "Invoice"),
+  dept: (es) => (es ? "Facturación" : "Billing"),
   async list() {
-    return (await supabaseInvoiceRepository.list()).map((i) => ({ id: i.id, label: name(i) }));
+    return (await supabaseInvoiceRepository.list()).map((i) => ({ id: i.id, label: name(i), amount: i.total, date: i.createdAt }));
   },
   async build(id, brand, t) {
     const inv = (await supabaseInvoiceRepository.list()).find((i) => i.id === id);
