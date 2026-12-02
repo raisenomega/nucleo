@@ -23,17 +23,17 @@ export function MailboxImapForm({ onConnect, onDiscover, onVerify }: {
   const [email, setEmail] = useState(""); const [label, setLabel] = useState(""); const [pass, setPass] = useState("");
   const [imap, setImap] = useState(h0.imap); const [smtp, setSmtp] = useState(h0.smtp);
   const [ip, setIp] = useState("993"); const [sp, setSp] = useState("465");
-  const [busy, setBusy] = useState(false); const [finding, setFinding] = useState(false); const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false); const [finding, setFinding] = useState(false); const [detect, setDetect] = useState<{ ok: boolean; msg: string } | null>(null);
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const pick = (k: string) => { setPreset(k); const x = presetOf(k); setImap(x.imap); setSmtp(x.smtp); setIp(String(x.ip)); setSp(String(x.sp)); };
   const find = async () => {
-    if (!email.includes("@")) return; setFinding(true); setNote("");
+    if (!email.includes("@")) return; setFinding(true); setDetect(null);
     const d = await onDiscover(email.trim()); setFinding(false);
-    if (!d) { setNote(es ? "No se detectó solo — elegí el proveedor o escribí los servidores." : "Not auto-detected — pick the provider or type the servers."); return; }
+    if (!d) { setDetect({ ok: false, msg: es ? "No se detectó solo — elegí el proveedor o escribí los servidores." : "Not auto-detected — pick the provider or type the servers." }); return; }
     setImap(d.imap_host); setSmtp(d.smtp_host); setIp(String(d.imap_port)); setSp(String(d.smtp_port)); setPreset("auto");
-    setNote(d.source === "guess"
-      ? (es ? "Sugerencia sin confirmar — revisá los servidores o elegí el proveedor." : "Unconfirmed guess — check the servers or pick the provider.")
-      : (es ? "Detectado: " : "Detected: ") + d.provider);
+    setDetect(d.source === "guess"
+      ? { ok: false, msg: es ? "Sugerencia sin confirmar — revisá los servidores o elegí el proveedor." : "Unconfirmed guess — check the servers or pick the provider." }
+      : { ok: true, msg: (es ? "Detectado: " : "Detected: ") + d.provider });
   };
   const go = async () => {
     if (!email.trim() || !pass) return; setBusy(true); setResult(null);
@@ -41,7 +41,7 @@ export function MailboxImapForm({ onConnect, onDiscover, onVerify }: {
     if (!v.ok) { setBusy(false); setResult({ ok: false, msg: v.error || (es ? "No se pudo verificar." : "Could not verify.") }); return; }
     const ok = await onConnect(email.trim(), label.trim(), pass, imap.trim(), smtp.trim(), Number(ip) || 993, Number(sp) || 465);
     setBusy(false);
-    if (ok) { setResult({ ok: true, msg: es ? "Conectado y verificado ✓" : "Connected and verified ✓" }); setEmail(""); setLabel(""); setPass(""); setNote(""); }
+    if (ok) { setResult({ ok: true, msg: es ? "Conectado y verificado ✓" : "Connected and verified ✓" }); setEmail(""); setLabel(""); setPass(""); setDetect(null); }
     else setResult({ ok: false, msg: es ? "Se verificó pero no se pudo guardar." : "Verified but could not save." });
   };
   return (
@@ -50,7 +50,7 @@ export function MailboxImapForm({ onConnect, onDiscover, onVerify }: {
         <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ventas@tudominio.com" className="min-w-0 flex-1 rounded-lg border border-border bg-background p-2 text-sm" />
         <button type="button" disabled={finding} onClick={() => void find()} className="inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-2 text-sm font-bold text-foreground disabled:opacity-50"><Search className="h-4 w-4" />{finding ? "…" : (es ? "Buscar" : "Find")}</button>
       </div>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+      {detect && <p className={`text-xs ${detect.ok ? "font-bold text-green-600" : "text-muted-foreground"}`}>{detect.ok ? "✓ " : ""}{detect.msg}</p>}
       <select value={preset} onChange={(e) => pick(e.target.value)} className="w-full rounded-lg border border-border bg-background p-2 text-sm">
         {preset === "auto" && <option value="auto">{es ? "Autodetectado" : "Auto-detected"}</option>}
         <option value="hostinger">Hostinger</option><option value="gmail">Gmail</option><option value="outlook">Outlook / Microsoft 365</option><option value="otro">{t("mbxOther")}</option>
