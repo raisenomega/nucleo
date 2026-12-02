@@ -57,7 +57,7 @@ export function AgentCenterPage() {
         </div>
       )}
       {artifact
-        ? <AgentArtifactPanel artifact={artifact} expanded={expanded} onExpand={() => setExpanded((v) => !v)} onClose={() => setArtifact(null)} />
+        ? <AgentArtifactPanel artifact={artifact} expanded={expanded} onExpand={() => setExpanded((v) => !v)} onClose={() => setArtifact(null)} agentCode={selected?.code} mesa={selected?.mesa} />
         : (selected && <AgentContextBar agent={selected} open={ctx} />)}
     </div>
   );

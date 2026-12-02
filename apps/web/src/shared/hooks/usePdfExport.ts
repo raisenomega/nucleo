@@ -7,11 +7,12 @@ import { useI18n } from "@shared/i18n";
 export function usePdfExport() {
   const { t } = useI18n();
   const [generating, setGenerating] = useState(false);
-  async function exportPdf(loader: () => Promise<ReactElement>, filename?: string): Promise<boolean> {
+  async function exportPdf(loader: () => Promise<ReactElement>, filename?: string, onBlob?: (blob: Blob) => void): Promise<boolean> {
     setGenerating(true);
     try {
       const [{ pdf }, element] = await Promise.all([import("@react-pdf/renderer"), loader()]);
       const blob = await pdf(element as Parameters<typeof pdf>[0]).toBlob();
+      if (onBlob) { try { onBlob(blob); } catch { /* registro best-effort: nunca bloquea la descarga */ } }
       const url = URL.createObjectURL(blob);
       if (filename) { // descarga directa (guardar/imprimir); evita el bloqueo de popups en PDFs grandes
         const a = document.createElement("a");
