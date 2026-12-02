@@ -1,9 +1,9 @@
-import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import appCss from "../styles/index.css?url";
 import { I18nProvider, useI18n } from "@shared/i18n";
-import { ThemeToggle } from "@shared/components/ThemeToggle";
+import { GlobalControls } from "@shared/components/GlobalControls";
+import { UpdatePrompt } from "@shared/pwa/UpdatePrompt";
 import { HostBrandProvider } from "@shared/providers/HostBrandProvider";
-import { useMounted } from "@shared/hooks/useMounted";
 import { ErrorBoundary } from "@shared/components/loading";
 import { ToastProvider } from "@shared/providers/ToastProvider";
 import "@shared/gps/gps-auth-boot"; // espejo de auth del SW GPS: un único suscriptor de sesión en todo documento
@@ -40,24 +40,6 @@ function RootComponent() {
   );
 }
 
-const PUBLIC = new Set(["/", "/login", "/registro", "/pin", "/agendar-consulta"]);
-
-// Controles globales — solo en rutas públicas; en autenticadas viven en AppLayout.
-function GlobalControls() {
-  const { t, locale, setLocale } = useI18n();
-  const { pathname } = useLocation();
-  const mounted = useMounted();
-  if (!PUBLIC.has(pathname)) return null;
-  if (mounted && pathname === "/" && !window.location.hostname.startsWith("app.")) return null; // landing (tenant o Raisen): tiene sus propios toggles en el nav — sin sol/luna global
-  return (
-    <div className="fixed top-4 right-4 z-50 flex gap-2">
-      <ThemeToggle />
-      <button type="button" onClick={() => setLocale(locale === "es" ? "en" : "es")} aria-label={t("switchLang")}
-        className="bg-secondary text-foreground rounded-lg p-2 font-body">{locale === "es" ? "EN" : "ES"}</button>
-    </div>
-  );
-}
-
 function Document() {
   const { locale } = useI18n();
   return (
@@ -67,7 +49,7 @@ function Document() {
       </head>
       <body>
         <GlobalControls />
-        <ErrorBoundary><ToastProvider><Outlet /></ToastProvider></ErrorBoundary>
+        <ErrorBoundary><ToastProvider><Outlet /><UpdatePrompt /></ToastProvider></ErrorBoundary>
         <Scripts />
       </body>
     </html>
