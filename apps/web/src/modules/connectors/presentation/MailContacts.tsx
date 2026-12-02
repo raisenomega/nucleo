@@ -28,6 +28,7 @@ export function MailContacts({ onPick, onClose }: { onPick: (email: string) => v
               <button key={l.id} type="button" disabled={!l.email} onClick={() => { onPick(l.email); onClose(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary disabled:opacity-50">
                 <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate"><b className="text-foreground">{l.name}</b> · {l.email || (es ? "sin email" : "no email")}</span>
+                {l.source && <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground" title={es ? "Procedencia del lead" : "Lead source"}>{l.source}</span>}
               </button>
             ))}
         </div>

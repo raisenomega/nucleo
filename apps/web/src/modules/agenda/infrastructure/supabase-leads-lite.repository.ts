@@ -1,9 +1,9 @@
 import { supabase } from "@shared/lib/supabase";
 import type { ILeadsLiteRepository, LeadLite } from "@agenda/domain/leads-lite.types";
 
-interface Row { id: string; contact_name: string; phone: string | null; email: string | null; service_requested: string | null; notes: string | null; }
-const toLite = (r: Row): LeadLite => ({ id: r.id, name: r.contact_name, phone: r.phone ?? "", email: r.email ?? "", serviceRequested: r.service_requested ?? "", notes: r.notes ?? "" });
-const SEL = "id,contact_name,phone,email,service_requested,notes";
+interface Row { id: string; contact_name: string; phone: string | null; email: string | null; service_requested: string | null; notes: string | null; lead_source: string | null; }
+const toLite = (r: Row): LeadLite => ({ id: r.id, name: r.contact_name, phone: r.phone ?? "", email: r.email ?? "", serviceRequested: r.service_requested ?? "", notes: r.notes ?? "", source: r.lead_source ?? "" });
+const SEL = "id,contact_name,phone,email,service_requested,notes,lead_source";
 
 export const supabaseLeadsLiteRepository: ILeadsLiteRepository = {
   async search(term) {

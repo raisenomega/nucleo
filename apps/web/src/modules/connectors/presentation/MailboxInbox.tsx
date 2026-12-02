@@ -54,7 +54,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
       {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onSend} />}
       {composing && <ComposeModal to0={composeTo} onClose={() => setComposing(false)} onSend={onSend} />}
       {contacts && <MailContacts onPick={(email) => { setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
-      {cal && <MailCalendar onClose={() => setCal(false)} />}
+      {cal && <MailCalendar send={(to, subject, bodyTxt) => send(mailboxId, to, subject, bodyTxt)} onClose={() => setCal(false)} />}
     </div>
   );
 }
