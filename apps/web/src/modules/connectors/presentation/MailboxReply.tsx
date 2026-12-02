@@ -4,8 +4,7 @@ import { useI18n } from "@shared/i18n";
 import { MailboxReplyBar } from "@connectors/presentation/MailboxReplyBar";
 import { NucleoDocPicker } from "@connectors/presentation/NucleoDocPicker";
 import { StoredFilePicker } from "@connectors/presentation/StoredFilePicker";
-import { attachFromBlob } from "@connectors/application/attach.helpers";
-import { checkFile, MAX_FILES } from "@connectors/application/attach-guard";
+import { processDeviceFiles } from "@connectors/presentation/device-upload";
 import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
 // Redacción estilo Gmail: Para/Cc/Cco, asunto, cuerpo editable con formato (estado activo), adjuntos, colapsar original.
@@ -23,17 +22,11 @@ export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
   const bodyRef = useRef<HTMLDivElement>(null); const fileRef = useRef<HTMLInputElement>(null);
   const sync = () => setActive({ b: document.queryCommandState("bold"), i: document.queryCommandState("italic"), u: document.queryCommandState("underline") });
   const fmt = (c: string, v?: string) => { document.execCommand(c, false, v); bodyRef.current?.focus(); sync(); };
-  // Upload por "Dispositivo": sanitización cero-tolerancia (magic-bytes/allowlist/nombre) antes de adjuntar.
+  // Upload por "Dispositivo": sanitización cero-tolerancia (B1) + reporte a Guardian (B2) en el helper.
   const onFiles = async (fl: FileList | null) => {
-    let count = atts.length;
-    for (const f of Array.from(fl ?? [])) {
-      if (count >= MAX_FILES) { setErr(es ? "Máximo 10 archivos adjuntos" : "Max 10 attachments"); break; }
-      const head = new Uint8Array(await f.slice(0, 512).arrayBuffer());
-      const v = checkFile(f.name, f.size, head, es);
-      if (!v.ok) { setErr(`${f.name}: ${v.reason}`); continue; }
-      const att = await attachFromBlob(f, v.filename);
-      count++; setAtts((a) => [...a, att]);
-    }
+    const { added, error } = await processDeviceFiles(fl, atts.length, es);
+    if (added.length) setAtts((a) => [...a, ...added]);
+    if (error) setErr(error);
   };
   const go = async () => {
     const html = bodyRef.current?.innerHTML ?? ""; if (!to.trim() || !html.replace(/<[^>]*>/g, "").trim()) return;
