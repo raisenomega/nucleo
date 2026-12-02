@@ -5,7 +5,7 @@ import { useI18n } from "@shared/i18n";
 import { useToast } from "@shared/providers/toast-context";
 import { supabase } from "@shared/lib/supabase";
 import { AppointmentModal } from "@agenda/presentation/AppointmentModal";
-import { AppointmentMonthView } from "@agenda/presentation/month-view/AppointmentMonthView";
+import { MailMonthGrid } from "@connectors/presentation/MailMonthGrid";
 import { useAgendaController } from "@agenda/presentation/useAgendaController.hook";
 import { CalendarRow } from "@connectors/presentation/CalendarRow";
 import { AppointmentDetailModal } from "@connectors/presentation/AppointmentDetailModal";
@@ -49,9 +49,9 @@ export function MailCalendarView({ send }: { send: (to: string, subject: string,
         <button type="button" onClick={() => { setStart(undefined); setCreating(true); }} className="ml-auto inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground"><CalendarPlus className="h-4 w-4" />{es ? "Nueva cita" : "New"}</button>
       </div>
       {mode === "month"
-        ? <AppointmentMonthView month={month} appts={c.appts} origins={{}} notes={[]} blocked={c.blocked} onMonth={setMonth} onDay={(d) => { setStart(fmtDay(d)); setCreating(true); }} onNote={() => { /* noop */ }} />
+        ? <MailMonthGrid month={month} appts={c.appts} onMonth={setMonth} onOpen={(a) => setDetail(a)} onNewDay={(d) => { setStart(fmtDay(d)); setCreating(true); }} />
         : (c.appts.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin citas." : "No appointments."}</p>
-          : <div className="space-y-1">{c.appts.slice(0, 100).map((a) => <CalendarRow key={a.id} a={a} onOpen={() => setDetail(a)} />)}</div>)}
+          : <div className="overflow-hidden rounded-lg border border-border">{c.appts.slice(0, 100).map((a) => <CalendarRow key={a.id} a={a} onOpen={() => setDetail(a)} />)}</div>)}
       {creating && <AppointmentModal defaultStart={start} onSave={save} onClose={() => setCreating(false)} />}
       {detail && <AppointmentDetailModal a={detail} onApply={applyToAppt} onAgenda={() => void nav({ to: "/agenda" })} onClose={() => setDetail(null)} />}
     </div>

@@ -5,7 +5,8 @@ import { useI18n } from "@shared/i18n";
 export function MeetingLinkSection({ value, invalid, onChange }: { value: string; invalid: boolean; onChange: (v: string) => void }) {
   const { t, locale } = useI18n(); const es = locale === "es";
   const fld = "w-full rounded-lg border bg-background p-2 text-sm";
-  const gen = () => { const r = (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 14); onChange(`https://meet.jit.si/nucleo-${r}`); };
+  const base = (import.meta.env as Record<string, string | undefined>).VITE_JITSI_DOMAIN || "meet.jit.si";
+  const gen = () => { const r = (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 14); onChange(`https://${base}/nucleo-${r}`); };
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{t("agendaMeetingLink")}</span>
