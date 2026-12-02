@@ -9,6 +9,7 @@ import type { QbRecord } from "@connectors/domain/backup-ui";
 // QuickBooks baja data; el resto se muestra como pestaña honesta "aún no disponible". Dentro de la pestaña: los
 // documentos del respaldo por departamento (tabla tipo archivo) → clic en fila → documento renderizado con procedencia.
 export const BACKUP_TABS = [
+  { key: "agents", name: "Agentes", live: true },
   { key: "quickbooks", name: "QuickBooks", live: true },
   { key: "zoho", name: "Zoho", live: true },
   { key: "google_workspace", name: "Google", live: true },
