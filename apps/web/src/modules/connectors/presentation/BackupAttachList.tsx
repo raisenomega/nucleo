@@ -1,0 +1,42 @@
+import { useState } from "react";
+import { useI18n } from "@shared/i18n";
+import { BACKUP_TABS } from "@connectors/presentation/BackupTercerosPanel";
+import { useBackupBrowser } from "@connectors/application/useBackupBrowser.hook";
+import { recordLabel, recordDescription, type QbRecord } from "@connectors/domain/backup-ui";
+import { attachFromBlob } from "@connectors/application/attach.helpers";
+import type { Attach } from "@connectors/application/useMailboxInbox.hook";
+
+// Modo "Backup" del picker: respaldo de terceros (QuickBooks/Zoho/Google…, y los que nazcan después). Sub-chips por
+// conector; cada documento del respaldo se adjunta como su JSON original (el dato crudo tal cual lo entregó el servicio).
+export function BackupAttachList({ onPick }: { onPick: (a: Attach) => void }) {
+  const { locale } = useI18n(); const es = locale === "es";
+  const [key, setKey] = useState<string>(BACKUP_TABS[0].key);
+  const b = useBackupBrowser(key);
+  const [busy, setBusy] = useState(false);
+  const rows: QbRecord[] = Object.values(b.byEntity).flat();
+  const attach = async (r: QbRecord) => {
+    setBusy(true);
+    try {
+      const name = recordLabel(r.entity_type, r.payload).replace(/[^a-zA-Z0-9._#-]/g, "_") || r.external_id;
+      const blob = new Blob([JSON.stringify(r.payload, null, 2)], { type: "application/json" });
+      onPick(await attachFromBlob(blob, `${name}.json`));
+    } finally { setBusy(false); }
+  };
+  const chip = (on: boolean) => `shrink-0 rounded-full px-3 py-1 text-xs font-bold ${on ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`;
+  return (
+    <>
+      <div className="flex gap-2 overflow-x-auto border-b border-border p-3">
+        {BACKUP_TABS.map((x) => <button key={x.key} type="button" onClick={() => setKey(x.key)} className={chip(key === x.key)}>{x.name}</button>)}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-2">
+        {b.loading ? <p className="p-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
+          : rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Sin respaldo en este servicio" : "No backup for this service"}</p>
+          : rows.map((r) => (
+            <button key={`${r.entity_type}-${r.external_id}`} type="button" disabled={busy} onClick={() => void attach(r)} className="block w-full rounded px-3 py-2 text-left text-sm text-foreground hover:bg-secondary disabled:opacity-50">
+              {recordLabel(r.entity_type, r.payload)} <span className="text-muted-foreground">· {recordDescription(r.entity_type, r.payload, es)}</span>
+            </button>
+          ))}
+      </div>
+    </>
+  );
+}
