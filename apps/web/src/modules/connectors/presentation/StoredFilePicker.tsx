@@ -43,8 +43,7 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
         {mode === "backup" ? <BackupAttachList onPick={onPick} /> : (
           <>
             <div className="flex gap-2 overflow-x-auto border-b border-border p-3">
-              <button type="button" onClick={() => setCat("")} className={chip(cat === "")}>{es ? "Todos" : "All"}</button>
-              {DOC_CATEGORIES.map((c) => <button key={c} type="button" onClick={() => setCat(c)} className={chip(cat === c)}>{t(DOC_CAT_KEY[c])}</button>)}
+              {DOC_CATEGORIES.map((c) => <button key={c} type="button" onClick={() => setCat(cat === c ? "" : c)} className={chip(cat === c)}>{t(DOC_CAT_KEY[c])}</button>)}
             </div>
             {err && <p role="alert" className="px-3 pt-2 text-xs text-destructive">{err}</p>}
             <div className="min-h-0 flex-1 overflow-y-auto p-2">
