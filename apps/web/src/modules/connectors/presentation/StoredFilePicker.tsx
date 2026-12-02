@@ -37,8 +37,8 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="flex max-h-[80vh] flex-col">
-        <p className="border-b border-border p-3 font-bold text-foreground">{es ? "Backup / Archivos" : "Backup / Files"}</p>
-        <div className="flex gap-2 border-b border-border p-3">
+        <p className="border-b border-border px-4 py-3 font-bold text-foreground">{es ? "Backup / Archivos" : "Backup / Files"}</p>
+        <div className="flex gap-2 border-b border-border px-4 py-3">
           <button type="button" onClick={() => setMode("docs")} className={chip(mode === "docs")}>{es ? "Todos" : "All"}</button>
           <button type="button" onClick={() => setMode("backup")} className={chip(mode === "backup")}>Backup</button>
           <button type="button" onClick={() => setMode("agents")} className={chip(mode === "agents")}>{es ? "Agentes" : "Agents"}</button>
@@ -46,15 +46,15 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
         {mode === "backup" ? <BackupAttachList onPick={onPick} />
         : mode === "agents" ? <AgentDocsAttachList onPick={onPick} onLink={onLink} /> : (
           <>
-            <div className="flex gap-2 overflow-x-auto border-b border-border p-3">
+            <div className="flex gap-2 overflow-x-auto border-b border-border px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {DOC_CATEGORIES.map((c) => <button key={c} type="button" onClick={() => setCat(cat === c ? "" : c)} className={chip(cat === c)}>{t(DOC_CAT_KEY[c])}</button>)}
             </div>
-            {err && <p role="alert" className="px-3 pt-2 text-xs text-destructive">{err}</p>}
-            <div className="min-h-0 flex-1 overflow-y-auto p-2">
-              {busy && <p className="px-3 pb-1 text-xs text-muted-foreground">{es ? "Adjuntando…" : "Attaching…"}</p>}
-              {rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Sin documentos" : "No documents"}</p>
+            {err && <p role="alert" className="px-4 pt-2 text-xs text-destructive">{err}</p>}
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {busy && <p className="px-4 py-2 text-xs text-muted-foreground">{es ? "Adjuntando…" : "Attaching…"}</p>}
+              {rows.length === 0 ? <p className="px-4 py-3 text-sm text-muted-foreground">{es ? "Sin documentos" : "No documents"}</p>
                 : rows.map((d) => (
-                  <button key={d.id} type="button" disabled={busy} onClick={() => void pick(d.fileUrl, d.fileName)} className="grid w-full grid-cols-[1.2fr_2fr_auto] items-baseline gap-4 rounded px-3 py-2.5 text-left hover:bg-secondary disabled:opacity-50">
+                  <button key={d.id} type="button" disabled={busy} onClick={() => void pick(d.fileUrl, d.fileName)} className="grid w-full grid-cols-[1.4fr_2fr_auto] items-center gap-4 border-b border-border/50 px-4 py-3 text-left hover:bg-secondary disabled:opacity-50">
                     <span className="truncate text-sm font-semibold text-foreground">{d.title}</span>
                     <span className="truncate text-xs text-muted-foreground">{d.description || d.fileName}</span>
                     <span className="whitespace-nowrap text-xs text-muted-foreground">{fdate(d.effectiveDate || d.createdAt)}</span>

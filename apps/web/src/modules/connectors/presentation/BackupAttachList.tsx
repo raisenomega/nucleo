@@ -25,14 +25,14 @@ export function BackupAttachList({ onPick }: { onPick: (a: Attach) => void }) {
   const chip = (on: boolean) => `shrink-0 rounded-full px-3 py-1 text-xs font-bold ${on ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`;
   return (
     <>
-      <div className="flex gap-2 overflow-x-auto border-b border-border p-3">
+      <div className="flex gap-2 overflow-x-auto border-b border-border px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {BACKUP_TABS.map((x) => <button key={x.key} type="button" onClick={() => setKey(x.key)} className={chip(key === x.key)}>{x.name}</button>)}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
-        {b.loading ? <p className="p-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
-          : rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Sin respaldo en este servicio" : "No backup for this service"}</p>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {b.loading ? <p className="px-4 py-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
+          : rows.length === 0 ? <p className="px-4 py-3 text-sm text-muted-foreground">{es ? "Sin respaldo en este servicio" : "No backup for this service"}</p>
           : rows.map((r) => (
-            <button key={`${r.entity_type}-${r.external_id}`} type="button" disabled={busy} onClick={() => void attach(r)} className="grid w-full grid-cols-[1.2fr_2fr_auto] items-baseline gap-4 rounded px-3 py-2.5 text-left hover:bg-secondary disabled:opacity-50">
+            <button key={`${r.entity_type}-${r.external_id}`} type="button" disabled={busy} onClick={() => void attach(r)} className="grid w-full grid-cols-[1.4fr_2fr_auto] items-center gap-4 border-b border-border/50 px-4 py-3 text-left hover:bg-secondary disabled:opacity-50">
               <span className="truncate text-sm font-semibold text-foreground">{recordLabel(r.entity_type, r.payload)}</span>
               <span className="truncate text-xs text-muted-foreground">{recordDescription(r.entity_type, r.payload, es)}</span>
               <span className="whitespace-nowrap text-xs text-muted-foreground">{recordDate(r.payload) ? new Date(recordDate(r.payload)).toLocaleDateString(locale) : ""}</span>
