@@ -8,7 +8,7 @@ import type { QbRecord } from "@connectors/domain/backup-ui";
 // R3d · Vista "Backup de terceros" (Gestión → Documentos): conectores como PESTAÑAS (estilo Configuración). Hoy solo
 // QuickBooks baja data; el resto se muestra como pestaña honesta "aún no disponible". Dentro de la pestaña: los
 // documentos del respaldo por departamento (tabla tipo archivo) → clic en fila → documento renderizado con procedencia.
-const TABS = [
+export const BACKUP_TABS = [
   { key: "quickbooks", name: "QuickBooks", live: true },
   { key: "zoho", name: "Zoho", live: true },
   { key: "google_workspace", name: "Google", live: true },
@@ -21,11 +21,11 @@ export function BackupTercerosPanel() {
   const [active, setActive] = useState<string>("quickbooks");
   const browser = useBackupBrowser(active);
   const [doc, setDoc] = useState<QbRecord | null>(null);
-  const tab = TABS.find((x) => x.key === active);
+  const tab = BACKUP_TABS.find((x) => x.key === active);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2 border-b border-border">
-        {TABS.map((x) => (
+        {BACKUP_TABS.map((x) => (
           <button key={x.key} type="button" onClick={() => setActive(x.key)}
             className={`px-4 py-2 text-sm font-bold ${active === x.key ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`}>{x.name}</button>
         ))}
