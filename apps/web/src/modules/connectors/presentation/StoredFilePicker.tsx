@@ -6,6 +6,7 @@ import { supabaseDocumentRepository } from "@documents/infrastructure/supabase-d
 import { DOC_CATEGORIES, DOC_CAT_KEY } from "@documents/presentation/doc-ui";
 import { preferLink, attachFromBlob, linkBlockHtml } from "@connectors/application/attach.helpers";
 import { BackupAttachList } from "@connectors/presentation/BackupAttachList";
+import { AgentDocsAttachList } from "@connectors/presentation/AgentDocsAttachList";
 import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
 const LINK_TTL = 7 * 24 * 3600; // enlace firmado válido 7 días para el caso "archivo grande"
@@ -42,7 +43,7 @@ export function StoredFilePicker({ onPick, onLink, onClose }: {
           <button type="button" onClick={() => setMode("agents")} className={chip(mode === "agents")}>{es ? "Agentes" : "Agents"}</button>
         </div>
         {mode === "backup" ? <BackupAttachList onPick={onPick} />
-        : mode === "agents" ? <p className="p-4 text-sm text-muted-foreground">{es ? "Aún no hay documentos de agentes. Se activa en una próxima fase." : "No agent documents yet. Coming in a next phase."}</p> : (
+        : mode === "agents" ? <AgentDocsAttachList onPick={onPick} onLink={onLink} /> : (
           <>
             <div className="flex gap-2 overflow-x-auto border-b border-border p-3">
               {DOC_CATEGORIES.map((c) => <button key={c} type="button" onClick={() => setCat(cat === c ? "" : c)} className={chip(cat === c)}>{t(DOC_CAT_KEY[c])}</button>)}

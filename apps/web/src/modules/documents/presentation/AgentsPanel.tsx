@@ -1,17 +1,17 @@
-import { Bot } from "lucide-react";
-import { useI18n } from "@shared/i18n";
+import { AgentDocsList } from "@documents/presentation/AgentDocsList";
+import { supabaseAgentDocRepository } from "@documents/infrastructure/supabase-agent-doc.repository";
+import type { AgentDoc } from "@documents/domain/agent-doc.types";
 
-// Página "Agentes" de Documentos: aquí aterrizarán automáticamente los PDFs que generen los agentes
-// (por tipo y rol/mesa). Por ahora es el contenedor honesto; la siembra de documentos llega en otra fase.
+// Vista "Agentes" de Documentos: lista los PDFs que generaron los agentes (por mesa/tipo). Clic → abre el PDF
+// (signed URL del bucket tenant-documents). La siembra la hace el flujo de PDF del Agent Center (Fase 1).
 export function AgentsPanel() {
-  const { locale } = useI18n(); const es = locale === "es";
+  const open = async (d: AgentDoc) => {
+    const url = await supabaseAgentDocRepository.signedUrl(d.filePath);
+    if (url) window.open(url, "_blank", "noopener");
+  };
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-10 text-center">
-      <Bot className="h-10 w-10 text-primary" />
-      <p className="font-display text-lg font-bold text-foreground">{es ? "Documentos de agentes" : "Agent documents"}</p>
-      <p className="max-w-md text-sm text-muted-foreground">{es
-        ? "Aquí aparecerán automáticamente los documentos (PDF) que generen los agentes, organizados por tipo y rol/mesa. Lo activamos en una próxima fase."
-        : "Agent-generated documents (PDFs) will appear here automatically, organized by type and role/desk. Coming in a next phase."}</p>
+    <div className="flex min-h-[50vh] flex-col overflow-hidden rounded-xl border border-border bg-card">
+      <AgentDocsList onPick={(d) => void open(d)} />
     </div>
   );
 }
