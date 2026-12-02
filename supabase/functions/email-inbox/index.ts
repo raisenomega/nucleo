@@ -60,18 +60,19 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
   const r = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
-async function imapList(host: string, port: number, email: string, pass: string) {
+type InboxRow = { uid: string; seen: boolean; from: string; subject: string; date: string };
+async function imapList(host: string, port: number, email: string, pass: string): Promise<InboxRow[]> {
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass);
     const sel = await cmd(conn, "a2", "SELECT INBOX");
     const total = Number(sel.match(/\* (\d+) EXISTS/i)?.[1] ?? "0");
-    if (total === 0) return [];
+    if (total <= 0) return [];
     const start = Math.max(1, total - N + 1);
-    const resp = await cmd(conn, "a3", `${start}:${total} FETCH (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])`);
+    const resp = await cmd(conn, "a3", `FETCH ${start}:${total} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])`);
     const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
     while ((m = re.exec(resp))) starts.push(m.index);
-    const out = starts.map((p, i) => {
+    const out: InboxRow[] = starts.map((p, i) => {
       const chunk = resp.slice(p, starts[i + 1] ?? resp.length);
       return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date") };
     }).filter((x) => x.uid);
