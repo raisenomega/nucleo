@@ -14,13 +14,14 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const { locale } = useI18n(); const es = locale === "es";
   const { inbox, folders, createFolder, body, send, act } = useMailboxInbox();
   const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
-  const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
+  const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState(""); const [page, setPage] = useState(0); const [total, setTotal] = useState(0);
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<InboxMsg | null>(null); const [text, setText] = useState(""); const [bload, setBload] = useState(false); const [composing, setComposing] = useState(false);
   const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState("");
-  const load = async (f = folder) => { setLoading(true); const r = await inbox(mailboxId, f); setMsgs(r.messages); setErr(r.error); setLoading(false); };
-  useEffect(() => { setFolder("INBOX"); setOpen(null); setSel(new Set()); void load("INBOX"); void folders(mailboxId).then(setFlds); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (f: string) => { setView("mail"); setFolder(f); setSel(new Set()); setOpen(null); void load(f); };
+  const load = async (f = folder, p = page) => { setLoading(true); const r = await inbox(mailboxId, f, p); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setLoading(false); };
+  useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); void load("INBOX", 0); void folders(mailboxId).then(setFlds); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (f: string) => { setView("mail"); setFolder(f); setPage(0); setSel(new Set()); setOpen(null); void load(f, 0); };
+  const goPage = (p: number) => { setPage(p); void load(folder, p); };
   const patch = (uid: string, p: Partial<InboxMsg>) => setMsgs((xs) => xs.map((x) => x.uid === uid ? { ...x, ...p } : x));
   const doAct = async (uid: string, a: MailAction) => {
     if (a === "delete" || a === "archive") setMsgs((xs) => xs.filter((x) => x.uid !== uid));
@@ -50,6 +51,11 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
         {loading ? <p className="text-sm text-muted-foreground">…</p>
           : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
           : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
+        {total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
+          <button type="button" disabled={page === 0} onClick={() => goPage(page - 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">←</button>
+          <span className="text-muted-foreground">{es ? "Página" : "Page"} {page + 1} / {Math.ceil(total / 15)}</span>
+          <button type="button" disabled={(page + 1) * 15 >= total} onClick={() => goPage(page + 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">→</button>
+        </div>}
         </>)}
       </div>
       {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onSend} />}

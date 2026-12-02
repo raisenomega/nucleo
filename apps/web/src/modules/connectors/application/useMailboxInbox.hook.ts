@@ -8,10 +8,10 @@ export type FolderInfo = { name: string; flags: string; total: number; unseen: n
 
 // C2b/C3: leer la bandeja y enviar desde un buzón vía Edge (email-inbox / email-send). Las credenciales NUNCA tocan el cliente.
 export function useMailboxInbox() {
-  const inbox = useCallback(async (mailboxId: string, folder = "INBOX"): Promise<{ messages: InboxMsg[]; error: string }> => {
-    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "list", folder } });
-    const d = data as { messages?: InboxMsg[]; error?: string } | null;
-    return { messages: d?.messages ?? [], error: d?.error ?? (error ? error.message : "") };
+  const inbox = useCallback(async (mailboxId: string, folder = "INBOX", page = 0): Promise<{ messages: InboxMsg[]; total: number; error: string }> => {
+    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "list", folder, page } });
+    const d = data as { messages?: InboxMsg[]; total?: number; error?: string } | null;
+    return { messages: d?.messages ?? [], total: d?.total ?? 0, error: d?.error ?? (error ? error.message : "") };
   }, []);
   const folders = useCallback(async (mailboxId: string): Promise<FolderInfo[]> => {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "folders" } });
