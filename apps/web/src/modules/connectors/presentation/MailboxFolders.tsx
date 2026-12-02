@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PenSquare, Inbox, Send, FileEdit, AlertOctagon, Trash2, Archive, Folder, Plus } from "lucide-react";
+import { PenSquare, Inbox, Send, FileEdit, AlertOctagon, Trash2, Archive, Folder, Plus, Users, CalendarDays } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { NewFolderModal } from "@connectors/presentation/NewFolderModal";
 import type { FolderInfo } from "@connectors/application/useMailboxInbox.hook";
@@ -18,8 +18,8 @@ export function folderKind(f: FolderInfo): string {
 const ICON: Record<string, typeof Inbox> = { inbox: Inbox, drafts: FileEdit, sent: Send, spam: AlertOctagon, trash: Trash2, archive: Archive };
 
 // Rail de carpetas estilo Gmail + crear carpeta (Carpetas +).
-export function MailboxFolders({ folders, current, onSelect, onCompose, onCreateFolder }: {
-  folders: FolderInfo[]; current: string; onSelect: (name: string) => void; onCompose: () => void; onCreateFolder: (name: string, parent?: string) => Promise<string>;
+export function MailboxFolders({ folders, current, onSelect, onCompose, onCreateFolder, onContacts, onCalendar }: {
+  folders: FolderInfo[]; current: string; onSelect: (name: string) => void; onCompose: () => void; onCreateFolder: (name: string, parent?: string) => Promise<string>; onContacts: () => void; onCalendar: () => void;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
   const [nf, setNf] = useState(false);
@@ -40,6 +40,10 @@ export function MailboxFolders({ folders, current, onSelect, onCompose, onCreate
         <button type="button" onClick={() => setNf(true)} title={es ? "Crear carpeta" : "New folder"} className="rounded p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground"><Plus className="h-4 w-4" /></button>
       </div>
       {custom.map((f) => row(f, f.name.replace(/^INBOX[./]/, ""), Folder))}
+      <div className="mt-2 space-y-1 border-t border-border pt-2">
+        <button type="button" onClick={onContacts} className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary"><Users className="h-4 w-4 shrink-0" />{es ? "Contactos" : "Contacts"}</button>
+        <button type="button" onClick={onCalendar} className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary"><CalendarDays className="h-4 w-4 shrink-0" />{es ? "Calendario" : "Calendar"}</button>
+      </div>
       {nf && <NewFolderModal folders={folders} onCreate={onCreateFolder} onClose={() => setNf(false)} />}
     </div>
   );
