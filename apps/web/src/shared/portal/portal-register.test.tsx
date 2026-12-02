@@ -11,6 +11,7 @@ import "../../routes/portal/register";
 const route = vi.hoisted(() => ({ page: null as (() => ReactElement) | null }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (o: { component: () => ReactElement }) => { route.page = o.component; return o; },
+  lazyRouteComponent: (c: unknown) => c,
   useNavigate: () => () => undefined,
   Link: () => null,
 }));
