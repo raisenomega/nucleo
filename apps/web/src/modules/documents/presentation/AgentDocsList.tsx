@@ -34,9 +34,10 @@ export function AgentDocsList({ onPick }: { onPick: (d: AgentDoc) => void }) {
         {loading ? <p className="p-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
           : rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Aún no hay documentos de agentes" : "No agent documents yet"}</p>
           : rows.map((d) => (
-            <button key={d.id} type="button" onClick={() => onPick(d)} className="block w-full rounded px-3 py-2 text-left hover:bg-secondary">
-              <span className="block text-sm font-semibold text-foreground">{d.title}</span>
-              <span className="block text-xs text-muted-foreground">{mesaTxt(d.mesa)} · {TYPE_LABEL[d.docType][i]} · {new Date(d.createdAt).toLocaleDateString(locale)}</span>
+            <button key={d.id} type="button" onClick={() => onPick(d)} className="grid w-full grid-cols-[1.2fr_2fr_auto] items-baseline gap-4 rounded px-3 py-2.5 text-left hover:bg-secondary">
+              <span className="truncate text-sm font-semibold text-foreground">{d.title}</span>
+              <span className="truncate text-xs text-muted-foreground">{mesaTxt(d.mesa)} · {TYPE_LABEL[d.docType][i]}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{new Date(d.createdAt).toLocaleDateString(locale)}</span>
             </button>
           ))}
       </div>
