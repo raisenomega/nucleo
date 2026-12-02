@@ -10,7 +10,7 @@ import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
 const LINK_TTL = 7 * 24 * 3600; // enlace firmado válido 7 días para el caso "archivo grande"
 
-// Picker del 📎 con chips principales Todos | Backup. "Todos" = documentos del tenant (misma fuente que /documents,
+// Picker de adjuntos con chips principales Todos | Backup | Agentes. "Todos" = documentos del tenant (/documents,
 // con chips por categoría): ≤10MB binario, más grande = enlace firmado (7d) en el cuerpo. "Backup" = respaldo de terceros.
 export function StoredFilePicker({ onPick, onLink, onClose }: {
   onPick: (a: Attach) => void; onLink: (html: string) => void; onClose: () => void;

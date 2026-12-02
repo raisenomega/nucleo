@@ -20,7 +20,7 @@ const escHtml = (s: string): string =>
 
 // Bloque HTML con enlace firmado para el caso "archivo grande" de C (no viaja binario, va el link). (pura)
 export const linkBlockHtml = (url: string, filename: string, bytes: number, es: boolean): string =>
-  `<p style="margin:12px 0;padding:10px 12px;border:1px solid #ccc;border-radius:8px">📎 ${es ? "Archivo adjunto" : "Attached file"}: <a href="${escHtml(url)}">${escHtml(filename)}</a> <span style="color:#777">(${fmtBytes(bytes)})</span></p>`;
+  `<p style="margin:12px 0;padding:10px 12px;border:1px solid #ccc;border-radius:8px">${es ? "Archivo adjunto" : "Attached file"}: <a href="${escHtml(url)}">${escHtml(filename)}</a> <span style="color:#777">(${fmtBytes(bytes)})</span></p>`;
 
 // Blob → Attach (base64). Lo usan "Documento de Núcleo" (PDF al vuelo) y "Archivo" binario.
 export function attachFromBlob(blob: Blob, filename: string, type?: string): Promise<Attach> {
