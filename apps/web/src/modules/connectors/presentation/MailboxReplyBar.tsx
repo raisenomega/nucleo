@@ -1,9 +1,10 @@
-import { Send, Bold, Italic, Underline, Paperclip } from "lucide-react";
+import { Send, Bold, Italic, Underline } from "lucide-react";
+import { AttachMenu } from "@connectors/presentation/AttachMenu";
 
 // Barra inferior del compositor: Enviar + formato (negrita/itálica/subrayado con ESTADO ACTIVO) + tamaño + adjuntar.
-export function MailboxReplyBar({ busy, es, active, onFmt, onSize, onSend, onAttach }: {
+export function MailboxReplyBar({ busy, es, active, onFmt, onSize, onSend, onDevice, onNucleo }: {
   busy: boolean; es: boolean; active: { b: boolean; i: boolean; u: boolean };
-  onFmt: (cmd: string) => void; onSize: (v: string) => void; onSend: () => void; onAttach: () => void;
+  onFmt: (cmd: string) => void; onSize: (v: string) => void; onSend: () => void; onDevice: () => void; onNucleo: () => void;
 }) {
   const tb = (on: boolean) => `rounded border p-1.5 ${on ? "border-primary bg-primary/10 text-foreground" : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"}`;
   const noBlur = (e: { preventDefault: () => void }) => e.preventDefault();
@@ -17,7 +18,7 @@ export function MailboxReplyBar({ busy, es, active, onFmt, onSize, onSend, onAtt
       <button type="button" title={es ? "Pequeña" : "Small"} onMouseDown={noBlur} onClick={() => onSize("2")} className="rounded border border-transparent px-1.5 text-[10px] font-bold text-muted-foreground hover:bg-secondary hover:text-foreground">A</button>
       <button type="button" title={es ? "Mediana" : "Medium"} onMouseDown={noBlur} onClick={() => onSize("4")} className="rounded border border-transparent px-1.5 text-sm font-bold text-muted-foreground hover:bg-secondary hover:text-foreground">A</button>
       <button type="button" title={es ? "Grande" : "Large"} onMouseDown={noBlur} onClick={() => onSize("5")} className="rounded border border-transparent px-1.5 text-lg font-bold text-muted-foreground hover:bg-secondary hover:text-foreground">A</button>
-      <button type="button" title={es ? "Adjuntar" : "Attach"} onClick={onAttach} className="rounded p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"><Paperclip className="h-4 w-4" /></button>
+      <AttachMenu es={es} onDevice={onDevice} onNucleo={onNucleo} />
     </div>
   );
 }
