@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import { resolve } from "node:path";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -27,9 +27,19 @@ const nitroConfig = {
   ],
 };
 
+// En tests (vitest) solo cargamos viteReact(): tanstackStart() transforma los módulos de ruta e
+// inyecta una segunda instancia de React en el module-runner → "module is not defined" + suspense
+// fantasma al renderizar una ruta (p.ej. portal-register). Los tests no necesitan tanstack-start,
+// nitro ni tailwind, así que se omiten y queda una sola React.
+const isTest = !!process.env.VITEST;
+
 export default defineConfig({
   root: "apps/web",
-  plugins: [tailwindcss(), tanstackStart(), nitro(nitroConfig), viteReact()],
+  plugins: isTest ? [viteReact()] : [tailwindcss(), tanstackStart(), nitro(nitroConfig), viteReact()],
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.{ts,tsx}"],
+  },
   resolve: {
     alias: {
       "@sales": r("apps/web/src/modules/sales"),
@@ -48,6 +58,7 @@ export default defineConfig({
       "@billing": r("apps/web/src/modules/billing"),
       "@quotes": r("apps/web/src/modules/quotes"),
       "@landing": r("apps/web/src/modules/landing"),
+      "@landing-public": r("apps/web/src/modules/landing-public"),
       "@admin": r("apps/web/src/modules/admin"),
       "@agenda": r("apps/web/src/modules/agenda"),
       "@orders": r("apps/web/src/modules/orders"),
