@@ -42,13 +42,13 @@ async function findFolder(conn: Deno.Conn, kind: "trash" | "archive"): Promise<s
   return `${prefix}${kind === "trash" ? "Trash" : "Archive"}`;
 }
 
-async function imapAction(host: string, port: number, email: string, pass: string, uid: string, action: string): Promise<{ ok: boolean; error?: string }> {
+async function imapAction(host: string, port: number, email: string, pass: string, uid: string, action: string, folder = "INBOX"): Promise<{ ok: boolean; error?: string }> {
   const conn = await Deno.connectTls({ hostname: host, port: port || 993 });
   try {
     await conn.read(new Uint8Array(8192));
     const lr = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
     if (!/a1 OK/i.test(lr)) return { ok: false, error: "login_fallido" };
-    await cmd(conn, "a2", "SELECT INBOX");
+    await cmd(conn, "a2", `SELECT "${esc(folder)}"`);
     const flags: Record<string, string> = { read: "+FLAGS (\\Seen)", unread: "-FLAGS (\\Seen)", star: "+FLAGS (\\Flagged)", unstar: "-FLAGS (\\Flagged)" };
     if (flags[action]) {
       const r = await cmd(conn, "s1", `UID STORE ${uid} ${flags[action]}`);
@@ -88,14 +88,14 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, uid, action } = await req.json() as { mailbox_id?: string; uid?: string; action?: string };
+    const { mailbox_id, uid, action, folder } = await req.json() as { mailbox_id?: string; uid?: string; action?: string; folder?: string };
     if (!mailbox_id || !uid || !action) return json({ ok: false, error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
     if (!can) return json({ ok: false, error: "No autorizado para este buzón" });
     const sb = createClient(URL_, SERVICE);
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
-    if (ic?.found) return json(await imapAction(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, action));
+    if (ic?.found) return json(await imapAction(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, action, folder));
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) { const ok = await gmailAction(await gAccess(tk.refresh), uid, action); return json({ ok }); }
     return json({ ok: false, error: "El buzón no tiene credenciales conectadas" });

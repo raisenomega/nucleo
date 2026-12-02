@@ -1,51 +1,55 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, PenSquare, Archive, Trash2, MailOpen } from "lucide-react";
+import { RefreshCw, Archive, Trash2, MailOpen } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { useMailboxInbox, type InboxMsg, type MailAction } from "@connectors/application/useMailboxInbox.hook";
+import { useMailboxInbox, type InboxMsg, type MailAction, type FolderInfo } from "@connectors/application/useMailboxInbox.hook";
 import { InboxRowItem } from "@connectors/presentation/InboxRowItem";
 import { InboxModal } from "@connectors/presentation/InboxModal";
-import { MailboxCompose } from "@connectors/presentation/MailboxCompose";
+import { MailboxFolders } from "@connectors/presentation/MailboxFolders";
+import { ComposeModal } from "@connectors/presentation/ComposeModal";
 
-// Bandeja estilo Gmail (tematizada con la marca): lista + acciones + leer/responder en modal + redactar.
+// Correo estilo Gmail: rail de carpetas (Hostinger) + lista + leer/responder/redactar en modal. Actualizar arriba-derecha.
 export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const { inbox, body, send, act } = useMailboxInbox();
+  const { inbox, folders, body, send, act } = useMailboxInbox();
+  const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
-  const [open, setOpen] = useState<InboxMsg | null>(null); const [text, setText] = useState(""); const [bload, setBload] = useState(false);
-  const [compose, setCompose] = useState(false);
-  const load = async () => { setLoading(true); const r = await inbox(mailboxId); setMsgs(r.messages); setErr(r.error); setLoading(false); };
-  useEffect(() => { void load(); setOpen(null); setCompose(false); setSel(new Set()); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [open, setOpen] = useState<InboxMsg | null>(null); const [text, setText] = useState(""); const [bload, setBload] = useState(false); const [composing, setComposing] = useState(false);
+  const load = async (f = folder) => { setLoading(true); const r = await inbox(mailboxId, f); setMsgs(r.messages); setErr(r.error); setLoading(false); };
+  useEffect(() => { setFolder("INBOX"); setOpen(null); setSel(new Set()); void load("INBOX"); void folders(mailboxId).then(setFlds); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (f: string) => { setFolder(f); setSel(new Set()); setOpen(null); void load(f); };
   const patch = (uid: string, p: Partial<InboxMsg>) => setMsgs((xs) => xs.map((x) => x.uid === uid ? { ...x, ...p } : x));
   const doAct = async (uid: string, a: MailAction) => {
     if (a === "delete" || a === "archive") setMsgs((xs) => xs.filter((x) => x.uid !== uid));
     else patch(uid, a === "read" ? { seen: true } : a === "unread" ? { seen: false } : { flagged: a === "star" });
-    const e = await act(mailboxId, uid, a); if (e) { setErr(e); void load(); }
+    const e = await act(mailboxId, uid, a, folder); if (e) { setErr(e); void load(); }
   };
-  const openMsg = async (m: InboxMsg) => { setOpen(m); setText(""); setBload(true); setText(await body(mailboxId, m.uid)); setBload(false); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read"); } };
+  const openMsg = async (m: InboxMsg) => { setOpen(m); setText(""); setBload(true); setText(await body(mailboxId, m.uid, folder)); setBload(false); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder); } };
   const bulk = async (a: MailAction) => { const ids = [...sel]; setSel(new Set()); for (const uid of ids) await doAct(uid, a); };
   const toggleSel = (uid: string) => setSel((s) => { const n = new Set(s); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; });
-  const btn = "inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-bold";
+  const onSend = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc);
+  const titleLabel = folder === "INBOX" ? (es ? "Bandeja de entrada" : "Inbox") : folder.replace(/^INBOX[./]/, "");
+  const bb = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground";
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void load()} className={`${btn} bg-secondary text-foreground`}><RefreshCw className="h-4 w-4" />{es ? "Actualizar" : "Refresh"}</button>
-        <button type="button" onClick={() => setCompose(true)} className={`${btn} bg-primary text-primary-foreground`}><PenSquare className="h-4 w-4" />{es ? "Redactar" : "Compose"}</button>
-        {sel.size > 0 && (
-          <>
-            <span className="text-xs text-muted-foreground">{sel.size}</span>
-            <button type="button" title={es ? "Archivar" : "Archive"} onClick={() => void bulk("archive")} className={`${btn} bg-secondary text-foreground`}><Archive className="h-4 w-4" /></button>
-            <button type="button" title={es ? "Borrar" : "Delete"} onClick={() => void bulk("delete")} className={`${btn} bg-secondary text-foreground`}><Trash2 className="h-4 w-4" /></button>
-            <button type="button" title={es ? "Marcar leído" : "Mark read"} onClick={() => void bulk("read")} className={`${btn} bg-secondary text-foreground`}><MailOpen className="h-4 w-4" /></button>
-          </>
-        )}
+    <div className="flex flex-col gap-4 md:flex-row">
+      <MailboxFolders folders={flds} current={folder} onSelect={pick} onCompose={() => setComposing(true)} />
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-bold text-foreground">{titleLabel}</h3>
+          {sel.size > 0 && <>
+            <button type="button" title={es ? "Archivar" : "Archive"} onClick={() => void bulk("archive")} className={bb}><Archive className="h-4 w-4" /></button>
+            <button type="button" title={es ? "Borrar" : "Delete"} onClick={() => void bulk("delete")} className={bb}><Trash2 className="h-4 w-4" /></button>
+            <button type="button" title={es ? "Marcar leído" : "Mark read"} onClick={() => void bulk("read")} className={bb}><MailOpen className="h-4 w-4" /></button>
+          </>}
+          <button type="button" onClick={() => void load()} className={`${bb} ml-auto`}><RefreshCw className="h-4 w-4" />{es ? "Actualizar" : "Refresh"}</button>
+        </div>
+        {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
+        {loading ? <p className="text-sm text-muted-foreground">…</p>
+          : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
+          : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
       </div>
-      {compose && <MailboxCompose onSend={(to, subject, t) => send(mailboxId, to, subject, t)} onClose={() => setCompose(false)} />}
-      {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
-      {loading ? <p className="text-sm text-muted-foreground">…</p>
-        : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
-        : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
-      {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={(to, cc, bcc, subject, html, atts) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc)} />}
+      {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onSend} />}
+      {composing && <ComposeModal onClose={() => setComposing(false)} onSend={onSend} />}
     </div>
   );
 }

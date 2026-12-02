@@ -13,12 +13,10 @@ export function MailboxReplyBar({ busy, es, active, onFmt, onSize, onSend, onAtt
       <button type="button" title="Bold" onMouseDown={noBlur} onClick={() => onFmt("bold")} className={tb(active.b)}><Bold className="h-4 w-4" /></button>
       <button type="button" title="Italic" onMouseDown={noBlur} onClick={() => onFmt("italic")} className={tb(active.i)}><Italic className="h-4 w-4" /></button>
       <button type="button" title="Underline" onMouseDown={noBlur} onClick={() => onFmt("underline")} className={tb(active.u)}><Underline className="h-4 w-4" /></button>
-      <select title={es ? "Tamaño" : "Size"} onMouseDown={noBlur} onChange={(e) => { onSize(e.target.value); e.currentTarget.selectedIndex = 0; }} className="rounded border border-border bg-background p-1.5 text-xs text-foreground">
-        <option value="">{es ? "Tamaño" : "Size"}</option>
-        <option value="2">{es ? "Pequeña" : "Small"}</option>
-        <option value="4">{es ? "Mediana" : "Medium"}</option>
-        <option value="6">{es ? "Grande" : "Large"}</option>
-      </select>
+      <span className="mx-1 h-5 w-px bg-border" />
+      <button type="button" title={es ? "Pequeña" : "Small"} onMouseDown={noBlur} onClick={() => onSize("2")} className="rounded border border-transparent px-1.5 text-[10px] font-bold text-muted-foreground hover:bg-secondary hover:text-foreground">A</button>
+      <button type="button" title={es ? "Mediana" : "Medium"} onMouseDown={noBlur} onClick={() => onSize("4")} className="rounded border border-transparent px-1.5 text-sm font-bold text-muted-foreground hover:bg-secondary hover:text-foreground">A</button>
+      <button type="button" title={es ? "Grande" : "Large"} onMouseDown={noBlur} onClick={() => onSize("5")} className="rounded border border-transparent px-1.5 text-lg font-bold text-muted-foreground hover:bg-secondary hover:text-foreground">A</button>
       <button type="button" title={es ? "Adjuntar" : "Attach"} onClick={onAttach} className="rounded p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"><Paperclip className="h-4 w-4" /></button>
     </div>
   );
