@@ -31,6 +31,12 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
+    # gitleaks-action escanea el PR vía la API de GitHub (lista commits y postea hallazgos);
+    # con el `contents: read` global da 403 "Resource not accessible by integration". Este
+    # override por-job le da el permiso justo (el job `quality` sigue en mínimo privilegio).
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
