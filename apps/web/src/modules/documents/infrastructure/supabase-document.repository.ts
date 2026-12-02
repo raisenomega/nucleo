@@ -27,8 +27,8 @@ export const supabaseDocumentRepository: IDocumentRepository = {
     const { error } = await supabase.storage.from(BUCKET).upload(path, file);
     return error ? null : { path, name: file.name };
   },
-  async signedUrl(path): Promise<string | null> {
-    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
+  async signedUrl(path, expiresIn = 3600): Promise<string | null> {
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, expiresIn);
     return data?.signedUrl ?? null;
   },
   async save(d: DocInput): Promise<DocResult> {
