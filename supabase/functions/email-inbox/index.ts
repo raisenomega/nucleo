@@ -61,11 +61,12 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
 type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string };
-async function imapList(host: string, port: number, email: string, pass: string): Promise<InboxRow[]> {
+const qf = (f: string) => f.replace(/([\\"])/g, "\\$1");
+async function imapList(host: string, port: number, email: string, pass: string, folder = "INBOX"): Promise<InboxRow[]> {
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass);
-    const sel = await cmd(conn, "a2", "SELECT INBOX");
+    const sel = await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
     const total = Number(sel.match(/\* (\d+) EXISTS/i)?.[1] ?? "0");
     if (total <= 0) return [];
     const start = Math.max(1, total - N + 1);
@@ -80,6 +81,23 @@ async function imapList(host: string, port: number, email: string, pass: string)
     return out;
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
+type Folder = { name: string; flags: string; total: number; unseen: number };
+async function imapFolders(host: string, port: number, email: string, pass: string): Promise<Folder[]> {
+  const conn = await imapOpen(host, port);
+  try {
+    await imapLogin(conn, email, pass);
+    const resp = await cmd(conn, "f1", `LIST "" "*"`);
+    const out: Folder[] = [];
+    for (const l of resp.split("\r\n").filter((x) => x.startsWith("* LIST"))) {
+      const name = l.match(/"([^"]*)"\s*$/)?.[1] ?? (l.trim().split(" ").pop() ?? "");
+      const flags = l.match(/\(([^)]*)\)/)?.[1] ?? "";
+      if (!name || /\\Noselect/i.test(flags)) continue;
+      const st = await cmd(conn, "s1", `STATUS "${qf(name)}" (MESSAGES UNSEEN)`);
+      out.push({ name, flags, total: Number(st.match(/MESSAGES (\d+)/i)?.[1] ?? "0"), unseen: Number(st.match(/UNSEEN (\d+)/i)?.[1] ?? "0") });
+    }
+    return out;
+  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
+}
 function decodeBody(part: string, mime: string): string {
   const cte = (mime.match(/Content-Transfer-Encoding:\s*(\S+)/i)?.[1] ?? "").toLowerCase();
   let txt = part;
@@ -90,10 +108,10 @@ function decodeBody(part: string, mime: string): string {
   if (/Content-Type:\s*text\/html/i.test(mime) || /<\/?[a-z][\s\S]*>/i.test(txt.slice(0, 400))) txt = txt.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
   return txt.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 8000);
 }
-async function imapBody(host: string, port: number, email: string, pass: string, uid: string): Promise<string> {
+async function imapBody(host: string, port: number, email: string, pass: string, uid: string, folder = "INBOX"): Promise<string> {
   const conn = await imapOpen(host, port);
   try {
-    await imapLogin(conn, email, pass); await cmd(conn, "a2", "SELECT INBOX");
+    await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
     const mime = literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[1.MIME]`));
     let part = literal(await cmd(conn, "a4", `UID FETCH ${uid} BODY.PEEK[1]`));
     if (!part) part = literal(await cmd(conn, "a5", `UID FETCH ${uid} BODY.PEEK[TEXT]`));
@@ -133,7 +151,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, action, uid } = await req.json() as { mailbox_id?: string; action?: string; uid?: string };
+    const { mailbox_id, action, uid, folder } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string };
     if (!mailbox_id) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
@@ -142,11 +160,13 @@ Deno.serve(async (req: Request) => {
 
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
     if (ic?.found) {
-      if (action === "body" && uid) return json({ text: await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid) });
-      return json({ messages: await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password) });
+      if (action === "folders") return json({ folders: await imapFolders(ic.imap_host, ic.imap_port, ic.email, ic.password) });
+      if (action === "body" && uid) return json({ text: await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder) });
+      return json({ messages: await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder) });
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) {
+      if (action === "folders") return json({ folders: [] });
       const access = await gAccess(tk.refresh);
       if (action === "body" && uid) {
         const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${uid}?format=full`, { headers: { Authorization: `Bearer ${access}` } })).json();

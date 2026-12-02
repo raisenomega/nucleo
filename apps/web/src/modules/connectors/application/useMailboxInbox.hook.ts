@@ -4,16 +4,21 @@ import { supabase } from "@shared/lib/supabase";
 export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string };
 export type MailAction = "read" | "unread" | "star" | "unstar" | "delete" | "archive";
 export type Attach = { filename: string; type: string; b64: string };
+export type FolderInfo = { name: string; flags: string; total: number; unseen: number };
 
 // C2b/C3: leer la bandeja y enviar desde un buzón vía Edge (email-inbox / email-send). Las credenciales NUNCA tocan el cliente.
 export function useMailboxInbox() {
-  const inbox = useCallback(async (mailboxId: string): Promise<{ messages: InboxMsg[]; error: string }> => {
-    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "list" } });
+  const inbox = useCallback(async (mailboxId: string, folder = "INBOX"): Promise<{ messages: InboxMsg[]; error: string }> => {
+    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "list", folder } });
     const d = data as { messages?: InboxMsg[]; error?: string } | null;
     return { messages: d?.messages ?? [], error: d?.error ?? (error ? error.message : "") };
   }, []);
-  const body = useCallback(async (mailboxId: string, uid: string): Promise<string> => {
-    const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "body", uid } });
+  const folders = useCallback(async (mailboxId: string): Promise<FolderInfo[]> => {
+    const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "folders" } });
+    return (data as { folders?: FolderInfo[] } | null)?.folders ?? [];
+  }, []);
+  const body = useCallback(async (mailboxId: string, uid: string, folder = "INBOX"): Promise<string> => {
+    const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "body", uid, folder } });
     const d = data as { text?: string; error?: string } | null;
     return d?.text || d?.error || "";
   }, []);
@@ -22,10 +27,10 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "No se pudo enviar"));
   }, []);
-  const act = useCallback(async (mailboxId: string, uid: string, action: MailAction): Promise<string> => {
-    const { data, error } = await supabase.functions.invoke("email-action", { body: { mailbox_id: mailboxId, uid, action } });
+  const act = useCallback(async (mailboxId: string, uid: string, action: MailAction, folder = "INBOX"): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-action", { body: { mailbox_id: mailboxId, uid, action, folder } });
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "acción falló"));
   }, []);
-  return { inbox, body, send, act };
+  return { inbox, folders, body, send, act };
 }
