@@ -4,6 +4,8 @@ import { useI18n } from "@shared/i18n";
 import { MailboxReplyBar } from "@connectors/presentation/MailboxReplyBar";
 import { NucleoDocPicker } from "@connectors/presentation/NucleoDocPicker";
 import { StoredFilePicker } from "@connectors/presentation/StoredFilePicker";
+import { attachFromBlob } from "@connectors/application/attach.helpers";
+import { checkFile, MAX_FILES } from "@connectors/application/attach-guard";
 import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
 // Redacción estilo Gmail: Para/Cc/Cco, asunto, cuerpo editable con formato (estado activo), adjuntos, colapsar original.
@@ -21,7 +23,18 @@ export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
   const bodyRef = useRef<HTMLDivElement>(null); const fileRef = useRef<HTMLInputElement>(null);
   const sync = () => setActive({ b: document.queryCommandState("bold"), i: document.queryCommandState("italic"), u: document.queryCommandState("underline") });
   const fmt = (c: string, v?: string) => { document.execCommand(c, false, v); bodyRef.current?.focus(); sync(); };
-  const onFiles = (fl: FileList | null) => { for (const f of Array.from(fl ?? [])) { const r = new FileReader(); r.onload = () => { const s = String(r.result); setAtts((a) => [...a, { filename: f.name, type: f.type || "application/octet-stream", b64: s.slice(s.indexOf(",") + 1) }]); }; r.readAsDataURL(f); } };
+  // Upload por "Dispositivo": sanitización cero-tolerancia (magic-bytes/allowlist/nombre) antes de adjuntar.
+  const onFiles = async (fl: FileList | null) => {
+    let count = atts.length;
+    for (const f of Array.from(fl ?? [])) {
+      if (count >= MAX_FILES) { setErr(es ? "Máximo 10 archivos adjuntos" : "Max 10 attachments"); break; }
+      const head = new Uint8Array(await f.slice(0, 512).arrayBuffer());
+      const v = checkFile(f.name, f.size, head, es);
+      if (!v.ok) { setErr(`${f.name}: ${v.reason}`); continue; }
+      const att = await attachFromBlob(f, v.filename);
+      count++; setAtts((a) => [...a, att]);
+    }
+  };
   const go = async () => {
     const html = bodyRef.current?.innerHTML ?? ""; if (!to.trim() || !html.replace(/<[^>]*>/g, "").trim()) return;
     setBusy(true); setErr("");
@@ -54,7 +67,7 @@ export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
       {err && <p role="alert" className="px-3 pb-1 text-xs text-destructive">{err}</p>}
       {ok && <p className="px-3 pb-1 text-xs text-green-600">{es ? "Enviado ✓" : "Sent ✓"}</p>}
       <MailboxReplyBar busy={busy} es={es} active={active} onFmt={fmt} onSize={(v) => fmt("fontSize", v)} onSend={() => void go()} onDevice={() => fileRef.current?.click()} onNucleo={() => setPickNucleo(true)} onBackup={() => setPickBackup(true)} />
-      <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+      <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
       {pickNucleo && <NucleoDocPicker onPick={(a) => { setAtts((x) => [...x, a]); setPickNucleo(false); }} onClose={() => setPickNucleo(false)} />}
       {pickBackup && <StoredFilePicker onPick={(a) => { setAtts((x) => [...x, a]); setPickBackup(false); }} onLink={(h) => { bodyRef.current?.insertAdjacentHTML("beforeend", h); setPickBackup(false); }} onClose={() => setPickBackup(false)} />}
     </div>
