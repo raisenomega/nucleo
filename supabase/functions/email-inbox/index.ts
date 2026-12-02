@@ -13,7 +13,7 @@ const CORS: Record<string, string> = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
-const N = 20;
+const N = 15; // ley global de correo: 15 filas por página
 
 // ── RFC 2047 (=?charset?B/Q?...?=) para asuntos/remitentes con acentos ──
 function rfc2047(s: string): string {
@@ -62,15 +62,16 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
 }
 type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string };
 const qf = (f: string) => f.replace(/([\\"])/g, "\\$1");
-async function imapList(host: string, port: number, email: string, pass: string, folder = "INBOX"): Promise<InboxRow[]> {
+async function imapList(host: string, port: number, email: string, pass: string, folder = "INBOX", page = 0): Promise<{ messages: InboxRow[]; total: number }> {
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass);
     const sel = await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
     const total = Number(sel.match(/\* (\d+) EXISTS/i)?.[1] ?? "0");
-    if (total <= 0) return [];
-    const start = Math.max(1, total - N + 1);
-    const resp = await cmd(conn, "a3", `FETCH ${start}:${total} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])`);
+    const end = total - page * N;
+    if (total <= 0 || end < 1) return { messages: [], total };
+    const start = Math.max(1, end - N + 1);
+    const resp = await cmd(conn, "a3", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])`);
     const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
     while ((m = re.exec(resp))) starts.push(m.index);
     const out: InboxRow[] = starts.map((p, i) => {
@@ -78,7 +79,7 @@ async function imapList(host: string, port: number, email: string, pass: string,
       return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date") };
     }).filter((x) => x.uid);
     out.reverse();
-    return out;
+    return { messages: out, total };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 type Folder = { name: string; flags: string; total: number; unseen: number };
@@ -165,7 +166,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, action, uid, folder, folder_name, parent } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string; folder_name?: string; parent?: string };
+    const { mailbox_id, action, uid, folder, folder_name, parent, page } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string; folder_name?: string; parent?: string; page?: number };
     if (!mailbox_id) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
@@ -177,7 +178,7 @@ Deno.serve(async (req: Request) => {
       if (action === "folders") return json({ folders: await imapFolders(ic.imap_host, ic.imap_port, ic.email, ic.password) });
       if (action === "create_folder" && folder_name) return json(await imapCreate(ic.imap_host, ic.imap_port, ic.email, ic.password, folder_name, parent));
       if (action === "body" && uid) return json({ text: await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder) });
-      return json({ messages: await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder) });
+      { const r = await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder, page ?? 0); return json({ messages: r.messages, total: r.total }); }
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) {
@@ -187,7 +188,7 @@ Deno.serve(async (req: Request) => {
         const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${uid}?format=full`, { headers: { Authorization: `Bearer ${access}` } })).json();
         return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000) });
       }
-      return json({ messages: await gmailList(access) });
+      { const g = await gmailList(access); return json({ messages: g, total: g.length }); }
     }
     return json({ error: "El buzón no tiene credenciales conectadas" });
   } catch (e) {
