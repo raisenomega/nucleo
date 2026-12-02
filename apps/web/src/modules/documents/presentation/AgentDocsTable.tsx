@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bot } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { Pagination } from "@shared/components/Pagination";
+import { agentMeta } from "@cognition/domain/agent-meta";
 import { useAgentDocs } from "@documents/application/useAgentDocs.hook";
 import { supabaseAgentDocRepository } from "@documents/infrastructure/supabase-agent-doc.repository";
 import type { AgentDoc, AgentDocType } from "@documents/domain/agent-doc.types";
@@ -49,7 +50,7 @@ export function AgentDocsTable({ onOpen }: { onOpen: (d: AgentDoc) => void }) {
             {pageRows.map((d) => (
               <tr key={d.id} onClick={() => onOpen(d)} className="cursor-pointer border-t border-border hover:bg-secondary/50">
                 <td className="px-3 py-2 font-semibold text-foreground">{d.title}</td>
-                <td className="max-w-xs truncate px-3 py-2 text-muted-foreground">{TYPE_LABEL[d.docType][i]}</td>
+                <td className="max-w-xs truncate px-3 py-2 text-muted-foreground">{TYPE_LABEL[d.docType][i]}{d.agentCode ? ` · ${agentMeta(d.agentCode).label}` : ""}</td>
                 <td className="px-3 py-2"><span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-foreground">{dept(d.mesa)}</span></td>
                 <td className="px-3 py-2 text-right text-xs text-muted-foreground">{new Date(d.createdAt).toLocaleDateString(locale)}</td>
               </tr>

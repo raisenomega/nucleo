@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { BACKUP_TABS } from "@connectors/presentation/BackupTercerosPanel";
 import { useBackupBrowser } from "@connectors/application/useBackupBrowser.hook";
-import { recordLabel, recordDescription, type QbRecord } from "@connectors/domain/backup-ui";
+import { recordLabel, recordDescription, recordDate, type QbRecord } from "@connectors/domain/backup-ui";
 import { attachFromBlob } from "@connectors/application/attach.helpers";
 import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
@@ -32,8 +32,9 @@ export function BackupAttachList({ onPick }: { onPick: (a: Attach) => void }) {
         {b.loading ? <p className="p-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
           : rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Sin respaldo en este servicio" : "No backup for this service"}</p>
           : rows.map((r) => (
-            <button key={`${r.entity_type}-${r.external_id}`} type="button" disabled={busy} onClick={() => void attach(r)} className="block w-full rounded px-3 py-2 text-left text-sm text-foreground hover:bg-secondary disabled:opacity-50">
-              {recordLabel(r.entity_type, r.payload)} <span className="text-muted-foreground">· {recordDescription(r.entity_type, r.payload, es)}</span>
+            <button key={`${r.entity_type}-${r.external_id}`} type="button" disabled={busy} onClick={() => void attach(r)} className="block w-full rounded px-3 py-2 text-left hover:bg-secondary disabled:opacity-50">
+              <span className="block text-sm font-semibold text-foreground">{recordLabel(r.entity_type, r.payload)}</span>
+              <span className="block text-xs text-muted-foreground">{[recordDescription(r.entity_type, r.payload, es), recordDate(r.payload) ? new Date(recordDate(r.payload)).toLocaleDateString(locale) : ""].filter(Boolean).join(" · ")}</span>
             </button>
           ))}
       </div>
