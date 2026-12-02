@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 import { supabase } from "@shared/lib/supabase";
 
-export type InboxMsg = { uid: string; seen: boolean; from: string; subject: string; date: string };
+export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string };
+export type MailAction = "read" | "unread" | "star" | "unstar" | "delete" | "archive";
 
 // C2b/C3: leer la bandeja y enviar desde un buzón vía Edge (email-inbox / email-send). Las credenciales NUNCA tocan el cliente.
 export function useMailboxInbox() {
@@ -20,5 +21,10 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "No se pudo enviar"));
   }, []);
-  return { inbox, body, send };
+  const act = useCallback(async (mailboxId: string, uid: string, action: MailAction): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-action", { body: { mailbox_id: mailboxId, uid, action } });
+    const d = data as { ok?: boolean; error?: string } | null;
+    return d?.ok ? "" : (d?.error ?? (error ? error.message : "acción falló"));
+  }, []);
+  return { inbox, body, send, act };
 }
