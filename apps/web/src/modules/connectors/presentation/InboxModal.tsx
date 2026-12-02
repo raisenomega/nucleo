@@ -8,7 +8,7 @@ import type { InboxMsg, MailAction, Attach } from "@connectors/application/useMa
 // Modal widescreen. Lectura: cabecera + cuerpo grande + barra fija abajo. Responder: cambia a pantalla limpia (M2).
 export function InboxModal({ m, body, loading, onClose, onAct, onSend }: {
   m: InboxMsg; body: string; loading: boolean; onClose: () => void;
-  onAct: (a: MailAction) => void; onSend: (to: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
+  onAct: (a: MailAction) => void; onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
   const [replying, setReplying] = useState(false);
@@ -18,7 +18,7 @@ export function InboxModal({ m, body, loading, onClose, onAct, onSend }: {
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="h-[88vh]">
         {replying ? (
-          <MailboxReply to0={m.from} subject0={"Re: " + m.subject} onSend={onSend} onClose={() => setReplying(false)} />
+          <MailboxReply to0={m.from} subject0={"Re: " + m.subject} original={body} onSend={onSend} onClose={() => setReplying(false)} />
         ) : (
           <div className="flex h-full flex-col">
             <div className="flex items-start justify-between gap-3 border-b border-border p-4">

@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, to, subject, body, html, attachments, in_reply_to } = await req.json() as { mailbox_id?: string; to?: string; subject?: string; body?: string; html?: string; attachments?: { filename: string; type: string; b64: string }[]; in_reply_to?: string };
+    const { mailbox_id, to, cc, bcc, subject, body, html, attachments, in_reply_to } = await req.json() as { mailbox_id?: string; to?: string; cc?: string; bcc?: string; subject?: string; body?: string; html?: string; attachments?: { filename: string; type: string; b64: string }[]; in_reply_to?: string };
     if (!mailbox_id || !to || !(subject || body)) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
     if (ic?.found) {
       const client = new SMTPClient({ connection: { hostname: ic.smtp_host, port: ic.smtp_port, tls: ic.smtp_port === 465, auth: { username: ic.email, password: ic.password } } });
       const atts = (attachments ?? []).map((a) => ({ filename: a.filename, content: a.b64, encoding: "base64" as const, contentType: a.type || "application/octet-stream" }));
-      await client.send({ from: ic.email, to, subject: subject ?? "", content: body ?? " ", ...(html ? { html } : {}), ...(atts.length ? { attachments: atts } : {}) });
+      await client.send({ from: ic.email, to, ...(cc ? { cc } : {}), ...(bcc ? { bcc } : {}), subject: subject ?? "", content: body ?? " ", ...(html ? { html } : {}), ...(atts.length ? { attachments: atts } : {}) });
       await client.close();
       return json({ ok: true, via: "smtp" });
     }
@@ -53,6 +53,7 @@ Deno.serve(async (req: Request) => {
       const atts = attachments ?? [];
       const ctype = `text/${html ? "html" : "plain"}; charset="UTF-8"`;
       const hdr = [`From: ${tk.email}`, `To: ${to}`, `Subject: ${subject ?? ""}`, "MIME-Version: 1.0"];
+      if (cc) hdr.push(`Cc: ${cc}`); if (bcc) hdr.push(`Bcc: ${bcc}`);
       if (in_reply_to) { hdr.push(`In-Reply-To: ${in_reply_to}`, `References: ${in_reply_to}`); }
       let mime: string;
       if (atts.length === 0) { hdr.push(`Content-Type: ${ctype}`); mime = hdr.join("\r\n") + "\r\n\r\n" + (html || body || ""); }
