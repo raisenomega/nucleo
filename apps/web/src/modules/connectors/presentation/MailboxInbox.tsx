@@ -45,7 +45,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
       {loading ? <p className="text-sm text-muted-foreground">…</p>
         : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
         : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
-      {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={(to, subject, html, atts) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts)} />}
+      {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={(to, cc, bcc, subject, html, atts) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc)} />}
     </div>
   );
 }

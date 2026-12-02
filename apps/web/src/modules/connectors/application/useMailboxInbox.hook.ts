@@ -17,8 +17,8 @@ export function useMailboxInbox() {
     const d = data as { text?: string; error?: string } | null;
     return d?.text || d?.error || "";
   }, []);
-  const send = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[]): Promise<string> => {
-    const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments } });
+  const send = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[], cc?: string, bcc?: string): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments, cc, bcc } });
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "No se pudo enviar"));
   }, []);
