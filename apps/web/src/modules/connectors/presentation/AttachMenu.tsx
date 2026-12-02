@@ -14,7 +14,7 @@ export function AttachMenu({ es, onDevice, onNucleo, onBackup }: { es: boolean; 
           <button type="button" aria-hidden tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-10 cursor-default" />
           <div className="absolute bottom-full left-0 z-20 mb-1 w-52 overflow-hidden rounded-lg border border-border bg-background shadow-lg">
             <button type="button" onClick={() => run(onDevice)} className={item}><Upload className="h-4 w-4 shrink-0" />{es ? "Dispositivo" : "Device"}</button>
-            <button type="button" onClick={() => run(onNucleo)} className={item}><FileText className="h-4 w-4 shrink-0" />{es ? "Documento de Núcleo" : "Núcleo document"}</button>
+            <button type="button" onClick={() => run(onNucleo)} className={item}><FileText className="h-4 w-4 shrink-0" />{es ? "Documentos del negocio" : "Business documents"}</button>
             <button type="button" onClick={() => run(onBackup)} className={item}><FolderOpen className="h-4 w-4 shrink-0" />{es ? "Backup / Archivos" : "Backup / Files"}</button>
           </div>
         </>
