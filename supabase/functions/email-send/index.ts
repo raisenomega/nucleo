@@ -7,6 +7,7 @@
 // NO expone credenciales al cliente: éstas solo las lee el service_role dentro del Edge, tras autorizar.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { screenAttachments, scanAttachments } from "./attach-guard.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -105,6 +106,18 @@ Deno.serve(async (req: Request) => {
     if (!can) return json({ error: "No autorizado para este buzón" });
     const sb = createClient(URL_, SERVICE);
     const atts = attachments ?? [];
+
+    // B3 · Frontera real: re-valida cada adjunto (magic-bytes/allowlist/tamaño) + AV opcional. Bloquea el envío
+    // si algo falla y registra el intento en Guardian (best-effort). El cliente puede saltarse B1; esto no.
+    const screen = screenAttachments(atts);
+    const scan = screen.ok ? await scanAttachments(atts) : screen;
+    if (!scan.ok) {
+      try {
+        const { data: ud } = await sbUser.auth.getUser();
+        await sb.from("guardian_events").insert({ user_id: ud?.user?.id ?? null, event_type: "suspicious_activity", severity: "high", metadata: { kind: "malicious_upload_blocked", surface: "email_send", filename: String(scan.filename).slice(0, 200), reason: String(scan.reason).slice(0, 200) } });
+      } catch { /* logging best-effort: el bloqueo ocurre igual */ }
+      return json({ error: `Adjunto bloqueado (${scan.filename}): ${scan.reason}` });
+    }
 
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
     if (ic?.found) {
