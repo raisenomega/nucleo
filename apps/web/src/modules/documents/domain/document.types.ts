@@ -19,7 +19,7 @@ export interface ExpiringDoc { readonly id: string; readonly title: string; read
 export interface IDocumentRepository {
   list(): Promise<Doc[]>;
   upload(tenantId: string, file: File): Promise<{ path: string; name: string } | null>;
-  signedUrl(path: string): Promise<string | null>;
+  signedUrl(path: string, expiresIn?: number): Promise<string | null>;
   save(input: DocInput): Promise<DocResult>;
   setStatus(id: string, status: DocStatus, newExpiration: string | null): Promise<DocResult>;
   remove(id: string): Promise<DocResult>;
