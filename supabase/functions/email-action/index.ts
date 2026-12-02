@@ -34,9 +34,12 @@ async function findFolder(conn: Deno.Conn, kind: "trash" | "archive"): Promise<s
   const byFlag = lines.find((l) => l.includes(flag));
   const pick = (l: string) => (l.match(/"([^"]*)"\s*$/)?.[1]) ?? (l.trim().split(" ").pop() ?? "");
   if (byFlag) return pick(byFlag);
-  const names = kind === "trash" ? ["Trash", "INBOX.Trash", "Papelera", "Deleted", "Deleted Messages"] : ["Archive", "INBOX.Archive", "Archivo", "All Mail"];
+  const names = kind === "trash" ? ["Trash", "INBOX.Trash", "Papelera", "Deleted", "Deleted Messages"] : ["Archive", "INBOX.Archive", "Archivo", "All Mail", "Archived"];
   for (const l of lines) for (const n of names) if (l.includes(`"${n}"`)) return n;
-  return kind === "trash" ? "Trash" : "Archive";
+  // No existe: derivar el prefijo/separador de una carpeta hija (p.ej. "INBOX.Sent" → "INBOX.") y construir el nombre.
+  const sample = lines.map(pick).find((n) => /^INBOX[./]/.test(n));
+  const prefix = sample ? `INBOX${sample.charAt(5)}` : "";
+  return `${prefix}${kind === "trash" ? "Trash" : "Archive"}`;
 }
 
 async function imapAction(host: string, port: number, email: string, pass: string, uid: string, action: string): Promise<{ ok: boolean; error?: string }> {
@@ -53,12 +56,15 @@ async function imapAction(host: string, port: number, email: string, pass: strin
     }
     if (action === "delete" || action === "archive") {
       const folder = await findFolder(conn, action === "delete" ? "trash" : "archive");
-      let r = await cmd(conn, "m1", `UID MOVE ${uid} "${esc(folder)}"`);
-      if (!/m1 OK/i.test(r) && action === "delete") {
+      let ok = /m1 OK/i.test(await cmd(conn, "m1", `UID MOVE ${uid} "${esc(folder)}"`));
+      if (!ok && action === "delete") {
         await cmd(conn, "m2", `UID STORE ${uid} +FLAGS (\\Deleted)`);
-        r = await cmd(conn, "m3", `EXPUNGE`);
+        ok = /m3 OK/i.test(await cmd(conn, "m3", `EXPUNGE`));
+      } else if (!ok) {
+        await cmd(conn, "c1", `CREATE "${esc(folder)}"`);
+        ok = /m4 OK/i.test(await cmd(conn, "m4", `UID MOVE ${uid} "${esc(folder)}"`));
       }
-      return /OK/i.test(r.split("\r\n").filter((l) => /^m\d /.test(l)).pop() ?? r) ? { ok: true } : { ok: false, error: `move_failed(${folder})` };
+      return ok ? { ok: true } : { ok: false, error: `move_failed(${folder})` };
     }
     return { ok: false, error: "acción desconocida" };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
