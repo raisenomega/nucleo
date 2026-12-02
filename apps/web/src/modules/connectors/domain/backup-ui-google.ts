@@ -6,7 +6,7 @@ type Dept = { es: string; en: string; dept_es: string; dept_en: string };
 const s = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
 const o = (v: unknown): P => (v && typeof v === "object" ? (v as P) : {});
 const a0 = (v: unknown): P => (Array.isArray(v) && v.length ? o(v[0]) : {}); // primer elemento de un arreglo People
-const when = (end: P): string => s(end.dateTime) || s(end.date); // evento con hora (dateTime) o de día completo (date)
+const when = (end: P): string => { const v = s(end.dateTime) || s(end.date); const d = new Date(v); return !v || isNaN(d.getTime()) ? v : d.toLocaleString(undefined, end.dateTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }); }; // ISO → fecha legible (con hora si dateTime)
 const bytes = (v: unknown): string => { const n = Number(v); return n > 0 ? (n < 1e6 ? `${Math.round(n / 1024)} KB` : `${(n / 1e6).toFixed(1)} MB`) : ""; };
 const isPeople = (e: string): boolean => e.startsWith("people.");
 const isDrive = (e: string): boolean => e.startsWith("drive.");
