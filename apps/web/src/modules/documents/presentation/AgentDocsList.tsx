@@ -23,18 +23,18 @@ export function AgentDocsList({ onPick }: { onPick: (d: AgentDoc) => void }) {
   const mesaTxt = (m: string | null) => { const l = m ? MESA_LABEL[m] : undefined; return l ? l[i] : (es ? "Junta" : "Board"); };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex gap-2 overflow-x-auto border-b border-border p-2">
+      <div className="flex gap-2 overflow-x-auto border-b border-border px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button type="button" onClick={() => setMesa("")} className={chip(!mesa)}>{es ? "Todas" : "All"}</button>
         {MESAS.map(([m, lbl]) => <button key={m} type="button" onClick={() => setMesa(mesa === m ? "" : m)} className={chip(mesa === m)}>{lbl[i]}</button>)}
       </div>
-      <div className="flex gap-2 overflow-x-auto border-b border-border p-2">
+      <div className="flex gap-2 overflow-x-auto border-b border-border px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TYPES.map((tp) => <button key={tp} type="button" onClick={() => setTyp(typ === tp ? "" : tp)} className={chip(typ === tp)}>{TYPE_LABEL[tp][i]}</button>)}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
-        {loading ? <p className="p-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
-          : rows.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{es ? "Aún no hay documentos de agentes" : "No agent documents yet"}</p>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {loading ? <p className="px-4 py-3 text-sm text-muted-foreground">{es ? "Cargando…" : "Loading…"}</p>
+          : rows.length === 0 ? <p className="px-4 py-3 text-sm text-muted-foreground">{es ? "Aún no hay documentos de agentes" : "No agent documents yet"}</p>
           : rows.map((d) => (
-            <button key={d.id} type="button" onClick={() => onPick(d)} className="grid w-full grid-cols-[1.2fr_2fr_auto] items-baseline gap-4 rounded px-3 py-2.5 text-left hover:bg-secondary">
+            <button key={d.id} type="button" onClick={() => onPick(d)} className="grid w-full grid-cols-[1.4fr_2fr_auto] items-center gap-4 border-b border-border/50 px-4 py-3 text-left hover:bg-secondary">
               <span className="truncate text-sm font-semibold text-foreground">{d.title}</span>
               <span className="truncate text-xs text-muted-foreground">{mesaTxt(d.mesa)} · {TYPE_LABEL[d.docType][i]}</span>
               <span className="whitespace-nowrap text-xs text-muted-foreground">{new Date(d.createdAt).toLocaleDateString(locale)}</span>
