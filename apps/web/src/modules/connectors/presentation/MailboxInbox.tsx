@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { RefreshCw, Archive, Trash2, MailOpen } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useMailboxInbox, type InboxMsg, type MailAction, type FolderInfo } from "@connectors/application/useMailboxInbox.hook";
+import { groupThreads } from "@connectors/application/group-threads";
 import { InboxRowItem } from "@connectors/presentation/InboxRowItem";
 import { InboxModal } from "@connectors/presentation/InboxModal";
 import { MailboxFolders } from "@connectors/presentation/MailboxFolders";
@@ -34,6 +35,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const onSend = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc);
   // Responder encadena el hilo: reenvía el Message-ID del correo abierto como in_reply_to (email-send → In-Reply-To/References).
   const onReply = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc, open?.messageId);
+  const threads = groupThreads(msgs); // agrupa por conversación (References/In-Reply-To): respuestas en la misma fila
   const titleLabel = folder === "INBOX" ? (es ? "Bandeja de entrada" : "Inbox") : folder.replace(/^INBOX[./]/, "");
   const bb = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground";
   return (
@@ -52,7 +54,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {loading ? <p className="text-sm text-muted-foreground">…</p>
           : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
-          : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
+          : <div className="overflow-hidden rounded-lg border border-border">{threads.map((t) => <InboxRowItem key={t.root.uid} m={t.root} count={t.count} selected={sel.has(t.root.uid)} onSelect={() => toggleSel(t.root.uid)} onOpen={() => void openMsg(t.root)} onAct={(a) => void doAct(t.root.uid, a)} />)}</div>}
         {total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
           <button type="button" disabled={page === 0} onClick={() => goPage(page - 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">←</button>
           <span className="text-muted-foreground">{es ? "Página" : "Page"} {page + 1} / {Math.ceil(total / 15)}</span>

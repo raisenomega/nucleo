@@ -60,7 +60,7 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
   const r = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
-type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string };
+type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references: string; inReplyTo: string };
 const qf = (f: string) => f.replace(/([\\"])/g, "\\$1");
 async function imapList(host: string, port: number, email: string, pass: string, folder = "INBOX", page = 0): Promise<{ messages: InboxRow[]; total: number }> {
   const conn = await imapOpen(host, port);
@@ -71,12 +71,12 @@ async function imapList(host: string, port: number, email: string, pass: string,
     const end = total - page * N;
     if (total <= 0 || end < 1) return { messages: [], total };
     const start = Math.max(1, end - N + 1);
-    const resp = await cmd(conn, "a3", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID)])`);
+    const resp = await cmd(conn, "a3", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID REFERENCES IN-REPLY-TO)])`);
     const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
     while ((m = re.exec(resp))) starts.push(m.index);
     const out: InboxRow[] = starts.map((p, i) => {
       const chunk = resp.slice(p, starts[i + 1] ?? resp.length);
-      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date"), messageId: header(chunk, "Message-ID") };
+      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date"), messageId: header(chunk, "Message-ID"), references: header(chunk, "References"), inReplyTo: header(chunk, "In-Reply-To") };
     }).filter((x) => x.uid);
     out.reverse();
     return { messages: out, total };
