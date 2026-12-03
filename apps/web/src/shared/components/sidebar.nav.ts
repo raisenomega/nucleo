@@ -1,7 +1,7 @@
 import {
   Route as RouteIcon, Package, Calendar, Truck, DollarSign, CreditCard, Users,
   AlertCircle, Scale, Repeat, HandCoins, RefreshCw, BarChart3, UserPlus, Megaphone, ShoppingCart, FileText,
-  ShoppingBag, FileCheck, ClipboardCheck, NotebookPen, GraduationCap, LifeBuoy, Bell, Settings,
+  ShoppingBag, FileCheck, ClipboardCheck, NotebookPen, GraduationCap, LifeBuoy, Bell,
   Cog, Wallet, Store, Briefcase, Palette, SlidersHorizontal, Tags, Wrench, Boxes, Quote, HelpCircle, FileInput, Layers, Ticket, MapPin, Navigation, Share2, Globe, Mail,
   BookOpen, BookMarked, ScrollText, TrendingUp, Lock, Receipt, Banknote, Clock, CalendarOff, ClipboardList, Sparkles,
 } from "lucide-react";

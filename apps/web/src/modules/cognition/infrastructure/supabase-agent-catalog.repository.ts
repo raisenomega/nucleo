@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import type { AgentCatalogRepo } from "@cognition/domain/agent-catalog.port";
-import type { CatalogAgent, AgentMesa, AgentTier } from "@cognition/domain/agent-catalog.types";
+import type { AgentMesa, AgentTier } from "@cognition/domain/agent-catalog.types";
 
 type Row = { code: string; name_es: string; name_en: string; mesa: AgentMesa; description_es: string; description_en?: string | null; model_tier: AgentTier; pricing_monthly: number; icon: string | null };
 

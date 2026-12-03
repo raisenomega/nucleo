@@ -22,7 +22,7 @@ function splitLine(line: string, delim: string): string[] {
 }
 
 export function parseCsv(text: string): ParsedCsv {
-  const clean = text.replace(/\r\n?/g, "\n").replace(/^﻿/, "").trim();
+  const clean = text.replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "").trim();
   const lines = clean.split("\n").filter((l) => l.trim() !== "");
   if (!lines.length) return { headers: [], rows: [] };
   const delim = detectDelim(lines[0] ?? "");

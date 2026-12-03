@@ -1,4 +1,4 @@
-import { Kanban, Send, Pause, Play, XCircle, Link2 } from "lucide-react";
+import { Kanban, Send, Pause, XCircle, Link2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { STATUS_KEY, STATUS_COLOR } from "@hr/presentation/recruit-ui";
 import type { JobOpening } from "@hr/domain/recruitment.types";

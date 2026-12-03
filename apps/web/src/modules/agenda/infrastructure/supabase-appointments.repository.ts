@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import { toAppointment, type AptRow } from "@agenda/infrastructure/appointment.mapper";
-import type { IAppointmentsRepository, AppointmentInput, Result } from "@agenda/domain/appointment.types";
+import type { IAppointmentsRepository, Result } from "@agenda/domain/appointment.types";
 
 const ok = (e: { message: string } | null): Result => (e ? { ok: false, error: e.message } : { ok: true });
 const SEL = "id,lead_id,service_id,title,starts_at,ends_at,status,notes,meeting_link,notify_client,leads(contact_name,email),tenant_landing_services(name)";

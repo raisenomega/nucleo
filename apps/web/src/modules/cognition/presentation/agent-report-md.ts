@@ -10,6 +10,7 @@ export type MdBlock =
   | { t: "chart"; spec: ChartSpec }
   | { t: "hr" };
 
+// eslint-disable-next-line no-misleading-character-class -- intencional: tira emoji+VS16 para el PDF
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{FE0F}\u{1F1E6}-\u{1F1FF}]/gu;
 const clean = (s: string) => s.replace(/\*\*(.*?)\*\*/g, "$1").replace(/`/g, "").replace(EMOJI, "").trim();
 const cells = (line: string) => line.split("|").slice(1, -1).map(clean);

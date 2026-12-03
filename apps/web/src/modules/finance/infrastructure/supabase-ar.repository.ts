@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { IAccountsReceivableRepository, ARSnapshot, ARResult } from "@finance/domain/accounts-receivable.types";
+import type { IAccountsReceivableRepository, ARResult } from "@finance/domain/accounts-receivable.types";
 
 interface RawItem {
   stopId: string; clientName: string; phone: string | null;

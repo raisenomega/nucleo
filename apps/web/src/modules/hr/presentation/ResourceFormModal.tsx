@@ -6,7 +6,7 @@ import { RES_TYPES, RES_KEY } from "@hr/presentation/res-ui";
 import type { ResourceInput, ResourceType, ResResult } from "@hr/domain/resource.types";
 
 // Crea un recurso. Si es archivo, sube primero a training-media (carpeta uuid) y guarda el path en file_url.
-export function ResourceFormModal({ tenantId, onCreate, upload, onClose }: {
+export function ResourceFormModal({ onCreate, upload, onClose }: {
   tenantId: string; onCreate: (i: ResourceInput) => Promise<ResResult>;
   upload: (id: string, file: File) => Promise<string | null>; onClose: () => void;
 }) {

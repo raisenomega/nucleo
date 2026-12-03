@@ -8,7 +8,7 @@ import type { ExpenseFormData } from "@finance/domain/expense.types";
 type Cat = { id: string; label: string; expenseClass?: string | null };
 type Emp = { id: string; full_name: string };
 
-export function ExpenseForm({ expenseCats, payCats, employees, initial, onSubmit, onCancel }: {
+export function ExpenseForm({ employees, initial, onSubmit, onCancel }: {
   expenseCats: Cat[]; payCats: Cat[]; employees: Emp[];
   initial?: ExpenseFormData;
   onSubmit: (d: ExpenseFormData) => void;

@@ -21,7 +21,7 @@ export function VendorBillFormModal({ onCreate, onClose }: { onCreate: (d: BillF
   const [supplierId, setSupplierId] = useState(""); const [billNumber, setBillNumber] = useState("");
   const [billDate, setBillDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [dueDate, setDueDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [categoryId, setCategoryId] = useState(""); const [notes, setNotes] = useState("");
+  const [categoryId, setCategoryId] = useState(""); const [notes] = useState("");
   const [lines, setLines] = useState<Line[]>([{ ...EMPTY }]);
   useEffect(() => { void fetchSuppliers().then(setSuppliers); void fetchExpenseCategories().then(setCats); }, []);
   const num = (v: string) => Number(v) || 0;

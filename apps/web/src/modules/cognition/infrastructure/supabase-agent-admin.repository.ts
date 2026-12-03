@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { AgentAdminRepo, AdminTenant } from "@cognition/domain/agent-admin.types";
+import type { AgentAdminRepo } from "@cognition/domain/agent-admin.types";
 
 type Row = { id: string; legalName: string; slug: string; agents: string[] | null };
 

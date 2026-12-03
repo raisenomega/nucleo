@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { Asset, AssetFormData, AssetRoute, GpsLog, MaintenanceLog, MaintenanceFormData, CustodyLog, CheckoutData, CheckinData, CustodyType, IAssetRepository, Result, AssetType, AssetCondition, AssetStatus, MaintenanceType } from "@assets/domain/asset.types";
+import type { Asset, AssetFormData, AssetRoute, GpsLog, MaintenanceLog, CustodyLog, CustodyType, IAssetRepository, Result, AssetType, AssetCondition, AssetStatus, MaintenanceType } from "@assets/domain/asset.types";
 
 const SELECT = "id, name, asset_type, category, serial_number, model, brand, purchase_date, purchase_price, current_value, salvage_value, depreciation_method, depreciation_years, warranty_expires, condition, status, assigned_to, location, insurance_policy, insurance_expires, notes, image_url, is_active, gps_enabled, gps_device_id, gps_provider, assignee:profiles!tenant_assets_assigned_to_fkey(full_name)";
 type Row = Record<string, unknown>;
