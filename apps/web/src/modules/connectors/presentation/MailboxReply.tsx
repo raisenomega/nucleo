@@ -8,9 +8,10 @@ import { processDeviceFiles } from "@connectors/presentation/device-upload";
 import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
 // Redacción estilo Gmail: Para/Cc/Cco, asunto, cuerpo editable con formato (estado activo), adjuntos, colapsar original.
-export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
+export function MailboxReply({ to0, subject0, original, onSend, onSaveDraft, onClose }: {
   to0: string; subject0: string; original?: string;
   onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
+  onSaveDraft?: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
   onClose: () => void;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
@@ -33,6 +34,11 @@ export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
     setBusy(true); setErr("");
     const full = original ? `${html}<br><br><blockquote style="border-left:2px solid #ccc;padding-left:8px;color:#777">${original}</blockquote>` : html;
     const e = await onSend(to.trim(), cc.trim(), bcc.trim(), subject.trim(), full, atts); setBusy(false);
+    if (e) setErr(e); else { setOk(true); setTimeout(onClose, 800); }
+  };
+  const saveDraft = async () => {
+    if (!onSaveDraft) return; setBusy(true); setErr("");
+    const e = await onSaveDraft(to.trim(), cc.trim(), bcc.trim(), subject.trim(), bodyRef.current?.innerHTML ?? "", atts); setBusy(false);
     if (e) setErr(e); else { setOk(true); setTimeout(onClose, 800); }
   };
   const inp = "w-full border-b border-border bg-transparent py-2 text-sm text-foreground outline-none";
@@ -59,7 +65,7 @@ export function MailboxReply({ to0, subject0, original, onSend, onClose }: {
       {atts.length > 0 && <div className="flex flex-wrap gap-2 px-3 pb-2">{atts.map((a, i) => <span key={i} className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-1 text-xs text-foreground">{a.filename}<button type="button" onClick={() => setAtts((x) => x.filter((_, j) => j !== i))} className="text-muted-foreground">×</button></span>)}</div>}
       {err && <p role="alert" className="px-3 pb-1 text-xs text-destructive">{err}</p>}
       {ok && <p className="px-3 pb-1 text-xs text-green-600">{es ? "Enviado ✓" : "Sent ✓"}</p>}
-      <MailboxReplyBar busy={busy} es={es} active={active} onFmt={fmt} onSize={(v) => fmt("fontSize", v)} onSend={() => void go()} onDevice={() => fileRef.current?.click()} onNucleo={() => setPickNucleo(true)} onBackup={() => setPickBackup(true)} />
+      <MailboxReplyBar busy={busy} es={es} active={active} onFmt={fmt} onSize={(v) => fmt("fontSize", v)} onSend={() => void go()} onSaveDraft={onSaveDraft ? () => void saveDraft() : undefined} onDevice={() => fileRef.current?.click()} onNucleo={() => setPickNucleo(true)} onBackup={() => setPickBackup(true)} />
       <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
       {pickNucleo && <NucleoDocPicker onPick={(a) => { setAtts((x) => [...x, a]); setPickNucleo(false); }} onClose={() => setPickNucleo(false)} />}
       {pickBackup && <StoredFilePicker onPick={(a) => { setAtts((x) => [...x, a]); setPickBackup(false); }} onLink={(h) => { bodyRef.current?.insertAdjacentHTML("beforeend", h); setPickBackup(false); }} onClose={() => setPickBackup(false)} />}

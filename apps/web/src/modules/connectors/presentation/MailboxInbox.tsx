@@ -13,7 +13,7 @@ import { MailCalendarView } from "@connectors/presentation/MailCalendarView";
 // Correo estilo Gmail: rail de carpetas + lista (un correo por fila, sin hilos) + leer/responder/redactar en modal.
 export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const { inbox, search, folders, createFolder, body, attachment, send, act } = useMailboxInbox();
+  const { inbox, search, folders, createFolder, body, attachment, send, saveDraft, act } = useMailboxInbox();
   const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState(""); const [page, setPage] = useState(0); const [total, setTotal] = useState(0);
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -66,7 +66,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
         </>)}
       </div>
       {open && <InboxModal m={open} body={text} html={html} attachments={atts} fetchAtt={fetchAtt} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onReply} />}
-      {composing && <ComposeModal to0={composeTo} onClose={() => setComposing(false)} onSend={onSend} />}
+      {composing && <ComposeModal to0={composeTo} onClose={() => setComposing(false)} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} />}
       {contacts && <MailContacts onPick={(email) => { setView("mail"); setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
     </div>
   );

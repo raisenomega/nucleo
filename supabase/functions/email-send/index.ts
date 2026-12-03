@@ -73,20 +73,21 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
   const r = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
-function findSent(listResp: string): string {
+function findFolder(listResp: string, kind: "sent" | "drafts"): string {
   const lines = listResp.split("\r\n").filter((l) => l.startsWith("* LIST"));
   const name = (l: string) => l.match(/"([^"]*)"\s*$/)?.[1] ?? l.match(/(\S+)\s*$/)?.[1] ?? "";
-  const flagged = lines.find((l) => /\\Sent/i.test(l));
-  return flagged ? name(flagged) : (lines.map(name).find((n) => /sent/i.test(n)) ?? "Sent");
+  const flag = kind === "sent" ? /\\Sent/i : /\\Drafts/i; const rx = kind === "sent" ? /sent/i : /draft|borrador/i;
+  const flagged = lines.find((l) => flag.test(l));
+  return flagged ? name(flagged) : (lines.map(name).find((n) => rx.test(n)) ?? (kind === "sent" ? "Sent" : "Drafts"));
 }
-// APPEND del MIME a la carpeta Sent con flag \Seen. Devuelve true si el server respondió OK.
-async function appendToSent(host: string, port: number, email: string, pass: string, mime: string): Promise<boolean> {
+// APPEND del MIME a la carpeta especial (Sent/Drafts) con sus flags. Devuelve true si el server respondió OK.
+async function appendMime(host: string, port: number, email: string, pass: string, kind: "sent" | "drafts", flags: string, mime: string): Promise<boolean> {
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass);
-    const folder = findSent(await cmd(conn, "l1", `LIST "" "*"`));
+    const folder = findFolder(await cmd(conn, "l1", `LIST "" "*"`), kind);
     const bytes = encTx.encode(mime);
-    await conn.write(encTx.encode(`ap1 APPEND "${qf(folder)}" (\\Seen) {${bytes.length}}\r\n`));
+    await conn.write(encTx.encode(`ap1 APPEND "${qf(folder)}" (${flags}) {${bytes.length}}\r\n`));
     const d = new TextDecoder("utf-8", { fatal: false }); const tmp = new Uint8Array(8192); let cont = "";
     for (let i = 0; i < 1000 && !/^\+/m.test(cont); i++) { const n = await conn.read(tmp); if (n === null) break; cont += d.decode(tmp.subarray(0, n), { stream: true }); }
     if (!/^\+/m.test(cont)) return false;
@@ -99,8 +100,8 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, to, cc, bcc, subject, body, html, attachments, in_reply_to } = await req.json() as { mailbox_id?: string; to?: string; cc?: string; bcc?: string; subject?: string; body?: string; html?: string; attachments?: Att[]; in_reply_to?: string };
-    if (!mailbox_id || !to || !(subject || body)) return json({ error: "faltan datos" });
+    const { mailbox_id, to, cc, bcc, subject, body, html, attachments, in_reply_to, draft } = await req.json() as { mailbox_id?: string; to?: string; cc?: string; bcc?: string; subject?: string; body?: string; html?: string; attachments?: Att[]; in_reply_to?: string; draft?: boolean };
+    if (!mailbox_id || (!draft && (!to || !(subject || body)))) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
     if (!can) return json({ error: "No autorizado para este buzón" });
@@ -119,20 +120,29 @@ Deno.serve(async (req: Request) => {
       return json({ error: `Adjunto bloqueado (${scan.filename}): ${scan.reason}` });
     }
 
+    const mimeFor = (addr: string) => buildMime(addr, to ?? "", cc, bcc, subject, html, body, atts, in_reply_to);
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
     if (ic?.found) {
+      if (draft) { // R5: guardar como borrador (APPEND a Drafts con \Draft), sin SMTP
+        let saved = false; try { saved = await appendMime(ic.imap_host, ic.imap_port, ic.email, ic.password, "drafts", "\\Draft \\Seen", mimeFor(ic.email)); } catch { saved = false; }
+        return saved ? json({ ok: true, saved_to_drafts: true }) : json({ error: "No se pudo guardar el borrador" });
+      }
       const client = new SMTPClient({ connection: { hostname: ic.smtp_host, port: ic.smtp_port, tls: ic.smtp_port === 465, auth: { username: ic.email, password: ic.password } } });
       const smtpAtts = atts.map((a) => ({ filename: a.filename, content: a.b64, encoding: "base64" as const, contentType: a.type || "application/octet-stream" }));
       await client.send({ from: ic.email, to, ...(cc ? { cc } : {}), ...(bcc ? { bcc } : {}), subject: subject ?? "", content: body ?? " ", ...(html ? { html } : {}), ...(smtpAtts.length ? { attachments: smtpAtts } : {}) });
       await client.close();
       let savedToSent = false;
-      try { savedToSent = await appendToSent(ic.imap_host, ic.imap_port, ic.email, ic.password, buildMime(ic.email, to, cc, bcc, subject, html, body, atts, in_reply_to)); } catch { savedToSent = false; }
+      try { savedToSent = await appendMime(ic.imap_host, ic.imap_port, ic.email, ic.password, "sent", "\\Seen", mimeFor(ic.email)); } catch { savedToSent = false; }
       return json({ ok: true, via: "smtp", saved_to_sent: savedToSent });
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) {
       const access = await gRefresh(tk.refresh);
-      const raw = b64url(buildMime(tk.email, to, cc, bcc, subject, html, body, atts, in_reply_to));
+      const raw = b64url(mimeFor(tk.email));
+      if (draft) { // R5: crear borrador en Gmail
+        const dr = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/drafts", { method: "POST", headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" }, body: JSON.stringify({ message: { raw } }) });
+        return dr.ok ? json({ ok: true, saved_to_drafts: true }) : json({ error: `gmail_${dr.status}` });
+      }
       const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
       if (!r.ok) return json({ error: `gmail_${r.status}` });
       return json({ ok: true, via: "gmail", saved_to_sent: true });
