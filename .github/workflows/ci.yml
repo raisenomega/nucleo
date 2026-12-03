@@ -27,6 +27,7 @@ jobs:
       - run: npx vite build      # genera routeTree.gen.ts (gitignored) antes de tsc
       - run: npx tsc --noEmit
       - run: npx vitest run
+      - run: npm run lint        # eslint (ignora .output/.vercel/routeTree.gen) — 0 errores obligatorio
       - run: bash scripts/validate-before-push.sh
 
   security:
