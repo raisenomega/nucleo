@@ -3,8 +3,8 @@ import { useI18n } from "@shared/i18n";
 import type { InboxMsg, MailAction } from "@connectors/application/useMailboxInbox.hook";
 
 // Fila estilo Gmail: casilla + ⭐ + remitente (negrita si no leído) + asunto + fecha; acciones al hover.
-export function InboxRowItem({ m, selected, onSelect, onOpen, onAct }: {
-  m: InboxMsg; selected: boolean; onSelect: () => void; onOpen: () => void; onAct: (a: MailAction) => void;
+export function InboxRowItem({ m, count = 1, selected, onSelect, onOpen, onAct }: {
+  m: InboxMsg; count?: number; selected: boolean; onSelect: () => void; onOpen: () => void; onAct: (a: MailAction) => void;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
@@ -16,7 +16,10 @@ export function InboxRowItem({ m, selected, onSelect, onOpen, onAct }: {
       <button type="button" aria-label="star" onClick={(e) => { stop(e); onAct(m.flagged ? "unstar" : "star"); }} className="shrink-0">
         <Star className={`h-4 w-4 ${m.flagged ? "fill-accent text-accent" : "text-muted-foreground"}`} />
       </button>
-      <span className={`w-32 shrink-0 truncate md:w-40 ${unread ? "font-bold text-foreground" : "text-foreground"}`}>{m.from || "—"}</span>
+      <span className={`flex w-32 shrink-0 items-center gap-1 truncate md:w-40 ${unread ? "font-bold text-foreground" : "text-foreground"}`}>
+        <span className="truncate">{m.from || "—"}</span>
+        {count > 1 && <span className="shrink-0 rounded bg-secondary px-1 text-xs font-medium text-muted-foreground">{count}</span>}
+      </span>
       <span className={`min-w-0 flex-1 truncate ${unread ? "font-bold text-foreground" : "text-muted-foreground"}`}>{m.subject || (es ? "(sin asunto)" : "(no subject)")}</span>
       <span className="ml-auto shrink-0 text-xs text-muted-foreground group-hover:hidden">{m.date?.slice(0, 16)}</span>
       <div className="ml-auto hidden shrink-0 items-center gap-0.5 group-hover:flex" onClick={stop}>

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { supabase } from "@shared/lib/supabase";
 
-export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string };
+export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references?: string; inReplyTo?: string };
 export type MailAction = "read" | "unread" | "star" | "unstar" | "delete" | "archive";
 export type Attach = { filename: string; type: string; b64: string };
 export type FolderInfo = { name: string; flags: string; total: number; unseen: number };
