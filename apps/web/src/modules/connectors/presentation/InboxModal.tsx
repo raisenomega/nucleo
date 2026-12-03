@@ -3,22 +3,26 @@ import { X, Archive, Trash2, Star, Reply } from "lucide-react";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { useI18n } from "@shared/i18n";
 import { MailboxReply } from "@connectors/presentation/MailboxReply";
-import type { InboxMsg, MailAction, Attach } from "@connectors/application/useMailboxInbox.hook";
+import { ThreadMessageList } from "@connectors/presentation/ThreadMessageList";
+import type { Thread } from "@connectors/application/group-threads";
+import type { MailAction, Attach } from "@connectors/application/useMailboxInbox.hook";
 
-// Modal widescreen. Lectura: cabecera + cuerpo grande + barra fija abajo. Responder: cambia a pantalla limpia (M2).
-export function InboxModal({ m, body, loading, onClose, onAct, onSend }: {
-  m: InboxMsg; body: string; loading: boolean; onClose: () => void;
+// Modal widescreen. Lectura: cabecera + secuencia del hilo (plegable) + barra fija abajo. Responder: pantalla limpia (M2).
+export function InboxModal({ thread, fetchBody, onClose, onAct, onSend }: {
+  thread: Thread; fetchBody: (uid: string) => Promise<string>; onClose: () => void;
   onAct: (a: MailAction) => void; onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const [replying, setReplying] = useState(false);
+  const m = thread.root;
+  const [replying, setReplying] = useState(false); const [quote, setQuote] = useState("");
   const ico = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-2 text-sm font-bold text-foreground hover:bg-background";
   const act = (a: MailAction) => { onAct(a); if (a === "delete" || a === "archive") onClose(); };
+  const startReply = async () => { setQuote(await fetchBody(m.uid)); setReplying(true); };
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="h-[88vh]">
         {replying ? (
-          <MailboxReply to0={m.from} subject0={"Re: " + m.subject} original={body} onSend={onSend} onClose={() => setReplying(false)} />
+          <MailboxReply to0={m.from} subject0={"Re: " + m.subject} original={quote} onSend={onSend} onClose={() => setReplying(false)} />
         ) : (
           <div className="flex h-full flex-col">
             <div className="flex items-start justify-between gap-3 border-b border-border p-4">
@@ -29,10 +33,10 @@ export function InboxModal({ m, body, loading, onClose, onAct, onSend }: {
               <button type="button" onClick={onClose} aria-label="Cerrar" className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-secondary"><X className="h-6 w-6" /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">{loading ? "…" : body}</div>
+              <ThreadMessageList members={thread.members} fetchBody={fetchBody} />
             </div>
             <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card p-3">
-              <button type="button" onClick={() => setReplying(true)} className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Reply className="h-4 w-4" />{es ? "Responder" : "Reply"}</button>
+              <button type="button" onClick={() => void startReply()} className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Reply className="h-4 w-4" />{es ? "Responder" : "Reply"}</button>
               <button type="button" onClick={() => act("archive")} className={ico}><Archive className="h-4 w-4" />{es ? "Archivar" : "Archive"}</button>
               <button type="button" onClick={() => act("delete")} className={ico}><Trash2 className="h-4 w-4" />{es ? "Borrar" : "Delete"}</button>
               <button type="button" onClick={() => onAct(m.flagged ? "unstar" : "star")} className={`${ico} ml-auto`}><Star className={`h-4 w-4 ${m.flagged ? "fill-accent text-accent" : ""}`} />{es ? "Destacar" : "Star"}</button>
