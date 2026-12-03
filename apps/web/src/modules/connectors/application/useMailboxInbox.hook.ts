@@ -14,6 +14,11 @@ export function useMailboxInbox() {
     const d = data as { messages?: InboxMsg[]; sent?: InboxMsg[]; total?: number; error?: string } | null;
     return { messages: d?.messages ?? [], sent: d?.sent ?? [], total: d?.total ?? 0, error: d?.error ?? (error ? error.message : "") };
   }, []);
+  const search = useCallback(async (mailboxId: string, query: string, folder = "INBOX"): Promise<{ messages: InboxMsg[]; total: number; error: string }> => {
+    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "search", query, folder } });
+    const d = data as { messages?: InboxMsg[]; total?: number; error?: string } | null;
+    return { messages: d?.messages ?? [], total: d?.total ?? 0, error: d?.error ?? (error ? error.message : "") };
+  }, []);
   const folders = useCallback(async (mailboxId: string): Promise<FolderInfo[]> => {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "folders" } });
     return (data as { folders?: FolderInfo[] } | null)?.folders ?? [];
@@ -43,5 +48,5 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "acción falló"));
   }, []);
-  return { inbox, folders, createFolder, body, attachment, send, act };
+  return { inbox, search, folders, createFolder, body, attachment, send, act };
 }

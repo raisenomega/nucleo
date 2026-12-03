@@ -5,6 +5,7 @@ import { useMailboxInbox, type InboxMsg, type MailAction, type FolderInfo, type 
 import { InboxRowItem } from "@connectors/presentation/InboxRowItem";
 import { InboxModal } from "@connectors/presentation/InboxModal";
 import { MailboxFolders } from "@connectors/presentation/MailboxFolders";
+import { MailSearch } from "@connectors/presentation/MailSearch";
 import { ComposeModal } from "@connectors/presentation/ComposeModal";
 import { MailContacts } from "@connectors/presentation/MailContacts";
 import { MailCalendarView } from "@connectors/presentation/MailCalendarView";
@@ -12,17 +13,19 @@ import { MailCalendarView } from "@connectors/presentation/MailCalendarView";
 // Correo estilo Gmail: rail de carpetas + lista (un correo por fila, sin hilos) + leer/responder/redactar en modal.
 export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const { inbox, folders, createFolder, body, attachment, send, act } = useMailboxInbox();
+  const { inbox, search, folders, createFolder, body, attachment, send, act } = useMailboxInbox();
   const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState(""); const [page, setPage] = useState(0); const [total, setTotal] = useState(0);
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<InboxMsg | null>(null); const [text, setText] = useState(""); const [html, setHtml] = useState(""); const [atts, setAtts] = useState<AttMeta[]>([]); const [bload, setBload] = useState(false); const [composing, setComposing] = useState(false);
-  const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState("");
+  const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState(""); const [q, setQ] = useState("");
   const refreshFolders = () => void folders(mailboxId).then(setFlds); // recuenta las carpetas (STATUS) tras cada cambio
   const load = async (f = folder, p = page) => { setLoading(true); const r = await inbox(mailboxId, f, p); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setLoading(false); refreshFolders(); };
-  useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); void load("INBOX", 0); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (f: string) => { setView("mail"); setFolder(f); setPage(0); setSel(new Set()); setOpen(null); void load(f, 0); };
+  useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); setQ(""); void load("INBOX", 0); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (f: string) => { setView("mail"); setFolder(f); setPage(0); setSel(new Set()); setOpen(null); setQ(""); void load(f, 0); };
   const goPage = (p: number) => { setPage(p); void load(folder, p); };
+  const runSearch = async (query: string) => { setQ(query); setLoading(true); const r = await search(mailboxId, query, folder); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setPage(0); setLoading(false); };
+  const clearSearch = () => { setQ(""); void load(folder, 0); };
   const patch = (uid: string, p: Partial<InboxMsg>) => setMsgs((xs) => xs.map((x) => x.uid === uid ? { ...x, ...p } : x));
   const doAct = async (uid: string, a: MailAction, skip = false) => {
     if (a === "delete" || a === "archive") setMsgs((xs) => xs.filter((x) => x.uid !== uid));
@@ -36,7 +39,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const onSend = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc);
   // Responder encadena el hilo para el destinatario: reenvía el Message-ID del correo abierto como in_reply_to.
   const onReply = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc, open?.messageId);
-  const titleLabel = folder === "INBOX" ? (es ? "Bandeja de entrada" : "Inbox") : folder.replace(/^INBOX[./]/, "");
+  const titleLabel = q ? `${es ? "Resultados" : "Results"}: ${q}` : folder === "INBOX" ? (es ? "Bandeja de entrada" : "Inbox") : folder.replace(/^INBOX[./]/, "");
   const bb = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground";
   return (
     <div className="flex flex-col gap-4 md:flex-row">
@@ -49,13 +52,13 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
             <button type="button" title={es ? "Borrar" : "Delete"} onClick={() => void bulk("delete")} className={bb}><Trash2 className="h-4 w-4" /></button>
             <button type="button" title={es ? "Marcar leído" : "Mark read"} onClick={() => void bulk("read")} className={bb}><MailOpen className="h-4 w-4" /></button>
           </>}
-          <button type="button" onClick={() => void load()} className={`${bb} ml-auto`}><RefreshCw className="h-4 w-4" />{es ? "Actualizar" : "Refresh"}</button>
+          <div className="ml-auto flex items-center gap-2"><MailSearch onSearch={(query) => void runSearch(query)} onClear={clearSearch} /><button type="button" onClick={() => void load()} className={bb}><RefreshCw className="h-4 w-4" />{es ? "Actualizar" : "Refresh"}</button></div>
         </div>
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {loading ? <p className="text-sm text-muted-foreground">…</p>
           : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
           : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
-        {total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
+        {!q && total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
           <button type="button" disabled={page === 0} onClick={() => goPage(page - 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">←</button>
           <span className="text-muted-foreground">{es ? "Página" : "Page"} {page + 1} / {Math.ceil(total / 15)}</span>
           <button type="button" disabled={(page + 1) * 15 >= total} onClick={() => goPage(page + 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">→</button>
