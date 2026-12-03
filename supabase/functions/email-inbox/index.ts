@@ -60,7 +60,7 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
   const r = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
-type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string };
+type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string };
 const qf = (f: string) => f.replace(/([\\"])/g, "\\$1");
 async function imapList(host: string, port: number, email: string, pass: string, folder = "INBOX", page = 0): Promise<{ messages: InboxRow[]; total: number }> {
   const conn = await imapOpen(host, port);
@@ -71,12 +71,12 @@ async function imapList(host: string, port: number, email: string, pass: string,
     const end = total - page * N;
     if (total <= 0 || end < 1) return { messages: [], total };
     const start = Math.max(1, end - N + 1);
-    const resp = await cmd(conn, "a3", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])`);
+    const resp = await cmd(conn, "a3", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID)])`);
     const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
     while ((m = re.exec(resp))) starts.push(m.index);
     const out: InboxRow[] = starts.map((p, i) => {
       const chunk = resp.slice(p, starts[i + 1] ?? resp.length);
-      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date") };
+      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date"), messageId: header(chunk, "Message-ID") };
     }).filter((x) => x.uid);
     out.reverse();
     return { messages: out, total };
@@ -156,9 +156,9 @@ async function gmailList(access: string) {
   const lr = await fetch(lu, { headers: { Authorization: `Bearer ${access}` } }); if (!lr.ok) throw new Error(`gmail_list_${lr.status}`);
   const ids = ((await lr.json()).messages ?? []) as { id: string }[];
   return await Promise.all(ids.map(async (m) => {
-    const mu = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`;
+    const mu = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date&metadataHeaders=Message-ID`;
     const d = await (await fetch(mu, { headers: { Authorization: `Bearer ${access}` } })).json();
-    return { uid: m.id, seen: !(d.labelIds ?? []).includes("UNREAD"), flagged: (d.labelIds ?? []).includes("STARRED"), from: gHeader(d.payload, "From"), subject: gHeader(d.payload, "Subject"), date: gHeader(d.payload, "Date") };
+    return { uid: m.id, seen: !(d.labelIds ?? []).includes("UNREAD"), flagged: (d.labelIds ?? []).includes("STARRED"), from: gHeader(d.payload, "From"), subject: gHeader(d.payload, "Subject"), date: gHeader(d.payload, "Date"), messageId: gHeader(d.payload, "Message-ID") };
   }));
 }
 

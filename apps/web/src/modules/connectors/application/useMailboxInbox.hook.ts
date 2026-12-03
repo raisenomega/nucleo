@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { supabase } from "@shared/lib/supabase";
 
-export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string };
+export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string };
 export type MailAction = "read" | "unread" | "star" | "unstar" | "delete" | "archive";
 export type Attach = { filename: string; type: string; b64: string };
 export type FolderInfo = { name: string; flags: string; total: number; unseen: number };
@@ -27,8 +27,8 @@ export function useMailboxInbox() {
     const d = data as { text?: string; error?: string } | null;
     return d?.text || d?.error || "";
   }, []);
-  const send = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[], cc?: string, bcc?: string): Promise<string> => {
-    const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments, cc, bcc } });
+  const send = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[], cc?: string, bcc?: string, inReplyTo?: string): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments, cc, bcc, in_reply_to: inReplyTo } });
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "No se pudo enviar"));
   }, []);
