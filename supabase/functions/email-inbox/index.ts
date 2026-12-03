@@ -158,10 +158,32 @@ async function imapRaw(host: string, port: number, email: string, pass: string, 
   try { await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`); return literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`)); }
   finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
+function decodeBody(part: string, mime: string): string {
+  const cte = (mime.match(/Content-Transfer-Encoding:\s*(\S+)/i)?.[1] ?? "").toLowerCase(); let txt = part;
+  try {
+    if (cte === "base64") txt = new TextDecoder().decode(Uint8Array.from(atob(part.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
+    else if (cte === "quoted-printable") txt = part.replace(/=\r\n/g, "").replace(/=([0-9A-Fa-f]{2})/g, (_x, h: string) => String.fromCharCode(parseInt(h, 16)));
+  } catch { /* deja crudo */ }
+  if (/Content-Type:\s*text\/html/i.test(mime) || /<\/?[a-z][\s\S]*>/i.test(txt.slice(0, 400))) txt = stripHtml(txt);
+  return cleanTxt(txt);
+}
 async function imapBody(host: string, port: number, email: string, pass: string, uid: string, folder = "INBOX") {
-  const leaves: MPart[] = []; mimeWalk(await imapRaw(host, port, email, pass, uid, folder), leaves);
-  const attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
-  return { text: pickText(leaves), attachments };
+  const conn = await imapOpen(host, port);
+  try {
+    await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
+    const raw = literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`));
+    const leaves: MPart[] = []; if (raw) mimeWalk(raw, leaves);
+    const attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
+    let text = pickText(leaves);
+    if (!text) { // respaldo: método por secciones que funcionaba antes (BODY[1] / BODY[TEXT])
+      const mime = literal(await cmd(conn, "a4", `UID FETCH ${uid} BODY.PEEK[1.MIME]`));
+      let part = literal(await cmd(conn, "a5", `UID FETCH ${uid} BODY.PEEK[1]`));
+      if (!part) part = literal(await cmd(conn, "a6", `UID FETCH ${uid} BODY.PEEK[TEXT]`));
+      if (part) text = decodeBody(part, mime);
+    }
+    if (!text) text = `(sin contenido legible) dbg[raw=${raw.length} hojas=${leaves.map((l) => l.type).join("|") || "-"}]`;
+    return { text, attachments };
+  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 async function imapAttachment(host: string, port: number, email: string, pass: string, uid: string, folder: string, idx: number) {
   const leaves: MPart[] = []; mimeWalk(await imapRaw(host, port, email, pass, uid, folder), leaves);
