@@ -175,13 +175,16 @@ async function imapBody(host: string, port: number, email: string, pass: string,
     const leaves: MPart[] = []; if (raw) mimeWalk(raw, leaves);
     const attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
     let text = pickText(leaves);
-    if (!text) { // respaldo: método por secciones que funcionaba antes (BODY[1] / BODY[TEXT])
+    if (!text) { // respaldo cuando BODY.PEEK[] no rinde: traer la parte 1 y re-parsearla recursivamente
       const mime = literal(await cmd(conn, "a4", `UID FETCH ${uid} BODY.PEEK[1.MIME]`));
       let part = literal(await cmd(conn, "a5", `UID FETCH ${uid} BODY.PEEK[1]`));
       if (!part) part = literal(await cmd(conn, "a6", `UID FETCH ${uid} BODY.PEEK[TEXT]`));
-      if (part) text = decodeBody(part, mime);
+      if (part) { // reconstruir cabecera+cuerpo y volver a caminar: resuelve el multipart/alternative anidado
+        const sub: MPart[] = []; mimeWalk(`${mime.replace(/\s+$/, "")}\r\n\r\n${part}`, sub);
+        text = pickText(sub) || decodeBody(part, mime);
+      }
     }
-    if (!text) text = `(sin contenido legible) dbg[raw=${raw.length} hojas=${leaves.map((l) => l.type).join("|") || "-"}]`;
+    if (!text) text = "(sin contenido legible)";
     return { text, attachments };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
