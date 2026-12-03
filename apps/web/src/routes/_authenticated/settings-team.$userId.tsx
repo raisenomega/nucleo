@@ -9,6 +9,7 @@ import { supabaseAdminRepository } from "@admin/infrastructure/supabase-admin.re
 import { supabaseEmployeeDetailRepository } from "@admin/infrastructure/supabase-employee-detail.repository";
 import { supabaseEmployeeDocsRepository } from "@admin/infrastructure/supabase-employee-docs.repository";
 import { ProfilePersonalTab } from "@admin/presentation/ProfilePersonalTab";
+import { AvatarCircle } from "@admin/presentation/AvatarCircle";
 import { ProfileProfessionalTab } from "@admin/presentation/ProfileProfessionalTab";
 import { ProfileAccessTab } from "@admin/presentation/ProfileAccessTab";
 import { ProfileBenefitsTab } from "@admin/presentation/ProfileBenefitsTab";
@@ -45,7 +46,7 @@ function MemberPage() {
     <div className="space-y-6 p-4 md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{m.fullName.charAt(0)}</span>
+          <AvatarCircle profileId={userId} name={m.fullName} />
           <div><h1 className="font-display text-2xl font-bold text-foreground">{m.fullName}</h1>
             <p className="text-xs text-muted-foreground">{m.role ?? "—"} · {m.email} · {m.phone || "—"}</p></div>
         </div>
