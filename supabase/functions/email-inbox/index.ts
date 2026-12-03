@@ -147,8 +147,10 @@ function decodeText(p: MPart): string { try { return new TextDecoder(p.charset).
 const stripHtml = (s: string) => s.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const cleanTxt = (s: string) => s.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 8000);
 function pickText(leaves: MPart[]): string {
-  const plain = leaves.find((p) => p.type === "text/plain" && !isAtt(p)); if (plain) return cleanTxt(decodeText(plain));
-  const html = leaves.find((p) => p.type === "text/html" && !isAtt(p)); return html ? cleanTxt(stripHtml(decodeText(html))) : "";
+  const texts = leaves.filter((p) => p.type.startsWith("text/") && !isAtt(p));
+  const plain = texts.find((p) => p.type === "text/plain"); const pt = plain ? cleanTxt(decodeText(plain)) : ""; if (pt) return pt;
+  const html = texts.find((p) => p.type === "text/html"); const ht = html ? cleanTxt(stripHtml(decodeText(html))) : ""; if (ht) return ht;
+  const any = texts[0]; return any ? cleanTxt(stripHtml(decodeText(any))) : "";
 }
 function attB64(p: MPart): string { if (p.cte === "base64") return p.body.replace(/\s+/g, ""); const b = toBytes(p); let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
 async function imapRaw(host: string, port: number, email: string, pass: string, uid: string, folder: string): Promise<string> {
