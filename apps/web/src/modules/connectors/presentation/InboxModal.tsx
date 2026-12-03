@@ -9,20 +9,21 @@ import type { MailAction, Attach } from "@connectors/application/useMailboxInbox
 
 // Modal widescreen. Lectura: cabecera + secuencia del hilo (plegable) + barra fija abajo. Responder: pantalla limpia (M2).
 export function InboxModal({ thread, fetchBody, onClose, onAct, onSend }: {
-  thread: Thread; fetchBody: (uid: string) => Promise<string>; onClose: () => void;
+  thread: Thread; fetchBody: (uid: string, folder?: string) => Promise<string>; onClose: () => void;
   onAct: (a: MailAction) => void; onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
   const m = thread.root;
+  const other = thread.members.find((x) => !x.mine) ?? m; // responder a la otra parte, no a mí
   const [replying, setReplying] = useState(false); const [quote, setQuote] = useState("");
   const ico = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-2 text-sm font-bold text-foreground hover:bg-background";
   const act = (a: MailAction) => { onAct(a); if (a === "delete" || a === "archive") onClose(); };
-  const startReply = async () => { setQuote(await fetchBody(m.uid)); setReplying(true); };
+  const startReply = async () => { setQuote(await fetchBody(m.uid, m.folder)); setReplying(true); };
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="h-[88vh]">
         {replying ? (
-          <MailboxReply to0={m.from} subject0={"Re: " + m.subject} original={quote} onSend={onSend} onClose={() => setReplying(false)} />
+          <MailboxReply to0={other.from} subject0={"Re: " + m.subject} original={quote} onSend={onSend} onClose={() => setReplying(false)} />
         ) : (
           <div className="flex h-full flex-col">
             <div className="flex items-start justify-between gap-3 border-b border-border p-4">

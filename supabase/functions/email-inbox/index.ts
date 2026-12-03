@@ -60,7 +60,7 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
   const r = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
   if (!/a1 OK/i.test(r)) throw new Error("login_fallido");
 }
-type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references: string; inReplyTo: string };
+type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references: string; inReplyTo: string; folder?: string; mine?: boolean };
 const qf = (f: string) => f.replace(/([\\"])/g, "\\$1");
 async function imapList(host: string, port: number, email: string, pass: string, folder = "INBOX", page = 0): Promise<{ messages: InboxRow[]; total: number }> {
   const conn = await imapOpen(host, port);
@@ -80,6 +80,32 @@ async function imapList(host: string, port: number, email: string, pass: string,
     }).filter((x) => x.uid);
     out.reverse();
     return { messages: out, total };
+  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
+}
+// C1d: cabeceras de la carpeta Enviados para fusionar mis respuestas en el hilo (marcadas mine=true).
+async function imapSent(host: string, port: number, email: string, pass: string): Promise<InboxRow[]> {
+  const conn = await imapOpen(host, port);
+  try {
+    await imapLogin(conn, email, pass);
+    const resp = await cmd(conn, "s0", `LIST "" "*"`);
+    let name = "";
+    for (const l of resp.split("\r\n").filter((x) => x.startsWith("* LIST"))) {
+      const nm = l.match(/"([^"]*)"\s*$/)?.[1] ?? ""; const flags = l.match(/\(([^)]*)\)/)?.[1] ?? "";
+      if (/\\Sent/i.test(flags)) { name = nm; break; }
+      if (!name && /(^|[./ ])(sent|enviad)/i.test(nm)) name = nm;
+    }
+    if (!name) return [];
+    const sel = await cmd(conn, "s1", `SELECT "${qf(name)}"`);
+    const total = Number(sel.match(/\* (\d+) EXISTS/i)?.[1] ?? "0");
+    if (total <= 0) return [];
+    const end = total; const start = Math.max(1, end - N + 1);
+    const r = await cmd(conn, "s2", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID REFERENCES IN-REPLY-TO)])`);
+    const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
+    while ((m = re.exec(r))) starts.push(m.index);
+    return starts.map((p, i) => {
+      const chunk = r.slice(p, starts[i + 1] ?? r.length);
+      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: true, flagged: false, from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date"), messageId: header(chunk, "Message-ID"), references: header(chunk, "References"), inReplyTo: header(chunk, "In-Reply-To"), folder: name, mine: true };
+    }).filter((x) => x.uid);
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 type Folder = { name: string; flags: string; total: number; unseen: number };
@@ -178,7 +204,10 @@ Deno.serve(async (req: Request) => {
       if (action === "folders") return json({ folders: await imapFolders(ic.imap_host, ic.imap_port, ic.email, ic.password) });
       if (action === "create_folder" && folder_name) return json(await imapCreate(ic.imap_host, ic.imap_port, ic.email, ic.password, folder_name, parent));
       if (action === "body" && uid) return json({ text: await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder) });
-      { const r = await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder, page ?? 0); return json({ messages: r.messages, total: r.total }); }
+      { const r = await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder, page ?? 0);
+        const isInbox = !folder || folder === "INBOX";
+        const sent = isInbox ? await imapSent(ic.imap_host, ic.imap_port, ic.email, ic.password).catch(() => []) : [];
+        return json({ messages: r.messages, total: r.total, sent }); }
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) {

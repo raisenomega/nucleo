@@ -1,17 +1,17 @@
 import { useCallback } from "react";
 import { supabase } from "@shared/lib/supabase";
 
-export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references?: string; inReplyTo?: string };
+export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references?: string; inReplyTo?: string; folder?: string; mine?: boolean };
 export type MailAction = "read" | "unread" | "star" | "unstar" | "delete" | "archive";
 export type Attach = { filename: string; type: string; b64: string };
 export type FolderInfo = { name: string; flags: string; total: number; unseen: number };
 
 // C2b/C3: leer la bandeja y enviar desde un buzón vía Edge (email-inbox / email-send). Las credenciales NUNCA tocan el cliente.
 export function useMailboxInbox() {
-  const inbox = useCallback(async (mailboxId: string, folder = "INBOX", page = 0): Promise<{ messages: InboxMsg[]; total: number; error: string }> => {
+  const inbox = useCallback(async (mailboxId: string, folder = "INBOX", page = 0): Promise<{ messages: InboxMsg[]; sent: InboxMsg[]; total: number; error: string }> => {
     const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "list", folder, page } });
-    const d = data as { messages?: InboxMsg[]; total?: number; error?: string } | null;
-    return { messages: d?.messages ?? [], total: d?.total ?? 0, error: d?.error ?? (error ? error.message : "") };
+    const d = data as { messages?: InboxMsg[]; sent?: InboxMsg[]; total?: number; error?: string } | null;
+    return { messages: d?.messages ?? [], sent: d?.sent ?? [], total: d?.total ?? 0, error: d?.error ?? (error ? error.message : "") };
   }, []);
   const folders = useCallback(async (mailboxId: string): Promise<FolderInfo[]> => {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "folders" } });
