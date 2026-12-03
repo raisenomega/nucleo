@@ -29,11 +29,11 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const doAct = async (uid: string, a: MailAction, skip = false) => {
     if (a === "delete" || a === "archive") setMsgs((xs) => xs.filter((x) => x.uid !== uid));
     else patch(uid, a === "read" ? { seen: true } : a === "unread" ? { seen: false } : { flagged: a === "star" });
-    const e = await act(mailboxId, uid, a, folder); if (e) { setErr(e); void load(); } else if (!skip) refreshFolders();
+    const e = await act(mailboxId, uid, a, folder); if (e) { setErr(e); void load(); } else if (!skip && a !== "star" && a !== "unstar") refreshFolders();
   };
   const anchorOf = (t: Thread) => t.members.find((x) => !x.mine) ?? t.root; // último recibido (acciones/no-leído)
   const openThread = (t: Thread) => { setOpen(t); const m = anchorOf(t); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder).then(refreshFolders); } };
-  const bulk = async (a: MailAction) => { const ids = [...sel]; setSel(new Set()); for (const uid of ids) await doAct(uid, a, true); refreshFolders(); };
+  const bulk = async (a: MailAction) => { const ids = [...sel]; setSel(new Set()); for (const uid of ids) await doAct(uid, a, true); if (a !== "star" && a !== "unstar") refreshFolders(); };
   const toggleSel = (uid: string) => setSel((s) => { const n = new Set(s); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; });
   const onSend = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc);
   // Responder encadena el hilo: reenvía el Message-ID del correo abierto como in_reply_to (email-send → In-Reply-To/References).
