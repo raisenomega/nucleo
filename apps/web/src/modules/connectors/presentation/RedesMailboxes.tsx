@@ -27,7 +27,7 @@ export function RedesMailboxes() {
           </button>
         ))}
       </div>
-      {sel && (cfg ? <SignatureConfigPage onBack={() => setCfg(false)} /> : <MailboxInbox mailboxId={sel} onConfig={() => setCfg(true)} />)}
+      {sel && (cfg ? <SignatureConfigPage mailboxId={sel} onBack={() => setCfg(false)} /> : <MailboxInbox mailboxId={sel} onConfig={() => setCfg(true)} />)}
     </div>
   );
 }

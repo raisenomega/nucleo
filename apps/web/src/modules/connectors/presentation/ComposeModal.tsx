@@ -19,11 +19,11 @@ export function ComposeModal({ onSend, onSaveDraft, onClose, to0 = "", cc0 = "",
     if (!inject) return; let live = true;
     void (async () => {
       const c = await context(mailboxId as string);
-      const html = c?.ok ? buildSignature({ name: c.name ?? "", title: c.title ?? "", phone: c.phone ?? "", socials: c.socials ?? [], department: c.department ?? "", email: c.email ?? "", company: c.company ?? "", companyPhone: c.company_phone ?? "", address: c.address ?? "", accent: brand.theme?.accentColor ?? "" }) : "";
+      const html = c?.ok ? buildSignature({ name: c.name ?? "", title: c.title ?? "", phone: c.phone ?? "", socials: c.socials ?? [], department: c.department ?? "", email: c.email ?? "", address: c.address ?? "", company: c.company ?? "", companyPhone: c.company_phone ?? "", avatar: c.avatar ?? "", logo: brand.logoUrl ?? "", primary: brand.theme?.primaryColor ?? "", accent: brand.theme?.accentColor ?? "" }, c.template ?? "classic") : "";
       if (live) setSig(html);
     })();
     return () => { live = false; };
-  }, [inject, mailboxId, context, brand.theme?.accentColor]);
+  }, [inject, mailboxId, context, brand.logoUrl, brand.theme?.primaryColor, brand.theme?.accentColor]);
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-5xl">
       <div className="h-[85vh]">
