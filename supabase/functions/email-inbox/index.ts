@@ -82,41 +82,6 @@ async function imapList(host: string, port: number, email: string, pass: string,
     return { messages: out, total };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
-// C1d: detecta la carpeta Enviados probando candidatos comunes por SELECT (LIST no es fiable
-// en todos los servidores) y devuelve sus cabeceras marcadas mine=true.
-const SENT_CANDIDATES = ["INBOX.Sent", "Sent", "Enviados", "INBOX.Enviados", "Sent Items", "INBOX.Sent Items", "[Gmail]/Sent Mail", "[Gmail]/Enviados", "INBOX.Sent Messages"];
-async function imapSentFolder(conn: Deno.Conn): Promise<{ name: string; total: number }> {
-  // Preferir \Sent por LIST si el servidor lo entrega; si no, probar candidatos por SELECT.
-  const resp = await cmd(conn, "s0", `LIST "" "*"`);
-  const listed: string[] = [];
-  for (const l of resp.split("\r\n").filter((x) => x.startsWith("* LIST"))) {
-    const nm = l.match(/"([^"]*)"\s*$/)?.[1] ?? ""; const flags = l.match(/\(([^)]*)\)/)?.[1] ?? "";
-    if (nm) listed.push(nm);
-    if (/\\Sent/i.test(flags)) listed.unshift(nm); // prioriza el marcado \Sent
-  }
-  const byName = listed.filter((n) => /(^|[./ ])(sent|enviad)/i.test(n));
-  for (const c of [...byName, ...SENT_CANDIDATES]) {
-    const sel = await cmd(conn, "s1", `SELECT "${qf(c)}"`);
-    if (/\bs1 OK\b/i.test(sel)) return { name: c, total: Number(sel.match(/\* (\d+) EXISTS/i)?.[1] ?? "0") };
-  }
-  return { name: "", total: 0 };
-}
-async function imapSent(host: string, port: number, email: string, pass: string): Promise<InboxRow[]> {
-  const conn = await imapOpen(host, port);
-  try {
-    await imapLogin(conn, email, pass);
-    const { name, total } = await imapSentFolder(conn);
-    if (!name || total <= 0) return [];
-    const end = total; const start = Math.max(1, end - N + 1);
-    const r = await cmd(conn, "s2", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID REFERENCES IN-REPLY-TO)])`);
-    const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
-    while ((m = re.exec(r))) starts.push(m.index);
-    return starts.map((p, i) => {
-      const chunk = r.slice(p, starts[i + 1] ?? r.length);
-      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: true, flagged: false, from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date"), messageId: header(chunk, "Message-ID"), references: header(chunk, "References"), inReplyTo: header(chunk, "In-Reply-To"), folder: name, mine: true };
-    }).filter((x) => x.uid);
-  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
-}
 type Folder = { name: string; flags: string; total: number; unseen: number };
 async function imapFolders(host: string, port: number, email: string, pass: string): Promise<Folder[]> {
   const conn = await imapOpen(host, port);
@@ -223,9 +188,7 @@ Deno.serve(async (req: Request) => {
       if (action === "create_folder" && folder_name) return json(await imapCreate(ic.imap_host, ic.imap_port, ic.email, ic.password, folder_name, parent));
       if (action === "body" && uid) return json({ text: await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder) });
       { const r = await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder, page ?? 0);
-        const isInbox = !folder || folder === "INBOX";
-        const sent = isInbox ? await imapSent(ic.imap_host, ic.imap_port, ic.email, ic.password).catch(() => [] as InboxRow[]) : [] as InboxRow[];
-        return json({ messages: r.messages, total: r.total, sent }); }
+        return json({ messages: r.messages, total: r.total }); }
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) {
