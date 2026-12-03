@@ -186,8 +186,17 @@ function gText(payload: { mimeType?: string; body?: { data?: string }; parts?: u
   if (payload.body?.data) return dec(payload.body.data).replace(/<[^>]+>/g, " ");
   return "";
 }
-async function gmailList(access: string) {
-  const lu = new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages"); lu.searchParams.set("maxResults", String(N)); lu.searchParams.set("q", "in:inbox");
+// Carpetas Gmail = labels de sistema con su conteo (name mapea a folderKind en el front).
+async function gmailFolders(access: string): Promise<Folder[]> {
+  const ids = ["INBOX", "SENT", "DRAFT", "SPAM", "TRASH"];
+  return await Promise.all(ids.map(async (id) => {
+    const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/labels/${id}`, { headers: { Authorization: `Bearer ${access}` } })).json();
+    return { name: id, flags: "", total: Number(d.messagesTotal ?? 0), unseen: Number(d.messagesUnread ?? 0) };
+  }));
+}
+const GQ: Record<string, string> = { INBOX: "in:inbox", SENT: "in:sent", DRAFT: "in:drafts", SPAM: "in:spam", TRASH: "in:trash" };
+async function gmailList(access: string, folder = "INBOX") {
+  const lu = new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages"); lu.searchParams.set("maxResults", String(N)); lu.searchParams.set("q", GQ[folder] ?? "in:inbox");
   const lr = await fetch(lu, { headers: { Authorization: `Bearer ${access}` } }); if (!lr.ok) throw new Error(`gmail_list_${lr.status}`);
   const ids = ((await lr.json()).messages ?? []) as { id: string }[];
   return await Promise.all(ids.map(async (m) => {
@@ -220,13 +229,14 @@ Deno.serve(async (req: Request) => {
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) {
-      if (action === "folders") return json({ folders: [] });
       const access = await gAccess(tk.refresh);
+      if (action === "folders") return json({ folders: await gmailFolders(access) });
+      if (action === "create_folder") return json({ ok: false, error: "Crear carpetas no está disponible en Gmail" });
       if (action === "body" && uid) {
         const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${uid}?format=full`, { headers: { Authorization: `Bearer ${access}` } })).json();
         return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000) });
       }
-      { const g = await gmailList(access); return json({ messages: g, total: g.length }); }
+      { const g = await gmailList(access, folder); return json({ messages: g, total: g.length }); }
     }
     return json({ error: "El buzón no tiene credenciales conectadas" });
   } catch (e) {
