@@ -31,7 +31,7 @@ export function MailboxReply({ to0, subject0, original, cc0 = "", bcc0 = "", htm
     if (error) setErr(error);
   };
   const go = async () => {
-    const html = bodyRef.current?.innerHTML ?? ""; if (!to.trim() || !html.replace(/<[^>]*>/g, "").trim()) return;
+    const html = bodyRef.current?.innerHTML ?? ""; if (!to.trim() || (!html.replace(/<[^>]*>/g, "").trim() && atts.length === 0)) return;
     setBusy(true); setErr("");
     const full = original ? `${html}<br><br><blockquote style="border-left:2px solid #ccc;padding-left:8px;color:#777">${original}</blockquote>` : html;
     const e = await onSend(to.trim(), cc.trim(), bcc.trim(), subject.trim(), full, atts); setBusy(false);
