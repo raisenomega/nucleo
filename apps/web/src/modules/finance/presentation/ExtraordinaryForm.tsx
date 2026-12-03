@@ -7,7 +7,7 @@ import type { ExtraPaymentFormData } from "@finance/domain/extraordinary.types";
 
 type Cat = { id: string; label: string };
 
-export function ExtraordinaryForm({ extraCats, payCats, initial, onSubmit, onCancel }: {
+export function ExtraordinaryForm({ initial, onSubmit, onCancel }: {
   extraCats: Cat[]; payCats: Cat[];
   initial?: ExtraPaymentFormData;
   onSubmit: (d: ExtraPaymentFormData) => void;

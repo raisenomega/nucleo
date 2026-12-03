@@ -16,7 +16,7 @@ const ONE_TIME_DEFAULT = new Set<WorkerType>(["helper", "speaker", "consultant",
 const EMPTY: PayrollFormData = { employeeId: "", externalWorkerId: "", amount: 0, period: "", paymentMethodId: "", date: "", notes: "", evidenceUrls: [], workerType: "employee", grossSalary: 0 };
 type Ext = { id: string; full_name: string; workerType: WorkerType; dailyRate: number | null; hourlyRate: number | null; specialty: string; department: string };
 
-export function PayrollForm({ employees, externals, payCats, initial, excludeId, preview, onSubmit, onCancel }: {
+export function PayrollForm({ employees, externals, initial, excludeId, preview, onSubmit, onCancel }: {
   employees: Emp[]; externals: Ext[]; payCats: Cat[]; initial?: PayrollFormData;
   excludeId?: string; preview: (gross: number, worker: WorkerType, ctx?: PayrollPreviewCtx) => Promise<Result<PayrollCalc, string>>;
   onSubmit: (d: PayrollFormData) => void; onCancel: () => void;

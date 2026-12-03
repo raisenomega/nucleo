@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { IDeliveryNoteRepository, DeliveryNote, DeliveryNoteItem, DnStatus, DnResult, DnInput, DeliverInput, EvidencePhoto } from "@sales/domain/delivery-note.types";
+import type { IDeliveryNoteRepository, DeliveryNote, DeliveryNoteItem, DnStatus, DnResult, DeliverInput, EvidencePhoto } from "@sales/domain/delivery-note.types";
 
 interface IRow { id: string; so_item_id: string | null; product_id: string | null; item_id: string | null; description: string; qty_dispatched: number; warehouse_id: string | null; lot_id: string | null; }
 interface Row {

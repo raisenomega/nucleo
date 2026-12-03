@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import type {
-  IAttendanceRepository, AttendanceRecord, AttendanceSummary, EmployeeAttendanceSummary, AttendanceConfig, AttResult,
+  IAttendanceRepository, AttendanceRecord, EmployeeAttendanceSummary, AttendanceConfig, AttResult,
 } from "@hr/domain/attendance.types";
 
 const ok = (e: { message: string } | null): AttResult => (e ? { ok: false, error: e.message } : { ok: true });

@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import { toCount, type CountRow } from "@fieldops/infrastructure/inventory-count.mapper";
-import type { CountFormData, InventoryCount, IInventoryCountRepository } from "@fieldops/domain/inventory-count.types";
+import type { InventoryCount, IInventoryCountRepository } from "@fieldops/domain/inventory-count.types";
 import type { Result } from "@fieldops/domain/inventory.types";
 
 const NAMES = "assigned:profiles!assigned_to(full_name), creator:profiles!created_by(full_name), warehouse:warehouses(name)";

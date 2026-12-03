@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import type {
-  IReconciliationRepository, ReconciliationSnapshot, BankDepositFormData, BankBalanceFormData,
+  IReconciliationRepository, ReconciliationSnapshot,
 } from "@finance/domain/reconciliation.types";
 import type {
   MonthlySeriesRow, ExpenseBreakdownRow, OperatingStatus,

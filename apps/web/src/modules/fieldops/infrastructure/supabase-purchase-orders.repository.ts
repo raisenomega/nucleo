@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { PurchaseOrder, POCreateData, POStatus, ReorderSuggestion, IPurchaseOrderRepository } from "@fieldops/domain/purchase-order.types";
+import type { PurchaseOrder, POStatus, ReorderSuggestion, IPurchaseOrderRepository } from "@fieldops/domain/purchase-order.types";
 import type { Result } from "@fieldops/domain/inventory.types";
 
 const SELECT = "id, order_number, supplier_id, status, expected_at, received_at, total_cost, notes, warehouse_id, warehouse:warehouses(name), supplier:inventory_suppliers(name), items:inventory_purchase_order_items(id, item_id, quantity, unit_cost, received_qty, item:inventory_items(name, tracking_type))";

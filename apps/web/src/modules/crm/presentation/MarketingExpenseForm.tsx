@@ -7,7 +7,7 @@ import { EvidenceUpload } from "@finance/presentation/EvidenceUpload";
 import { CategoryPicker } from "@shared/components/CategoryPicker";
 import type { MExpenseFormData } from "@crm/domain/marketing.types";
 
-export function MarketingExpenseForm({ channels, initial, onSubmit, onCancel }: {
+export function MarketingExpenseForm({ initial, onSubmit, onCancel }: {
   channels: readonly string[]; initial: MExpenseFormData;
   onSubmit: (d: MExpenseFormData) => void; onCancel: () => void;
 }) {

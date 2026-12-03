@@ -25,6 +25,8 @@ function ReportsPage() {
   const { can } = useModuleAccess();
   const m = useReports(supabaseReportRepository);
   const [tab, setTab] = useState("sales");
+  const { generating, exportPdf: runPdf } = usePdfExport();
+  const brand = usePdfBrand();
   if (!can("reports", "view")) return <Navigate to="/dashboard" />;
   const fin = can("income", "view") || can("expenses", "view");
   const tabs: { id: string; k: TranslationKey }[] = [
@@ -35,8 +37,6 @@ function ReportsPage() {
   ];
   const active = tabs.some((x) => x.id === tab) ? tab : (tabs[0]?.id ?? "employees");
   const s = m.series;
-  const { generating, exportPdf: runPdf } = usePdfExport();
-  const brand = usePdfBrand();
   const activeTitle = t(tabs.find((x) => x.id === active)?.k ?? "reports");
   const exportPdf = () => { if (s) void runPdf(() => reportDoc(buildReportBody(active, s, m.employees, m.range.from, m.range.to, activeTitle), brand)); };
   return (

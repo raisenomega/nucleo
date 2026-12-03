@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import { slugify } from "@shared/lib/slugify";
-import type { IReservableServicesRepository, ReservableService, ServiceInput, Result } from "@agenda/domain/reservable-service.types";
+import type { IReservableServicesRepository, ReservableService, Result } from "@agenda/domain/reservable-service.types";
 
 const ok = (e: { message: string } | null): Result => (e ? { ok: false, error: e.message } : { ok: true });
 interface Row { id: string; name: string; duration_estimate_minutes: number | null; reserve_type: string | null; reserve_price: number | string | null; }

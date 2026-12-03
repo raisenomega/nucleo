@@ -29,9 +29,9 @@ export function OrderFormsListPage() {
   async function doDup(id: string) { const nid = await a.duplicate(tid, id); if (nid) { toast.success(t("saved")); open(nid); } }
   async function doDel(id: string) {
     const d = await a.dependencies(id); if (depCount(d) > 0) { setDeps(d); return; }
-    if (window.confirm(t("ofDeleteConfirm"))) { const r = await a.remove(id); r.ok ? (toast.success(t("saved")), reload()) : toast.error(r.error); }
+    if (window.confirm(t("ofDeleteConfirm"))) { const r = await a.remove(id); if (r.ok) { toast.success(t("saved")); reload(); } else toast.error(r.error); }
   }
-  async function doDef(id: string) { const r = await a.setDefault(id); r.ok ? (toast.success(t("saved")), reload()) : toast.error(r.error); }
+  async function doDef(id: string) { const r = await a.setDefault(id); if (r.ok) { toast.success(t("saved")); reload(); } else toast.error(r.error); }
   const forms = isReady(state) ? state.data.filter((f) => f.name.toLowerCase().includes(q.toLowerCase())) : [];
   return (
     <div className="space-y-4 p-4 md:p-8">

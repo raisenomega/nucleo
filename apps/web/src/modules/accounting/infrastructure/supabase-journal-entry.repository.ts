@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { JournalEntry, JournalEntryLine, AccountBalance, JournalFilters, IJournalEntryRepository, SourceType, EntryStatus } from "@accounting/domain/journal-entry.types";
+import type { JournalEntry, JournalEntryLine, JournalFilters, IJournalEntryRepository, SourceType, EntryStatus } from "@accounting/domain/journal-entry.types";
 
 const SELECT = "id, entry_number, entry_date, description, entry_type, source_type, source_id, status, period_year, period_month, is_closing_entry, void_reason, posted_at, created_at, lines:journal_entry_lines(id, account_id, debit, credit, description, account:chart_of_accounts(account_code, account_name, account_type))";
 type Row = Record<string, unknown>;

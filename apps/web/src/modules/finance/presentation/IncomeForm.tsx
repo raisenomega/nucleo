@@ -9,7 +9,7 @@ import type { IncomeFormData } from "@finance/domain/income.types";
 
 type Cat = { id: string; label: string };
 
-export function IncomeForm({ incomeCats, payCats, initial, onSubmit, onCancel }: {
+export function IncomeForm({ initial, onSubmit, onCancel }: {
   incomeCats: Cat[]; payCats: Cat[];
   initial?: IncomeFormData;
   onSubmit: (d: IncomeFormData) => void;

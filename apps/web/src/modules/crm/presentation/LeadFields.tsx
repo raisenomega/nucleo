@@ -8,7 +8,7 @@ type Cat = { id: string; label: string };
 type TextKey = "contactName" | "phone" | "email" | "address" | "city" | "zipCode" | "notes";
 type SetFn = <K extends keyof LeadFormData>(k: K, v: LeadFormData[K]) => void;
 
-export function LeadFields({ f, set, sources, services }: {
+export function LeadFields({ f, set }: {
   f: LeadFormData; set: SetFn; sources: Cat[]; services: Cat[];
 }) {
   const { t } = useI18n();
@@ -17,12 +17,6 @@ export function LeadFields({ f, set, sources, services }: {
   const txt = (k: TextKey, lk: TranslationKey, type = "text") => (
     <label className="space-y-1"><span className={lbl}>{t(lk)}</span>
       <input type={type} value={f[k] ?? ""} onChange={(e) => set(k, e.target.value)} className={field} /></label>
-  );
-  const drop = (value: string, k: "leadSourceId" | "serviceTypeId", lk: TranslationKey, opts: Cat[]) => (
-    <label className="space-y-1"><span className={lbl}>{t(lk)}</span>
-      <select value={value} onChange={(e) => set(k, e.target.value)} className={field}>
-        <option value="">—</option>{opts.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-      </select></label>
   );
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

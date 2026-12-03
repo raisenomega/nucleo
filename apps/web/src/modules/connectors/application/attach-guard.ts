@@ -12,6 +12,7 @@ const ext = (name: string): string => { const i = name.lastIndexOf("."); return 
 
 // Nombre seguro: sin path (../, / \), sin control/override RTL (U+202A–202E) ni nulls, colapsado y acotado.
 export const sanitizeFilename = (name: string): string =>
+  // eslint-disable-next-line no-control-regex -- intencional: elimina control chars + override RTL (U+202A–202E)
   (name.replace(/[/\\]/g, "_").replace(/[\u0000-\u001f\u007f‪-‮]/g, "").replace(/\s+/g, " ").trim() || "archivo").slice(0, 120);
 
 export type GuardResult = { ok: true; filename: string } | { ok: false; reason: string };
