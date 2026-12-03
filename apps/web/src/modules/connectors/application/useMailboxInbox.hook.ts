@@ -43,10 +43,15 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "No se pudo enviar"));
   }, []);
+  const saveDraft = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[], cc?: string, bcc?: string): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments, cc, bcc, draft: true } });
+    const d = data as { ok?: boolean; error?: string } | null;
+    return d?.ok ? "" : (d?.error ?? (error ? error.message : "No se pudo guardar el borrador"));
+  }, []);
   const act = useCallback(async (mailboxId: string, uid: string, action: MailAction, folder = "INBOX"): Promise<string> => {
     const { data, error } = await supabase.functions.invoke("email-action", { body: { mailbox_id: mailboxId, uid, action, folder } });
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "acción falló"));
   }, []);
-  return { inbox, search, folders, createFolder, body, attachment, send, act };
+  return { inbox, search, folders, createFolder, body, attachment, send, saveDraft, act };
 }
