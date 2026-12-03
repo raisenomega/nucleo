@@ -246,6 +246,7 @@ async function imapBody(host: string, port: number, email: string, pass: string,
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
+    const hdr = literal(await cmd(conn, "ah", `UID FETCH ${uid} BODY.PEEK[HEADER.FIELDS (TO CC BCC)]`)); // R5b: destinatarios para precargar borradores
     const raw = literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`));
     const leaves: MPart[] = []; if (raw) mimeWalk(raw, leaves);
     let bs: BSPart[] | null = null; const getBS = async () => (bs ??= await bsFetch(conn, uid, "b1")); // una sola lectura de BODYSTRUCTURE
@@ -266,7 +267,7 @@ async function imapBody(host: string, port: number, email: string, pass: string,
       if (!html && hp) html = cleanHtml(decodeSectionRaw(literal(await cmd(conn, "s3", `UID FETCH ${uid} BODY.PEEK[${hp.section}]`)), hp));
     }
     if (!text) text = "(sin contenido legible)";
-    return { text, html, attachments };
+    return { text, html, attachments, to: header(hdr, "To"), cc: header(hdr, "Cc"), bcc: header(hdr, "Bcc") };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 async function imapAttachment(host: string, port: number, email: string, pass: string, uid: string, folder: string, idx: number) {
@@ -354,7 +355,7 @@ Deno.serve(async (req: Request) => {
       if (action === "create_folder") return json({ ok: false, error: "Crear carpetas no está disponible en Gmail" });
       if (action === "body" && uid) {
         const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${uid}?format=full`, { headers: { Authorization: `Bearer ${access}` } })).json();
-        return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000), html: gHtml(d.payload ?? {}).slice(0, 400000), attachments: [] });
+        return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000), html: gHtml(d.payload ?? {}).slice(0, 400000), attachments: [], to: gHeader(d.payload ?? {}, "To"), cc: gHeader(d.payload ?? {}, "Cc"), bcc: gHeader(d.payload ?? {}, "Bcc") });
       }
       if (action === "search" && query) { const g = await gmailList(access, folder, query); return json({ messages: g, total: g.length }); }
       { const g = await gmailList(access, folder); return json({ messages: g, total: g.length }); }

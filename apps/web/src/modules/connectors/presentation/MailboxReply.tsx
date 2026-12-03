@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, ChevronDown, ChevronUp } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { MailboxReplyBar } from "@connectors/presentation/MailboxReplyBar";
@@ -8,19 +8,20 @@ import { processDeviceFiles } from "@connectors/presentation/device-upload";
 import type { Attach } from "@connectors/application/useMailboxInbox.hook";
 
 // Redacción estilo Gmail: Para/Cc/Cco, asunto, cuerpo editable con formato (estado activo), adjuntos, colapsar original.
-export function MailboxReply({ to0, subject0, original, onSend, onSaveDraft, onClose }: {
-  to0: string; subject0: string; original?: string;
+export function MailboxReply({ to0, subject0, original, cc0 = "", bcc0 = "", html0 = "", atts0 = [], onSend, onSaveDraft, onClose }: {
+  to0: string; subject0: string; original?: string; cc0?: string; bcc0?: string; html0?: string; atts0?: Attach[];
   onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
   onSaveDraft?: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
   onClose: () => void;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const [to, setTo] = useState(to0); const [cc, setCc] = useState(""); const [bcc, setBcc] = useState(""); const [showCc, setShowCc] = useState(false);
+  const [to, setTo] = useState(to0); const [cc, setCc] = useState(cc0); const [bcc, setBcc] = useState(bcc0); const [showCc, setShowCc] = useState(!!(cc0 || bcc0));
   const [subject, setSubject] = useState(subject0.replace(/^(re:\s*)+/i, "Re: "));
-  const [atts, setAtts] = useState<Attach[]>([]); const [showOrig, setShowOrig] = useState(false); const [pickNucleo, setPickNucleo] = useState(false); const [pickBackup, setPickBackup] = useState(false);
+  const [atts, setAtts] = useState<Attach[]>(atts0); const [showOrig, setShowOrig] = useState(false); const [pickNucleo, setPickNucleo] = useState(false); const [pickBackup, setPickBackup] = useState(false);
   const [active, setActive] = useState({ b: false, i: false, u: false });
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null); const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (bodyRef.current && html0) bodyRef.current.innerHTML = html0; }, [html0]); // R5b: precarga del cuerpo del borrador
   const sync = () => setActive({ b: document.queryCommandState("bold"), i: document.queryCommandState("italic"), u: document.queryCommandState("underline") });
   const fmt = (c: string, v?: string) => { document.execCommand(c, false, v); bodyRef.current?.focus(); sync(); };
   // Upload por "Dispositivo": sanitización cero-tolerancia (B1) + reporte a Guardian (B2) en el helper.
@@ -56,8 +57,7 @@ export function MailboxReply({ to0, subject0, original, onSend, onSaveDraft, onC
           <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={es ? "Para" : "To"} className={inp} />
           <button type="button" onClick={() => setShowCc((v) => !v)} className="shrink-0 text-xs font-bold text-muted-foreground hover:text-foreground">Cc/Cco</button>
         </div>
-        {showCc && <input value={cc} onChange={(e) => setCc(e.target.value)} placeholder="Cc" className={inp} />}
-        {showCc && <input value={bcc} onChange={(e) => setBcc(e.target.value)} placeholder={es ? "Cco (oculto)" : "Bcc"} className={inp} />}
+        {showCc && <><input value={cc} onChange={(e) => setCc(e.target.value)} placeholder="Cc" className={inp} /><input value={bcc} onChange={(e) => setBcc(e.target.value)} placeholder={es ? "Cco (oculto)" : "Bcc"} className={inp} /></>}
         <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={es ? "Asunto" : "Subject"} className="w-full bg-transparent py-2 text-sm text-foreground outline-none" />
       </div>
       {showOrig && original && <div className="max-h-40 overflow-y-auto border-b border-border bg-secondary/50 p-3 text-xs text-muted-foreground"><div className="whitespace-pre-wrap break-words">{original.replace(/<[^>]+>/g, " ")}</div></div>}
