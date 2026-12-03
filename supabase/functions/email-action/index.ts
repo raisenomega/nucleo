@@ -27,19 +27,27 @@ async function readTagged(conn: Deno.Conn, tag: string): Promise<string> {
 const cmd = async (conn: Deno.Conn, tag: string, line: string) => { await conn.write(enc.encode(`${tag} ${line}\r\n`)); return await readTagged(conn, tag); };
 const esc = (s: string) => s.replace(/([\\"])/g, "\\$1");
 
-async function findFolder(conn: Deno.Conn, kind: "trash" | "archive"): Promise<string> {
+const TRASH_C = ["INBOX.Trash", "Trash", "Papelera", "INBOX.Papelera", "Deleted", "Deleted Messages", "INBOX.Deleted", "[Gmail]/Trash", "[Gmail]/Papelera"];
+const ARCH_C = ["INBOX.Archive", "Archive", "Archivo", "INBOX.Archivo", "[Gmail]/All Mail", "Archived", "INBOX.Archived"];
+const pickName = (l: string) => (l.match(/"([^"]*)"\s*$/)?.[1]) ?? (l.trim().split(" ").pop() ?? "");
+// Resuelve Papelera/Archivo: primero por flag especial (si LIST responde), luego PROBANDO candidatos
+// con SELECT (robusto cuando LIST viene vacío, como en Hostinger). Devuelve "" si no existe ninguna.
+async function resolveFolder(conn: Deno.Conn, kind: "trash" | "archive"): Promise<string> {
   const resp = await cmd(conn, "f1", `LIST "" "*"`);
-  const flag = kind === "trash" ? "\\Trash" : "\\Archive";
   const lines = resp.split("\r\n").filter((l) => l.startsWith("* LIST"));
+  const flag = kind === "trash" ? "\\Trash" : "\\Archive";
   const byFlag = lines.find((l) => l.includes(flag));
-  const pick = (l: string) => (l.match(/"([^"]*)"\s*$/)?.[1]) ?? (l.trim().split(" ").pop() ?? "");
-  if (byFlag) return pick(byFlag);
-  const names = kind === "trash" ? ["Trash", "INBOX.Trash", "Papelera", "Deleted", "Deleted Messages"] : ["Archive", "INBOX.Archive", "Archivo", "All Mail", "Archived"];
-  for (const l of lines) for (const n of names) if (l.includes(`"${n}"`)) return n;
-  // No existe: derivar el prefijo/separador de una carpeta hija (p.ej. "INBOX.Sent" → "INBOX.") y construir el nombre.
-  const sample = lines.map(pick).find((n) => /^INBOX[./]/.test(n));
-  const prefix = sample ? `INBOX${sample.charAt(5)}` : "";
-  return `${prefix}${kind === "trash" ? "Trash" : "Archive"}`;
+  if (byFlag) return pickName(byFlag);
+  const rx = kind === "trash" ? /(trash|papelera|deleted)/i : /(archiv)/i;
+  const cands = [...lines.map(pickName).filter((n) => rx.test(n)), ...(kind === "trash" ? TRASH_C : ARCH_C)];
+  for (const c of cands) { if (/\bp1 OK\b/i.test(await cmd(conn, "p1", `SELECT "${esc(c)}"`))) return c; }
+  return "";
+}
+async function deriveArchive(conn: Deno.Conn): Promise<string> {
+  const resp = await cmd(conn, "l2", `LIST "" "*"`);
+  const sample = resp.split("\r\n").filter((l) => l.startsWith("* LIST")).map(pickName).find((n) => /^INBOX[./]/.test(n));
+  const name = `${sample ? `INBOX${sample.charAt(5)}` : "INBOX."}Archive`;
+  await cmd(conn, "c1", `CREATE "${esc(name)}"`); return name;
 }
 
 async function imapAction(host: string, port: number, email: string, pass: string, uid: string, action: string, folder = "INBOX"): Promise<{ ok: boolean; error?: string }> {
@@ -55,16 +63,19 @@ async function imapAction(host: string, port: number, email: string, pass: strin
       return /s1 OK/i.test(r) ? { ok: true } : { ok: false, error: "store_failed" };
     }
     if (action === "delete" || action === "archive") {
-      const folder = await findFolder(conn, action === "delete" ? "trash" : "archive");
-      let ok = /m1 OK/i.test(await cmd(conn, "m1", `UID MOVE ${uid} "${esc(folder)}"`));
-      if (!ok && action === "delete") {
-        await cmd(conn, "m2", `UID STORE ${uid} +FLAGS (\\Deleted)`);
-        ok = /m3 OK/i.test(await cmd(conn, "m3", `EXPUNGE`));
-      } else if (!ok) {
-        await cmd(conn, "c1", `CREATE "${esc(folder)}"`);
-        ok = /m4 OK/i.test(await cmd(conn, "m4", `UID MOVE ${uid} "${esc(folder)}"`));
+      const isDel = action === "delete";
+      let target = await resolveFolder(conn, isDel ? "trash" : "archive");
+      if (!target && !isDel) target = await deriveArchive(conn); // archivar no es destructivo: crear si falta
+      if (!target) return { ok: false, error: "papelera_no_encontrada" }; // FAIL-SAFE: nunca expurgar sin destino
+      await cmd(conn, "a3", `SELECT "${esc(folder)}"`); // re-seleccionar el origen tras los SELECT de sondeo
+      let ok = /m1 OK/i.test(await cmd(conn, "m1", `UID MOVE ${uid} "${esc(target)}"`));
+      if (!ok) { // servidor sin UID MOVE: COPY al destino y recién ahí marcar \Deleted + EXPUNGE (sigue siendo MOVER, no borrar)
+        if (/m2 OK/i.test(await cmd(conn, "m2", `UID COPY ${uid} "${esc(target)}"`))) {
+          await cmd(conn, "m3", `UID STORE ${uid} +FLAGS (\\Deleted)`);
+          ok = /m4 OK/i.test(await cmd(conn, "m4", `EXPUNGE`));
+        }
       }
-      return ok ? { ok: true } : { ok: false, error: `move_failed(${folder})` };
+      return ok ? { ok: true } : { ok: false, error: `move_failed(${target})` };
     }
     return { ok: false, error: "acción desconocida" };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
