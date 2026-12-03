@@ -4,6 +4,7 @@ import { supabase } from "@shared/lib/supabase";
 export type InboxMsg = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references?: string; inReplyTo?: string; folder?: string; mine?: boolean };
 export type MailAction = "read" | "unread" | "star" | "unstar" | "delete" | "archive";
 export type Attach = { filename: string; type: string; b64: string };
+export type AttMeta = { idx: number; filename: string; type: string; size: number };
 export type FolderInfo = { name: string; flags: string; total: number; unseen: number };
 
 // C2b/C3: leer la bandeja y enviar desde un buzón vía Edge (email-inbox / email-send). Las credenciales NUNCA tocan el cliente.
@@ -22,10 +23,15 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "no se pudo crear"));
   }, []);
-  const body = useCallback(async (mailboxId: string, uid: string, folder = "INBOX"): Promise<string> => {
+  const body = useCallback(async (mailboxId: string, uid: string, folder = "INBOX"): Promise<{ text: string; attachments: AttMeta[] }> => {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "body", uid, folder } });
-    const d = data as { text?: string; error?: string } | null;
-    return d?.text || d?.error || "";
+    const d = data as { text?: string; attachments?: AttMeta[]; error?: string } | null;
+    return { text: d?.text || d?.error || "", attachments: d?.attachments ?? [] };
+  }, []);
+  const attachment = useCallback(async (mailboxId: string, uid: string, idx: number, folder = "INBOX"): Promise<Attach | null> => {
+    const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "attachment", uid, folder, att_index: idx } });
+    const d = data as { filename?: string; type?: string; b64?: string } | null;
+    return d?.b64 ? { filename: d.filename ?? "adjunto", type: d.type ?? "application/octet-stream", b64: d.b64 } : null;
   }, []);
   const send = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[], cc?: string, bcc?: string, inReplyTo?: string): Promise<string> => {
     const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments, cc, bcc, in_reply_to: inReplyTo } });
@@ -37,5 +43,5 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "acción falló"));
   }, []);
-  return { inbox, folders, createFolder, body, send, act };
+  return { inbox, folders, createFolder, body, attachment, send, act };
 }
