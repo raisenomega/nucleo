@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { RefreshCw, Archive, Trash2, MailOpen } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useMailboxInbox, type InboxMsg, type MailAction, type FolderInfo } from "@connectors/application/useMailboxInbox.hook";
-import { groupThreads } from "@connectors/application/group-threads";
+import { groupThreads, type Thread } from "@connectors/application/group-threads";
 import { InboxRowItem } from "@connectors/presentation/InboxRowItem";
 import { InboxModal } from "@connectors/presentation/InboxModal";
 import { MailboxFolders } from "@connectors/presentation/MailboxFolders";
@@ -17,7 +17,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState(""); const [page, setPage] = useState(0); const [total, setTotal] = useState(0);
   const [sel, setSel] = useState<Set<string>>(new Set());
-  const [open, setOpen] = useState<InboxMsg | null>(null); const [text, setText] = useState(""); const [bload, setBload] = useState(false); const [composing, setComposing] = useState(false);
+  const [open, setOpen] = useState<Thread | null>(null); const [composing, setComposing] = useState(false);
   const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState("");
   const load = async (f = folder, p = page) => { setLoading(true); const r = await inbox(mailboxId, f, p); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setLoading(false); };
   useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); void load("INBOX", 0); void folders(mailboxId).then(setFlds); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -29,12 +29,12 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
     else patch(uid, a === "read" ? { seen: true } : a === "unread" ? { seen: false } : { flagged: a === "star" });
     const e = await act(mailboxId, uid, a, folder); if (e) { setErr(e); void load(); }
   };
-  const openMsg = async (m: InboxMsg) => { setOpen(m); setText(""); setBload(true); setText(await body(mailboxId, m.uid, folder)); setBload(false); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder); } };
+  const openThread = (t: Thread) => { setOpen(t); const m = t.root; if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder); } };
   const bulk = async (a: MailAction) => { const ids = [...sel]; setSel(new Set()); for (const uid of ids) await doAct(uid, a); };
   const toggleSel = (uid: string) => setSel((s) => { const n = new Set(s); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; });
   const onSend = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc);
   // Responder encadena el hilo: reenvía el Message-ID del correo abierto como in_reply_to (email-send → In-Reply-To/References).
-  const onReply = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc, open?.messageId);
+  const onReply = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc, open?.root.messageId);
   const threads = groupThreads(msgs); // agrupa por conversación (References/In-Reply-To): respuestas en la misma fila
   const titleLabel = folder === "INBOX" ? (es ? "Bandeja de entrada" : "Inbox") : folder.replace(/^INBOX[./]/, "");
   const bb = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground";
@@ -54,7 +54,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {loading ? <p className="text-sm text-muted-foreground">…</p>
           : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
-          : <div className="overflow-hidden rounded-lg border border-border">{threads.map((t) => <InboxRowItem key={t.root.uid} m={t.root} count={t.count} selected={sel.has(t.root.uid)} onSelect={() => toggleSel(t.root.uid)} onOpen={() => void openMsg(t.root)} onAct={(a) => void doAct(t.root.uid, a)} />)}</div>}
+          : <div className="overflow-hidden rounded-lg border border-border">{threads.map((t) => <InboxRowItem key={t.root.uid} m={t.root} count={t.count} selected={sel.has(t.root.uid)} onSelect={() => toggleSel(t.root.uid)} onOpen={() => openThread(t)} onAct={(a) => void doAct(t.root.uid, a)} />)}</div>}
         {total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
           <button type="button" disabled={page === 0} onClick={() => goPage(page - 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">←</button>
           <span className="text-muted-foreground">{es ? "Página" : "Page"} {page + 1} / {Math.ceil(total / 15)}</span>
@@ -62,7 +62,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
         </div>}
         </>)}
       </div>
-      {open && <InboxModal m={open} body={text} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onReply} />}
+      {open && <InboxModal thread={open} fetchBody={(uid) => body(mailboxId, uid, folder)} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.root.uid, a)} onSend={onReply} />}
       {composing && <ComposeModal to0={composeTo} onClose={() => setComposing(false)} onSend={onSend} />}
       {contacts && <MailContacts onPick={(email) => { setView("mail"); setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
     </div>
