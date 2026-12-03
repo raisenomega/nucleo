@@ -25,13 +25,15 @@ export function MailboxFolders({ folders, current, onSelect, onCompose, onCreate
   const [nf, setNf] = useState(false);
   const label: Record<string, string> = { inbox: es ? "Bandeja de entrada" : "Inbox", drafts: es ? "Borradores" : "Drafts", sent: es ? "Enviados" : "Sent", spam: "Spam", trash: es ? "Papelera" : "Trash", archive: es ? "Archivo" : "Archive" };
   const custom = folders.filter((f) => folderKind(f) === "custom");
-  // Estilo Gmail: Borradores muestra su total; el resto solo muestra no-leídos (nada si está todo leído).
+  // Estilo Gmail: Bandeja de entrada y Borradores muestran su total (fijo); el resto solo no-leídos
+  // (nada si está todo leído). El número va en negrita/color cuando hay no-leídos.
   const row = (f: FolderInfo, lab: string, Icon: typeof Inbox) => {
-    const n = folderKind(f) === "drafts" ? f.total : f.unseen;
+    const k = folderKind(f); const showTotal = k === "inbox" || k === "drafts";
+    const n = showTotal ? f.total : f.unseen; const cls = showTotal && f.unseen === 0 ? "text-muted-foreground" : "font-bold text-primary";
     return (
       <button key={f.name} type="button" onClick={() => onSelect(f.name)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${current === f.name ? "bg-primary/10 font-bold text-foreground" : "text-foreground hover:bg-secondary"}`}>
         <Icon className="h-4 w-4 shrink-0" /><span className="flex-1 truncate text-left">{lab}</span>
-        {n > 0 ? <span className="shrink-0 text-xs font-bold text-primary">{n}</span> : null}
+        {n > 0 ? <span className={`shrink-0 text-xs ${cls}`}>{n}</span> : null}
       </button>
     );
   };
