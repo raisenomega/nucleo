@@ -62,6 +62,11 @@ async function imapAction(host: string, port: number, email: string, pass: strin
       const r = await cmd(conn, "s1", `UID STORE ${uid} ${flags[action]}`);
       return /s1 OK/i.test(r) ? { ok: true } : { ok: false, error: "store_failed" };
     }
+    // Borrar algo que YA está en Papelera = borrado definitivo (no mover a sí misma).
+    if (action === "delete" && /(trash|papelera|deleted|\bbin\b|papierkorb|corbeille)/i.test(folder)) {
+      await cmd(conn, "d1", `UID STORE ${uid} +FLAGS (\\Deleted)`);
+      return /d2 OK/i.test(await cmd(conn, "d2", `EXPUNGE`)) ? { ok: true } : { ok: false, error: "expunge_failed" };
+    }
     if (action === "delete" || action === "archive") {
       const isDel = action === "delete";
       let target = await resolveFolder(conn, isDel ? "trash" : "archive");
