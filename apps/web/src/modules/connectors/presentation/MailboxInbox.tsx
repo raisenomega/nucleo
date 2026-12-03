@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, Archive, Trash2, MailOpen } from "lucide-react";
+import { RefreshCw, Archive, Trash2, MailOpen, Settings } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useMailboxInbox, type InboxMsg, type MailAction, type FolderInfo, type AttMeta } from "@connectors/application/useMailboxInbox.hook";
 import { InboxRowItem } from "@connectors/presentation/InboxRowItem";
@@ -12,7 +12,7 @@ import { MailContacts } from "@connectors/presentation/MailContacts";
 import { MailCalendarView } from "@connectors/presentation/MailCalendarView";
 
 // Correo estilo Gmail: rail de carpetas + lista (un correo por fila, sin hilos) + leer/responder/redactar en modal.
-export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
+export function MailboxInbox({ mailboxId, onConfig }: { mailboxId: string; onConfig?: () => void }) {
   const { locale } = useI18n(); const es = locale === "es";
   const { inbox, search, folders, createFolder, body, attachment, send, saveDraft, act } = useMailboxInbox();
   const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
@@ -53,7 +53,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
             <button type="button" title={es ? "Borrar" : "Delete"} onClick={() => void bulk("delete")} className={bb}><Trash2 className="h-4 w-4" /></button>
             <button type="button" title={es ? "Marcar leído" : "Mark read"} onClick={() => void bulk("read")} className={bb}><MailOpen className="h-4 w-4" /></button>
           </>}
-          <div className="ml-auto flex items-center gap-2"><MailSearch onSearch={(query) => void runSearch(query)} onClear={clearSearch} /><button type="button" onClick={() => void load()} className={bb}><RefreshCw className="h-4 w-4" />{es ? "Actualizar" : "Refresh"}</button></div>
+          <div className="ml-auto flex items-center gap-2"><MailSearch onSearch={(query) => void runSearch(query)} onClear={clearSearch} /><button type="button" onClick={() => void load()} className={bb}><RefreshCw className="h-4 w-4" />{es ? "Actualizar" : "Refresh"}</button>{onConfig && <button type="button" onClick={onConfig} title={es ? "Configuración de firma" : "Signature settings"} className={bb}><Settings className="h-4 w-4" /></button>}</div>
         </div>
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {loading ? <p className="text-sm text-muted-foreground">…</p>
@@ -67,7 +67,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
         </>)}
       </div>
       {open && <InboxModal m={open} body={text} html={html} attachments={atts} fetchAtt={fetchAtt} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onReply} onForward={onSend} />}
-      {composing && <ComposeModal to0={composeTo} onClose={() => setComposing(false)} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} />}
+      {composing && <ComposeModal to0={composeTo} mailboxId={mailboxId} onClose={() => setComposing(false)} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} />}
       {editDraft && <DraftComposeModal mailboxId={mailboxId} draft={editDraft} folder={folder} loadBody={body} loadAtt={attachment} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} onDeleteOld={() => void doAct(editDraft.uid, "delete").then(() => load())} onClose={() => setEditDraft(null)} />}
       {contacts && <MailContacts onPick={(email) => { setView("mail"); setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
     </div>
