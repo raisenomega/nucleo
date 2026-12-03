@@ -20,19 +20,20 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<Thread | null>(null); const [composing, setComposing] = useState(false);
   const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState("");
-  const load = async (f = folder, p = page) => { setLoading(true); const r = await inbox(mailboxId, f, p); setMsgs(r.messages); setSent(r.sent); setTotal(r.total); setErr(r.error); setLoading(false); };
-  useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); void load("INBOX", 0); void folders(mailboxId).then(setFlds); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const refreshFolders = () => void folders(mailboxId).then(setFlds); // recuenta las carpetas (STATUS) tras cada cambio
+  const load = async (f = folder, p = page) => { setLoading(true); const r = await inbox(mailboxId, f, p); setMsgs(r.messages); setSent(r.sent); setTotal(r.total); setErr(r.error); setLoading(false); refreshFolders(); };
+  useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); void load("INBOX", 0); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (f: string) => { setView("mail"); setFolder(f); setPage(0); setSel(new Set()); setOpen(null); void load(f, 0); };
   const goPage = (p: number) => { setPage(p); void load(folder, p); };
   const patch = (uid: string, p: Partial<InboxMsg>) => setMsgs((xs) => xs.map((x) => x.uid === uid ? { ...x, ...p } : x));
-  const doAct = async (uid: string, a: MailAction) => {
+  const doAct = async (uid: string, a: MailAction, skip = false) => {
     if (a === "delete" || a === "archive") setMsgs((xs) => xs.filter((x) => x.uid !== uid));
     else patch(uid, a === "read" ? { seen: true } : a === "unread" ? { seen: false } : { flagged: a === "star" });
-    const e = await act(mailboxId, uid, a, folder); if (e) { setErr(e); void load(); }
+    const e = await act(mailboxId, uid, a, folder); if (e) { setErr(e); void load(); } else if (!skip) refreshFolders();
   };
   const anchorOf = (t: Thread) => t.members.find((x) => !x.mine) ?? t.root; // último recibido (acciones/no-leído)
-  const openThread = (t: Thread) => { setOpen(t); const m = anchorOf(t); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder); } };
-  const bulk = async (a: MailAction) => { const ids = [...sel]; setSel(new Set()); for (const uid of ids) await doAct(uid, a); };
+  const openThread = (t: Thread) => { setOpen(t); const m = anchorOf(t); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder).then(refreshFolders); } };
+  const bulk = async (a: MailAction) => { const ids = [...sel]; setSel(new Set()); for (const uid of ids) await doAct(uid, a, true); refreshFolders(); };
   const toggleSel = (uid: string) => setSel((s) => { const n = new Set(s); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; });
   const onSend = (to: string, cc: string, bcc: string, subject: string, html: string, atts: Parameters<typeof send>[5]) => send(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, atts, cc, bcc);
   // Responder encadena el hilo: reenvía el Message-ID del correo abierto como in_reply_to (email-send → In-Reply-To/References).
