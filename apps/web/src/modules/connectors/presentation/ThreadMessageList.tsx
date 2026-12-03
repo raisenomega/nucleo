@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { QuotedBody } from "@connectors/presentation/QuotedBody";
 import type { InboxMsg } from "@connectors/application/useMailboxInbox.hook";
 
 // Secuencia del hilo (estilo Gmail E6): mensajes separados, orden cronológico, el más reciente abierto.
@@ -31,7 +32,7 @@ export function ThreadMessageList({ members, fetchBody }: {
               <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">{m.from || "—"}</span>
               <span className="shrink-0 text-xs text-muted-foreground">{m.date?.slice(0, 16)}</span>
             </button>
-            {isOpen && <div className="whitespace-pre-wrap break-words border-t border-border px-3 py-3 text-sm leading-relaxed text-foreground">{body === undefined ? "…" : body}</div>}
+            {isOpen && <div className="border-t border-border px-3 py-3">{body === undefined ? <span className="text-sm text-muted-foreground">…</span> : <QuotedBody body={body} />}</div>}
           </div>
         );
       })}
