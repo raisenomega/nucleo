@@ -92,10 +92,13 @@ async function gAccess(refresh: string): Promise<string> {
   const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() });
   const d = await r.json(); if (!d.access_token) throw new Error("google_refresh_fail"); return d.access_token as string;
 }
-async function gmailAction(access: string, id: string, action: string): Promise<boolean> {
+async function gmailAction(access: string, id: string, action: string, folder = ""): Promise<boolean> {
   const base = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}`;
   const h = { Authorization: `Bearer ${access}`, "Content-Type": "application/json" };
-  if (action === "delete") return (await fetch(`${base}/trash`, { method: "POST", headers: h })).ok;
+  if (action === "delete") {
+    if (/trash|papelera/i.test(folder)) return (await fetch(base, { method: "DELETE", headers: h })).ok; // ya en Papelera → definitivo
+    return (await fetch(`${base}/trash`, { method: "POST", headers: h })).ok;
+  }
   const mod: Record<string, unknown> = { read: { removeLabelIds: ["UNREAD"] }, unread: { addLabelIds: ["UNREAD"] }, star: { addLabelIds: ["STARRED"] }, unstar: { removeLabelIds: ["STARRED"] }, archive: { removeLabelIds: ["INBOX"] } }[action] ?? {};
   return (await fetch(`${base}/modify`, { method: "POST", headers: h, body: JSON.stringify(mod) })).ok;
 }
@@ -113,7 +116,7 @@ Deno.serve(async (req: Request) => {
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
     if (ic?.found) return json(await imapAction(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, action, folder));
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
-    if (tk?.found && tk.refresh) { const ok = await gmailAction(await gAccess(tk.refresh), uid, action); return json({ ok }); }
+    if (tk?.found && tk.refresh) { const ok = await gmailAction(await gAccess(tk.refresh), uid, action, folder); return json({ ok }); }
     return json({ ok: false, error: "El buzón no tiene credenciales conectadas" });
   } catch (e) {
     return json({ ok: false, error: String((e as Error)?.message ?? e) });
