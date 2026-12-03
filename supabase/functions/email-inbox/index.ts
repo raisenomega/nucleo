@@ -113,25 +113,57 @@ async function imapCreate(host: string, port: number, email: string, pass: strin
     return { ok: true };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
-function decodeBody(part: string, mime: string): string {
-  const cte = (mime.match(/Content-Transfer-Encoding:\s*(\S+)/i)?.[1] ?? "").toLowerCase();
-  let txt = part;
-  try {
-    if (cte === "base64") { const clean = part.replace(/\s+/g, ""); txt = new TextDecoder().decode(Uint8Array.from(atob(clean), (c) => c.charCodeAt(0))); }
-    else if (cte === "quoted-printable") txt = part.replace(/=\r\n/g, "").replace(/=([0-9A-Fa-f]{2})/g, (_x, h: string) => String.fromCharCode(parseInt(h, 16)));
-  } catch { /* deja crudo */ }
-  if (/Content-Type:\s*text\/html/i.test(mime) || /<\/?[a-z][\s\S]*>/i.test(txt.slice(0, 400))) txt = txt.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
-  return txt.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 8000);
+// ── Parser MIME: cuerpo limpio + adjuntos (R2). Recorre el mensaje crudo (BODY[]) por boundaries. ──
+type MPart = { type: string; filename: string; cte: string; charset: string; disp: string; body: string };
+const unfold = (h: string) => h.replace(/\r\n[ \t]+/g, " ");
+function ctInfo(h: string) {
+  const hh = unfold(h);
+  return { type: (hh.match(/Content-Type:\s*([^\s;]+)/i)?.[1] ?? "text/plain").toLowerCase(), boundary: hh.match(/boundary="?([^";\r\n]+)"?/i)?.[1] ?? "", charset: (hh.match(/charset="?([^";\r\n]+)"?/i)?.[1] ?? "utf-8").toLowerCase() };
 }
-async function imapBody(host: string, port: number, email: string, pass: string, uid: string, folder = "INBOX"): Promise<string> {
+function partName(h: string): string {
+  const hh = unfold(h); const m = hh.match(/filename\*?=(?:"([^"]+)"|([^;\r\n]+))/i) ?? hh.match(/\bname\*?=(?:"([^"]+)"|([^;\r\n]+))/i);
+  return rfc2047((m?.[1] ?? m?.[2] ?? "").trim());
+}
+function splitParts(body: string, boundary: string): string[] {
+  const out: string[] = []; const segs = body.split(`--${boundary}`);
+  for (let i = 1; i < segs.length; i++) { const s = segs[i]; if (s.startsWith("--")) break; out.push(s.replace(/^\r\n/, "")); }
+  return out;
+}
+function mimeWalk(raw: string, leaves: MPart[]): void {
+  const sep = raw.indexOf("\r\n\r\n"); const headers = sep >= 0 ? raw.slice(0, sep) : raw; const body = sep >= 0 ? raw.slice(sep + 4) : "";
+  const ct = ctInfo(headers);
+  if (ct.type.startsWith("multipart/") && ct.boundary) { for (const p of splitParts(body, ct.boundary)) mimeWalk(p, leaves); return; }
+  const hh = unfold(headers);
+  leaves.push({ type: ct.type, filename: partName(headers), cte: (hh.match(/Content-Transfer-Encoding:\s*(\S+)/i)?.[1] ?? "7bit").toLowerCase(), charset: ct.charset, disp: (hh.match(/Content-Disposition:\s*([^;\r\n]+)/i)?.[1] ?? "").toLowerCase(), body });
+}
+const isAtt = (p: MPart) => p.disp.includes("attachment") || (!!p.filename && !p.type.startsWith("text/"));
+function qpBytes(s: string): Uint8Array { const t = s.replace(/=\r\n/g, "").replace(/=([0-9A-Fa-f]{2})/g, (_x, h: string) => String.fromCharCode(parseInt(h, 16))); return Uint8Array.from(t, (c) => c.charCodeAt(0)); }
+function toBytes(p: MPart): Uint8Array {
+  if (p.cte === "base64") return Uint8Array.from(atob(p.body.replace(/\s+/g, "")), (c) => c.charCodeAt(0));
+  if (p.cte === "quoted-printable") return qpBytes(p.body);
+  return Uint8Array.from(p.body, (c) => c.charCodeAt(0));
+}
+function decodeText(p: MPart): string { try { return new TextDecoder(p.charset).decode(toBytes(p)); } catch { return p.body; } }
+const stripHtml = (s: string) => s.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+const cleanTxt = (s: string) => s.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 8000);
+function pickText(leaves: MPart[]): string {
+  const plain = leaves.find((p) => p.type === "text/plain" && !isAtt(p)); if (plain) return cleanTxt(decodeText(plain));
+  const html = leaves.find((p) => p.type === "text/html" && !isAtt(p)); return html ? cleanTxt(stripHtml(decodeText(html))) : "";
+}
+function attB64(p: MPart): string { if (p.cte === "base64") return p.body.replace(/\s+/g, ""); const b = toBytes(p); let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+async function imapRaw(host: string, port: number, email: string, pass: string, uid: string, folder: string): Promise<string> {
   const conn = await imapOpen(host, port);
-  try {
-    await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
-    const mime = literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[1.MIME]`));
-    let part = literal(await cmd(conn, "a4", `UID FETCH ${uid} BODY.PEEK[1]`));
-    if (!part) part = literal(await cmd(conn, "a5", `UID FETCH ${uid} BODY.PEEK[TEXT]`));
-    return part ? decodeBody(part, mime) : "";
-  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
+  try { await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`); return literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`)); }
+  finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
+}
+async function imapBody(host: string, port: number, email: string, pass: string, uid: string, folder = "INBOX") {
+  const leaves: MPart[] = []; mimeWalk(await imapRaw(host, port, email, pass, uid, folder), leaves);
+  const attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
+  return { text: pickText(leaves), attachments };
+}
+async function imapAttachment(host: string, port: number, email: string, pass: string, uid: string, folder: string, idx: number) {
+  const leaves: MPart[] = []; mimeWalk(await imapRaw(host, port, email, pass, uid, folder), leaves);
+  const p = leaves.filter(isAtt)[idx]; return p ? { filename: p.filename || `adjunto-${idx + 1}`, type: p.type, b64: attB64(p) } : null;
 }
 
 // ── Gmail ──
@@ -175,7 +207,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, action, uid, folder, folder_name, parent, page } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string; folder_name?: string; parent?: string; page?: number };
+    const { mailbox_id, action, uid, folder, folder_name, parent, page, att_index } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string; folder_name?: string; parent?: string; page?: number; att_index?: number };
     if (!mailbox_id) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
@@ -186,7 +218,8 @@ Deno.serve(async (req: Request) => {
     if (ic?.found) {
       if (action === "folders") return json({ folders: await imapFolders(ic.imap_host, ic.imap_port, ic.email, ic.password) });
       if (action === "create_folder" && folder_name) return json(await imapCreate(ic.imap_host, ic.imap_port, ic.email, ic.password, folder_name, parent));
-      if (action === "body" && uid) return json({ text: await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder) });
+      if (action === "body" && uid) return json(await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder));
+      if (action === "attachment" && uid) return json(await imapAttachment(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder ?? "INBOX", att_index ?? 0) ?? { error: "adjunto no encontrado" });
       { const r = await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder, page ?? 0);
         return json({ messages: r.messages, total: r.total }); }
     }
@@ -197,7 +230,7 @@ Deno.serve(async (req: Request) => {
       if (action === "create_folder") return json({ ok: false, error: "Crear carpetas no está disponible en Gmail" });
       if (action === "body" && uid) {
         const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${uid}?format=full`, { headers: { Authorization: `Bearer ${access}` } })).json();
-        return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000) });
+        return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000), attachments: [] });
       }
       { const g = await gmailList(access, folder); return json({ messages: g, total: g.length }); }
     }
