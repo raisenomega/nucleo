@@ -18,7 +18,7 @@ export function InboxRowItem({ m, count = 1, selected, onSelect, onOpen, onAct }
       </button>
       <span className={`flex w-32 shrink-0 items-center gap-1 truncate md:w-40 ${unread ? "font-bold text-foreground" : "text-foreground"}`}>
         <span className="truncate">{m.from || "—"}</span>
-        {count > 1 && <span className="shrink-0 rounded bg-secondary px-1 text-xs font-medium text-muted-foreground">{count}</span>}
+        {count > 1 && <span className="inline-flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded-full border border-border bg-secondary px-1.5 text-xs font-semibold leading-none text-foreground">{count}</span>}
       </span>
       <span className={`min-w-0 flex-1 truncate ${unread ? "font-bold text-foreground" : "text-muted-foreground"}`}>{m.subject || (es ? "(sin asunto)" : "(no subject)")}</span>
       <span className="ml-auto shrink-0 text-xs text-muted-foreground group-hover:hidden">{m.date?.slice(0, 16)}</span>
