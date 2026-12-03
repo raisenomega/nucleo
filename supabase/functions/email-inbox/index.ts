@@ -153,11 +153,6 @@ function pickText(leaves: MPart[]): string {
   const any = texts[0]; return any ? cleanTxt(stripHtml(decodeText(any))) : "";
 }
 function attB64(p: MPart): string { if (p.cte === "base64") return p.body.replace(/\s+/g, ""); const b = toBytes(p); let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
-async function imapRaw(host: string, port: number, email: string, pass: string, uid: string, folder: string): Promise<string> {
-  const conn = await imapOpen(host, port);
-  try { await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`); return literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`)); }
-  finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
-}
 function decodeBody(part: string, mime: string): string {
   const cte = (mime.match(/Content-Transfer-Encoding:\s*(\S+)/i)?.[1] ?? "").toLowerCase(); let txt = part;
   try {
@@ -167,30 +162,102 @@ function decodeBody(part: string, mime: string): string {
   if (/Content-Type:\s*text\/html/i.test(mime) || /<\/?[a-z][\s\S]*>/i.test(txt.slice(0, 400))) txt = stripHtml(txt);
   return cleanTxt(txt);
 }
+// ── BODYSTRUCTURE: enumerar partes por sección (robusto cuando BODY.PEEK[] no rinde en el servidor). ──
+type BSNode = string | { s: string } | null | BSNode[];
+type BSPart = { section: string; type: string; enc: string; charset: string; name: string; disp: string; size: number };
+const bsStr = (x: BSNode): string => (x && typeof x === "object" && !Array.isArray(x)) ? x.s : (typeof x === "string" ? x : "");
+const bsIsList = (x: BSNode): x is BSNode[] => Array.isArray(x);
+function parseBS(s: string): BSNode[] {
+  let i = 0;
+  const parse = (): BSNode[] => {
+    const arr: BSNode[] = [];
+    while (i < s.length) {
+      const c = s[i];
+      if (c === " " || c === "\r" || c === "\n") { i++; continue; }
+      if (c === "(") { i++; arr.push(parse()); continue; }
+      if (c === ")") { i++; return arr; }
+      if (c === '"') { let j = i + 1, v = ""; while (j < s.length && s[j] !== '"') { if (s[j] === "\\") { v += s[j + 1]; j += 2; } else { v += s[j]; j++; } } i = j + 1; arr.push({ s: v }); continue; }
+      if (c === "{") { const m = s.slice(i).match(/^\{(\d+)\}\r\n/); if (m) { const n = +m[1], st = i + m[0].length; arr.push({ s: s.slice(st, st + n) }); i = st + n; continue; } i++; continue; }
+      let j = i; while (j < s.length && !" ()\r\n".includes(s[j])) j++; const a = s.slice(i, j); i = j; arr.push(a === "NIL" ? null : a); continue;
+    }
+    return arr;
+  };
+  while (i < s.length && s[i] !== "(") i++;
+  if (s[i] === "(") { i++; return parse(); }
+  return [];
+}
+function bsDisp(node: BSNode[]): { disp: string; filename: string } {
+  for (const el of node) if (bsIsList(el) && /^(attachment|inline)$/i.test(bsStr(el[0]))) {
+    const params = el[1]; let fn = "";
+    if (bsIsList(params)) for (let k = 0; k < params.length - 1; k += 2) if (bsStr(params[k]).toLowerCase() === "filename") fn = bsStr(params[k + 1]);
+    return { disp: bsStr(el[0]).toLowerCase(), filename: fn };
+  }
+  return { disp: "", filename: "" };
+}
+function bsParam(params: BSNode, key: string, def = ""): string { if (bsIsList(params)) for (let k = 0; k < params.length - 1; k += 2) if (bsStr(params[k]).toLowerCase() === key) return bsStr(params[k + 1]); return def; }
+function bsWalk(node: BSNode[], prefix: string, out: BSPart[]): void {
+  if (bsIsList(node[0])) { let idx = 1; for (const child of node) { if (bsIsList(child)) { bsWalk(child, prefix ? `${prefix}.${idx}` : `${idx}`, out); idx++; } else break; } return; }
+  const type = `${bsStr(node[0]).toLowerCase()}/${bsStr(node[1]).toLowerCase()}`; const params = node[2];
+  const d = bsDisp(node);
+  out.push({ section: prefix || "1", type, enc: (bsStr(node[5]) || "7bit").toLowerCase(), charset: bsParam(params, "charset", "utf-8"), name: rfc2047(d.filename || bsParam(params, "name")), disp: d.disp, size: Number(bsStr(node[6])) || 0 });
+}
+const isBsAtt = (p: BSPart) => p.disp === "attachment" || (!!p.name && !p.type.startsWith("text/"));
+async function bsFetch(conn: Deno.Conn, uid: string, tag: string): Promise<BSPart[]> {
+  const resp = await cmd(conn, tag, `UID FETCH ${uid} BODYSTRUCTURE`); const i = resp.search(/BODYSTRUCTURE/i);
+  if (i < 0) return []; const out: BSPart[] = []; bsWalk(parseBS(resp.slice(i + 13)), "", out); return out;
+}
+function decodeSection(raw: string, p: BSPart): string {
+  if (!raw) return ""; let txt = raw;
+  try {
+    if (p.enc === "base64") txt = new TextDecoder(p.charset).decode(Uint8Array.from(atob(raw.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
+    else if (p.enc === "quoted-printable") txt = new TextDecoder(p.charset).decode(qpBytes(raw));
+    else txt = new TextDecoder(p.charset).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0)));
+  } catch { /* deja crudo */ }
+  if (p.type === "text/html") txt = stripHtml(txt);
+  return cleanTxt(txt);
+}
+function sectionB64(raw: string, enc: string): string {
+  if (enc === "base64") return raw.replace(/\s+/g, "");
+  const bytes = enc === "quoted-printable" ? qpBytes(raw) : Uint8Array.from(raw, (c) => c.charCodeAt(0));
+  let s = ""; for (let k = 0; k < bytes.length; k++) s += String.fromCharCode(bytes[k]); return btoa(s);
+}
 async function imapBody(host: string, port: number, email: string, pass: string, uid: string, folder = "INBOX") {
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
     const raw = literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`));
     const leaves: MPart[] = []; if (raw) mimeWalk(raw, leaves);
-    const attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
+    let bs: BSPart[] | null = null; const getBS = async () => (bs ??= await bsFetch(conn, uid, "b1")); // una sola lectura de BODYSTRUCTURE
+    let attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
+    if (attachments.length === 0) // BODY.PEEK[] no trajo adjuntos → enumerarlos por BODYSTRUCTURE
+      attachments = (await getBS()).filter(isBsAtt).map((p, i) => ({ idx: i, filename: p.name || `adjunto-${i + 1}`, type: p.type, size: p.size }));
     let text = pickText(leaves);
     if (!text) { // respaldo cuando BODY.PEEK[] no rinde: traer la parte 1 y re-parsearla recursivamente
       const mime = literal(await cmd(conn, "a4", `UID FETCH ${uid} BODY.PEEK[1.MIME]`));
       let part = literal(await cmd(conn, "a5", `UID FETCH ${uid} BODY.PEEK[1]`));
       if (!part) part = literal(await cmd(conn, "a6", `UID FETCH ${uid} BODY.PEEK[TEXT]`));
-      if (part) { // reconstruir cabecera+cuerpo y volver a caminar: resuelve el multipart/alternative anidado
-        const sub: MPart[] = []; mimeWalk(`${mime.replace(/\s+$/, "")}\r\n\r\n${part}`, sub);
-        text = pickText(sub) || decodeBody(part, mime);
-      }
+      if (part) { const sub: MPart[] = []; mimeWalk(`${mime.replace(/\s+$/, "")}\r\n\r\n${part}`, sub); text = pickText(sub) || decodeBody(part, mime); }
+    }
+    if (!text) { // último recurso: sección de texto exacta vía BODYSTRUCTURE
+      const parts = await getBS();
+      const tp = parts.find((p) => p.type === "text/plain" && !isBsAtt(p)) || parts.find((p) => p.type === "text/html" && !isBsAtt(p));
+      if (tp) text = decodeSection(literal(await cmd(conn, "s2", `UID FETCH ${uid} BODY.PEEK[${tp.section}]`)), tp);
     }
     if (!text) text = "(sin contenido legible)";
     return { text, attachments };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 async function imapAttachment(host: string, port: number, email: string, pass: string, uid: string, folder: string, idx: number) {
-  const leaves: MPart[] = []; mimeWalk(await imapRaw(host, port, email, pass, uid, folder), leaves);
-  const p = leaves.filter(isAtt)[idx]; return p ? { filename: p.filename || `adjunto-${idx + 1}`, type: p.type, b64: attB64(p) } : null;
+  const conn = await imapOpen(host, port);
+  try {
+    await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
+    const leaves: MPart[] = []; mimeWalk(literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`)), leaves);
+    const direct = leaves.filter(isAtt)[idx]; // vía BODY.PEEK[] si rindió
+    if (direct) return { filename: direct.filename || `adjunto-${idx + 1}`, type: direct.type, b64: attB64(direct) };
+    const p = (await bsFetch(conn, uid, "b1")).filter(isBsAtt)[idx]; if (!p) return null; // vía BODYSTRUCTURE + sección
+    const raw = literal(await cmd(conn, "s1", `UID FETCH ${uid} BODY.PEEK[${p.section}]`));
+    return { filename: p.name || `adjunto-${idx + 1}`, type: p.type, b64: sectionB64(raw, p.enc) };
+  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 
 // ── Gmail ──
