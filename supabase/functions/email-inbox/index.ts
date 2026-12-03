@@ -152,6 +152,8 @@ function pickText(leaves: MPart[]): string {
   const html = texts.find((p) => p.type === "text/html"); const ht = html ? cleanTxt(stripHtml(decodeText(html))) : ""; if (ht) return ht;
   const any = texts[0]; return any ? cleanTxt(stripHtml(decodeText(any))) : "";
 }
+const cleanHtml = (s: string) => s.replace(/\r\n/g, "\n").trim().slice(0, 400000); // HTML crudo (R3): el iframe sandbox aísla; sin strip
+function pickHtml(leaves: MPart[]): string { const h = leaves.find((p) => p.type === "text/html" && !isAtt(p)); return h ? cleanHtml(decodeText(h)) : ""; }
 function attB64(p: MPart): string { if (p.cte === "base64") return p.body.replace(/\s+/g, ""); const b = toBytes(p); let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
 function decodeBody(part: string, mime: string): string {
   const cte = (mime.match(/Content-Transfer-Encoding:\s*(\S+)/i)?.[1] ?? "").toLowerCase(); let txt = part;
@@ -206,15 +208,16 @@ async function bsFetch(conn: Deno.Conn, uid: string, tag: string): Promise<BSPar
   const resp = await cmd(conn, tag, `UID FETCH ${uid} BODYSTRUCTURE`); const i = resp.search(/BODYSTRUCTURE/i);
   if (i < 0) return []; const out: BSPart[] = []; bsWalk(parseBS(resp.slice(i + 13)), "", out); return out;
 }
-function decodeSection(raw: string, p: BSPart): string {
-  if (!raw) return ""; let txt = raw;
+function decodeSectionRaw(raw: string, p: BSPart): string {
+  if (!raw) return "";
   try {
-    if (p.enc === "base64") txt = new TextDecoder(p.charset).decode(Uint8Array.from(atob(raw.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
-    else if (p.enc === "quoted-printable") txt = new TextDecoder(p.charset).decode(qpBytes(raw));
-    else txt = new TextDecoder(p.charset).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0)));
-  } catch { /* deja crudo */ }
-  if (p.type === "text/html") txt = stripHtml(txt);
-  return cleanTxt(txt);
+    if (p.enc === "base64") return new TextDecoder(p.charset).decode(Uint8Array.from(atob(raw.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
+    if (p.enc === "quoted-printable") return new TextDecoder(p.charset).decode(qpBytes(raw));
+    return new TextDecoder(p.charset).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0)));
+  } catch { return raw; }
+}
+function decodeSection(raw: string, p: BSPart): string {
+  let txt = decodeSectionRaw(raw, p); if (p.type === "text/html") txt = stripHtml(txt); return cleanTxt(txt);
 }
 function sectionB64(raw: string, enc: string): string {
   if (enc === "base64") return raw.replace(/\s+/g, "");
@@ -231,20 +234,21 @@ async function imapBody(host: string, port: number, email: string, pass: string,
     let attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
     if (attachments.length === 0) // BODY.PEEK[] no trajo adjuntos → enumerarlos por BODYSTRUCTURE
       attachments = (await getBS()).filter(isBsAtt).map((p, i) => ({ idx: i, filename: p.name || `adjunto-${i + 1}`, type: p.type, size: p.size }));
-    let text = pickText(leaves);
-    if (!text) { // respaldo cuando BODY.PEEK[] no rinde: traer la parte 1 y re-parsearla recursivamente
+    let text = pickText(leaves); let html = pickHtml(leaves);
+    if (!text || !html) { // respaldo cuando BODY.PEEK[] no rinde: traer la parte 1 y re-parsearla recursivamente
       const mime = literal(await cmd(conn, "a4", `UID FETCH ${uid} BODY.PEEK[1.MIME]`));
       let part = literal(await cmd(conn, "a5", `UID FETCH ${uid} BODY.PEEK[1]`));
       if (!part) part = literal(await cmd(conn, "a6", `UID FETCH ${uid} BODY.PEEK[TEXT]`));
-      if (part) { const sub: MPart[] = []; mimeWalk(`${mime.replace(/\s+$/, "")}\r\n\r\n${part}`, sub); text = pickText(sub) || decodeBody(part, mime); }
+      if (part) { const sub: MPart[] = []; mimeWalk(`${mime.replace(/\s+$/, "")}\r\n\r\n${part}`, sub); text ||= pickText(sub) || decodeBody(part, mime); html ||= pickHtml(sub); }
     }
-    if (!text) { // último recurso: sección de texto exacta vía BODYSTRUCTURE
+    if (!text || !html) { // último recurso: secciones exactas vía BODYSTRUCTURE
       const parts = await getBS();
-      const tp = parts.find((p) => p.type === "text/plain" && !isBsAtt(p)) || parts.find((p) => p.type === "text/html" && !isBsAtt(p));
-      if (tp) text = decodeSection(literal(await cmd(conn, "s2", `UID FETCH ${uid} BODY.PEEK[${tp.section}]`)), tp);
+      const tp = parts.find((p) => p.type === "text/plain" && !isBsAtt(p)); const hp = parts.find((p) => p.type === "text/html" && !isBsAtt(p));
+      if (!text && (tp || hp)) text = decodeSection(literal(await cmd(conn, "s2", `UID FETCH ${uid} BODY.PEEK[${(tp || hp)!.section}]`)), (tp || hp)!);
+      if (!html && hp) html = cleanHtml(decodeSectionRaw(literal(await cmd(conn, "s3", `UID FETCH ${uid} BODY.PEEK[${hp.section}]`)), hp));
     }
     if (!text) text = "(sin contenido legible)";
-    return { text, attachments };
+    return { text, html, attachments };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 async function imapAttachment(host: string, port: number, email: string, pass: string, uid: string, folder: string, idx: number) {
@@ -275,6 +279,12 @@ function gText(payload: { mimeType?: string; body?: { data?: string }; parts?: u
   if (payload.mimeType === "text/plain" && payload.body?.data) return dec(payload.body.data);
   for (const p of (payload.parts ?? []) as typeof payload[]) { const t = gText(p); if (t) return t; }
   if (payload.body?.data) return dec(payload.body.data).replace(/<[^>]+>/g, " ");
+  return "";
+}
+function gHtml(payload: { mimeType?: string; body?: { data?: string }; parts?: unknown[] }): string {
+  const dec = (s: string) => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))); } catch { return ""; } };
+  if (payload.mimeType === "text/html" && payload.body?.data) return dec(payload.body.data);
+  for (const p of (payload.parts ?? []) as typeof payload[]) { const h = gHtml(p); if (h) return h; }
   return "";
 }
 // Carpetas Gmail = labels de sistema con su conteo (name mapea a folderKind en el front).
@@ -324,7 +334,7 @@ Deno.serve(async (req: Request) => {
       if (action === "create_folder") return json({ ok: false, error: "Crear carpetas no está disponible en Gmail" });
       if (action === "body" && uid) {
         const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${uid}?format=full`, { headers: { Authorization: `Bearer ${access}` } })).json();
-        return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000), attachments: [] });
+        return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000), html: gHtml(d.payload ?? {}).slice(0, 400000), attachments: [] });
       }
       { const g = await gmailList(access, folder); return json({ messages: g, total: g.length }); }
     }
