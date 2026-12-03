@@ -3,12 +3,13 @@ import { Mail } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useMailboxes } from "@connectors/application/useMailboxes.hook";
 import { MailboxInbox } from "@connectors/presentation/MailboxInbox";
+import { SignatureConfigPage } from "@connectors/presentation/SignatureConfigPage";
 
 // Buzones del usuario en Redes: chips de los buzones conectados/asignados → al elegir uno, su bandeja.
 export function RedesMailboxes() {
   const { locale } = useI18n(); const es = locale === "es";
   const { list, loading } = useMailboxes();
-  const [sel, setSel] = useState("");
+  const [sel, setSel] = useState(""); const [cfg, setCfg] = useState(false);
   const connected = list.filter((m) => m.status === "connected");
   if (loading) return <p className="text-sm text-muted-foreground">…</p>;
   if (connected.length === 0) return (
@@ -26,7 +27,7 @@ export function RedesMailboxes() {
           </button>
         ))}
       </div>
-      {sel && <MailboxInbox mailboxId={sel} />}
+      {sel && (cfg ? <SignatureConfigPage onBack={() => setCfg(false)} /> : <MailboxInbox mailboxId={sel} onConfig={() => setCfg(true)} />)}
     </div>
   );
 }
