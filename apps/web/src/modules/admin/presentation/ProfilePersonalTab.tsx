@@ -2,7 +2,6 @@ import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import type { EmployeeDetailUpdate } from "@admin/domain/employee-detail.types";
 import { SsnField } from "@admin/presentation/SsnField";
-import { AvatarCircle } from "@admin/presentation/AvatarCircle";
 
 type SetFn = <K extends keyof EmployeeDetailUpdate>(k: K, v: EmployeeDetailUpdate[K]) => void;
 type Opt = { v: string; l: string };
@@ -27,7 +26,6 @@ export function ProfilePersonalTab({ form, set, profileId }: { form: EmployeeDet
     <div className="space-y-4">
       <div className="rounded-lg border border-border bg-card p-5">
         <h3 className="mb-3 font-body font-bold text-foreground">{t("personalInfo")}</h3>
-        <div className="mb-4"><AvatarCircle profileId={profileId} /></div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {inp("middle_name", "middleName")}{inp("last_name", "lastName")}<SsnField profileId={profileId} label={t("ssn")} />
           {inp("date_of_birth", "dateOfBirth", "date")}{sel("gender", "gender", GENDER)}{sel("marital_status", "maritalStatus", MARITAL)}
