@@ -25,12 +25,16 @@ export function MailboxFolders({ folders, current, onSelect, onCompose, onCreate
   const [nf, setNf] = useState(false);
   const label: Record<string, string> = { inbox: es ? "Bandeja de entrada" : "Inbox", drafts: es ? "Borradores" : "Drafts", sent: es ? "Enviados" : "Sent", spam: "Spam", trash: es ? "Papelera" : "Trash", archive: es ? "Archivo" : "Archive" };
   const custom = folders.filter((f) => folderKind(f) === "custom");
-  const row = (f: FolderInfo, lab: string, Icon: typeof Inbox) => (
-    <button key={f.name} type="button" onClick={() => onSelect(f.name)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${current === f.name ? "bg-primary/10 font-bold text-foreground" : "text-foreground hover:bg-secondary"}`}>
-      <Icon className="h-4 w-4 shrink-0" /><span className="flex-1 truncate text-left">{lab}</span>
-      {f.unseen > 0 ? <span className="shrink-0 text-xs font-bold text-primary">{f.unseen}</span> : f.total > 0 ? <span className="shrink-0 text-xs text-muted-foreground">{f.total}</span> : null}
-    </button>
-  );
+  // Estilo Gmail: Borradores muestra su total; el resto solo muestra no-leídos (nada si está todo leído).
+  const row = (f: FolderInfo, lab: string, Icon: typeof Inbox) => {
+    const n = folderKind(f) === "drafts" ? f.total : f.unseen;
+    return (
+      <button key={f.name} type="button" onClick={() => onSelect(f.name)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${current === f.name ? "bg-primary/10 font-bold text-foreground" : "text-foreground hover:bg-secondary"}`}>
+        <Icon className="h-4 w-4 shrink-0" /><span className="flex-1 truncate text-left">{lab}</span>
+        {n > 0 ? <span className="shrink-0 text-xs font-bold text-primary">{n}</span> : null}
+      </button>
+    );
+  };
   return (
     <div className="w-full shrink-0 space-y-1 md:w-52">
       <button type="button" onClick={onCompose} className="mb-2 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow"><PenSquare className="h-4 w-4" />{es ? "Nuevo mensaje" : "Compose"}</button>
