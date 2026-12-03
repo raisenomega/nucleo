@@ -26,7 +26,8 @@ export function InboxModal({ m, body, attachments, fetchAtt, loading, onClose, o
             <div className="flex items-start justify-between gap-3 border-b border-border p-4">
               <div className="min-w-0">
                 <h2 className="truncate font-display text-lg font-bold text-foreground">{m.subject || (es ? "(sin asunto)" : "(no subject)")}</h2>
-                <p className="truncate text-xs text-muted-foreground">{m.from} · {m.date}</p>
+                <p className="truncate text-sm font-bold text-foreground">{m.from || (es ? "(remitente desconocido)" : "(unknown sender)")}</p>
+                <p className="truncate text-xs text-muted-foreground">{m.date}</p>
               </div>
               <button type="button" onClick={onClose} aria-label="Cerrar" className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-secondary"><X className="h-6 w-6" /></button>
             </div>
