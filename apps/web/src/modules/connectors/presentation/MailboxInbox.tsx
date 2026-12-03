@@ -7,6 +7,7 @@ import { InboxModal } from "@connectors/presentation/InboxModal";
 import { MailboxFolders } from "@connectors/presentation/MailboxFolders";
 import { MailSearch } from "@connectors/presentation/MailSearch";
 import { ComposeModal } from "@connectors/presentation/ComposeModal";
+import { DraftComposeModal } from "@connectors/presentation/DraftComposeModal";
 import { MailContacts } from "@connectors/presentation/MailContacts";
 import { MailCalendarView } from "@connectors/presentation/MailCalendarView";
 
@@ -18,7 +19,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState(""); const [page, setPage] = useState(0); const [total, setTotal] = useState(0);
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<InboxMsg | null>(null); const [text, setText] = useState(""); const [html, setHtml] = useState(""); const [atts, setAtts] = useState<AttMeta[]>([]); const [bload, setBload] = useState(false); const [composing, setComposing] = useState(false);
-  const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState(""); const [q, setQ] = useState("");
+  const [contacts, setContacts] = useState(false); const [view, setView] = useState<"mail" | "calendar">("mail"); const [composeTo, setComposeTo] = useState(""); const [q, setQ] = useState(""); const [editDraft, setEditDraft] = useState<InboxMsg | null>(null);
   const refreshFolders = () => void folders(mailboxId).then(setFlds); // recuenta las carpetas (STATUS) tras cada cambio
   const load = async (f = folder, p = page) => { setLoading(true); const r = await inbox(mailboxId, f, p); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setLoading(false); refreshFolders(); };
   useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); setQ(""); void load("INBOX", 0); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -32,7 +33,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
     else patch(uid, a === "read" ? { seen: true } : a === "unread" ? { seen: false } : { flagged: a === "star" });
     const e = await act(mailboxId, uid, a, folder); if (e) { setErr(e); void load(); } else if (!skip && a !== "star" && a !== "unstar") refreshFolders();
   };
-  const openMsg = async (m: InboxMsg) => { setOpen(m); setText(""); setHtml(""); setAtts([]); setBload(true); const r = await body(mailboxId, m.uid, folder); setText(r.text); setHtml(r.html); setAtts(r.attachments); setBload(false); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder).then(refreshFolders); } };
+  const openMsg = async (m: InboxMsg) => { if (/\\Drafts/i.test(flds.find((f) => f.name === folder)?.flags ?? "") || /draft|borrador/i.test(folder)) { setEditDraft(m); return; } setOpen(m); setText(""); setHtml(""); setAtts([]); setBload(true); const r = await body(mailboxId, m.uid, folder); setText(r.text); setHtml(r.html); setAtts(r.attachments); setBload(false); if (!m.seen) { patch(m.uid, { seen: true }); void act(mailboxId, m.uid, "read", folder).then(refreshFolders); } };
   const fetchAtt = (idx: number) => open ? attachment(mailboxId, open.uid, idx, folder) : Promise.resolve(null);
   const bulk = async (a: MailAction) => { const ids = [...sel]; setSel(new Set()); for (const uid of ids) await doAct(uid, a, true); if (a !== "star" && a !== "unstar") refreshFolders(); };
   const toggleSel = (uid: string) => setSel((s) => { const n = new Set(s); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; });
@@ -67,6 +68,7 @@ export function MailboxInbox({ mailboxId }: { mailboxId: string }) {
       </div>
       {open && <InboxModal m={open} body={text} html={html} attachments={atts} fetchAtt={fetchAtt} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onReply} />}
       {composing && <ComposeModal to0={composeTo} onClose={() => setComposing(false)} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} />}
+      {editDraft && <DraftComposeModal mailboxId={mailboxId} draft={editDraft} folder={folder} loadBody={body} loadAtt={attachment} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} onDeleteOld={() => void doAct(editDraft.uid, "delete").then(() => load())} onClose={() => setEditDraft(null)} />}
       {contacts && <MailContacts onPick={(email) => { setView("mail"); setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
     </div>
   );

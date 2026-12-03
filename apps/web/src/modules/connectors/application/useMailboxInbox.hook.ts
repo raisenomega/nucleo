@@ -28,10 +28,10 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "no se pudo crear"));
   }, []);
-  const body = useCallback(async (mailboxId: string, uid: string, folder = "INBOX"): Promise<{ text: string; html: string; attachments: AttMeta[] }> => {
+  const body = useCallback(async (mailboxId: string, uid: string, folder = "INBOX"): Promise<{ text: string; html: string; attachments: AttMeta[]; to: string; cc: string; bcc: string }> => {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "body", uid, folder } });
-    const d = data as { text?: string; html?: string; attachments?: AttMeta[]; error?: string } | null;
-    return { text: d?.text || d?.error || "", html: d?.html ?? "", attachments: d?.attachments ?? [] };
+    const d = data as { text?: string; html?: string; attachments?: AttMeta[]; to?: string; cc?: string; bcc?: string; error?: string } | null;
+    return { text: d?.text || d?.error || "", html: d?.html ?? "", attachments: d?.attachments ?? [], to: d?.to ?? "", cc: d?.cc ?? "", bcc: d?.bcc ?? "" };
   }, []);
   const attachment = useCallback(async (mailboxId: string, uid: string, idx: number, folder = "INBOX"): Promise<Attach | null> => {
     const { data } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "attachment", uid, folder, att_index: idx } });
