@@ -101,7 +101,15 @@ if [ -n "$NO_TENANT" ]; then fail_block "$(printf "$NO_TENANT")"; else ok_line; 
 section "9. Literales de marca en src/:"
 BRAND=$(grep -rniE "#[0-9a-f]{6}([^0-9a-f]|$)|787[- ]?[0-9]{3}[- ]?[0-9]{4}|zafacones|@zramos" \
   "$SRC_DIR" --include="*.ts" --include="*.tsx" 2>/dev/null | head -10)
-if [ -n "$BRAND" ]; then fail_block "$BRAND"; else ok_line; fi
+# Hex 3-digitos: SOLO literales de color entre comillas (['\"\`]#abc) -> evita las refs a PRs/issues
+# (#228, #173) de los comentarios, que son hex validos pero no colores. Excluye neutrales de plataforma
+# (grises + rojo de sistema): no son marca de cliente. Un color de cliente de 3-dig cae aqui -> brand/<tenant>.
+HEX3=$(grep -rniE "[\"'\`]#[0-9a-f]{3}\b" "$SRC_DIR" --include="*.ts" --include="*.tsx" 2>/dev/null \
+  | grep -viE "[\"'\`]#(fff|000|ccc|ddd|eee|aaa|bbb|222|333|444|555|666|777|888|999|c00)\b" | head -10)
+if [ -n "$BRAND" ] || [ -n "$HEX3" ]; then
+  [ -n "$BRAND" ] && fail_block "$BRAND"
+  [ -n "$HEX3" ] && fail_block "$HEX3 (hex 3-dig no neutral)"
+else ok_line; fi
 
 # 10. SHA1 de invariants.nucleo.ts intacto — especifico NUCLEO
 section "10. SHA1 de invariants.nucleo.ts:"
