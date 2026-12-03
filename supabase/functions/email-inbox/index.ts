@@ -62,6 +62,15 @@ async function imapLogin(conn: Deno.Conn, email: string, pass: string): Promise<
 }
 type InboxRow = { uid: string; seen: boolean; flagged: boolean; from: string; subject: string; date: string; messageId: string; references: string; inReplyTo: string; folder?: string; mine?: boolean };
 const qf = (f: string) => f.replace(/([\\"])/g, "\\$1");
+const HFIELDS = "BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID REFERENCES IN-REPLY-TO)]";
+function parseRows(resp: string): InboxRow[] {
+  const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
+  while ((m = re.exec(resp))) starts.push(m.index);
+  return starts.map((p, i) => {
+    const chunk = resp.slice(p, starts[i + 1] ?? resp.length);
+    return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date"), messageId: header(chunk, "Message-ID"), references: header(chunk, "References"), inReplyTo: header(chunk, "In-Reply-To") };
+  }).filter((x) => x.uid);
+}
 async function imapList(host: string, port: number, email: string, pass: string, folder = "INBOX", page = 0): Promise<{ messages: InboxRow[]; total: number }> {
   const conn = await imapOpen(host, port);
   try {
@@ -71,15 +80,24 @@ async function imapList(host: string, port: number, email: string, pass: string,
     const end = total - page * N;
     if (total <= 0 || end < 1) return { messages: [], total };
     const start = Math.max(1, end - N + 1);
-    const resp = await cmd(conn, "a3", `FETCH ${start}:${end} (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID REFERENCES IN-REPLY-TO)])`);
-    const starts: number[] = []; const re = /\* \d+ FETCH /g; let m: RegExpExecArray | null;
-    while ((m = re.exec(resp))) starts.push(m.index);
-    const out: InboxRow[] = starts.map((p, i) => {
-      const chunk = resp.slice(p, starts[i + 1] ?? resp.length);
-      return { uid: chunk.match(/UID (\d+)/)?.[1] ?? "", seen: /FLAGS \([^)]*\\Seen/i.test(chunk), flagged: /FLAGS \([^)]*\\Flagged/i.test(chunk), from: header(chunk, "From"), subject: header(chunk, "Subject"), date: header(chunk, "Date"), messageId: header(chunk, "Message-ID"), references: header(chunk, "References"), inReplyTo: header(chunk, "In-Reply-To") };
-    }).filter((x) => x.uid);
-    out.reverse();
+    const resp = await cmd(conn, "a3", `FETCH ${start}:${end} (UID FLAGS ${HFIELDS})`);
+    const out = parseRows(resp); out.reverse();
     return { messages: out, total };
+  } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
+}
+async function imapSearch(host: string, port: number, email: string, pass: string, folder: string, query: string): Promise<{ messages: InboxRow[]; total: number }> {
+  const conn = await imapOpen(host, port);
+  try {
+    await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
+    const q = query.replace(/([\\"])/g, "\\$1");
+    let sr = await cmd(conn, "s1", `UID SEARCH CHARSET UTF-8 TEXT "${q}"`);
+    if (!/s1 OK/i.test(sr)) sr = await cmd(conn, "s2", `UID SEARCH TEXT "${q}"`); // servidor sin CHARSET
+    const uids = (sr.match(/\* SEARCH([^\r\n]*)/i)?.[1] ?? "").trim().split(/\s+/).filter(Boolean);
+    if (uids.length === 0) return { messages: [], total: 0 };
+    const recent = uids.slice(-N); // los más recientes (UID asc) → tope N
+    const resp = await cmd(conn, "f1", `UID FETCH ${recent.join(",")} (UID FLAGS ${HFIELDS})`);
+    const out = parseRows(resp); out.reverse();
+    return { messages: out, total: uids.length };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 type Folder = { name: string; flags: string; total: number; unseen: number };
@@ -296,8 +314,9 @@ async function gmailFolders(access: string): Promise<Folder[]> {
   }));
 }
 const GQ: Record<string, string> = { INBOX: "in:inbox", SENT: "in:sent", DRAFT: "in:drafts", SPAM: "in:spam", TRASH: "in:trash" };
-async function gmailList(access: string, folder = "INBOX") {
-  const lu = new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages"); lu.searchParams.set("maxResults", String(N)); lu.searchParams.set("q", GQ[folder] ?? "in:inbox");
+async function gmailList(access: string, folder = "INBOX", query = "") {
+  const lu = new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages"); lu.searchParams.set("maxResults", String(N));
+  lu.searchParams.set("q", query ? query : (GQ[folder] ?? "in:inbox"));
   const lr = await fetch(lu, { headers: { Authorization: `Bearer ${access}` } }); if (!lr.ok) throw new Error(`gmail_list_${lr.status}`);
   const ids = ((await lr.json()).messages ?? []) as { id: string }[];
   return await Promise.all(ids.map(async (m) => {
@@ -311,7 +330,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, action, uid, folder, folder_name, parent, page, att_index } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string; folder_name?: string; parent?: string; page?: number; att_index?: number };
+    const { mailbox_id, action, uid, folder, folder_name, parent, page, att_index, query } = await req.json() as { mailbox_id?: string; action?: string; uid?: string; folder?: string; folder_name?: string; parent?: string; page?: number; att_index?: number; query?: string };
     if (!mailbox_id) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
@@ -324,6 +343,7 @@ Deno.serve(async (req: Request) => {
       if (action === "create_folder" && folder_name) return json(await imapCreate(ic.imap_host, ic.imap_port, ic.email, ic.password, folder_name, parent));
       if (action === "body" && uid) return json(await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder));
       if (action === "attachment" && uid) return json(await imapAttachment(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder ?? "INBOX", att_index ?? 0) ?? { error: "adjunto no encontrado" });
+      if (action === "search" && query) { const r = await imapSearch(ic.imap_host, ic.imap_port, ic.email, ic.password, folder ?? "INBOX", query); return json({ messages: r.messages, total: r.total }); }
       { const r = await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder, page ?? 0);
         return json({ messages: r.messages, total: r.total }); }
     }
@@ -336,6 +356,7 @@ Deno.serve(async (req: Request) => {
         const d = await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${uid}?format=full`, { headers: { Authorization: `Bearer ${access}` } })).json();
         return json({ text: gText(d.payload ?? {}).replace(/\r\n/g, "\n").slice(0, 8000), html: gHtml(d.payload ?? {}).slice(0, 400000), attachments: [] });
       }
+      if (action === "search" && query) { const g = await gmailList(access, folder, query); return json({ messages: g, total: g.length }); }
       { const g = await gmailList(access, folder); return json({ messages: g, total: g.length }); }
     }
     return json({ error: "El buzón no tiene credenciales conectadas" });
