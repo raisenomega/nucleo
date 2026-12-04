@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "validate": "bash scripts/validate-before-push.sh",
+    "soporte:export": "node --env-file-if-exists=.env.local scripts/soporte-export.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
