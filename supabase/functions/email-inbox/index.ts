@@ -367,6 +367,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ error: "El buzón no tiene credenciales conectadas" });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) });
+    // status 200 a propósito: supabase-js descarta el body en non-2xx y el front perdería el motivo real; acotamos el texto.
+    return json({ error: String((e as Error)?.message ?? e).slice(0, 300) });
   }
 });
