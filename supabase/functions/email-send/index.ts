@@ -34,6 +34,15 @@ function b64url(s: string): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// Nombre de adjunto seguro para cabeceras MIME: sin CR/LF/comillas/backslash (anti header-injection) ni control.
+const fnClean = (n: string) => (n || "adjunto").replace(/[\r\n"\\]/g, "_").replace(/[\x00-\x1f\x7f]/g, "").slice(0, 200);
+// Parámetros name/filename RFC2231: ASCII → entre comillas; con no-ASCII añade filename*=UTF-8'' percent-encoded + fallback ASCII.
+function attHeaders(name: string): { name: string; disp: string } {
+  const f = fnClean(name);
+  if (/^[\x20-\x7e]+$/.test(f)) return { name: `name="${f}"`, disp: `filename="${f}"` };
+  const ascii = f.replace(/[^\x20-\x7e]/g, "_");
+  return { name: `name="${ascii}"`, disp: `filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(f)}` };
+}
 // MIME crudo del mensaje, compartido por Gmail (b64url) y el APPEND IMAP del Sent.
 function buildMime(from: string, to: string, cc: string | undefined, bcc: string | undefined, subject: string | undefined, html: string | undefined, body: string | undefined, atts: Att[], inReplyTo?: string, references?: string): string {
   const ctype = `text/${html ? "html" : "plain"}; charset="UTF-8"`;
@@ -45,7 +54,7 @@ function buildMime(from: string, to: string, cc: string | undefined, bcc: string
   const bd = "bnd_" + Math.random().toString(36).slice(2);
   hdr.push(`Content-Type: multipart/mixed; boundary="${bd}"`);
   let mime = hdr.join("\r\n") + `\r\n\r\n--${bd}\r\nContent-Type: ${ctype}\r\n\r\n${html || body || ""}\r\n`;
-  for (const a of atts) mime += `--${bd}\r\nContent-Type: ${a.type || "application/octet-stream"}; name="${a.filename}"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename="${a.filename}"\r\n\r\n${a.b64}\r\n`;
+  for (const a of atts) { const h = attHeaders(a.filename); mime += `--${bd}\r\nContent-Type: ${a.type || "application/octet-stream"}; ${h.name}\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; ${h.disp}\r\n\r\n${a.b64}\r\n`; }
   return mime + `--${bd}--`;
 }
 
@@ -150,6 +159,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ error: "El buzón no tiene credenciales conectadas" });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) });
+    // status 200 a propósito: supabase-js descarta el body en non-2xx y el front perdería el motivo real; acotamos el texto.
+    return json({ error: String((e as Error)?.message ?? e).slice(0, 300) });
   }
 });
