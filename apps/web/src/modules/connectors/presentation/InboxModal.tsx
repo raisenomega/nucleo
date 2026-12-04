@@ -6,17 +6,19 @@ import { MailboxReply } from "@connectors/presentation/MailboxReply";
 import { QuotedBody } from "@connectors/presentation/QuotedBody";
 import { HtmlBody } from "@connectors/presentation/HtmlBody";
 import { AttachmentChips } from "@connectors/presentation/AttachmentChips";
+import { useResolvedSignature } from "@connectors/application/useResolvedSignature.hook";
 import type { InboxMsg, MailAction, Attach, AttMeta } from "@connectors/application/useMailboxInbox.hook";
 
 // Modal widescreen: lee UN correo (HTML enriquecido aislado o texto limpio) + adjuntos + barra fija abajo.
-export function InboxModal({ m, body, html, attachments, fetchAtt, loading, onClose, onAct, onSend, onForward }: {
-  m: InboxMsg; body: string; html: string; attachments: AttMeta[]; fetchAtt: (idx: number) => Promise<Attach | null>; loading: boolean; onClose: () => void;
+export function InboxModal({ m, mailboxId, body, html, attachments, fetchAtt, loading, onClose, onAct, onSend, onForward }: {
+  m: InboxMsg; mailboxId: string; body: string; html: string; attachments: AttMeta[]; fetchAtt: (idx: number) => Promise<Attach | null>; loading: boolean; onClose: () => void;
   onAct: (a: MailAction) => void; onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
   onForward: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
   const [mode, setMode] = useState<"read" | "reply" | "forward">("read");
   const [fwdAtts, setFwdAtts] = useState<Attach[]>([]);
+  const sig = useResolvedSignature(mailboxId, mode !== "read"); // firma al responder/reenviar (R7c-2a)
   const ico = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-2 text-sm font-bold text-foreground hover:bg-background";
   const act = (a: MailAction) => { onAct(a); if (a === "delete" || a === "archive") onClose(); };
   const startFwd = async () => { setFwdAtts((await Promise.all(attachments.map((x) => fetchAtt(x.idx)))).filter(Boolean) as Attach[]); setMode("forward"); };
@@ -26,7 +28,8 @@ export function InboxModal({ m, body, html, attachments, fetchAtt, loading, onCl
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="h-[88vh]">
         {mode !== "read" ? (
-          <MailboxReply to0={mode === "reply" ? m.from : ""} subject0={(mode === "reply" ? "Re: " : "Fwd: ") + m.subject} original={mode === "reply" ? body : fwdOriginal} atts0={mode === "forward" ? fwdAtts : undefined} onSend={mode === "forward" ? onForward : onSend} onClose={() => setMode("read")} />
+          sig === null ? <div className="flex h-full items-center justify-center text-sm text-muted-foreground">…</div>
+          : <MailboxReply to0={mode === "reply" ? m.from : ""} subject0={(mode === "reply" ? "Re: " : "Fwd: ") + m.subject} original={mode === "reply" ? body : fwdOriginal} html0={sig} atts0={mode === "forward" ? fwdAtts : undefined} onSend={mode === "forward" ? onForward : onSend} onClose={() => setMode("read")} />
         ) : (
           <div className="flex h-full flex-col">
             <div className="flex items-start justify-between gap-3 border-b border-border p-4">
