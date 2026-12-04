@@ -175,6 +175,14 @@ section "14. Confidenciales rastreados y secretos por contenido:"
 GUARD_OUT="$(bash scripts/check-confidential.sh tracked 2>&1)"
 if [ $? -ne 0 ]; then fail_block "$GUARD_OUT"; else ok_line; fi
 
+# 15. SUPPLY-CHAIN — DEPENDENCIAS VIGILADAS
+# Las dependencias en scripts/deps-watchlist.json se fijan a version + hash de integridad del lockfile.
+# Cualquier cambio de version/hash (o ausencia) sin actualizar el baseline FALLA aqui -> alerta
+# supply-chain al super-admin (check rojo en el PR + push bloqueado). CI corre este mismo script.
+section "15. Dependencias vigiladas (supply-chain):"
+DEPS_OUT="$(bash scripts/check-deps-watchlist.sh 2>&1)"
+if [ $? -ne 0 ]; then fail_block "$DEPS_OUT"; else ok_line; fi
+
 # RESULTADO
 echo ""
 echo "======================================="
