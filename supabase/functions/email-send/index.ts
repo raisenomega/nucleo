@@ -130,6 +130,17 @@ Deno.serve(async (req: Request) => {
       return json({ error: `Adjunto bloqueado (${scan.filename}): ${scan.reason}` });
     }
 
+    // A-R8b · Rate-limit de envío (no aplica a borradores). FAIL-SAFE: solo se envía si rate_check devuelve ok===true.
+    const uid0 = (await sbUser.auth.getUser()).data?.user?.id ?? null;
+    if (!draft) {
+      const { data: rl, error: rle } = await sb.rpc("email_send_rate_check", { p_mailbox: mailbox_id });
+      const r = rl as { ok?: boolean; used?: number; limit?: number; window_minutes?: number } | null;
+      if (rle || !r || r.ok !== true)
+        return json({ error: r && r.ok === false ? `Límite de envío alcanzado (${r.used}/${r.limit} en ${r.window_minutes} min). Intentá más tarde.` : "No se pudo verificar el límite de envío" });
+    }
+    const recipients = [to, cc, bcc].filter(Boolean).join(",").split(",").map((s) => s.trim()).filter(Boolean).length;
+    const logSend = async (via: string) => { try { await sb.rpc("email_send_log_record", { p_mailbox: mailbox_id, p_user: uid0, p_recipients: recipients, p_via: via }); } catch { /* registro best-effort: el envío ya ocurrió */ } };
+
     const mimeFor = (addr: string) => buildMime(addr, to ?? "", cc, bcc, subject, html, body, atts, in_reply_to, references);
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
     if (ic?.found) {
@@ -143,6 +154,7 @@ Deno.serve(async (req: Request) => {
       await client.close();
       let savedToSent = false;
       try { savedToSent = await appendMime(ic.imap_host, ic.imap_port, ic.email, ic.password, "sent", "\\Seen", mimeFor(ic.email)); } catch { savedToSent = false; }
+      await logSend("smtp");
       return json({ ok: true, via: "smtp", saved_to_sent: savedToSent });
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
@@ -155,6 +167,7 @@ Deno.serve(async (req: Request) => {
       }
       const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
       if (!r.ok) return json({ error: `gmail_${r.status}` });
+      await logSend("gmail");
       return json({ ok: true, via: "gmail", saved_to_sent: true });
     }
     return json({ error: "El buzón no tiene credenciales conectadas" });
