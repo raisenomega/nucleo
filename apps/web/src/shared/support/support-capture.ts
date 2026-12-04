@@ -1,6 +1,8 @@
 // Captura la página actual (ignorando el drawer de Soporte) y la re-encodea a PNG client-side.
 // Sin archivo del usuario, sin subida: superficie de upload malicioso = cero. El re-encode por canvas
-// descarta cualquier metadata. html2canvas se carga ON-DEMAND (chunk aparte) solo al capturar.
+// descarta cualquier metadata. html2canvas-pro se carga ON-DEMAND (chunk aparte) solo al capturar.
+// NOTA: es html2canvas-PRO (fork mantenido), no html2canvas@1.4.1: ese no parsea el CSS de Tailwind v4
+// (color-mix/oklch) y reventaba al leer los estilos computados -> captura fallaba en silencio.
 
 const MAX_BYTES = 10 * 1024 * 1024; // mismo tope que los adjuntos de email (ATTACH_MAX_BYTES)
 
@@ -21,7 +23,7 @@ const downscale = (src: HTMLCanvasElement): string => {
 export async function captureScreen(es: boolean): Promise<CaptureResult> {
   const fail = (): CaptureResult => ({ ok: false, reason: es ? "No se pudo capturar la pantalla" : "Could not capture screen" });
   try {
-    const { default: html2canvas } = await import("html2canvas");
+    const { default: html2canvas } = await import("html2canvas-pro");
     const canvas = await html2canvas(document.body, {
       backgroundColor: null, logging: false, useCORS: true,
       scale: Math.min(1, window.devicePixelRatio || 1),
