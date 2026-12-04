@@ -32,13 +32,13 @@ export function SignatureConfigPage({ onBack, mailboxId }: { onBack: () => void;
         <h3 className="font-bold text-foreground">{es ? "Configuración de firma" : "Signature settings"}</h3>
       </div>
       <SignaturePreview input={input} template={p.template} />
-      <div className="flex items-center gap-2"><span className={lbl}>{es ? "Plantilla" : "Template"}</span>{tpl("classic", es ? "Clásica" : "Classic")}{tpl("modern", es ? "Moderna" : "Modern")}</div>
+      <div className="flex flex-wrap items-center gap-2"><span className={lbl}>{es ? "Plantilla" : "Template"}</span>{tpl("classic", es ? "Clásica" : "Classic")}{tpl("modern", es ? "Moderna" : "Modern")}{tpl("dynamic", es ? "Dinámica" : "Dynamic")}</div>
       <label className="block space-y-1"><span className={lbl}>{es ? "Cargo / puesto" : "Title / role"}</span>
         <input value={p.title} onChange={(e) => setP((x) => ({ ...x, title: e.target.value }))} className={inp} /></label>
       <label className="block space-y-1"><span className={lbl}>{es ? "Teléfono" : "Phone"}</span>
         <input value={p.phone} onChange={(e) => setP((x) => ({ ...x, phone: e.target.value }))} className={inp} /></label>
       <div className="space-y-2">
-        <span className={lbl}>{es ? "Redes / enlaces" : "Social / links"}</span>
+        <span className={lbl}>{es ? "Redes / enlaces — Instagram · Facebook · WhatsApp · LinkedIn · TikTok · YouTube · X (pegá la URL; en la firma sale solo el icono oficial)" : "Social / links — Instagram · Facebook · WhatsApp · LinkedIn · TikTok · YouTube · X (paste the URL; only the official icon shows in the signature)"}</span>
         {p.socials.map((s, i) => (
           <div key={i} className="flex items-center gap-2">
             <input value={s.label} onChange={(e) => setSocial(i, "label", e.target.value)} placeholder={es ? "Etiqueta" : "Label"} className={`${inp} max-w-[9rem]`} />
