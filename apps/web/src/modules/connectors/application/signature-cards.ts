@@ -4,7 +4,9 @@ import { socialBadges } from "@connectors/application/signature-socials";
 const avatarImg = (url: string, size: number, ring: string) =>
   url ? `<img src="${esc(url)}" width="${size}" height="${size}" alt="" style="border-radius:50%;object-fit:cover;border:3px solid ${esc(ring)}">` : "";
 const logoImg = (url: string) => url ? `<img src="${esc(url)}" alt="" style="max-width:120px;max-height:48px">` : "";
-const sub = (i: SigInput) => [i.title, i.department].filter((x) => x.trim()).map(esc).join(" — ");
+// Subtítulo = cargo/puesto (+ departamento si no repite el nombre que ya va arriba).
+export const sub = (i: SigInput, sep = " — ") =>
+  [i.title, i.department].filter((x) => x.trim() && x.trim().toLowerCase() !== i.name.trim().toLowerCase()).map(esc).join(sep);
 export const lines = (i: SigInput): Line[] => [
   { icon: "pin", value: i.address }, { icon: "phone", value: i.phone || i.companyPhone }, { icon: "mail", value: i.email },
 ];
