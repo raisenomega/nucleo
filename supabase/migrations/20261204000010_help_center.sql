@@ -90,13 +90,17 @@ begin
         'summary', 'Markup activo bloqueado en un input de Soporte'));
 end $$;
 
--- Amplía la whitelist de event_type para admitir 'input_blocked' (constraint inline → nombre convencional).
+-- Amplía la whitelist de event_type para admitir 'input_blocked'. Lista COMPLETA vigente (309 + 311 + 312 + 313):
+-- si se copia una lista parcial, el re-add viola filas existentes (ERROR 23514). Mantener en sync con migr. previas.
 alter table public.guardian_events drop constraint if exists guardian_events_event_type_check;
 alter table public.guardian_events add constraint guardian_events_event_type_check check (event_type in (
   'login_success','login_failed','logout','password_reset','password_change',
   'new_device','new_ip','brute_force_detected','rate_limit_exceeded',
   'suspicious_activity','rls_violation_attempt','role_change','permission_change',
-  'sensitive_data_access','export_data','account_locked','account_unlocked','input_blocked'));
+  'sensitive_data_access','export_data','account_locked','account_unlocked',
+  'mfa_enrolled','mfa_disabled','mfa_challenge_failed','hermes_drift','rls_audit_failed',
+  'integrity_check_failed','orphan_detected','security_summary','demo_owner_login','demo_reset',
+  'input_blocked'));
 
 revoke all on function public._help_clean(text, int, boolean) from public, anon;
 revoke all on function public.help_request_create(text, text, text, text) from public, anon;
