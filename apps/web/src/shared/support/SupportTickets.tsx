@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Inbox, Loader2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { listHelpRequests, type HelpRequestRow } from "@shared/support/list-help-requests";
+import { markSeen } from "@shared/support/support-status";
 import { HelpThread } from "@shared/support/HelpThread";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
@@ -14,6 +15,7 @@ export function SupportTickets() {
   const [open, setOpen] = useState<string | null>(null);
   const load = () => void listHelpRequests().then(setRows);
   useEffect(load, []);
+  const openThread = (id: string) => { void markSeen(id); setOpen(id); };
   if (open) return <HelpThread id={open} isAdmin={false} onChanged={load} onBack={() => setOpen(null)} />;
   if (rows === null) {
     return <div className="flex flex-1 items-center justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
@@ -29,7 +31,7 @@ export function SupportTickets() {
   return (
     <div className="flex flex-col gap-2 overflow-y-auto">
       {rows.map((r) => (
-        <button key={r.id} type="button" onClick={() => setOpen(r.id)}
+        <button key={r.id} type="button" onClick={() => openThread(r.id)}
           className="rounded-lg border border-border bg-background px-3 py-2 text-left hover:bg-secondary">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-accent">{t(KIND_LABEL[r.kind] ?? "supportQuestion")}</span>
