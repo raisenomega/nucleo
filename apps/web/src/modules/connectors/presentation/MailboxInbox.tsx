@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, Archive, Trash2, MailOpen, Settings } from "lucide-react";
+import { RefreshCw, Archive, Trash2, MailOpen, Settings, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useMailboxInbox, type InboxMsg, type MailAction, type FolderInfo, type AttMeta } from "@connectors/application/useMailboxInbox.hook";
 import { InboxRowItem } from "@connectors/presentation/InboxRowItem";
@@ -60,9 +60,9 @@ export function MailboxInbox({ mailboxId, onConfig }: { mailboxId: string; onCon
           : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
           : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
         {total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
-          <button type="button" disabled={page === 0} onClick={() => goPage(page - 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">←</button>
+          <button type="button" aria-label={es ? "Anterior" : "Previous"} disabled={page === 0} onClick={() => goPage(page - 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
           <span className="text-muted-foreground">{es ? "Página" : "Page"} {page + 1} / {Math.ceil(total / 15)}</span>
-          <button type="button" disabled={(page + 1) * 15 >= total} onClick={() => goPage(page + 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">→</button>
+          <button type="button" aria-label={es ? "Siguiente" : "Next"} disabled={(page + 1) * 15 >= total} onClick={() => goPage(page + 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
         </div>}
         </>)}
       </div>
