@@ -6,6 +6,7 @@ import type { AgentSession, AgentFolder } from "@cognition/domain/agent-chat.typ
 import { MESA_LABEL, MESA_LABEL_EN } from "@cognition/domain/agent-catalog.types";
 import { AgentListItem } from "@cognition/presentation/AgentListItem";
 import { AgentThreads } from "@cognition/presentation/AgentThreads";
+import { AgentCatalogLink } from "@cognition/presentation/AgentCatalogLink";
 
 const MESAS: AgentMesa[] = ["finanzas_fiscal", "comercial", "operaciones", "compliance", "inteligencia"];
 // Ejecutivos: COO + CFO van FUERA de las mesas, fijos arriba (acceso rápido de manejo). Ver #173/#176.
@@ -67,6 +68,7 @@ export function AgentSidebar({ agents, active, selected, open, sessions, folders
             </div>
           );
         })}
+        <AgentCatalogLink />
       </>}
     </aside>
   );
