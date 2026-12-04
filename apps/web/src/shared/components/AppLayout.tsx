@@ -8,12 +8,19 @@ import { GpsResilience } from "@shared/gps/GpsResilience";
 import { NotificationBell } from "@shared/notifications/NotificationBell";
 import { OwnerModeIndicator } from "@shared/components/OwnerModeIndicator";
 import { SupportDrawer } from "@shared/support/SupportDrawer";
+import { useSupportStatus } from "@shared/support/useSupportStatus";
 import { useI18n } from "@shared/i18n";
+
+// Semaforo del boton de soporte: verde parpadea = llego respuesta sin ver · rojo = esperando · gris = nada.
+const SUP_BORDER: Record<string, string> = {
+  answered: "border-green-500 animate-pulse", waiting: "border-destructive", off: "border-border",
+};
 
 export function AppLayout() {
   const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const [support, setSupport] = useState(false);
+  const { state: supState, refresh: supRefresh } = useSupportStatus();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <GpsResilience />
@@ -24,7 +31,7 @@ export function AppLayout() {
           <div className="flex-1" />
           <div className="flex flex-col items-end">
             <button type="button" onClick={() => setSupport(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
+              className={`flex items-center gap-1.5 rounded-lg border-2 bg-transparent text-foreground px-2.5 py-1.5 text-xs font-body font-semibold ${SUP_BORDER[supState] ?? "border-border"}`}>
               <LifeBuoy className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("helpCenter")}</span>
             </button>
             <OwnerModeIndicator />
@@ -34,7 +41,7 @@ export function AppLayout() {
         <main className="min-w-0 flex-1 bg-card pb-20 md:pb-0"><Outlet /></main>
       </div>
       <MobileNav />
-      {support && <SupportDrawer onClose={() => setSupport(false)} />}
+      {support && <SupportDrawer onClose={() => { setSupport(false); supRefresh(); }} />}
     </div>
   );
 }
