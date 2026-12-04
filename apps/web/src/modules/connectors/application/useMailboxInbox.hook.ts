@@ -14,8 +14,8 @@ export function useMailboxInbox() {
     const d = data as { messages?: InboxMsg[]; sent?: InboxMsg[]; total?: number; error?: string } | null;
     return { messages: d?.messages ?? [], sent: d?.sent ?? [], total: d?.total ?? 0, error: d?.error ?? (error ? error.message : "") };
   }, []);
-  const search = useCallback(async (mailboxId: string, query: string, folder = "INBOX"): Promise<{ messages: InboxMsg[]; total: number; error: string }> => {
-    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "search", query, folder } });
+  const search = useCallback(async (mailboxId: string, query: string, folder = "INBOX", page = 0): Promise<{ messages: InboxMsg[]; total: number; error: string }> => {
+    const { data, error } = await supabase.functions.invoke("email-inbox", { body: { mailbox_id: mailboxId, action: "search", query, folder, page } });
     const d = data as { messages?: InboxMsg[]; total?: number; error?: string } | null;
     return { messages: d?.messages ?? [], total: d?.total ?? 0, error: d?.error ?? (error ? error.message : "") };
   }, []);

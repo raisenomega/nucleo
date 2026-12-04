@@ -24,8 +24,8 @@ export function MailboxInbox({ mailboxId, onConfig }: { mailboxId: string; onCon
   const load = async (f = folder, p = page) => { setLoading(true); const r = await inbox(mailboxId, f, p); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setLoading(false); refreshFolders(); };
   useEffect(() => { setFolder("INBOX"); setPage(0); setOpen(null); setSel(new Set()); setQ(""); void load("INBOX", 0); }, [mailboxId]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (f: string) => { setView("mail"); setFolder(f); setPage(0); setSel(new Set()); setOpen(null); setQ(""); void load(f, 0); };
-  const goPage = (p: number) => { setPage(p); void load(folder, p); };
-  const runSearch = async (query: string) => { setQ(query); setLoading(true); const r = await search(mailboxId, query, folder); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setPage(0); setLoading(false); };
+  const goPage = (p: number) => { setPage(p); if (q) void runSearch(q, p); else void load(folder, p); };
+  const runSearch = async (query: string, p = 0) => { setQ(query); setLoading(true); const r = await search(mailboxId, query, folder, p); setMsgs(r.messages); setTotal(r.total); setErr(r.error); setPage(p); setLoading(false); };
   const clearSearch = () => { setQ(""); void load(folder, 0); };
   const patch = (uid: string, p: Partial<InboxMsg>) => setMsgs((xs) => xs.map((x) => x.uid === uid ? { ...x, ...p } : x));
   const doAct = async (uid: string, a: MailAction, skip = false) => {
@@ -59,7 +59,7 @@ export function MailboxInbox({ mailboxId, onConfig }: { mailboxId: string; onCon
         {loading ? <p className="text-sm text-muted-foreground">…</p>
           : msgs.length === 0 ? <p className="text-sm text-muted-foreground">{es ? "Sin correos." : "No mail."}</p>
           : <div className="overflow-hidden rounded-lg border border-border">{msgs.map((m) => <InboxRowItem key={m.uid} m={m} selected={sel.has(m.uid)} onSelect={() => toggleSel(m.uid)} onOpen={() => void openMsg(m)} onAct={(a) => void doAct(m.uid, a)} />)}</div>}
-        {!q && total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
+        {total > 15 && <div className="flex items-center justify-center gap-3 pt-1 text-sm">
           <button type="button" disabled={page === 0} onClick={() => goPage(page - 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">←</button>
           <span className="text-muted-foreground">{es ? "Página" : "Page"} {page + 1} / {Math.ceil(total / 15)}</span>
           <button type="button" disabled={(page + 1) * 15 >= total} onClick={() => goPage(page + 1)} className="rounded-lg bg-secondary px-3 py-1 font-bold disabled:opacity-40">→</button>
