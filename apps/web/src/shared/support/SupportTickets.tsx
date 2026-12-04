@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Inbox, Loader2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { listSupportTickets, type SupportTicketRow } from "@shared/support/list-support-tickets";
+import { listHelpRequests, type HelpRequestRow } from "@shared/support/list-help-requests";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
 const KIND_LABEL: Record<string, TranslationKey> = { bug: "supportBug", question: "supportQuestion", idea: "supportIdea" };
@@ -10,8 +10,8 @@ const KIND_LABEL: Record<string, TranslationKey> = { bug: "supportBug", question
 // agente anfitrión se cablea en una fase aparte.
 export function SupportTickets() {
   const { t, locale } = useI18n();
-  const [rows, setRows] = useState<SupportTicketRow[] | null>(null);
-  useEffect(() => { void listSupportTickets().then(setRows); }, []);
+  const [rows, setRows] = useState<HelpRequestRow[] | null>(null);
+  useEffect(() => { void listHelpRequests().then(setRows); }, []);
   if (rows === null) {
     return <div className="flex flex-1 items-center justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }

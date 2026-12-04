@@ -5,7 +5,7 @@ import { useBrand } from "@shared/providers/brand-context";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { sanitizeSubject, sanitizeBody, hasThreat } from "@shared/support/support-sanitize";
 import { reportSupportThreat } from "@shared/support/report-support-threat";
-import { createSupportTicket } from "@shared/support/create-support-ticket";
+import { createHelpRequest } from "@shared/support/create-help-request";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
 type Chip = { id: string; label: TranslationKey };
@@ -33,7 +33,7 @@ export function SupportWrite({ onSent }: { onSent?: () => void }) {
   };
   const send = async () => {
     setSending(true);
-    const r = await createSupportTicket(kind, subject, body, shot);
+    const r = await createHelpRequest(kind, subject, body, shot);
     setSending(false);
     if (!r.ok) return;
     setBody(""); setShot(""); setSubject(defaultSubject); setKind("bug");

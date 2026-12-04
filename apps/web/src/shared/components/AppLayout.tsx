@@ -25,7 +25,7 @@ export function AppLayout() {
           <div className="flex flex-col items-end">
             <button type="button" onClick={() => setSupport(true)}
               className="flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
-              <LifeBuoy className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("support")}</span>
+              <LifeBuoy className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("helpCenter")}</span>
             </button>
             <OwnerModeIndicator />
           </div>
