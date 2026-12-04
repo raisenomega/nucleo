@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import { Loader2, Send, ArrowLeft } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { HelpBubble } from "@shared/support/HelpBubble";
+import { HelpImageLightbox } from "@shared/support/HelpImageLightbox";
+import { Pagination } from "@shared/components/Pagination";
 import { getHelpThread, replyHelp, setHelpStatus, type HelpThreadData } from "@shared/support/help-thread";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
 const STATUS_KEY: Record<string, TranslationKey> = { open: "hcStatusOpen", answered: "hcStatusAnswered", closed: "hcStatusClosed" };
 const STATUS_BTN: { s: string; k: TranslationKey }[] = [{ s: "answered", k: "hcMarkAnswered" }, { s: "closed", k: "hcClose" }, { s: "open", k: "hcReopen" }];
+const PER = 12;
 
 // Hilo de un ticket: cabecera + burbujas (bitacora) + responder. isAdmin habilita cambiar estado.
 export function HelpThread({ id, isAdmin, onChanged, onBack }: { id: string; isAdmin: boolean; onChanged?: () => void; onBack?: () => void }) {
@@ -14,6 +17,8 @@ export function HelpThread({ id, isAdmin, onChanged, onBack }: { id: string; isA
   const [data, setData] = useState<HelpThreadData | null>(null);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(1);
+  const [zoom, setZoom] = useState<string | null>(null);
   const load = () => void getHelpThread(id).then(setData);
   useEffect(load, [id]);
   const send = async () => {
@@ -34,9 +39,12 @@ export function HelpThread({ id, isAdmin, onChanged, onBack }: { id: string; isA
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-lg border border-border bg-background p-3">
         {data.body ? <HelpBubble role="tenant" body={data.body} /> : null}
-        {data.screenshot ? <img src={data.screenshot} alt={data.subject ?? ""} className="max-h-48 w-fit rounded border border-border" /> : null}
-        {data.messages.map((m) => <HelpBubble key={m.id} role={m.author_role} body={m.body} at={new Date(m.created_at).toLocaleString(locale)} />)}
+        {data.screenshot ? <button type="button" onClick={() => setZoom(data.screenshot)} className="w-fit" aria-label={t("supportShot")}>
+          <img src={data.screenshot} alt={data.subject ?? ""} className="max-h-48 w-fit rounded border border-border transition hover:opacity-90" /></button> : null}
+        {data.messages.slice((page - 1) * PER, page * PER).map((m) => <HelpBubble key={m.id} role={m.author_role} body={m.body} at={new Date(m.created_at).toLocaleString(locale)} />)}
       </div>
+      <Pagination total={data.messages.length} page={page} onPageChange={setPage} />
+      {zoom ? <HelpImageLightbox src={zoom} alt={data.subject ?? ""} onClose={() => setZoom(null)} /> : null}
       {isAdmin ? <div className="flex flex-wrap gap-2">
         {STATUS_BTN.map((b) => <button key={b.s} type="button" onClick={() => void changeStatus(b.s)} className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-secondary">{t(b.k)}</button>)}
       </div> : null}
