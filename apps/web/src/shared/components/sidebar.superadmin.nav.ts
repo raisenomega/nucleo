@@ -1,4 +1,4 @@
-import { HelpCircle, LayoutDashboard, Bot, Building2, Inbox, LayoutList, Target, Zap, ArrowRight, DollarSign, MessageSquare, Lightbulb, FileText, Scale, CalendarCheck, CalendarClock, BarChart3, Megaphone, ShieldCheck, ListChecks, Gauge } from "lucide-react";
+import { HelpCircle, LayoutDashboard, Bot, Building2, Inbox, LayoutList, Target, Zap, ArrowRight, DollarSign, MessageSquare, Lightbulb, FileText, Scale, CalendarCheck, CalendarClock, BarChart3, Megaphone, ShieldCheck, ListChecks, Gauge, LifeBuoy } from "lucide-react";
 import type { NavSection } from "@shared/components/sidebar.nav";
 
 // Grupos del sidebar del SUPERADMIN (plataforma) — reemplazan los grupos de tenant. Solo se renderizan cuando
@@ -12,6 +12,7 @@ export const SUPERADMIN_SECTIONS: NavSection[] = [
     { key: "agentReport", icon: FileText, to: "/agent-report" },
     { key: "aiLedger", icon: DollarSign, to: "/ai-ledger" },
     { key: "saTenants", icon: Building2, to: "/tenants" },
+    { key: "helpCenter", icon: LifeBuoy, to: "/centro-ayuda" },
   ] },
   { title: "saSiteWeb", icon: FileText, items: [
     { key: "webSections", icon: LayoutList, to: "/web/secciones" },
