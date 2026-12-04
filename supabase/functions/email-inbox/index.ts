@@ -253,9 +253,11 @@ async function imapBody(host: string, port: number, email: string, pass: string,
     const raw = literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`));
     const leaves: MPart[] = []; if (raw) mimeWalk(raw, leaves);
     let bs: BSPart[] | null = null; const getBS = async () => (bs ??= await bsFetch(conn, uid, "b1")); // una sola lectura de BODYSTRUCTURE
-    let attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
-    if (attachments.length === 0) // BODY.PEEK[] no trajo adjuntos → enumerarlos por BODYSTRUCTURE
-      attachments = (await getBS()).filter(isBsAtt).map((p, i) => ({ idx: i, filename: p.name || `adjunto-${i + 1}`, type: p.type, size: p.size }));
+    // Índice canónico de adjuntos = BODYSTRUCTURE (robusto en este servidor); BODY.PEEK[] solo como respaldo
+    // si BODYSTRUCTURE no listó ninguno. imapAttachment usa EXACTAMENTE el mismo orden → el idx nunca se cruza.
+    let attachments = (await getBS()).filter(isBsAtt).map((p, i) => ({ idx: i, filename: p.name || `adjunto-${i + 1}`, type: p.type, size: p.size }));
+    if (attachments.length === 0)
+      attachments = leaves.filter(isAtt).map((p, i) => ({ idx: i, filename: p.filename || `adjunto-${i + 1}`, type: p.type, size: p.cte === "base64" ? Math.floor(p.body.replace(/\s+/g, "").length * 3 / 4) : p.body.length }));
     let text = pickText(leaves); let html = pickHtml(leaves);
     if (!text || !html) { // respaldo cuando BODY.PEEK[] no rinde: traer la parte 1 y re-parsearla recursivamente
       const mime = literal(await cmd(conn, "a4", `UID FETCH ${uid} BODY.PEEK[1.MIME]`));
@@ -277,12 +279,12 @@ async function imapAttachment(host: string, port: number, email: string, pass: s
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
+    // Mismo orden canónico que imapBody: BODYSTRUCTURE primero; BODY.PEEK[] solo si BODYSTRUCTURE no listó adjuntos.
+    const p = (await bsFetch(conn, uid, "b1")).filter(isBsAtt)[idx];
+    if (p) { const raw = literal(await cmd(conn, "s1", `UID FETCH ${uid} BODY.PEEK[${p.section}]`)); return { filename: p.name || `adjunto-${idx + 1}`, type: p.type, b64: sectionB64(raw, p.enc) }; }
     const leaves: MPart[] = []; mimeWalk(literal(await cmd(conn, "a3", `UID FETCH ${uid} BODY.PEEK[]`)), leaves);
-    const direct = leaves.filter(isAtt)[idx]; // vía BODY.PEEK[] si rindió
-    if (direct) return { filename: direct.filename || `adjunto-${idx + 1}`, type: direct.type, b64: attB64(direct) };
-    const p = (await bsFetch(conn, uid, "b1")).filter(isBsAtt)[idx]; if (!p) return null; // vía BODYSTRUCTURE + sección
-    const raw = literal(await cmd(conn, "s1", `UID FETCH ${uid} BODY.PEEK[${p.section}]`));
-    return { filename: p.name || `adjunto-${idx + 1}`, type: p.type, b64: sectionB64(raw, p.enc) };
+    const direct = leaves.filter(isAtt)[idx]; if (!direct) return null; // respaldo BODY.PEEK[]
+    return { filename: direct.filename || `adjunto-${idx + 1}`, type: direct.type, b64: attB64(direct) };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
 
