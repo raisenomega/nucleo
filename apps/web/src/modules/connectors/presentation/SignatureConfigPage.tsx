@@ -30,6 +30,7 @@ export function SignatureConfigPage({ onBack, mailboxId }: { onBack: () => void;
     name: ctx?.name ?? "", title: p.title, phone: p.phone, socials: p.socials, department: ctx?.department ?? "",
     email: ctx?.email ?? "", address: ctx?.address ?? "", company: ctx?.company ?? "", companyPhone: ctx?.company_phone ?? "",
     avatar: ctx?.avatar ?? "", logo: brand.logoUrl ?? "", primary: brand.theme?.primaryColor ?? "", accent: brand.theme?.accentColor ?? "",
+    baseUrl: window.location.origin,
   };
   const inp = "w-full rounded-lg border border-border bg-background p-2 text-sm text-foreground";
   const lbl = "text-xs font-bold text-muted-foreground";
