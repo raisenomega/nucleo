@@ -6,7 +6,10 @@
 -- (whitelist) para que el cliente no forje eventos de Guardian.
 begin;
 
-create table if not exists public.support_tickets (
+-- NOTA: NO reusa public.support_tickets (módulo interno/portal de clientes, migración 099): ese es otro
+-- bounded context (IT/RRHH/Ops, asignación, comentarios) y su RLS muestra todo a COO+. Este canal es
+-- del drawer anfitrión → equipo de desarrollo; tabla propia para no filtrar entre contextos.
+create table if not exists public.support_requests (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants(id) on delete cascade,
   user_id uuid not null default auth.uid(),
@@ -18,13 +21,13 @@ create table if not exists public.support_tickets (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index if not exists support_tickets_mine_idx on public.support_tickets (tenant_id, user_id, created_at desc);
+create index if not exists support_requests_mine_idx on public.support_requests (tenant_id, user_id, created_at desc);
 
-alter table public.support_tickets enable row level security;
-revoke all on public.support_tickets from anon, authenticated;
+alter table public.support_requests enable row level security;
+revoke all on public.support_requests from anon, authenticated;
 -- Lectura directa solo para superadmin (observabilidad); el tenant lee vía RPC. Escritura solo definer.
-drop policy if exists support_tickets_superadmin on public.support_tickets;
-create policy support_tickets_superadmin on public.support_tickets for select using (public.is_superadmin());
+drop policy if exists support_requests_superadmin on public.support_requests;
+create policy support_requests_superadmin on public.support_requests for select using (public.is_superadmin());
 
 -- Saneo servidor (espejo de support-sanitize.ts). NOTA: \u0000 no es representable en text de Postgres
 -- (PostgREST lo rechaza antes), por eso la clase arranca en \u0001.
@@ -58,7 +61,7 @@ declare _t uuid := public.current_tenant(); _id uuid;
 begin
   if _t is null or auth.uid() is null then raise exception 'No autorizado' using errcode='42501'; end if;
   if coalesce(trim(_body),'') = '' and _shot is null then raise exception 'ticket vacío'; end if;
-  insert into public.support_tickets(tenant_id, user_id, kind, subject, body, screenshot)
+  insert into public.support_requests(tenant_id, user_id, kind, subject, body, screenshot)
     values (_t, auth.uid(), _kind, nullif(_subj,''), nullif(_body,''), _shot)
     returning id into _id;
   return jsonb_build_object('ok', true, 'ticket_id', _id);
@@ -70,7 +73,7 @@ returns jsonb language sql stable security definer set search_path to 'public' a
   select coalesce(jsonb_agg(jsonb_build_object(
       'id', id, 'kind', kind, 'subject', subject, 'status', status, 'created_at', created_at
     ) order by created_at desc), '[]'::jsonb)
-  from public.support_tickets
+  from public.support_requests
   where tenant_id = public.current_tenant() and user_id = auth.uid();
 $$;
 
