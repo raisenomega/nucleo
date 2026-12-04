@@ -13,7 +13,8 @@ export function useResolvedSignature(mailboxId?: string, enabled = true): string
     if (!enabled || !mailboxId) return;
     let live = true; setSig(null);
     void (async () => {
-      const c = await context(mailboxId);
+      let c = await context(mailboxId);
+      if (!c?.ok) c = await context(mailboxId); // reintento ante fallo transitorio del RPC → nunca firma vacía silenciosa
       const html = c?.ok ? buildSignature({
         name: c.name ?? "", title: c.title ?? "", phone: c.phone ?? "", socials: c.socials ?? [],
         department: c.department ?? "", email: c.email ?? "", address: c.address ?? "",

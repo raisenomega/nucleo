@@ -19,7 +19,7 @@ export function InboxModal({ m, mailboxId, body, html, attachments, fetchAtt, lo
   const { locale } = useI18n(); const es = locale === "es";
   const [mode, setMode] = useState<"read" | "reply" | "forward">("read");
   const [fwdAtts, setFwdAtts] = useState<Attach[]>([]);
-  const sig = useResolvedSignature(mailboxId, mode !== "read"); // firma al responder/reenviar (R7c-2a)
+  const sig = useResolvedSignature(mailboxId); // firma resuelta EAGER y estable al abrir (como ComposeModal) → consistente al responder/reenviar (R7c-2a); el toggle lazy dejaba la firma vacía
   const ico = "inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-2 text-sm font-bold text-foreground hover:bg-background";
   const act = (a: MailAction) => { onAct(a); if (a === "delete" || a === "archive") onClose(); };
   const startFwd = async () => { setFwdAtts((await Promise.all(attachments.map((x) => fetchAtt(x.idx)))).filter(Boolean) as Attach[]); setMode("forward"); };
