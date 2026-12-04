@@ -3,7 +3,8 @@ import { Loader2, Send, ArrowLeft } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { HelpBubble } from "@shared/support/HelpBubble";
 import { HelpImageLightbox } from "@shared/support/HelpImageLightbox";
-import { ticketBorder } from "@shared/support/support-ui";
+import { statusDot } from "@shared/support/support-ui";
+import { HelpDot } from "@shared/support/HelpDot";
 import { Pagination } from "@shared/components/Pagination";
 import { getHelpThread, replyHelp, setHelpStatus, type HelpThreadData } from "@shared/support/help-thread";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
@@ -35,10 +36,10 @@ export function HelpThread({ id, isAdmin, onChanged, onBack }: { id: string; isA
         {onBack ? <button type="button" aria-label={t("backToHome")} onClick={onBack} className="rounded p-1 text-muted-foreground hover:bg-secondary"><ArrowLeft className="h-4 w-4" /></button> : null}
         <div className="min-w-0 flex-1">
           {data.subject ? <p className="truncate text-sm font-semibold text-foreground">{data.subject}</p> : null}
-          <span className="text-xs text-muted-foreground">{t(STATUS_KEY[data.status] ?? "hcStatusOpen")}</span>
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpDot cls={statusDot(data.status, { admin: isAdmin })} />{t(STATUS_KEY[data.status] ?? "hcStatusOpen")}</span>
         </div>
       </div>
-      <div className={`flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-lg border-2 ${ticketBorder(data.status, { admin: isAdmin })} bg-background p-3`}>
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-lg border border-border bg-background p-3">
         {data.body ? <HelpBubble role="tenant" body={data.body} /> : null}
         {data.screenshot ? <button type="button" onClick={() => setZoom(data.screenshot)} className="w-fit" aria-label={t("supportShot")}>
           <img src={data.screenshot} alt={data.subject ?? ""} className="max-h-48 w-fit rounded border border-border transition hover:opacity-90" /></button> : null}
