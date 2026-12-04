@@ -5,6 +5,7 @@ import { useI18n } from "@shared/i18n";
 import { useSuperAdmin } from "@shared/hooks/useSuperAdmin";
 import { listHelpAdmin, type AdminTicketRow } from "@shared/support/admin-list-help";
 import { HelpTenantList, type TenantGroup } from "@shared/support/admin/HelpTenantList";
+import { HelpTenantProfile } from "@shared/support/admin/HelpTenantProfile";
 import { HelpTicketList } from "@shared/support/admin/HelpTicketList";
 import { HelpThread } from "@shared/support/HelpThread";
 
@@ -37,8 +38,11 @@ export function HelpAdminPage() {
       </div>
       {rows === null ? <div className="mt-6 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         : rows.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">{t("hcEmpty")}</p>
-        : <div className="mt-5 grid gap-6 md:grid-cols-[16rem_1fr]">
-            <HelpTenantList groups={groups} sel={tenant} onSel={(id) => { setTenant(id); setTicket(null); }} />
+        : <div className="mt-5 grid gap-6 md:grid-cols-[22rem_1fr]">
+            <div className="space-y-3">
+              <HelpTenantList groups={groups} sel={tenant} onSel={(id) => { setTenant(id); setTicket(null); }} />
+              {tenant ? <HelpTenantProfile id={tenant} /> : null}
+            </div>
             <div className="flex min-h-[24rem] flex-col">
               {ticket ? <HelpThread id={ticket} isAdmin onChanged={load} onBack={() => setTicket(null)} />
                 : tenant ? <HelpTicketList rows={ticketsOfTenant} onOpen={setTicket} />
