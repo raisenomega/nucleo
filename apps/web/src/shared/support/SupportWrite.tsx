@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Send } from "lucide-react";
+import { Send, Loader2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useBrand } from "@shared/providers/brand-context";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { sanitizeSubject, sanitizeBody, hasThreat } from "@shared/support/support-sanitize";
 import { reportSupportThreat } from "@shared/support/report-support-threat";
+import { createSupportTicket } from "@shared/support/create-support-ticket";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
 type Chip = { id: string; label: TranslationKey };
@@ -17,16 +18,26 @@ const CHIPS: Chip[] = [
 // Vista "Escribir" del Soporte: chips (tipo), asunto (precargado) y descripción. Inputs saneados en el
 // acto (B1: sin control/RTL/CRLF + tope) y markup activo reportado a Guardian (B2). Captura de pantalla
 // en vez de paperclip. "Enviar" aún no persiste; el agente anfitrión se cablea en una fase aparte.
-export function SupportWrite() {
+export function SupportWrite({ onSent }: { onSent?: () => void }) {
   const { t } = useI18n();
   const brand = useBrand();
+  const defaultSubject = sanitizeSubject(brand.displayName || brand.legalName || "");
   const [kind, setKind] = useState("bug");
-  const [subject, setSubject] = useState(sanitizeSubject(brand.displayName || brand.legalName || ""));
+  const [subject, setSubject] = useState(defaultSubject);
   const [body, setBody] = useState("");
   const [shot, setShot] = useState("");
+  const [sending, setSending] = useState(false);
   const onField = (raw: string, set: (v: string) => void, clean: (s: string) => string, field: string) => {
     if (hasThreat(raw)) void reportSupportThreat(field, raw);
     set(clean(raw));
+  };
+  const send = async () => {
+    setSending(true);
+    const r = await createSupportTicket(kind, subject, body, shot);
+    setSending(false);
+    if (!r.ok) return;
+    setBody(""); setShot(""); setSubject(defaultSubject); setKind("bug");
+    onSent?.();
   };
   return (
     <div className="flex h-full flex-col gap-4">
@@ -50,9 +61,9 @@ export function SupportWrite() {
       </div>
       <SupportScreenshot shot={shot} onShot={setShot} />
       <div className="flex items-center justify-end">
-        <button type="button" disabled={!body.trim() && !shot}
+        <button type="button" onClick={() => void send()} disabled={sending || (!body.trim() && !shot)}
           className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-          <Send className="h-4 w-4" />{t("supportSend")}</button>
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{t("supportSend")}</button>
       </div>
       <p className="text-xs text-muted-foreground">{t("supportFooter")}</p>
     </div>

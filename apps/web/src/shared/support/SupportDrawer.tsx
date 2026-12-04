@@ -28,7 +28,7 @@ export function SupportDrawer({ onClose }: { onClose: () => void }) {
           <button type="button" onClick={() => setTab("write")} className={tabCls(tab === "write")}>{t("supportWrite")}</button>
           <button type="button" onClick={() => setTab("tickets")} className={tabCls(tab === "tickets")}>{t("supportTickets")}</button>
         </div>
-        <div className="mt-4 flex min-h-0 flex-1 flex-col">{tab === "write" ? <SupportWrite /> : <SupportTickets />}</div>
+        <div className="mt-4 flex min-h-0 flex-1 flex-col">{tab === "write" ? <SupportWrite onSent={() => setTab("tickets")} /> : <SupportTickets />}</div>
       </aside>
     </div>
   );
