@@ -3,6 +3,7 @@ import { Inbox, Loader2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { listHelpRequests, type HelpRequestRow } from "@shared/support/list-help-requests";
 import { markSeen } from "@shared/support/support-status";
+import { ticketBorder } from "@shared/support/support-ui";
 import { HelpThread } from "@shared/support/HelpThread";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
@@ -32,7 +33,7 @@ export function SupportTickets() {
     <div className="flex flex-col gap-2 overflow-y-auto">
       {rows.map((r) => (
         <button key={r.id} type="button" onClick={() => openThread(r.id)}
-          className="rounded-lg border border-border bg-background px-3 py-2 text-left hover:bg-secondary">
+          className={`rounded-lg border-2 ${ticketBorder(r.status, { unseen: r.unseen })} bg-background px-3 py-2 text-left hover:bg-secondary`}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-accent">{t(KIND_LABEL[r.kind] ?? "supportQuestion")}</span>
             <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString(locale)}</span>

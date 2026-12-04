@@ -21,8 +21,8 @@ export function HelpAdminPage() {
   const groups = useMemo<TenantGroup[]>(() => {
     const map = new Map<string, TenantGroup>();
     for (const r of rows ?? []) {
-      const g = map.get(r.tenant_id) ?? { id: r.tenant_id, name: r.tenant_name, open: 0, total: 0 };
-      g.total++; if (r.status !== "closed") g.open++;
+      const g = map.get(r.tenant_id) ?? { id: r.tenant_id, name: r.tenant_name, open: 0, answered: 0, total: 0 };
+      g.total++; if (r.status === "open") g.open++; else if (r.status === "answered") g.answered++;
       map.set(r.tenant_id, g);
     }
     return [...map.values()];

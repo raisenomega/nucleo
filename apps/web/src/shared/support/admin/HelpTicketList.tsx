@@ -1,4 +1,5 @@
 import { useI18n } from "@shared/i18n";
+import { ticketBorder } from "@shared/support/support-ui";
 import type { AdminTicketRow } from "@shared/support/admin-list-help";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
@@ -12,7 +13,7 @@ export function HelpTicketList({ rows, onOpen }: { rows: AdminTicketRow[]; onOpe
     <div className="flex flex-col gap-2 overflow-y-auto">
       {rows.map((r) => (
         <button key={r.id} type="button" onClick={() => onOpen(r.id)}
-          className="rounded-lg border border-border bg-background px-3 py-2 text-left hover:bg-secondary">
+          className={`rounded-lg border-2 ${ticketBorder(r.status, { admin: true })} bg-background px-3 py-2 text-left hover:bg-secondary`}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-accent">{t(KIND[r.kind] ?? "supportQuestion")}</span>
             <span className="text-xs text-muted-foreground">{t(STATUS[r.status] ?? "hcStatusOpen")} · {new Date(r.created_at).toLocaleDateString(locale)}</span>
