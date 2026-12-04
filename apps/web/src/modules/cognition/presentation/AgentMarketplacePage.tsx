@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useAgentCenter } from "@cognition/application/useAgentCenter.hook";
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
@@ -22,6 +24,9 @@ export function AgentMarketplacePage() {
   const label = (m: AgentMesa) => (en ? MESA_LABEL_EN : MESA_LABEL)[m];
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
+      <Link to="/agentes" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> {en ? "Back to agents" : "Volver a agentes"}
+      </Link>
       <h1 className="font-display text-2xl font-bold text-foreground">{en ? "Agents Team" : "Equipo de Agentes"}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{en ? "Hire specialist AI agents by the desk. Honest scope, real price." : "Contrata agentes IA especialistas por mesa. Alcance honesto, precio real."}</p>
       <div className="mt-4 flex flex-wrap gap-2">

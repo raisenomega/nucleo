@@ -1,31 +1,33 @@
 import { useState } from "react";
-import { Bug, HelpCircle, Lightbulb, Image as ImageIcon, Send } from "lucide-react";
+import { Image as ImageIcon, Send } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { useBrand } from "@shared/providers/brand-context";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
-type Chip = { id: string; icon: typeof Bug; label: TranslationKey };
+type Chip = { id: string; label: TranslationKey };
 const CHIPS: Chip[] = [
-  { id: "bug", icon: Bug, label: "supportBug" },
-  { id: "question", icon: HelpCircle, label: "supportQuestion" },
-  { id: "idea", icon: Lightbulb, label: "supportIdea" },
+  { id: "bug", label: "supportBug" },
+  { id: "question", label: "supportQuestion" },
+  { id: "idea", label: "supportIdea" },
 ];
 
 // Vista "Escribir" del Soporte: 4 chips (tipo), asunto opcional y descripción. ESTRUCTURA solo —
 // "Enviar" aún no persiste; el agente anfitrión que le da vida se cablea en una fase aparte.
 export function SupportWrite() {
   const { t } = useI18n();
+  const brand = useBrand();
   const [kind, setKind] = useState("bug");
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(brand.displayName || brand.legalName || "");
   const [body, setBody] = useState("");
   return (
     <div className="flex h-full flex-col gap-4">
       <div className="grid grid-cols-3 gap-2">
         {CHIPS.map((c) => {
-          const on = kind === c.id; const Icon = c.icon;
+          const on = kind === c.id;
           return (
             <button key={c.id} type="button" onClick={() => setKind(c.id)}
-              className={`flex flex-col items-center gap-1 rounded-xl border px-3 py-3 text-sm font-semibold ${on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:bg-secondary"}`}>
-              <Icon className="h-5 w-5" /> <span className="text-center">{t(c.label)}</span>
+              className={`rounded-xl border px-3 py-3 text-center text-sm font-semibold ${on ? "border-accent bg-accent/10 text-foreground" : "border-border text-muted-foreground hover:bg-secondary"}`}>
+              {t(c.label)}
             </button>
           );
         })}
