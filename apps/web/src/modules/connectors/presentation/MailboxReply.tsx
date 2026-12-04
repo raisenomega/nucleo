@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, ChevronDown, ChevronUp } from "lucide-react";
+import { X, Check, ChevronDown, ChevronUp } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { MailboxReplyBar } from "@connectors/presentation/MailboxReplyBar";
 import { NucleoDocPicker } from "@connectors/presentation/NucleoDocPicker";
@@ -33,7 +33,7 @@ export function MailboxReply({ to0, subject0, original, cc0 = "", bcc0 = "", htm
   const go = async () => {
     const html = bodyRef.current?.innerHTML ?? ""; if (!to.trim() || (!html.replace(/<[^>]*>/g, "").trim() && atts.length === 0)) return;
     setBusy(true); setErr("");
-    const full = original ? `${html}<br><br><blockquote style="border-left:2px solid #ccc;padding-left:8px;color:#777">${original}</blockquote>` : html;
+    const full = original ? `${html}<br><br><blockquote style="border-left:2px solid silver;padding-left:8px;color:gray">${original}</blockquote>` : html;
     const e = await onSend(to.trim(), cc.trim(), bcc.trim(), subject.trim(), full, atts); setBusy(false);
     if (e) setErr(e); else { setOk(true); setTimeout(onClose, 800); }
   };
@@ -62,9 +62,9 @@ export function MailboxReply({ to0, subject0, original, cc0 = "", bcc0 = "", htm
       </div>
       {showOrig && original && <div className="max-h-40 overflow-y-auto border-b border-border bg-secondary/50 p-3 text-xs text-muted-foreground"><div className="whitespace-pre-wrap break-words">{original.replace(/<[^>]+>/g, " ")}</div></div>}
       <div ref={bodyRef} contentEditable suppressContentEditableWarning onKeyUp={sync} onMouseUp={sync} data-ph={es ? "Escribí tu mensaje…" : "Write your message…"} className="min-h-0 flex-1 overflow-y-auto p-4 text-sm leading-relaxed text-foreground outline-none empty:before:text-muted-foreground empty:before:content-[attr(data-ph)]" />
-      {atts.length > 0 && <div className="flex flex-wrap gap-2 px-3 pb-2">{atts.map((a, i) => <span key={i} className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-1 text-xs text-foreground">{a.filename}<button type="button" onClick={() => setAtts((x) => x.filter((_, j) => j !== i))} className="text-muted-foreground">×</button></span>)}</div>}
+      {atts.length > 0 && <div className="flex flex-wrap gap-2 px-3 pb-2">{atts.map((a, i) => <span key={i} className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-1 text-xs text-foreground">{a.filename}<button type="button" aria-label={es ? "Quitar adjunto" : "Remove attachment"} onClick={() => setAtts((x) => x.filter((_, j) => j !== i))} className="text-muted-foreground"><X className="h-3 w-3" /></button></span>)}</div>}
       {err && <p role="alert" className="px-3 pb-1 text-xs text-destructive">{err}</p>}
-      {ok && <p className="px-3 pb-1 text-xs text-green-600">{es ? "Enviado ✓" : "Sent ✓"}</p>}
+      {ok && <p className="flex items-center gap-1 px-3 pb-1 text-xs text-green-600"><Check className="h-3.5 w-3.5" />{es ? "Enviado" : "Sent"}</p>}
       <MailboxReplyBar busy={busy} es={es} active={active} onFmt={fmt} onSize={(v) => fmt("fontSize", v)} onSend={() => void go()} onSaveDraft={onSaveDraft ? () => void saveDraft() : undefined} onDevice={() => fileRef.current?.click()} onNucleo={() => setPickNucleo(true)} onBackup={() => setPickBackup(true)} />
       <input ref={fileRef} type="file" multiple className="hidden" onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
       {pickNucleo && <NucleoDocPicker onPick={(a) => { setAtts((x) => [...x, a]); setPickNucleo(false); }} onClose={() => setPickNucleo(false)} />}
