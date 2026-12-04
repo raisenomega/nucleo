@@ -1,6 +1,6 @@
 {
-  "html2canvas": {
-    "version": "1.4.1",
-    "integrity": "sha512-fPU6BHNpsyIhr8yyMpTLLxAbkaK8ArIBcmZIRiBLiDhjeqvXolaEmDGmELFuX9I4xDcaKKcJl+TKZLqruBbmWA=="
+  "html2canvas-pro": {
+    "version": "2.6.6",
+    "integrity": "sha512-NW1h46+StCYjK/nw0NQknROR6SfYbOUOyK1DYODFeK6lHNZpIZp4bZYuVaBTEmG7nNcM7qmeixV4coFfrBjhMg=="
   }
 }
