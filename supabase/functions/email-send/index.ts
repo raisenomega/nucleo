@@ -35,11 +35,12 @@ function b64url(s: string): string {
 }
 
 // MIME crudo del mensaje, compartido por Gmail (b64url) y el APPEND IMAP del Sent.
-function buildMime(from: string, to: string, cc: string | undefined, bcc: string | undefined, subject: string | undefined, html: string | undefined, body: string | undefined, atts: Att[], inReplyTo?: string): string {
+function buildMime(from: string, to: string, cc: string | undefined, bcc: string | undefined, subject: string | undefined, html: string | undefined, body: string | undefined, atts: Att[], inReplyTo?: string, references?: string): string {
   const ctype = `text/${html ? "html" : "plain"}; charset="UTF-8"`;
-  const hdr = [`From: ${from}`, `To: ${to}`, `Subject: ${subject ?? ""}`, `Date: ${new Date().toUTCString()}`, "MIME-Version: 1.0"];
+  const domain = (from.split("@")[1] ?? "localhost").replace(/[>\s].*$/, "");
+  const hdr = [`From: ${from}`, `To: ${to}`, `Subject: ${subject ?? ""}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${crypto.randomUUID()}@${domain}>`, "MIME-Version: 1.0"];
   if (cc) hdr.push(`Cc: ${cc}`); if (bcc) hdr.push(`Bcc: ${bcc}`);
-  if (inReplyTo) { hdr.push(`In-Reply-To: ${inReplyTo}`, `References: ${inReplyTo}`); }
+  if (inReplyTo) { hdr.push(`In-Reply-To: ${inReplyTo}`, `References: ${references ? `${references} ${inReplyTo}` : inReplyTo}`); }
   if (atts.length === 0) { hdr.push(`Content-Type: ${ctype}`); return hdr.join("\r\n") + "\r\n\r\n" + (html || body || ""); }
   const bd = "bnd_" + Math.random().toString(36).slice(2);
   hdr.push(`Content-Type: multipart/mixed; boundary="${bd}"`);
@@ -100,7 +101,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, to, cc, bcc, subject, body, html, attachments, in_reply_to, draft } = await req.json() as { mailbox_id?: string; to?: string; cc?: string; bcc?: string; subject?: string; body?: string; html?: string; attachments?: Att[]; in_reply_to?: string; draft?: boolean };
+    const { mailbox_id, to, cc, bcc, subject, body, html, attachments, in_reply_to, references, draft } = await req.json() as { mailbox_id?: string; to?: string; cc?: string; bcc?: string; subject?: string; body?: string; html?: string; attachments?: Att[]; in_reply_to?: string; references?: string; draft?: boolean };
     if (!mailbox_id || (!draft && (!to || !(subject || body)))) return json({ error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
@@ -120,7 +121,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: `Adjunto bloqueado (${scan.filename}): ${scan.reason}` });
     }
 
-    const mimeFor = (addr: string) => buildMime(addr, to ?? "", cc, bcc, subject, html, body, atts, in_reply_to);
+    const mimeFor = (addr: string) => buildMime(addr, to ?? "", cc, bcc, subject, html, body, atts, in_reply_to, references);
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
     if (ic?.found) {
       if (draft) { // R5: guardar como borrador (APPEND a Drafts con \Draft), sin SMTP
@@ -129,7 +130,7 @@ Deno.serve(async (req: Request) => {
       }
       const client = new SMTPClient({ connection: { hostname: ic.smtp_host, port: ic.smtp_port, tls: ic.smtp_port === 465, auth: { username: ic.email, password: ic.password } } });
       const smtpAtts = atts.map((a) => ({ filename: a.filename, content: a.b64, encoding: "base64" as const, contentType: a.type || "application/octet-stream" }));
-      await client.send({ from: ic.email, to, ...(cc ? { cc } : {}), ...(bcc ? { bcc } : {}), subject: subject ?? "", content: body ?? " ", ...(html ? { html } : {}), ...(smtpAtts.length ? { attachments: smtpAtts } : {}) });
+      await client.send({ from: ic.email, to, ...(cc ? { cc } : {}), ...(bcc ? { bcc } : {}), subject: subject ?? "", content: body ?? " ", ...(html ? { html } : {}), ...(smtpAtts.length ? { attachments: smtpAtts } : {}), ...(in_reply_to ? { inReplyTo: in_reply_to, references: references ? `${references} ${in_reply_to}` : in_reply_to } : {}) });
       await client.close();
       let savedToSent = false;
       try { savedToSent = await appendMime(ic.imap_host, ic.imap_port, ic.email, ic.password, "sent", "\\Seen", mimeFor(ic.email)); } catch { savedToSent = false; }

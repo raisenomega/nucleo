@@ -38,8 +38,8 @@ export function useMailboxInbox() {
     const d = data as { filename?: string; type?: string; b64?: string } | null;
     return d?.b64 ? { filename: d.filename ?? "adjunto", type: d.type ?? "application/octet-stream", b64: d.b64 } : null;
   }, []);
-  const send = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[], cc?: string, bcc?: string, inReplyTo?: string): Promise<string> => {
-    const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments, cc, bcc, in_reply_to: inReplyTo } });
+  const send = useCallback(async (mailboxId: string, to: string, subject: string, text: string, html?: string, attachments?: Attach[], cc?: string, bcc?: string, inReplyTo?: string, references?: string): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-send", { body: { mailbox_id: mailboxId, to, subject, body: text, html, attachments, cc, bcc, in_reply_to: inReplyTo, references } });
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "No se pudo enviar"));
   }, []);
