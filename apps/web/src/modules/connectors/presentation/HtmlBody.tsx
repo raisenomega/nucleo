@@ -1,15 +1,11 @@
 import { useMemo, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { hasRemote, blockImgs } from "@connectors/presentation/html-privacy";
 
 // Render HTML enriquecido del correo (R3) AISLADO: iframe sandbox SIN scripts ni same-origin,
 // base target=_blank y referrer no-referrer. Imágenes remotas bloqueadas por defecto (fail-safe/privacidad).
-const hasRemote = (h: string) => /<img\b[^>]*?\ssrc=["']?https?:\/\//i.test(h) || /url\(\s*['"]?https?:\/\//i.test(h);
-// Placeholder gris (como Gmail) para imágenes bloqueadas: recuadro + icono de imagen (colores CSS, sin hex).
-const PH_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'><rect width='120' height='80' fill='whitesmoke' stroke='silver'/><circle cx='38' cy='28' r='8' fill='silver'/><path d='M20 64 L48 40 L70 60 L88 44 L104 64 Z' fill='silver'/></svg>";
-const PH = `data:image/svg+xml,${encodeURIComponent(PH_SVG)}`;
-const blockImgs = (h: string) => h.replace(/(<img\b[^>]*?)\ssrc=(["'])https?:\/\/[^"']*\2/gi, `$1 src="${PH}" data-blocked`).replace(/url\(\s*(['"]?)https?:\/\/[^)'"]*\1\s*\)/gi, "url()");
-const STYLE = "body{font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;background:white;color:black;margin:12px;overflow-wrap:anywhere}img{max-width:100%;height:auto}blockquote{border-left:3px solid gray;margin:0;padding-left:12px;color:gray}";
+const STYLE ="body{font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;background:white;color:black;margin:12px;overflow-wrap:anywhere}img{max-width:100%;height:auto}blockquote{border-left:3px solid gray;margin:0;padding-left:12px;color:gray}";
 
 export function HtmlBody({ html }: { html: string }) {
   const { locale } = useI18n(); const es = locale === "es";
