@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Send, Loader2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { useBrand } from "@shared/providers/brand-context";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { sanitizeSubject, sanitizeBody, hasThreat } from "@shared/support/support-sanitize";
 import { reportSupportThreat } from "@shared/support/report-support-threat";
@@ -15,15 +14,13 @@ const CHIPS: Chip[] = [
   { id: "idea", label: "supportIdea" },
 ];
 
-// Vista "Escribir" del Soporte: chips (tipo), asunto (precargado) y descripción. Inputs saneados en el
+// Vista "Escribir" del Soporte: chips (tipo), asunto (vacío, con placeholder) y descripción. Inputs saneados en el
 // acto (B1: sin control/RTL/CRLF + tope) y markup activo reportado a Guardian (B2). Captura de pantalla
 // en vez de paperclip. "Enviar" aún no persiste; el agente anfitrión se cablea en una fase aparte.
 export function SupportWrite({ onSent }: { onSent?: () => void }) {
   const { t } = useI18n();
-  const brand = useBrand();
-  const defaultSubject = sanitizeSubject(brand.displayName || brand.legalName || "");
   const [kind, setKind] = useState("bug");
-  const [subject, setSubject] = useState(defaultSubject);
+  const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [shot, setShot] = useState("");
   const [sending, setSending] = useState(false);
@@ -36,7 +33,7 @@ export function SupportWrite({ onSent }: { onSent?: () => void }) {
     const r = await createHelpRequest(kind, subject, body, shot);
     setSending(false);
     if (!r.ok) return;
-    setBody(""); setShot(""); setSubject(defaultSubject); setKind("bug");
+    setBody(""); setShot(""); setSubject(""); setKind("bug");
     onSent?.();
   };
   return (
