@@ -21,6 +21,12 @@ const detect = (url: string, label: string): string => {
 };
 const LINK = "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1";
 
+// Redes predeterminadas para el desplegable de configuración (la etiqueta = clave de la red).
+export const NET_OPTIONS: { key: string; label: string }[] = [
+  { key: "Instagram", label: "Instagram" }, { key: "Facebook", label: "Facebook" }, { key: "WhatsApp", label: "WhatsApp" },
+  { key: "LinkedIn", label: "LinkedIn" }, { key: "TikTok", label: "TikTok" }, { key: "YouTube", label: "YouTube" }, { key: "X", label: "X" },
+];
+
 export function socialBadges(socials: Social[], onDark: boolean): string {
   const items = socials.filter((s) => s.url.trim()).map((s) => {
     const key = detect(s.url, s.label); const net = NETS[key];

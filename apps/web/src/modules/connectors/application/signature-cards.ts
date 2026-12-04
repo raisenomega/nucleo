@@ -34,9 +34,9 @@ export function cardModern(i: SigInput): string {
     + `<td style="padding:16px 18px;border-right:2px solid ${esc(ac)}">`
     + (i.name ? `<div style="font-size:16px;font-weight:bold;color:black">${esc(i.name)}</div>` : "")
     + (sub(i) ? `<div style="font-size:12px;color:${esc(ac)};margin-bottom:8px">${sub(i)}</div>` : "")
-    + contactRows(lines(i), ac, "gray")
+    + contactRows(lines(i), ac, "gray") + socialBadges(i.socials, false)
     + `</td>`
     + `<td style="padding:16px;text-align:center;vertical-align:middle">${logoImg(i.logo)}`
-    + (i.company ? `<div style="font-size:12px;font-weight:bold;color:black;margin:6px 0">${esc(i.company)}</div>` : "")
-    + socialBadges(i.socials, false) + `</td></tr></tbody></table>`;
+    + (i.company ? `<div style="font-size:12px;font-weight:bold;color:black;margin-top:6px">${esc(i.company)}</div>` : "")
+    + `</td></tr></tbody></table>`;
 }
