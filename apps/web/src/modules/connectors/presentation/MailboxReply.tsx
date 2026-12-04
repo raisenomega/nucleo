@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X, Check, ChevronDown, ChevronUp } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { MailboxReplyBar } from "@connectors/presentation/MailboxReplyBar";
+import { EmailRecipientInput } from "@connectors/presentation/EmailRecipientInput";
 import { NucleoDocPicker } from "@connectors/presentation/NucleoDocPicker";
 import { StoredFilePicker } from "@connectors/presentation/StoredFilePicker";
 import { processDeviceFiles } from "@connectors/presentation/device-upload";
@@ -54,7 +55,7 @@ export function MailboxReply({ to0, subject0, original, cc0 = "", bcc0 = "", htm
       </div>
       <div className="border-b border-border px-3">
         <div className="flex items-center gap-2">
-          <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={es ? "Para" : "To"} className={inp} />
+          <EmailRecipientInput value={to} onChange={setTo} placeholder={es ? "Para" : "To"} className={inp} />
           <button type="button" onClick={() => setShowCc((v) => !v)} className="shrink-0 text-xs font-bold text-muted-foreground hover:text-foreground">Cc/Cco</button>
         </div>
         {showCc && <><input value={cc} onChange={(e) => setCc(e.target.value)} placeholder="Cc" className={inp} /><input value={bcc} onChange={(e) => setBcc(e.target.value)} placeholder={es ? "Cco (oculto)" : "Bcc"} className={inp} /></>}
