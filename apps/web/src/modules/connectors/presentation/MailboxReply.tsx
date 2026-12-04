@@ -58,7 +58,7 @@ export function MailboxReply({ to0, subject0, original, cc0 = "", bcc0 = "", htm
           <EmailRecipientInput value={to} onChange={setTo} placeholder={es ? "Para" : "To"} className={inp} />
           <button type="button" onClick={() => setShowCc((v) => !v)} className="shrink-0 text-xs font-bold text-muted-foreground hover:text-foreground">Cc/Cco</button>
         </div>
-        {showCc && <><input value={cc} onChange={(e) => setCc(e.target.value)} placeholder="Cc" className={inp} /><input value={bcc} onChange={(e) => setBcc(e.target.value)} placeholder={es ? "Cco (oculto)" : "Bcc"} className={inp} /></>}
+        {showCc && <><EmailRecipientInput value={cc} onChange={setCc} placeholder="Cc" className={inp} /><EmailRecipientInput value={bcc} onChange={setBcc} placeholder={es ? "Cco (oculto)" : "Bcc"} className={inp} /></>}
         <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={es ? "Asunto" : "Subject"} className="w-full bg-transparent py-2 text-sm text-foreground outline-none" />
       </div>
       {showOrig && original && <div className="max-h-40 overflow-y-auto border-b border-border bg-secondary/50 p-3 text-xs text-muted-foreground"><div className="whitespace-pre-wrap break-words">{original.replace(/<[^>]+>/g, " ")}</div></div>}
