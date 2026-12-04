@@ -85,7 +85,7 @@ async function imapList(host: string, port: number, email: string, pass: string,
     return { messages: out, total };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
 }
-async function imapSearch(host: string, port: number, email: string, pass: string, folder: string, query: string): Promise<{ messages: InboxRow[]; total: number }> {
+async function imapSearch(host: string, port: number, email: string, pass: string, folder: string, query: string, page = 0): Promise<{ messages: InboxRow[]; total: number }> {
   const conn = await imapOpen(host, port);
   try {
     await imapLogin(conn, email, pass); await cmd(conn, "a2", `SELECT "${qf(folder)}"`);
@@ -94,8 +94,11 @@ async function imapSearch(host: string, port: number, email: string, pass: strin
     if (!/s1 OK/i.test(sr)) sr = await cmd(conn, "s2", `UID SEARCH TEXT "${q}"`); // servidor sin CHARSET
     const uids = (sr.match(/\* SEARCH([^\r\n]*)/i)?.[1] ?? "").trim().split(/\s+/).filter(Boolean);
     if (uids.length === 0) return { messages: [], total: 0 };
-    const recent = uids.slice(-N); // los más recientes (UID asc) → tope N
-    const resp = await cmd(conn, "f1", `UID FETCH ${recent.join(",")} (UID FLAGS ${HFIELDS})`);
+    // Ventana por página sobre los UID asc (los más recientes al final). page 0 = los N más recientes.
+    const end = uids.length - N * page; const start = Math.max(0, end - N);
+    const win = uids.slice(start, Math.max(start, end));
+    if (win.length === 0) return { messages: [], total: uids.length };
+    const resp = await cmd(conn, "f1", `UID FETCH ${win.join(",")} (UID FLAGS ${HFIELDS})`);
     const out = parseRows(resp); out.reverse();
     return { messages: out, total: uids.length };
   } finally { try { await cmd(conn, "aZ", "LOGOUT"); } catch { /* noop */ } try { conn.close(); } catch { /* noop */ } }
@@ -344,7 +347,7 @@ Deno.serve(async (req: Request) => {
       if (action === "create_folder" && folder_name) return json(await imapCreate(ic.imap_host, ic.imap_port, ic.email, ic.password, folder_name, parent));
       if (action === "body" && uid) return json(await imapBody(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder));
       if (action === "attachment" && uid) return json(await imapAttachment(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, folder ?? "INBOX", att_index ?? 0) ?? { error: "adjunto no encontrado" });
-      if (action === "search" && query) { const r = await imapSearch(ic.imap_host, ic.imap_port, ic.email, ic.password, folder ?? "INBOX", query); return json({ messages: r.messages, total: r.total }); }
+      if (action === "search" && query) { const r = await imapSearch(ic.imap_host, ic.imap_port, ic.email, ic.password, folder ?? "INBOX", query, page); return json({ messages: r.messages, total: r.total }); }
       { const r = await imapList(ic.imap_host, ic.imap_port, ic.email, ic.password, folder, page ?? 0);
         return json({ messages: r.messages, total: r.total }); }
     }
