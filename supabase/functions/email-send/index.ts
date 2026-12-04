@@ -117,6 +117,9 @@ Deno.serve(async (req: Request) => {
     if (!can) return json({ error: "No autorizado para este buzón" });
     const sb = createClient(URL_, SERVICE);
     const atts = attachments ?? [];
+    // F2 · Tope de tamaño (como Gmail, 25 MB): error claro y temprano en vez de que el Edge se cuelgue/exceda su límite.
+    const attBytes = atts.reduce((n, a) => n + Math.floor((a.b64?.replace(/\s+/g, "").length ?? 0) * 3 / 4), 0);
+    if (attBytes > 25 * 1024 * 1024) return json({ error: "Los adjuntos superan 25 MB. Reducí el tamaño o enviá menos archivos." });
 
     // B3 · Frontera real: re-valida cada adjunto (magic-bytes/allowlist/tamaño) + AV opcional. Bloquea el envío
     // si algo falla y registra el intento en Guardian (best-effort). El cliente puede saltarse B1; esto no.
@@ -152,10 +155,13 @@ Deno.serve(async (req: Request) => {
       const smtpAtts = atts.map((a) => ({ filename: a.filename, content: a.b64, encoding: "base64" as const, contentType: a.type || "application/octet-stream" }));
       await client.send({ from: ic.email, to, ...(cc ? { cc } : {}), ...(bcc ? { bcc } : {}), subject: subject ?? "", content: body ?? " ", ...(html ? { html } : {}), ...(smtpAtts.length ? { attachments: smtpAtts } : {}), ...(in_reply_to ? { inReplyTo: in_reply_to, references: references ? `${references} ${in_reply_to}` : in_reply_to } : {}) });
       await client.close();
-      let savedToSent = false;
-      try { savedToSent = await appendMime(ic.imap_host, ic.imap_port, ic.email, ic.password, "sent", "\\Seen", mimeFor(ic.email)); } catch { savedToSent = false; }
-      await logSend("smtp");
-      return json({ ok: true, via: "smtp", saved_to_sent: savedToSent });
+      // F2 · El SMTP ya ENTREGÓ. La copia a "Enviados" (APPEND re-sube todo el MIME) es pesada con adjuntos y hacía que
+      // el Edge excediera su límite → el cliente veía "non-2xx" pese a que el correo llegó. Ahora respondemos YA y la
+      // copia + el registro corren en segundo plano (waitUntil); si no hay runtime Edge, caemos a await (comportamiento local).
+      const bg = (async () => { try { await appendMime(ic.imap_host, ic.imap_port, ic.email, ic.password, "sent", "\\Seen", mimeFor(ic.email)); } catch { /* best-effort */ } await logSend("smtp"); })();
+      const er = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      if (er?.waitUntil) er.waitUntil(bg); else await bg;
+      return json({ ok: true, via: "smtp" });
     }
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
     if (tk?.found && tk.refresh) {
