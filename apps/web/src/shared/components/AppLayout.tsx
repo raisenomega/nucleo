@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { Users } from "lucide-react";
-import { Outlet, Link } from "@tanstack/react-router";
+import { LifeBuoy } from "lucide-react";
+import { Outlet } from "@tanstack/react-router";
 import { Sidebar } from "@shared/components/Sidebar";
 import { MobileNav } from "@shared/components/MobileNav";
 import { GpsIndicator } from "@shared/gps/GpsIndicator";
 import { GpsResilience } from "@shared/gps/GpsResilience";
 import { NotificationBell } from "@shared/notifications/NotificationBell";
 import { OwnerModeIndicator } from "@shared/components/OwnerModeIndicator";
+import { SupportDrawer } from "@shared/support/SupportDrawer";
 import { useI18n } from "@shared/i18n";
 
 export function AppLayout() {
   const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
+  const [support, setSupport] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <GpsResilience />
@@ -20,18 +22,19 @@ export function AppLayout() {
         <header className="sticky top-0 z-30 flex items-start gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
           <GpsIndicator />
           <div className="flex-1" />
-          <NotificationBell />
           <div className="flex flex-col items-end">
-            <Link to="/equipo-de-agentes"
+            <button type="button" onClick={() => setSupport(true)}
               className="flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
-              <Users className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("agentsTeam")}</span>
-            </Link>
+              <LifeBuoy className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("support")}</span>
+            </button>
             <OwnerModeIndicator />
           </div>
+          <NotificationBell />
         </header>
         <main className="min-w-0 flex-1 bg-card pb-20 md:pb-0"><Outlet /></main>
       </div>
       <MobileNav />
+      {support && <SupportDrawer onClose={() => setSupport(false)} />}
     </div>
   );
 }
