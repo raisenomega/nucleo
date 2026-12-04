@@ -66,7 +66,7 @@ export function MailboxInbox({ mailboxId, onConfig }: { mailboxId: string; onCon
         </div>}
         </>)}
       </div>
-      {open && <InboxModal m={open} body={text} html={html} attachments={atts} fetchAtt={fetchAtt} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onReply} onForward={onSend} />}
+      {open && <InboxModal m={open} mailboxId={mailboxId} body={text} html={html} attachments={atts} fetchAtt={fetchAtt} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onReply} onForward={onSend} />}
       {composing && <ComposeModal to0={composeTo} mailboxId={mailboxId} onClose={() => setComposing(false)} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} />}
       {editDraft && <DraftComposeModal mailboxId={mailboxId} draft={editDraft} folder={folder} loadBody={body} loadAtt={attachment} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} onDeleteOld={() => void doAct(editDraft.uid, "delete").then(() => load())} onClose={() => setEditDraft(null)} />}
       {contacts && <MailContacts onPick={(email) => { setView("mail"); setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
