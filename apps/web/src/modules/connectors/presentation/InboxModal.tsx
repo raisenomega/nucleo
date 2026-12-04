@@ -6,13 +6,14 @@ import { MailboxReply } from "@connectors/presentation/MailboxReply";
 import { QuotedBody } from "@connectors/presentation/QuotedBody";
 import { HtmlBody } from "@connectors/presentation/HtmlBody";
 import { AttachmentChips } from "@connectors/presentation/AttachmentChips";
+import { MailboxMoveMenu } from "@connectors/presentation/MailboxMoveMenu";
 import { useResolvedSignature } from "@connectors/application/useResolvedSignature.hook";
-import type { InboxMsg, MailAction, Attach, AttMeta } from "@connectors/application/useMailboxInbox.hook";
+import type { InboxMsg, MailAction, Attach, AttMeta, FolderInfo } from "@connectors/application/useMailboxInbox.hook";
 
 // Modal widescreen: lee UN correo (HTML enriquecido aislado o texto limpio) + adjuntos + barra fija abajo.
-export function InboxModal({ m, mailboxId, body, html, attachments, fetchAtt, loading, onClose, onAct, onSend, onForward }: {
-  m: InboxMsg; mailboxId: string; body: string; html: string; attachments: AttMeta[]; fetchAtt: (idx: number) => Promise<Attach | null>; loading: boolean; onClose: () => void;
-  onAct: (a: MailAction) => void; onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
+export function InboxModal({ m, mailboxId, body, html, attachments, fetchAtt, loading, folders, folder, onClose, onAct, onMove, onSend, onForward }: {
+  m: InboxMsg; mailboxId: string; body: string; html: string; attachments: AttMeta[]; fetchAtt: (idx: number) => Promise<Attach | null>; loading: boolean; folders: FolderInfo[]; folder: string; onClose: () => void;
+  onAct: (a: MailAction) => void; onMove: (target: string) => void; onSend: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
   onForward: (to: string, cc: string, bcc: string, subject: string, html: string, attachments: Attach[]) => Promise<string>;
 }) {
   const { locale } = useI18n(); const es = locale === "es";
@@ -49,6 +50,7 @@ export function InboxModal({ m, mailboxId, body, html, attachments, fetchAtt, lo
               <button type="button" onClick={() => void startFwd()} className={ico}><Forward className="h-4 w-4" />{es ? "Reenviar" : "Forward"}</button>
               <button type="button" onClick={() => act("archive")} className={ico}><Archive className="h-4 w-4" />{es ? "Archivar" : "Archive"}</button>
               <button type="button" onClick={() => act("delete")} className={ico}><Trash2 className="h-4 w-4" />{es ? "Borrar" : "Delete"}</button>
+              <MailboxMoveMenu folders={folders} current={folder} onMove={(t) => { onMove(t); onClose(); }} className={ico} />
               <button type="button" onClick={() => onAct(m.flagged ? "unstar" : "star")} className={`${ico} ml-auto`}><Star className={`h-4 w-4 ${m.flagged ? "fill-accent text-accent" : ""}`} />{es ? "Destacar" : "Star"}</button>
             </div>
           </div>

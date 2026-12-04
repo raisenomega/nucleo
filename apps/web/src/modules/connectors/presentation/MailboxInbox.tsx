@@ -14,7 +14,7 @@ import { MailCalendarView } from "@connectors/presentation/MailCalendarView";
 // Correo estilo Gmail: rail de carpetas + lista (un correo por fila, sin hilos) + leer/responder/redactar en modal.
 export function MailboxInbox({ mailboxId, onConfig }: { mailboxId: string; onConfig?: () => void }) {
   const { locale } = useI18n(); const es = locale === "es";
-  const { inbox, search, folders, createFolder, body, attachment, send, saveDraft, act } = useMailboxInbox();
+  const { inbox, search, folders, createFolder, body, attachment, send, saveDraft, act, move } = useMailboxInbox();
   const [flds, setFlds] = useState<FolderInfo[]>([]); const [folder, setFolder] = useState("INBOX");
   const [msgs, setMsgs] = useState<InboxMsg[]>([]); const [loading, setLoading] = useState(true); const [err, setErr] = useState(""); const [page, setPage] = useState(0); const [total, setTotal] = useState(0);
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -66,7 +66,7 @@ export function MailboxInbox({ mailboxId, onConfig }: { mailboxId: string; onCon
         </div>}
         </>)}
       </div>
-      {open && <InboxModal m={open} mailboxId={mailboxId} body={text} html={html} attachments={atts} fetchAtt={fetchAtt} loading={bload} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onSend={onReply} onForward={onSend} />}
+      {open && <InboxModal m={open} mailboxId={mailboxId} body={text} html={html} attachments={atts} fetchAtt={fetchAtt} loading={bload} folders={flds} folder={folder} onClose={() => setOpen(null)} onAct={(a) => void doAct(open.uid, a)} onMove={(t) => { setMsgs((xs) => xs.filter((x) => x.uid !== open.uid)); void move(mailboxId, open.uid, t, folder).then((e) => { if (e) { setErr(e); void load(); } else refreshFolders(); }); }} onSend={onReply} onForward={onSend} />}
       {composing && <ComposeModal to0={composeTo} mailboxId={mailboxId} onClose={() => setComposing(false)} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} />}
       {editDraft && <DraftComposeModal mailboxId={mailboxId} draft={editDraft} folder={folder} loadBody={body} loadAtt={attachment} onSend={onSend} onSaveDraft={(to, cc, bcc, subject, html, a) => saveDraft(mailboxId, to, subject, html.replace(/<[^>]+>/g, " "), html, a, cc, bcc)} onDeleteOld={() => void doAct(editDraft.uid, "delete").then(() => load())} onClose={() => setEditDraft(null)} />}
       {contacts && <MailContacts onPick={(email) => { setView("mail"); setComposeTo(email); setComposing(true); }} onClose={() => setContacts(false)} />}
