@@ -53,5 +53,10 @@ export function useMailboxInbox() {
     const d = data as { ok?: boolean; error?: string } | null;
     return d?.ok ? "" : (d?.error ?? (error ? error.message : "acción falló"));
   }, []);
-  return { inbox, search, folders, createFolder, body, attachment, send, saveDraft, act };
+  const move = useCallback(async (mailboxId: string, uid: string, target: string, folder = "INBOX"): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("email-action", { body: { mailbox_id: mailboxId, uid, action: "move", folder, target } });
+    const d = data as { ok?: boolean; error?: string } | null;
+    return d?.ok ? "" : (d?.error ?? (error ? error.message : "no se pudo mover"));
+  }, []);
+  return { inbox, search, folders, createFolder, body, attachment, send, saveDraft, act, move };
 }

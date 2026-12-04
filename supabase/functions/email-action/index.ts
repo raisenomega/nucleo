@@ -50,13 +50,24 @@ async function deriveArchive(conn: Deno.Conn): Promise<string> {
   await cmd(conn, "c1", `CREATE "${esc(name)}"`); return name;
 }
 
-async function imapAction(host: string, port: number, email: string, pass: string, uid: string, action: string, folder = "INBOX"): Promise<{ ok: boolean; error?: string }> {
+async function imapAction(host: string, port: number, email: string, pass: string, uid: string, action: string, folder = "INBOX", target?: string): Promise<{ ok: boolean; error?: string }> {
   const conn = await Deno.connectTls({ hostname: host, port: port || 993 });
   try {
     await conn.read(new Uint8Array(8192));
     const lr = await cmd(conn, "a1", `LOGIN "${esc(email)}" "${esc(pass)}"`);
     if (!/a1 OK/i.test(lr)) return { ok: false, error: "login_fallido" };
     await cmd(conn, "a2", `SELECT "${esc(folder)}"`);
+    // Mover a carpeta arbitraria (R8): UID MOVE, con respaldo COPY+\\Deleted+EXPUNGE si el servidor no soporta MOVE.
+    if (action === "move") {
+      if (!target) return { ok: false, error: "destino_requerido" };
+      if (esc(target) === esc(folder)) return { ok: true }; // mover a la misma carpeta = no-op
+      let ok = /mv1 OK/i.test(await cmd(conn, "mv1", `UID MOVE ${uid} "${esc(target)}"`));
+      if (!ok && /mv2 OK/i.test(await cmd(conn, "mv2", `UID COPY ${uid} "${esc(target)}"`))) {
+        await cmd(conn, "mv3", `UID STORE ${uid} +FLAGS (\\Deleted)`);
+        ok = /mv4 OK/i.test(await cmd(conn, "mv4", `EXPUNGE`));
+      }
+      return ok ? { ok: true } : { ok: false, error: `move_failed(${target})` };
+    }
     const flags: Record<string, string> = { read: "+FLAGS (\\Seen)", unread: "-FLAGS (\\Seen)", star: "+FLAGS (\\Flagged)", unstar: "-FLAGS (\\Flagged)" };
     if (flags[action]) {
       const r = await cmd(conn, "s1", `UID STORE ${uid} ${flags[action]}`);
@@ -107,16 +118,19 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
-    const { mailbox_id, uid, action, folder } = await req.json() as { mailbox_id?: string; uid?: string; action?: string; folder?: string };
+    const { mailbox_id, uid, action, folder, target } = await req.json() as { mailbox_id?: string; uid?: string; action?: string; folder?: string; target?: string };
     if (!mailbox_id || !uid || !action) return json({ ok: false, error: "faltan datos" });
     const sbUser = createClient(URL_, ANON, { global: { headers: { Authorization: authz } } });
     const { data: can } = await sbUser.rpc("email_mailbox_can_use", { p_mailbox: mailbox_id });
     if (!can) return json({ ok: false, error: "No autorizado para este buzón" });
     const sb = createClient(URL_, SERVICE);
     const { data: ic } = await sb.rpc("email_mailbox_imap_creds", { p_mailbox: mailbox_id });
-    if (ic?.found) return json(await imapAction(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, action, folder));
+    if (ic?.found) return json(await imapAction(ic.imap_host, ic.imap_port, ic.email, ic.password, uid, action, folder, target));
     const { data: tk } = await sb.rpc("email_mailbox_tokens", { p_mailbox: mailbox_id });
-    if (tk?.found && tk.refresh) { const ok = await gmailAction(await gAccess(tk.refresh), uid, action, folder); return json({ ok }); }
+    if (tk?.found && tk.refresh) {
+      if (action === "move") return json({ ok: false, error: "gmail_move_sistema_c" }); // mover por etiquetas de Gmail → Sistema C
+      const ok = await gmailAction(await gAccess(tk.refresh), uid, action, folder); return json({ ok });
+    }
     return json({ ok: false, error: "El buzón no tiene credenciales conectadas" });
   } catch (e) {
     // status 200 a propósito: supabase-js descarta el body en non-2xx y el front perdería el motivo real; acotamos el texto.
