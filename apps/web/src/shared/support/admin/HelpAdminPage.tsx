@@ -7,7 +7,7 @@ import { listHelpAdmin, type AdminTicketRow } from "@shared/support/admin-list-h
 import { HelpTenantList, type TenantGroup } from "@shared/support/admin/HelpTenantList";
 import { HelpTenantProfile } from "@shared/support/admin/HelpTenantProfile";
 import { HelpTicketList } from "@shared/support/admin/HelpTicketList";
-import { HelpThread } from "@shared/support/HelpThread";
+import { HelpCaseView } from "@shared/support/admin/HelpCaseView";
 
 // Consola super-admin del Centro de Ayuda: tenants (izq) -> timeline de tickets (centro) -> hilo + responder.
 export function HelpAdminPage() {
@@ -44,7 +44,7 @@ export function HelpAdminPage() {
               {tenant ? <HelpTenantProfile id={tenant} /> : null}
             </div>
             <div className="flex min-h-[24rem] flex-col">
-              {ticket ? <HelpThread id={ticket} isAdmin onChanged={load} onBack={() => setTicket(null)} />
+              {ticket ? <HelpCaseView id={ticket} onChanged={load} onBack={() => setTicket(null)} />
                 : tenant ? <HelpTicketList rows={ticketsOfTenant} onOpen={setTicket} />
                 : <p className="text-sm text-muted-foreground">{t("hcSelectTenant")}</p>}
             </div>
