@@ -13,7 +13,7 @@ export function SupportDrawer({ onClose }: { onClose: () => void }) {
   const tabCls = (on: boolean) =>
     `flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div data-support-ignore="1" className="fixed inset-0 z-50 flex justify-end">
       <button type="button" aria-label={t("close")} onClick={onClose} className="flex-1 bg-black/30" />
       <aside className="flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-border bg-card p-4 shadow-xl">
         <div className="flex items-start gap-2">
