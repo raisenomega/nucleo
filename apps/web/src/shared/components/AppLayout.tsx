@@ -8,12 +8,13 @@ import { GpsResilience } from "@shared/gps/GpsResilience";
 import { NotificationBell } from "@shared/notifications/NotificationBell";
 import { OwnerModeIndicator } from "@shared/components/OwnerModeIndicator";
 import { SupportDrawer } from "@shared/support/SupportDrawer";
+import { HelpDot } from "@shared/support/HelpDot";
 import { useSupportStatus } from "@shared/support/useSupportStatus";
 import { useI18n } from "@shared/i18n";
 
-// Semaforo del boton de soporte: verde parpadea = llego respuesta sin ver · rojo = esperando · gris = nada.
-const SUP_BORDER: Record<string, string> = {
-  answered: "border-green-500 animate-pulse", waiting: "border-destructive", off: "border-border",
+// Semaforo del boton de soporte por PUNTO (bg-*): verde parpadea = respuesta sin ver · rojo = esperando · apagado = nada.
+const SUP_DOT: Record<string, string> = {
+  answered: "bg-green-500 animate-pulse", waiting: "bg-destructive", off: "",
 };
 
 export function AppLayout() {
@@ -31,7 +32,8 @@ export function AppLayout() {
           <div className="flex-1" />
           <div className="flex flex-col items-end">
             <button type="button" onClick={() => setSupport(true)}
-              className={`flex items-center gap-1.5 rounded-lg border-2 bg-transparent text-foreground px-2.5 py-1.5 text-xs font-body font-semibold ${SUP_BORDER[supState] ?? "border-border"}`}>
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent text-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
+              <HelpDot cls={SUP_DOT[supState] ?? ""} />
               <LifeBuoy className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("helpCenter")}</span>
             </button>
             <OwnerModeIndicator />
