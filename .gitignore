@@ -15,6 +15,8 @@
 *nucleo*.md
 docs-nucleo/
 **/docs-nucleo/
+# Memoria documentada durable (nunca se commitea; vive solo en disco).
+my_memoria.md
 
 # --- Documentos fundamentales listados explícitamente ------------------------
 # (redundante con la catch-all, pero explícito por claridad y para docs con
