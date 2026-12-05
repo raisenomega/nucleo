@@ -56,13 +56,13 @@ export function AgentComposer({ busy, onSend, onReport, onNewChat, artifactCapab
         <AgentComposerChips artifact={artifactCapable} search={searchCapable} mode={mode} searchOn={search} onMode={setMode} onSearch={() => setSearch((s) => !s)}
           report={onReport ? <AgentReportChips onPick={(p) => { setText(`Quiero el ${p.label.toLowerCase()} de mi negocio`); setRep(p); setTimeout(() => ta.current?.focus(), 0); }} /> : undefined} />
         <AgentAttachChip name={att?.name ?? null} loading={loading} error={err} onClear={() => setAtt(null)} />
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 rounded-lg border border-border bg-background px-2 py-1.5">
           <AgentPlusMenu onNewChat={onNewChat} onAttach={() => fi.current?.click()} onGlossary={() => setGlossary(true)} />
           <textarea ref={ta} value={text} rows={1} placeholder={t("agPlaceholder")}
             onChange={(e) => { setText(e.target.value); grow(); }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-            className="max-h-52 flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
-          <button type="button" onClick={submit} disabled={busy || loading} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{t("agSend")}</button>
+            className="max-h-52 flex-1 resize-none bg-transparent px-1 py-1 text-sm text-foreground outline-none" />
+          <button type="button" onClick={submit} disabled={busy || loading} className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{t("agSend")}</button>
         </div>
         <input ref={fi} type="file" accept=".pdf,.md,.txt,.csv" className="hidden" onChange={(e) => { void pick(e.target.files?.[0] ?? null); if (fi.current) fi.current.value = ""; }} />
       </div>

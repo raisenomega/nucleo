@@ -122,3 +122,7 @@ h1, h2, h3, h4, .font-display { font-family: var(--font-display); }
 /* Scroll funcional pero sin barra visible (sidebar y submenús). Patrón Notion/Linear. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Scroll invisible GLOBAL (end-to-end): barra oculta en toda la app; el scroll sigue funcional. */
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { width: 0; height: 0; display: none; }
