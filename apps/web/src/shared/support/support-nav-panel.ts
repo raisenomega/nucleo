@@ -9,10 +9,11 @@ export const PANEL_SUBS: NavSub[] = [
   { key: "portfolio", to: "/dashboard", mod: "dashboard", parent: "panel", hint: "subPanelCartera" },
   { key: "inventory", to: "/dashboard", mod: "inventory", parent: "panel", hint: "subPanelInventario" },
   { key: "commercial", to: "/dashboard", mod: "leads", parent: "panel", hint: "subPanelComercial" },
+  { key: "panelPeriod", to: "/dashboard", mod: "dashboard", parent: "panel", hint: "subPanelPeriod" },
 ];
 
 export const PANEL_SYNONYMS: Partial<Record<string, string[]>> = {
-  panel: ["panel", "inicio", "home", "tablero", "dashboard", "resumen", "centro de comando"],
+  panel: ["panel", "inicio", "home", "tablero", "dashboard", "resumen", "centro de comando"], panelPeriod: ["periodo", "mes", "cambiar mes", "otro mes", "mes anterior"],
   dashboardGeneral: ["general", "resumen general", "vista general"], finance: ["finanzas", "ingresos y gastos", "dinero del panel"],
   operations: ["operaciones", "operacion", "rutas panel", "servicios panel"], portfolio: ["cartera", "deudores", "saldo neto", "por cobrar y pagar"],
   inventory: ["inventario panel", "stock panel"], commercial: ["comercial", "leads panel", "ventas panel", "embudo"],
