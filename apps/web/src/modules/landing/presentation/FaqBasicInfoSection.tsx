@@ -8,7 +8,9 @@ export function FaqBasicInfoSection({ form, set }: FSectionProps) {
   return (
     <div className="space-y-3">
       <label className="block"><span className={lbl}>{t("question")}</span><input value={form.question} onChange={(e) => set("question", e.target.value)} className={fld} /></label>
+      <label className="block"><span className={lbl}>{t("question")} · {t("i18nFieldEn")}</span><input value={form.questionEn} onChange={(e) => set("questionEn", e.target.value)} className={fld} /></label>
       <label className="block"><span className={lbl}>{t("answer")}</span><textarea value={form.answer} onChange={(e) => set("answer", e.target.value)} rows={4} className={fld} /></label>
+      <label className="block"><span className={lbl}>{t("answer")} · {t("i18nFieldEn")}</span><textarea value={form.answerEn} onChange={(e) => set("answerEn", e.target.value)} rows={4} className={fld} /></label>
     </div>
   );
 }

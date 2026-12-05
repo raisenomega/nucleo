@@ -7,8 +7,8 @@ export interface PublicFaqsResp {
   faqs?: { question: string; answer: string; category: string | null }[];
 }
 
-export async function getPublicFaqs(): Promise<PublicFaqsResp> {
+export async function getPublicFaqs(lang = "es"): Promise<PublicFaqsResp> {
   const hostname = typeof window !== "undefined" ? window.location.hostname : "";
-  const { data } = await supabase.rpc("_public_get_faqs", { _hostname: hostname });
+  const { data } = await supabase.rpc("_public_get_faqs", { _hostname: hostname, _lang: lang });
   return (data as PublicFaqsResp | null) ?? { status: "error" };
 }

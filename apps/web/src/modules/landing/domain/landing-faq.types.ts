@@ -1,7 +1,7 @@
 import type { Result } from "@landing/domain/landing.types";
 
 export interface LandingFaq {
-  id: string; category: string; question: string; answer: string;
+  id: string; category: string; categoryEn: string; question: string; questionEn: string; answer: string; answerEn: string;
   language: string; isActive: boolean; displayOrder: number;
 }
 export type FaqInput = Omit<LandingFaq, "id">;
