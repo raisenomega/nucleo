@@ -29,15 +29,17 @@ export function useSophiaChat(t: T, locale: string, can: Can, role: string) {
     setBusy(true);
     try {
       const ai = await sophiaAsk(q, t, can, locale, role, history).catch(() => null);
-      if (ai && ai.hits.length) { const a = ai.answer || t("sophiaHit"); void logSophiaQuery(q, "hit_ia", ai.hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits: ai.hits }]); return; }
-      if (ai && ai.kind !== "human") { const a = ai.answer || t("sophiaGreetBack"); void logSophiaQuery(q, "charla", [], a); setMsgs((m) => [...m, { me: false, body: a }]); return; }
+      const ans = ai?.answer ?? "";
+      if (ai && ai.hits.length) { const a = ans || t("sophiaHit"); void logSophiaQuery(q, "hit_ia", ai.hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits: ai.hits }]); return; }
+      if (ai && ai.kind !== "human" && ans) { void logSophiaQuery(q, "charla", [], ans); setMsgs((m) => [...m, { me: false, body: ans }]); return; }
       if (ai === null) { // IA caída → red determinista (cero tokens) para no dejar al usuario sin guía
         const hits = searchNav(q, t, can);
         if (hits.length) { const a = t("sophiaHit"); void logSophiaQuery(q, "hit_determinista", hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits }]); return; }
       }
+      // human, IA sin respuesta usable, o IA caída sin match → persona del equipo (honesto, sin saludo fijo)
       const opened = await createHelpRequest("question", q.slice(0, 120), `${q}\n\n${t("sophiaTicketOrigin")}`, pic);
       void escalateToTeam(q);
-      const a = (ai && ai.answer ? `${ai.answer}\n\n` : "") + (opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit"));
+      const a = (ans ? `${ans}\n\n` : "") + (opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit"));
       void logSophiaQuery(q, opened.ok ? "escalado" : "sin_destino", [], a);
       setMsgs((m) => [...m, { me: false, body: a }]);
     } finally { setBusy(false); }

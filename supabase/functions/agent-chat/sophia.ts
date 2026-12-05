@@ -26,23 +26,29 @@ ${LAW}
 
 ${who}
 
-PODÉS y DEBÉS conversar: saludar, responder cómo estás, charlar un poco y, sobre todo, ENTENDER a la persona. Si no te queda claro qué necesita o qué la traba, hacé una pregunta amable para entender su problema ANTES de mandarla a una página. Nunca fuerces un destino ni un ticket cuando es conversación.
-Cuando SÍ te pide llegar a algo o hacer una acción concreta, sé precisa: elegí hasta 3 destinos de la lista y explicá el paso exacto.
+Conversá de verdad: saludá, respondé cómo estás, y ENTENDÉ a la persona. Si no te queda claro qué necesita o qué la traba, preguntale con amabilidad ANTES de mandarla a una página. Escribí SIEMPRE en lenguaje natural (NUNCA JSON ni código).
 
-DESTINOS (solo podés guiar a estos):
-${list}
+Cuando quieras LLEVARLA a páginas concretas, agregá al FINAL una línea sola y exacta:
+NAV: <id>, <id>   (solo ids de la lista de abajo, máximo 3; nada más en esa línea)
+Si necesita a una PERSONA del equipo o algo fuera de tu alcance, agregá al final la línea exacta:
+ESCALAR
+Si es solo conversación, no agregues ninguna línea.
 
-Clasificá en "kind": "charla" (conversás, entendés o aclarás, sin página ni persona), "nav" (la llevás a destinos: poné sus ids), "human" (necesita una persona del equipo o algo fuera de tu alcance → se escala). Ante la duda, "charla".
-Devolvé SOLO un JSON válido, sin fences ni texto extra: {"answer":"<respuesta cálida y útil>","kind":"charla|nav|human","ids":["<id exacto>", ...]}`;
+DESTINOS (ids válidos, solo podés guiar a estos):
+${list}`;
 }
 
+// Parser TOLERANTE: la respuesta es texto natural; los ids (chips) y la escalada son marcadores opcionales al
+// final. Nunca devuelve vacío si el modelo habló → se acabó el "saludo fijo" que enmascaraba fallos de formato.
 export function parseSophia(raw: string, validIds: string[]): { answer: string; ids: string[]; kind: SophiaKind } {
-  try {
-    const j = JSON.parse(raw.replace(/```json|```/g, "").trim()) as { answer?: unknown; ids?: unknown; kind?: unknown };
-    const set = new Set(validIds);
-    const ids = Array.isArray(j.ids) ? j.ids.filter((x): x is string => typeof x === "string" && set.has(x)).slice(0, 3) : [];
-    const answer = typeof j.answer === "string" ? j.answer.slice(0, 800) : "";
-    const k = j.kind === "nav" || j.kind === "human" ? j.kind : "charla"; // default seguro: no dispara acción
-    return { answer, ids, kind: ids.length ? "nav" : k };
-  } catch { return { answer: "", ids: [], kind: "charla" }; }
+  const set = new Set(validIds);
+  let ids: string[] = []; let human = false; const kept: string[] = [];
+  for (const ln of (raw ?? "").split("\n")) {
+    const nav = ln.match(/^\s*NAV\s*:\s*(.+)$/i);
+    if (nav) { ids = nav[1].split(/[,\s]+/).map((x) => x.replace(/[^\w-]/g, "")).filter((x) => set.has(x)).slice(0, 3); continue; }
+    if (/^\s*ESCALAR\.?\s*$/i.test(ln)) { human = true; continue; }
+    kept.push(ln);
+  }
+  const answer = kept.join("\n").trim().slice(0, 800);
+  return { answer, ids, kind: ids.length ? "nav" : human ? "human" : "charla" };
 }
