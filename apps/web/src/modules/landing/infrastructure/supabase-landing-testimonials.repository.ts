@@ -4,7 +4,7 @@ import type { ILandingTestimonialsRepository, LandingTestimonial } from "@landin
 import { toTestimonial, fromTestimonial, type TestimonialRow } from "@landing/infrastructure/landing-testimonial.mapper";
 
 const ok = (e: { message: string } | null): Result => (e ? { ok: false, error: e.message } : { ok: true });
-const SEL = "id,client_name,client_title,client_company,content,rating,client_avatar_url,language,source,source_url,is_active,is_featured,display_order";
+const SEL = "id,client_name,client_title,client_title_en,client_company,content,content_en,rating,client_avatar_url,language,source,source_url,is_active,is_featured,display_order";
 
 export const supabaseLandingTestimonialsRepository: ILandingTestimonialsRepository = {
   async list(): Promise<LandingTestimonial[]> {
