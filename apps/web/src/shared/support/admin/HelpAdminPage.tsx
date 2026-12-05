@@ -9,6 +9,7 @@ import { HelpTenantProfile } from "@shared/support/admin/HelpTenantProfile";
 import { HelpTicketList } from "@shared/support/admin/HelpTicketList";
 import { HelpCaseView } from "@shared/support/admin/HelpCaseView";
 import { SophiaModeSwitch } from "@shared/support/admin/SophiaModeSwitch";
+import { SophiaReportsCard } from "@shared/support/admin/SophiaReportsCard";
 
 // Consola super-admin del Centro de Ayuda: tenants (izq) -> timeline de tickets (centro) -> hilo + responder.
 export function HelpAdminPage() {
@@ -44,6 +45,7 @@ export function HelpAdminPage() {
         : rows.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">{t("hcEmpty")}</p>
         : <div className="mt-5 grid gap-6 md:grid-cols-[22rem_1fr]">
             <div className="space-y-3">
+              <SophiaReportsCard />
               <HelpTenantList groups={groups} sel={tenant} onSel={(id) => { setTenant(id); setTicket(null); }} />
               {tenant ? <HelpTenantProfile id={tenant} /> : null}
             </div>

@@ -5,8 +5,9 @@ import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { searchNav, type NavHit } from "@shared/support/support-nav-search";
+import { escalateToTeam } from "@shared/support/sophia-escalate";
 
-type Msg = { me: boolean; body: string; hits?: NavHit[] };
+type Msg = { me: boolean; body: string; hits?: NavHit[]; escalate?: string };
 
 // Modo Sophia (autónomo). Cerebro determinista (cero tokens): busca en el mapa de navegación y
 // responde los destinos que calzan con botón para ir. Respeta permisos. La IA Anthropic es S3.5.
@@ -19,9 +20,13 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
   const send = () => {
     if (!body.trim()) return;
     const hits = searchNav(body, t, can);
-    const reply: Msg = hits.length ? { me: false, body: t("sophiaHit"), hits } : { me: false, body: t("sophiaNoHit") };
+    const reply: Msg = hits.length ? { me: false, body: t("sophiaHit"), hits } : { me: false, body: t("sophiaNoHit"), escalate: body };
     setMsgs((m) => [...m, { me: true, body }, reply]);
     setBody(""); setShot("");
+  };
+  const escalate = async (idx: number, q: string) => {
+    if (!(await escalateToTeam(q))) return;
+    setMsgs((m) => [...m.map((x, j) => (j === idx ? { ...x, escalate: undefined } : x)), { me: false, body: t("sophiaEscalated") }]);
   };
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3">
@@ -36,6 +41,8 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
                 <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
               </Link>
             ))}
+            {m.escalate ? <button type="button" onClick={() => void escalate(i, m.escalate as string)}
+              className="mt-1.5 rounded-lg border border-accent px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/10">{t("sophiaEscalateBtn")}</button> : null}
           </div>
         ))}
       </div>
