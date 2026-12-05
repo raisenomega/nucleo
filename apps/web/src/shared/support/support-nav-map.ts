@@ -11,14 +11,35 @@ export type NavDest = { key: TranslationKey; to: NonNullable<NavItem["to"]>; mod
 const SECTION_LIST = [...SECTIONS, ACCOUNTING_SECTION, LANDING_SECTION, CAMPAIGNS_SECTION,
   ANALYTICS_SECTION, REPORTS_SECTION, HR_SECTION, MANAGEMENT_SECTION, REDES_SECTION];
 
+// Páginas tope que NO viven en sidebar.nav.ts (links fijos en Sidebar.tsx) → se listan a mano.
+const TOP_DESTS: NavDest[] = [{ key: "panel", to: "/dashboard", mod: "dashboard", group: "menu" }];
+
 export const NAV_DESTS: NavDest[] = [
+  ...TOP_DESTS,
   ...PINNED_ITEMS.flatMap((i) => (i.to ? [{ key: i.key, to: i.to, mod: i.mod, group: "menu" as TranslationKey }] : [])),
   ...SECTION_LIST.flatMap((s) => s.items.flatMap((i) => (i.to ? [{ key: i.key, to: i.to, mod: i.mod, group: s.title }] : []))),
+];
+
+// Destinos DENTRO de una página (chips/tabs/cards sin URL propia): Sophia navega a la página (to) y
+// el texto indica el paso (hint); parent = página contenedora (para el "cómo llegar"). Se cura por página.
+export type NavSub = { key: TranslationKey; to: NavDest["to"]; mod?: string; parent: TranslationKey; hint: TranslationKey };
+
+export const NAV_SUBS: NavSub[] = [
+  { key: "dashboardGeneral", to: "/dashboard", mod: "dashboard", parent: "panel", hint: "subPanelGeneral" },
+  { key: "finance", to: "/dashboard", mod: "income", parent: "panel", hint: "subPanelFinanzas" },
+  { key: "operations", to: "/dashboard", mod: "routes", parent: "panel", hint: "subPanelOperaciones" },
+  { key: "portfolio", to: "/dashboard", mod: "dashboard", parent: "panel", hint: "subPanelCartera" },
+  { key: "inventory", to: "/dashboard", mod: "inventory", parent: "panel", hint: "subPanelInventario" },
+  { key: "commercial", to: "/dashboard", mod: "leads", parent: "panel", hint: "subPanelComercial" },
 ];
 
 // Sinónimos de búsqueda (es+en, sin acentos) por clave de ítem. Las etiquetas ya cubren lo obvio;
 // esto suma cómo lo diría el usuario. Se enriquece por fases; todas las páginas ya son buscables por label.
 export const NAV_SYNONYMS: Partial<Record<string, string[]>> = {
+  panel: ["panel", "inicio", "home", "tablero", "dashboard", "resumen", "centro de comando"],
+  dashboardGeneral: ["general", "resumen general", "vista general"], finance: ["finanzas", "ingresos y gastos", "dinero del panel"],
+  operations: ["operaciones", "operacion", "rutas panel", "servicios panel"], portfolio: ["cartera", "deudores", "saldo neto", "por cobrar y pagar"],
+  inventory: ["inventario panel", "stock panel"], commercial: ["comercial", "leads panel", "ventas panel", "embudo"],
   navClientes: ["cliente", "clientes", "customer"], navOrdersWeb: ["orden", "ordenes", "pedido", "pedidos", "orden web"],
   myRoute: ["mi ruta"], myPortal: ["mi portal", "portal empleado"],
   leads: ["prospecto", "prospectos", "lead", "oportunidad"], marketing: ["campana", "marketing", "publicidad"],
