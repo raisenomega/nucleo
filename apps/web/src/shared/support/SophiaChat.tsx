@@ -38,11 +38,14 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
           <div key={i} className={`max-w-[85%] ${m.me ? "self-end" : "self-start"}`}>
             <div className={`rounded-lg px-3 py-2 text-sm text-foreground ${m.me ? "bg-primary/10" : "bg-secondary"}`}>{m.body}</div>
             {m.hits?.map((h) => (
-              <Link key={h.to} to={h.to} onClick={onClose}
-                className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-secondary">
-                <span className="min-w-0 truncate"><span className="font-semibold text-foreground">{t(h.key)}</span> <span className="text-xs text-muted-foreground">· {t(h.group)}</span></span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
-              </Link>
+              <div key={`${h.to}:${h.key}`}>
+                <Link to={h.to} onClick={onClose}
+                  className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-secondary">
+                  <span className="min-w-0 truncate"><span className="font-semibold text-foreground">{t(h.key)}</span> <span className="text-xs text-muted-foreground">· {t(h.group)}</span></span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
+                </Link>
+                {h.hint ? <p className="mt-0.5 px-1 text-xs text-muted-foreground">{t(h.hint)}</p> : null}
+              </div>
             ))}
           </div>
         ))}
