@@ -3,6 +3,7 @@ import { LifeBuoy, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { SupportWrite } from "@shared/support/SupportWrite";
 import { SupportTickets } from "@shared/support/SupportTickets";
+import { SupportHostHeader } from "@shared/support/SupportHostHeader";
 
 // Drawer de Soporte/Ayuda (anfitrión del tenant): panel lateral derecho con dos vistas —
 // "Escribir" (chips + asunto + descripción) y "Mis tickets" (respuestas). ESTRUCTURA solo;
@@ -24,6 +25,7 @@ export function SupportDrawer({ onClose }: { onClose: () => void }) {
           </div>
           <button type="button" aria-label={t("close")} onClick={onClose} className="rounded p-1 text-muted-foreground hover:bg-secondary"><X className="h-5 w-5" /></button>
         </div>
+        <div className="mt-4"><SupportHostHeader /></div>
         <div className="mt-4 flex gap-2">
           <button type="button" onClick={() => setTab("write")} className={tabCls(tab === "write")}>{t("supportWrite")}</button>
           <button type="button" onClick={() => setTab("tickets")} className={tabCls(tab === "tickets")}>{t("supportTickets")}</button>
