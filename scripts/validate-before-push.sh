@@ -80,14 +80,15 @@ if [ -n "$AUTH" ]; then fail_block "$AUTH"; else ok_line; fi
 # - tenant_order_counters: correlativos globales.
 # - rate_limit_public: throttle público pre-resolución de token (tenant aún desconocido).
 # - sentinel_scans / hermes_checkpoints: registros globales de PLATAFORMA (SENTINEL/HERMES, superadmin-only, sin tenant).
+# - support_platform_config: singleton global del "Modo autónomo (Sophia)" del Centro de Ayuda (superadmin-only, aplica a todos los tenants).
 # Exenciones legítimas a la regla tenant_id obligatorio:
-# 1. Tablas globales-por-diseño: tenants, categories, settings, tenant_order_counters, rate_limit_public, sentinel_scans, hermes_checkpoints.
+# 1. Tablas globales-por-diseño: tenants, categories, settings, tenant_order_counters, rate_limit_public, sentinel_scans, hermes_checkpoints, support_platform_config.
 # 2. Sub-estructuras que heredan tenant_id del parent (partition of).
 section "8. Migraciones con tabla sin tenant_id:"
 NO_TENANT=""
 if [ -d "$MIG_DIR" ]; then
   while IFS= read -r f; do
-    if grep -qiE "create table[[:space:]]+(if not exists[[:space:]]+)?(public\.)?(tenants|categories|settings|tenant_order_counters|rate_limit_public|sentinel_scans|hermes_checkpoints|marketing_[a-z_]+)" "$f" || grep -qiE "partition of" "$f"; then
+    if grep -qiE "create table[[:space:]]+(if not exists[[:space:]]+)?(public\.)?(tenants|categories|settings|tenant_order_counters|rate_limit_public|sentinel_scans|hermes_checkpoints|support_platform_config|marketing_[a-z_]+)" "$f" || grep -qiE "partition of" "$f"; then
       continue
     fi
     if grep -qiE "create table" "$f" && ! grep -qE "tenant_id[[:space:]]+uuid" "$f"; then

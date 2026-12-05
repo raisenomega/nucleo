@@ -8,6 +8,7 @@ import { HelpTenantList, type TenantGroup } from "@shared/support/admin/HelpTena
 import { HelpTenantProfile } from "@shared/support/admin/HelpTenantProfile";
 import { HelpTicketList } from "@shared/support/admin/HelpTicketList";
 import { HelpCaseView } from "@shared/support/admin/HelpCaseView";
+import { SophiaModeSwitch } from "@shared/support/admin/SophiaModeSwitch";
 
 // Consola super-admin del Centro de Ayuda: tenants (izq) -> timeline de tickets (centro) -> hilo + responder.
 export function HelpAdminPage() {
@@ -31,10 +32,13 @@ export function HelpAdminPage() {
   if (!isSuperAdmin) return <Navigate to="/dashboard" />;
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="flex items-center gap-2">
-        <LifeBuoy className="h-6 w-6 shrink-0 text-primary" />
-        <div><h1 className="font-display text-2xl font-bold text-foreground">{t("helpCenter")}</h1>
-          <p className="text-sm text-muted-foreground">{t("hcConsoleSubtitle")}</p></div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <LifeBuoy className="h-6 w-6 shrink-0 text-primary" />
+          <div><h1 className="font-display text-2xl font-bold text-foreground">{t("helpCenter")}</h1>
+            <p className="text-sm text-muted-foreground">{t("hcConsoleSubtitle")}</p></div>
+        </div>
+        <SophiaModeSwitch />
       </div>
       {rows === null ? <div className="mt-6 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         : rows.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">{t("hcEmpty")}</p>
