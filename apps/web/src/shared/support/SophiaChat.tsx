@@ -6,8 +6,9 @@ import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { searchNav, type NavHit } from "@shared/support/support-nav-search";
 import { escalateToTeam } from "@shared/support/sophia-escalate";
+import { createHelpRequest } from "@shared/support/create-help-request";
 
-type Msg = { me: boolean; body: string; hits?: NavHit[]; escalate?: string };
+type Msg = { me: boolean; body: string; hits?: NavHit[] };
 
 // Modo Sophia (autónomo). Cerebro determinista (cero tokens): busca en el mapa de navegación y
 // responde los destinos que calzan con botón para ir. Respeta permisos. La IA Anthropic es S3.5.
@@ -17,16 +18,18 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([{ me: false, body: t("sophiaGreeting") }]);
   const [body, setBody] = useState("");
   const [shot, setShot] = useState("");
-  const send = () => {
-    if (!body.trim()) return;
-    const hits = searchNav(body, t, can);
-    const reply: Msg = hits.length ? { me: false, body: t("sophiaHit"), hits } : { me: false, body: t("sophiaNoHit"), escalate: body };
-    setMsgs((m) => [...m, { me: true, body }, reply]);
+  const send = async () => {
+    const q = body.trim();
+    if (!q) return;
+    const pic = shot;
     setBody(""); setShot("");
-  };
-  const escalate = async (idx: number, q: string) => {
-    if (!(await escalateToTeam(q))) return;
-    setMsgs((m) => [...m.map((x, j) => (j === idx ? { ...x, escalate: undefined } : x)), { me: false, body: t("sophiaEscalated") }]);
+    setMsgs((m) => [...m, { me: true, body: q }]);
+    const hits = searchNav(q, t, can);
+    if (hits.length) { setMsgs((m) => [...m, { me: false, body: t("sophiaHit"), hits }]); return; }
+    // Fuera de alcance: Sophia abre un ticket real (como modo humano) + telemetría al backlog. Sin fricción.
+    const opened = await createHelpRequest("question", q.slice(0, 120), `${q}\n\n${t("sophiaTicketOrigin")}`, pic);
+    void escalateToTeam(q);
+    setMsgs((m) => [...m, { me: false, body: opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit") }]);
   };
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3">
@@ -41,8 +44,6 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
                 <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
               </Link>
             ))}
-            {m.escalate ? <button type="button" onClick={() => void escalate(i, m.escalate as string)}
-              className="mt-1.5 rounded-lg border border-accent px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/10">{t("sophiaEscalateBtn")}</button> : null}
           </div>
         ))}
       </div>
@@ -50,7 +51,7 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
       <div className="flex items-end gap-2">
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={t("sophiaPlaceholder")}
           className="min-w-0 flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none" />
-        <button type="button" onClick={send} disabled={!body.trim()} aria-label={t("supportSend")}
+        <button type="button" onClick={() => void send()} disabled={!body.trim()} aria-label={t("supportSend")}
           className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
       </div>
     </div>
