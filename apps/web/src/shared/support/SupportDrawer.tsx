@@ -25,7 +25,7 @@ export function SupportDrawer({ onClose }: { onClose: () => void }) {
         </div>
         <SupportHostHeader />
         <p className="mt-2 text-xs font-medium text-accent">{t(auto ? "sophiaAttends" : "teamAttends")}</p>
-        {auto ? <SophiaChat /> : (
+        {auto ? <SophiaChat onClose={onClose} /> : (
           <>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => setTab("write")} className={tabCls(tab === "write")}>{t("supportWrite")}</button>
