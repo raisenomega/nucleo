@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Building2, Inbox, Globe, Package, BarChart3, Bot } from "lucide-react";
+import { Building2, Inbox, Globe, Package, BarChart3, Bot, Flame } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { getLeadCounts } from "@raisen-marketing/infrastructure/marketing-leads.repository";
 import { getPlatformAnalytics, type PlatformAnalytics } from "@shared/analytics/platform-analytics.repository";
@@ -34,7 +34,7 @@ export function PlatformDashboard() {
         <div className={card}>
           <Inbox className="h-5 w-5 text-muted-foreground" />
           <p className="mt-3 text-2xl font-bold text-foreground">{c === null ? "…" : c.new}</p>
-          <p className="text-xs text-muted-foreground">{t("saLeadsCommercial")}{c && ` · ${c.total} total · ${c.hot} 🔥`}</p>
+          <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">{t("saLeadsCommercial")}{c && <>· {c.total} total · {c.hot} <Flame className="h-3 w-3 text-orange-600" /></>}</p>
         </div>
         <Link to="/platform/analytics" className={`${card} block transition hover:border-primary`}>
           <BarChart3 className="h-5 w-5 text-muted-foreground" />

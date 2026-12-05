@@ -1,4 +1,4 @@
-import { Eye, Trash2 } from "lucide-react";
+import { Eye, Trash2, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { signEmployeeDoc } from "@admin/infrastructure/supabase-employee-docs.storage";
 import { EmployeeDocUpload, DOC_LABELS } from "@admin/presentation/EmployeeDocUpload";
@@ -19,7 +19,7 @@ export function ProfileDocumentsTab({ docs, onUpload, onRemove }: {
   return (
     <div className="space-y-4">
       <div className="space-y-2 rounded-lg border border-border bg-card p-5">
-        <div className="text-sm font-bold">{t("requiredDocs")}: {have.length}/{REQUIRED.length} {missing.length ? "⚠️" : "✅"}</div>
+        <div className="flex items-center gap-1.5 text-sm font-bold">{t("requiredDocs")}: {have.length}/{REQUIRED.length} {missing.length ? <AlertTriangle className="h-4 w-4 text-amber-600" /> : <CheckCircle2 className="h-4 w-4 text-green-600" />}</div>
         <div className="h-3 w-full overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary" style={{ width: `${pct}%` }} /></div>
         {missing.length > 0 && <div className="text-xs text-muted-foreground">{t("missing")}: {missing.map((m) => DOC_LABELS[m]).join(", ")}</div>}
       </div>
