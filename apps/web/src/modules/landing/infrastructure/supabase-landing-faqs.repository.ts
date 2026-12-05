@@ -4,7 +4,7 @@ import type { ILandingFaqsRepository, LandingFaq } from "@landing/domain/landing
 import { toFaq, fromFaq, type FaqRow } from "@landing/infrastructure/landing-faq.mapper";
 
 const ok = (e: { message: string } | null): Result => (e ? { ok: false, error: e.message } : { ok: true });
-const SEL = "id,category,question,answer,language,is_active,display_order";
+const SEL = "id,category,category_en,question,question_en,answer,answer_en,language,is_active,display_order";
 
 export const supabaseLandingFaqsRepository: ILandingFaqsRepository = {
   async list(): Promise<LandingFaq[]> {

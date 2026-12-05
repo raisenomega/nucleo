@@ -25,7 +25,7 @@ export const LANDING_CONTENIDO_SUBS: NavSub[] = [
 export const LANDING_CONTENIDO_SYNONYMS: Partial<Record<string, string[]>> = {
   newTestimonial: ["nuevo testimonio", "agregar reseña", "opinion de cliente", "review", "testimonio en ingles", "traducir testimonio", "testimonio bilingue", "version en ingles"],
   rating: ["calificacion", "estrellas", "puntuacion del testimonio"],
-  newFaq: ["nueva pregunta frecuente", "agregar faq", "pregunta y respuesta"],
+  newFaq: ["nueva pregunta frecuente", "agregar faq", "pregunta y respuesta", "faq en ingles", "traducir pregunta", "faq bilingue"],
   category: ["categoria de la faq", "agrupar preguntas"],
   ofCreate: ["crear formulario de pedido", "nuevo formulario", "order form", "formulario de compra"],
   ofMakeDefault: ["formulario predeterminado", "formulario por defecto", "duplicar formulario"],

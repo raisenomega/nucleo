@@ -36,7 +36,7 @@ function Page() {
           <div key={x.id} onClick={() => setEditing(x)} className="flex cursor-pointer items-center gap-3 border-t border-border px-3 py-2 first:border-0 transition-colors hover:bg-secondary">
             <span className="flex-1 truncate font-medium">{x.question}{!x.isActive && <span className="ml-2 text-xs text-destructive">●</span>}</span>
             <span className="hidden rounded bg-secondary px-2 py-0.5 text-xs text-muted-foreground sm:inline">{x.category || "—"}</span>
-            <span className="text-xs uppercase text-muted-foreground">{x.language}</span>
+            <span className="text-xs uppercase text-muted-foreground">{x.questionEn ? "ES · EN" : "ES"}</span>
             <button type="button" onClick={(e) => { e.stopPropagation(); void del(x.id); }} aria-label={t("delete")}><X className="h-4 w-4 text-destructive" /></button>
           </div>))}
         {m.list.length === 0 && <p className="p-4 text-sm text-muted-foreground">{t("noRecords")}</p>}
