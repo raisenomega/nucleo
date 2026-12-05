@@ -9,6 +9,7 @@ import { sophiaAsk } from "@shared/support/sophia-ai";
 import { escalateToTeam } from "@shared/support/sophia-escalate";
 import { createHelpRequest } from "@shared/support/create-help-request";
 import { usePersistentMsgs } from "@shared/support/usePersistentMsgs.hook";
+import { logSophiaQuery } from "@shared/support/sophia-log";
 
 type Msg = { me: boolean; body: string; hits?: NavHit[] };
 
@@ -29,14 +30,14 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
     setBody(""); setShot("");
     setMsgs((m) => [...m, { me: true, body: q }]);
     const hits = searchNav(q, t, can);
-    if (hits.length) { setMsgs((m) => [...m, { me: false, body: t("sophiaHit"), hits }]); return; }
+    if (hits.length) { void logSophiaQuery(q, "hit_determinista", hits.map((h) => h.key)); setMsgs((m) => [...m, { me: false, body: t("sophiaHit"), hits }]); return; }
     setBusy(true);
     // Capa 2: IA acotada. Si resuelve con destinos, guía con chips; si no, cae al ticket (fail-safe).
     const ai = await sophiaAsk(q, t, can, locale).catch(() => null);
-    if (ai && ai.hits.length) { setMsgs((m) => [...m, { me: false, body: ai.answer || t("sophiaHit"), hits: ai.hits }]); setBusy(false); return; }
+    if (ai && ai.hits.length) { void logSophiaQuery(q, "hit_ia", ai.hits.map((h) => h.key)); setMsgs((m) => [...m, { me: false, body: ai.answer || t("sophiaHit"), hits: ai.hits }]); setBusy(false); return; }
     // Capa 3: fuera de alcance → ticket real (como modo humano) + telemetría al backlog. Sin fricción.
     const opened = await createHelpRequest("question", q.slice(0, 120), `${q}\n\n${t("sophiaTicketOrigin")}`, pic);
-    void escalateToTeam(q);
+    void escalateToTeam(q); void logSophiaQuery(q, opened.ok ? "escalado" : "sin_destino", []);
     const prefix = ai && ai.answer ? `${ai.answer}\n\n` : "";
     setMsgs((m) => [...m, { me: false, body: prefix + (opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit")) }]);
     setBusy(false);
