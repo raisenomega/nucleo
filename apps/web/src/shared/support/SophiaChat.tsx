@@ -1,27 +1,42 @@
 import { useState } from "react";
-import { Send } from "lucide-react";
+import { Send, ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
+import { searchNav, type NavHit } from "@shared/support/support-nav-search";
 
-type Msg = { me: boolean; body: string };
+type Msg = { me: boolean; body: string; hits?: NavHit[] };
 
-// Modo Sophia (autónomo). S3.1: shell del chat — saludo + input + captura + enviar fijos abajo.
-// La guía real (mapa de navegación por palabra clave) llega en S3.2; aquí responde un holding amable.
-export function SophiaChat() {
+// Modo Sophia (autónomo). Cerebro determinista (cero tokens): busca en el mapa de navegación y
+// responde los destinos que calzan con botón para ir. Respeta permisos. La IA Anthropic es S3.5.
+export function SophiaChat({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
+  const { can } = useModuleAccess();
   const [msgs, setMsgs] = useState<Msg[]>([{ me: false, body: t("sophiaGreeting") }]);
   const [body, setBody] = useState("");
   const [shot, setShot] = useState("");
   const send = () => {
     if (!body.trim()) return;
-    setMsgs((m) => [...m, { me: true, body }, { me: false, body: t("sophiaHolding") }]);
+    const hits = searchNav(body, t, can);
+    const reply: Msg = hits.length ? { me: false, body: t("sophiaHit"), hits } : { me: false, body: t("sophiaNoHit") };
+    setMsgs((m) => [...m, { me: true, body }, reply]);
     setBody(""); setShot("");
   };
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
         {msgs.map((m, i) => (
-          <div key={i} className={`max-w-[85%] rounded-lg px-3 py-2 text-sm text-foreground ${m.me ? "self-end bg-primary/10" : "self-start bg-secondary"}`}>{m.body}</div>
+          <div key={i} className={`max-w-[85%] ${m.me ? "self-end" : "self-start"}`}>
+            <div className={`rounded-lg px-3 py-2 text-sm text-foreground ${m.me ? "bg-primary/10" : "bg-secondary"}`}>{m.body}</div>
+            {m.hits?.map((h) => (
+              <Link key={h.to} to={h.to} onClick={onClose}
+                className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-secondary">
+                <span className="min-w-0 truncate"><span className="font-semibold text-foreground">{t(h.key)}</span> <span className="text-xs text-muted-foreground">· {t(h.group)}</span></span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
+              </Link>
+            ))}
+          </div>
         ))}
       </div>
       <SupportScreenshot shot={shot} onShot={setShot} />
