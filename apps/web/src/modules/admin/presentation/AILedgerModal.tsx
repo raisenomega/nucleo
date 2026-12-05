@@ -10,8 +10,9 @@ import { AgentTasksModal } from "@admin/presentation/AgentTasksModal";
 import type { useAILedger, LedgerRow, LedgerDetail, LedgerAgentRow, ModelBoard, AgentModelRow } from "@admin/application/useAILedger.hook";
 
 // Modal widescreen del Libro Mayor por tenant: KPIs + pronóstico + facturación + modelo por-agente (lever 5) + drill-down.
-export function AILedgerModal({ row, ledger, onClose }: {
+export function AILedgerModal({ row, days, ledger, onClose }: {
   row: LedgerRow;
+  days: number;
   ledger: ReturnType<typeof useAILedger>;
   onClose: () => void;
 }) {
@@ -33,7 +34,7 @@ export function AILedgerModal({ row, ledger, onClose }: {
     <ScreenModal onClose={onClose} widthClass="md:max-w-6xl">
       <div className="space-y-4 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-lg font-bold text-foreground">{row.name} — Libro Mayor <span className="text-sm font-normal text-muted-foreground">· 90d{d?.billing.plan_name ? ` · plan ${d.billing.plan_name}` : ""}</span></h2>
+          <h2 className="font-display text-lg font-bold text-foreground">{row.name} — Libro Mayor <span className="text-sm font-normal text-muted-foreground">· {days}d{d?.billing.plan_name ? ` · plan ${d.billing.plan_name}` : ""}</span></h2>
           <button type="button" onClick={onClose} aria-label="Cerrar" className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-6 w-6" /></button>
         </div>
         {!d ? <p className="text-sm text-muted-foreground">…</p> : <>

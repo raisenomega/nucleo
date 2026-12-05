@@ -238,16 +238,16 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: firstPrompt }];
   const captured: { tool: string; data: unknown }[] = []; // dato REAL para el piso si el modelo flaquea
   const floor = () => (captured.length ? floorFrom(code, captured) : "");
-  let uin = 0, uout = 0;  // Libro Mayor: acumula tokens de todas las llamadas de este reporte.
+  let uin = 0, uout = 0, ucr = 0;  // Libro Mayor: acumula tokens (incl. cache_read) de todas las llamadas de este reporte.
   const rmodel = modelFor(aic, code);  // modelo efectivo del agente (override del tenant o el único)
-  const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", rmodel, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok"); return r; };
+  const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", rmodel, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok", ucr); return r; };
   for (let i = 0; i < (board ? 5 : 4); i++) {
     const payload: Record<string, unknown> = { model: rmodel, max_tokens: AI_MAX, system: cachedSystem(system, rmodel), messages };
     if (tools.length > 0) payload.tools = tools;
     const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return fin(board ? "(sin contenido)" : (floor() || `(error IA ${ai.status})`));
     const data = await ai.json() as Resp;
-    uin += data.usage?.input_tokens ?? 0; uout += data.usage?.output_tokens ?? 0;
+    uin += data.usage?.input_tokens ?? 0; uout += data.usage?.output_tokens ?? 0; ucr += data.usage?.cache_read_input_tokens ?? 0;
     const reply = textOf(data.content);
     if (data.stop_reason !== "tool_use") return fin(board ? (reply || "(sin contenido)") : (isThin(reply) ? ([reply, floor()].filter(Boolean).join("\n\n") || "(sin contenido)") : reply));
     messages.push({ role: "assistant", content: data.content });
@@ -262,7 +262,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   }
   if (board) { // cierre FORZADO sin tools: con todo el dato ya en messages, el modelo debe escribir el JSON del aporte
     const ai = await aiFetch(headers, JSON.stringify({ model: rmodel, max_tokens: AI_MAX, system: cachedSystem(system, rmodel), messages }));
-    if (ai.ok) { const d2 = await ai.json() as Resp; uin += d2.usage?.input_tokens ?? 0; uout += d2.usage?.output_tokens ?? 0; return fin(textOf(d2.content) || "(sin contenido)"); }
+    if (ai.ok) { const d2 = await ai.json() as Resp; uin += d2.usage?.input_tokens ?? 0; uout += d2.usage?.output_tokens ?? 0; ucr += d2.usage?.cache_read_input_tokens ?? 0; return fin(textOf(d2.content) || "(sin contenido)"); }
     return fin("(sin contenido)");
   }
   return fin(floor() || "(sin respuesta)");
@@ -274,7 +274,7 @@ async function oneShot(system: string, userContent: string, aic: AI, sb?: any, t
   const ai = await aiFetch(headers, JSON.stringify({ model: aic.model, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] }));
   if (!ai.ok) { if (sb) logU(sb, "", task, aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
   const data = await ai.json() as Resp;
-  if (sb) logU(sb, "", task, aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok");  // Libro Mayor: consolidaciones ya NO subcuentan
+  if (sb) logU(sb, "", task, aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0);  // Libro Mayor: consolidaciones ya NO subcuentan
   return textOf(data.content) || "(sin contenido)";
 }
 // Llamada con web search (server-side de Anthropic) para la sección de inteligencia de mercado externa.
@@ -287,7 +287,7 @@ async function intelRun(system: string, userContent: string, aic: AI, sb?: any):
   const ai = await aiFetch(headers, JSON.stringify(body));
   if (!ai.ok) { if (sb) logU(sb, "", "intel", aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
   const data = await ai.json() as Resp;
-  if (sb) logU(sb, "", "intel", aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok");
+  if (sb) logU(sb, "", "intel", aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0);
   return textOf(data.content) || "(sin contenido)";
 }
 // Contexto del negocio para TODOS los agentes: industria, región, competidores LOCALES reales, metas.

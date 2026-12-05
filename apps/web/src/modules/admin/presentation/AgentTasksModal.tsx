@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { X, Check } from "lucide-react";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { formatCurrency } from "@shared/lib/format";
 import { fmtTok } from "@admin/presentation/AILedgerPage";
@@ -32,7 +32,7 @@ export function AgentTasksModal({ agentRow, tenantName, modelInfo, loadTasks, on
         <div className="flex flex-wrap items-end gap-4 rounded-lg border border-border p-3 text-sm">
           <label className="text-xs text-muted-foreground">Precio del agente/mes<br /><input value={price} onChange={(e) => { setPrice(e.target.value); setSaved(false); }} className="mt-1 w-28 rounded border border-border bg-background p-1 font-mono text-sm" /></label>
           <button type="button" onClick={() => void save()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Guardar precio</button>
-          {saved && <span className="text-xs text-green-600">✓</span>}
+          {saved && <Check className="h-4 w-4 text-green-600" />}
           <span className="text-muted-foreground">Costo(30d): <b className="text-foreground">{formatCurrency(agentRow.price - agentRow.margin)}</b></span>
           <span className="text-muted-foreground">Rentabilidad/mes: <b className={margin >= 0 ? "text-green-600" : "text-destructive"}>{formatCurrency(margin)}</b></span>
           <span className="text-muted-foreground">Llamadas: <b className="text-foreground">{agentRow.calls}</b> · {fmtTok(agentRow.tokens)} tok</span>
@@ -49,7 +49,7 @@ export function AgentTasksModal({ agentRow, tenantName, modelInfo, loadTasks, on
                   <td className={td}>{dt.toLocaleDateString()}</td>
                   <td className={`${td} text-muted-foreground`}>{dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td>
                   <td className={td}>{taskLabel(t.task)}</td>
-                  <td className={`${td} ${st.cls}`}>{st.label}</td>
+                  <td className={`${td} ${st.cls}`}><span className="inline-flex items-center gap-1"><st.Icon className="h-3.5 w-3.5" />{st.label}</span></td>
                   <td className={`${td} text-right font-mono text-muted-foreground`}>{fmtTok((t.tokens_in || 0) + (t.tokens_out || 0))}</td>
                   <td className={`${td} text-right font-mono`}>{formatCurrency(t.cost)}</td>
                 </tr>); })}
