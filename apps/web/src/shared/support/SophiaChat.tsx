@@ -1,16 +1,21 @@
+import { useEffect, useRef } from "react";
 import { Send, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { useSession } from "@shared/providers/SessionProvider";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { useSophiaChat } from "@shared/support/useSophiaChat.hook";
 
-// Modo Sophia (autónomo): UI del chat. El cerebro en capas (saludo/charla sin acción → chips → IA con
-// intención → ticket) y la telemetría viven en useSophiaChat. Fail-safe: ante fallo real, escala a humano.
+// Modo Sophia (autónomo): UI del chat. El cerebro IA-primero (conversa → guía preciso → escala) y la
+// telemetría viven en useSophiaChat. Auto-scroll al último mensaje. Fail-safe: ante fallo real, escala.
 export function SophiaChat({ onClose }: { onClose: () => void }) {
   const { t, locale } = useI18n();
   const { can } = useModuleAccess();
-  const { msgs, body, setBody, shot, setShot, busy, send } = useSophiaChat(t, locale, can);
+  const { session } = useSession();
+  const { msgs, body, setBody, shot, setShot, busy, send } = useSophiaChat(t, locale, can, session?.role ?? "");
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
@@ -30,6 +35,7 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
           </div>
         ))}
         {busy ? <p className="self-start px-1 text-xs text-muted-foreground">{t("sophiaThinking")}</p> : null}
+        <div ref={end} />
       </div>
       <SupportScreenshot shot={shot} onShot={setShot} />
       <div className="flex items-end gap-2 rounded-lg border border-border bg-background px-2 py-1.5">
