@@ -12,7 +12,8 @@ const SECTION_LIST = [...SECTIONS, ACCOUNTING_SECTION, LANDING_SECTION, CAMPAIGN
   ANALYTICS_SECTION, REPORTS_SECTION, HR_SECTION, MANAGEMENT_SECTION, REDES_SECTION];
 
 // Páginas tope que NO viven en sidebar.nav.ts (links fijos en Sidebar.tsx) → se listan a mano.
-const TOP_DESTS: NavDest[] = [{ key: "panel", to: "/dashboard", mod: "dashboard", group: "menu" }];
+const TOP_DESTS: NavDest[] = [{ key: "panel", to: "/dashboard", mod: "dashboard", group: "menu" },
+  { key: "agentes", to: "/agentes", group: "menu" }];
 
 export const NAV_DESTS: NavDest[] = [
   ...TOP_DESTS,
@@ -31,6 +32,12 @@ export const NAV_SUBS: NavSub[] = [
   { key: "portfolio", to: "/dashboard", mod: "dashboard", parent: "panel", hint: "subPanelCartera" },
   { key: "inventory", to: "/dashboard", mod: "inventory", parent: "panel", hint: "subPanelInventario" },
   { key: "commercial", to: "/dashboard", mod: "leads", parent: "panel", hint: "subPanelComercial" },
+  { key: "agBoard", to: "/agentes", parent: "agentes", hint: "subAgBoard" },
+  { key: "agNewChat", to: "/agentes", parent: "agentes", hint: "subAgNewChat" },
+  { key: "agCtxContext", to: "/agentes", parent: "agentes", hint: "subAgContext" },
+  { key: "agCtxApprovals", to: "/agentes", parent: "agentes", hint: "subAgApprovals" },
+  { key: "agFormats", to: "/agentes", parent: "agentes", hint: "subAgFormats" },
+  { key: "viewAgentCatalog", to: "/agentes", parent: "agentes", hint: "subAgCatalog" },
 ];
 
 // Sinónimos de búsqueda (es+en, sin acentos) por clave de ítem. Las etiquetas ya cubren lo obvio;
@@ -40,6 +47,9 @@ export const NAV_SYNONYMS: Partial<Record<string, string[]>> = {
   dashboardGeneral: ["general", "resumen general", "vista general"], finance: ["finanzas", "ingresos y gastos", "dinero del panel"],
   operations: ["operaciones", "operacion", "rutas panel", "servicios panel"], portfolio: ["cartera", "deudores", "saldo neto", "por cobrar y pagar"],
   inventory: ["inventario panel", "stock panel"], commercial: ["comercial", "leads panel", "ventas panel", "embudo"],
+  agentes: ["agente", "agentes", "asistente", "ia", "inteligencia artificial", "chat agente"], viewAgentCatalog: ["catalogo", "catalogo de agentes", "activar agente", "agregar agente", "contratar agente", "marketplace", "precio agentes"],
+  agBoard: ["mesa colectiva", "pizarron", "colaboracion", "a2a", "agentes juntos", "collective board"], agNewChat: ["nuevo chat", "nueva conversacion", "empezar chat agente"],
+  agCtxContext: ["contexto", "que ve el agente"], agCtxApprovals: ["aprobaciones", "cola de aprobaciones", "aprobar accion"], agFormats: ["formato", "formatos", "grafica", "tabla", "reporte agente", "salida"],
   navClientes: ["cliente", "clientes", "customer"], navOrdersWeb: ["orden", "ordenes", "pedido", "pedidos", "orden web"],
   myRoute: ["mi ruta"], myPortal: ["mi portal", "portal empleado"],
   leads: ["prospecto", "prospectos", "lead", "oportunidad"], marketing: ["campana", "marketing", "publicidad"],
