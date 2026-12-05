@@ -11,12 +11,14 @@ export function AILedgerBreakdown({ d, modelByAgent, onDrill }: {
   onDrill: (a: LedgerAgentRow) => void;
 }) {
   const td = "px-2 py-1.5";
+  // Tokens entrada/salida (S3.5b-2). Si la RPC vieja no los trae (undefined), no se muestran.
+  const io = (tin?: number, tout?: number) => tin === undefined ? "" : ` · ${fmtTok(tin)}/${fmtTok(tout ?? 0)} e/s`;
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <section>
         <div className="mb-1 text-xs font-bold uppercase text-muted-foreground">Por tipo de tarea</div>
         <table className="w-full text-sm"><tbody>{d.by_task.map((t) => (
-          <tr key={t.task} className="border-t border-border"><td className={td}>{taskLabel(t.task)} <span className="text-xs text-muted-foreground">· {t.calls}</span>{t.failed ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-destructive"><XCircle className="h-3 w-3" />{t.failed}</span> : null}{t.partial ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-amber-600"><AlertTriangle className="h-3 w-3" />{t.partial}</span> : null}</td><td className={`${td} text-right font-mono`}>{formatCurrency(t.cost)}</td></tr>
+          <tr key={t.task} className="border-t border-border"><td className={td}>{taskLabel(t.task)} <span className="text-xs text-muted-foreground" title="llamadas · tokens entrada/salida">· {t.calls}{io(t.tin, t.tout)}</span>{t.failed ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-destructive"><XCircle className="h-3 w-3" />{t.failed}</span> : null}{t.partial ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-amber-600"><AlertTriangle className="h-3 w-3" />{t.partial}</span> : null}</td><td className={`${td} text-right font-mono`}>{formatCurrency(t.cost)}</td></tr>
         ))}</tbody></table>
       </section>
       <section>
@@ -31,7 +33,7 @@ export function AILedgerBreakdown({ d, modelByAgent, onDrill }: {
       <section>
         <div className="mb-1 text-xs font-bold uppercase text-muted-foreground">Por modelo</div>
         <table className="w-full text-sm"><tbody>{d.by_model.map((m) => (
-          <tr key={m.model} className="border-t border-border"><td className={td}>{modelLabel(m.model)} <span className="text-xs text-muted-foreground">· {fmtTok(m.tokens)}</span>{m.cost === 0 && m.tokens > 0 ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-amber-600" title="Modelo sin precio en el catálogo → costo sin calcular"><AlertTriangle className="h-3 w-3" />sin precio</span> : null}</td><td className={`${td} text-right font-mono`}>{formatCurrency(m.cost)}</td></tr>
+          <tr key={m.model} className="border-t border-border"><td className={td}>{modelLabel(m.model)} <span className="text-xs text-muted-foreground" title="tokens totales · entrada/salida">· {fmtTok(m.tokens)}{io(m.tin, m.tout)}</span>{m.cost === 0 && m.tokens > 0 ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-amber-600" title="Modelo sin precio en el catálogo → costo sin calcular"><AlertTriangle className="h-3 w-3" />sin precio</span> : null}</td><td className={`${td} text-right font-mono`}>{formatCurrency(m.cost)}</td></tr>
         ))}</tbody></table>
       </section>
     </div>
