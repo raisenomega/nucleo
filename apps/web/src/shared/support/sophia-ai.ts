@@ -14,6 +14,8 @@ export async function sophiaAsk(
   t: (k: TranslationKey) => string,
   can: (mod: string, perm?: "view") => boolean,
   locale: string,
+  role: string,
+  history: { role: string; content: string }[],
 ): Promise<{ answer: string; hits: NavHit[]; kind: "nav" | "charla" | "human" } | null> {
   const targets: (Allowed & { mod?: string })[] = [
     ...NAV_DESTS.map((d) => ({ key: d.key, to: d.to, mod: d.mod, group: d.group })),
@@ -21,7 +23,7 @@ export async function sophiaAsk(
   ];
   const allowed = targets.filter((d) => !d.mod || can(d.mod, "view"));
   const nav = allowed.map((d, i) => ({ id: String(i), label: t(d.key), to: d.to, hint: d.hint ? t(d.hint) : undefined, group: t(d.group) }));
-  const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "sophia_nav", text: query, locale, nav } });
+  const { data, error } = await supabase.functions.invoke("agent-chat", { body: { report: "sophia_nav", text: query, locale, nav, role, history } });
   const d = data as { answer?: string; ids?: string[]; kind?: string; error?: string } | null;
   if (error || !d || d.error) return null;
   const ids = Array.isArray(d.ids) ? d.ids : [];
