@@ -61,11 +61,12 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
         {busy ? <p className="self-start px-1 text-xs text-muted-foreground">{t("sophiaThinking")}</p> : null}
       </div>
       <SupportScreenshot shot={shot} onShot={setShot} />
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-2 rounded-lg border border-border bg-background px-2 py-1.5">
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={t("sophiaPlaceholder")}
-          className="min-w-0 flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none" />
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
+          className="min-w-0 flex-1 resize-none bg-transparent px-1 py-1 text-sm text-foreground outline-none" />
         <button type="button" onClick={() => void send()} disabled={!body.trim() || busy} aria-label={t("supportSend")}
-          className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
+          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
       </div>
     </div>
   );
