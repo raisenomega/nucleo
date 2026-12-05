@@ -55,14 +55,14 @@ export interface ILandingProductsRepository {
 
 export type PricingType = "fixed" | "starting_from" | "quote_required" | "hourly";
 export interface LandingService {
-  id: string; categoryId: string | null; slug: string; name: string;
-  shortDescription: string; longDescription: string;
+  id: string; categoryId: string | null; slug: string; name: string; nameEn: string;
+  shortDescription: string; shortDescriptionEn: string; longDescription: string; longDescriptionEn: string;
   pricingType: PricingType; price: number | null; priceUnit: string | null;
   durationEstimateMinutes: number | null; requiresScheduling: boolean;
   primaryImageUrl: string | null; galleryImages: string[]; highlights: ItemHighlight[];
   landingHero: Record<string, unknown> | null;
   isActive: boolean; isFeatured: boolean; displayOrder: number;
-  metaTitle: string; metaDescription: string; isPublished: boolean; ctaLabel: string | null;
+  metaTitle: string; metaTitleEn: string; metaDescription: string; metaDescriptionEn: string; isPublished: boolean; ctaLabel: string | null;
 }
 export type ServiceInput = Omit<LandingService, "id">;
 export type ServiceWithCategory = LandingService & { categoryName: string | null; formId: string | null };
