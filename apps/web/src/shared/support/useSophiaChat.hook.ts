@@ -27,13 +27,14 @@ export function useSophiaChat(t: T, locale: string, can: Can) {
     const pic = shot;
     setBody(""); setShot("");
     setMsgs((m) => [...m, { me: true, body: q }]);
-    if (isGreeting(q)) { const a = t("sophiaGreetBack"); setMsgs((m) => [...m, { me: false, body: a }]); void logSophiaQuery(q, "charla", [], a); return; }
-    const hits = searchNav(q, t, can);
+    const greet = isGreeting(q); // saludo/charla: salta el matcher (no chips flojos) pero SÍ va a la IA (respuesta variada)
+    const hits = greet ? [] : searchNav(q, t, can);
     if (hits.length) { const a = t("sophiaHit"); void logSophiaQuery(q, "hit_determinista", hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits }]); return; }
     setBusy(true);
     const ai = await sophiaAsk(q, t, can, locale).catch(() => null);
     if (ai && ai.hits.length) { const a = ai.answer || t("sophiaHit"); void logSophiaQuery(q, "hit_ia", ai.hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits: ai.hits }]); setBusy(false); return; }
     if (ai && ai.kind !== "human") { const a = ai.answer || t("sophiaGreetBack"); void logSophiaQuery(q, "charla", [], a); setMsgs((m) => [...m, { me: false, body: a }]); setBusy(false); return; }
+    if (!ai && greet) { const a = t("sophiaGreetBack"); void logSophiaQuery(q, "charla", [], a); setMsgs((m) => [...m, { me: false, body: a }]); setBusy(false); return; } // IA caída + saludo → cálido, sin ticket
     const opened = await createHelpRequest("question", q.slice(0, 120), `${q}\n\n${t("sophiaTicketOrigin")}`, pic);
     void escalateToTeam(q);
     const a = (ai && ai.answer ? `${ai.answer}\n\n` : "") + (opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit"));
