@@ -469,7 +469,9 @@ Deno.serve(async (req) => {
       const hist = rawHist.slice(-8).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "").slice(0, 500) }));
       const h = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
       const sMsgs = [...hist, { role: "user", content: String(body.text ?? "").slice(0, 500) }];
-      const ai = await aiFetch(h, JSON.stringify({ model: sModel, max_tokens: 1024, system: sophiaSystem(nav, String((body as { locale?: string }).locale ?? "es"), sRole), messages: sMsgs }), 2);
+      // Caché del system (persona + LEY + rol + mapa de ~291 destinos): estático por sesión → se cachea 1 vez y
+      // las repeticiones cuestan ~10%. 1 sola llamada por turno (sin tool-loop). En modelo no-cacheable: string plano.
+      const ai = await aiFetch(h, JSON.stringify({ model: sModel, max_tokens: 1024, system: cachedSystem(sophiaSystem(nav, String((body as { locale?: string }).locale ?? "es"), sRole), sModel), messages: sMsgs }), 2);
       if (!ai.ok) { logU(sb, "sophia", "nav", sModel, 0, 0, "failed"); return json({ error: "sophia_unavailable" }); }
       const sd = await ai.json() as Resp;
       logU(sb, "sophia", "nav", sModel, sd.usage?.input_tokens ?? 0, sd.usage?.output_tokens ?? 0, "ok", sd.usage?.cache_read_input_tokens ?? 0);
