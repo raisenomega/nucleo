@@ -7,7 +7,7 @@ import { createHelpRequest } from "@shared/support/create-help-request";
 import { usePersistentMsgs } from "@shared/support/usePersistentMsgs.hook";
 import { logSophiaQuery } from "@shared/support/sophia-log";
 
-export type Msg = { me: boolean; body: string; hits?: NavHit[] };
+export type Msg = { me: boolean; body: string; hits?: NavHit[]; logId?: string };
 type T = (k: TranslationKey) => string;
 type Can = (mod: string, perm?: "view") => boolean;
 
@@ -30,11 +30,11 @@ export function useSophiaChat(t: T, locale: string, can: Can, role: string) {
     try {
       const ai = await sophiaAsk(q, t, can, locale, role, history).catch(() => null);
       const ans = ai?.answer ?? "";
-      if (ai && ai.hits.length) { const a = ans || t("sophiaHit"); void logSophiaQuery(q, "hit_ia", ai.hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits: ai.hits }]); return; }
+      if (ai && ai.hits.length) { const a = ans || t("sophiaHit"); const id = await logSophiaQuery(q, "hit_ia", ai.hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits: ai.hits, logId: id ?? undefined }]); return; }
       if (ai && ai.kind !== "human" && ans) { void logSophiaQuery(q, "charla", [], ans); setMsgs((m) => [...m, { me: false, body: ans }]); return; }
       if (ai === null) { // IA caída → red determinista (cero tokens) para no dejar al usuario sin guía
         const hits = searchNav(q, t, can);
-        if (hits.length) { const a = t("sophiaHit"); void logSophiaQuery(q, "hit_determinista", hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits }]); return; }
+        if (hits.length) { const a = t("sophiaHit"); const id = await logSophiaQuery(q, "hit_determinista", hits.map((h) => h.key), a); setMsgs((m) => [...m, { me: false, body: a, hits, logId: id ?? undefined }]); return; }
       }
       // human, IA sin respuesta usable, o IA caída sin match → persona del equipo (honesto, sin saludo fijo)
       const opened = await createHelpRequest("question", q.slice(0, 120), `${q}\n\n${t("sophiaTicketOrigin")}`, pic);
