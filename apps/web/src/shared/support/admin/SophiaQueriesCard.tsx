@@ -4,7 +4,8 @@ import { listSophiaQueries, type SophiaQueries } from "@shared/support/sophia-lo
 
 // Resultado → etiqueta legible para el dueño (consola super-admin).
 const OUTCOME_LABEL: Record<string, string> = {
-  hit_determinista: "Resuelta (directa)", hit_ia: "Resuelta (IA)", escalado: "Escalada a ticket", sin_destino: "Sin destino",
+  hit_determinista: "Resuelta (directa)", hit_ia: "Resuelta (IA)", charla: "Conversación (sin acción)",
+  escalado: "Escalada a ticket", sin_destino: "Sin destino",
 };
 
 // Telemetría de Sophia (super-admin): TODA consulta registrada, con desglose por resultado. Separado del

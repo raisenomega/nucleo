@@ -1,47 +1,16 @@
-import { useState } from "react";
 import { Send, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
-import { searchNav, type NavHit } from "@shared/support/support-nav-search";
-import { sophiaAsk } from "@shared/support/sophia-ai";
-import { escalateToTeam } from "@shared/support/sophia-escalate";
-import { createHelpRequest } from "@shared/support/create-help-request";
-import { usePersistentMsgs } from "@shared/support/usePersistentMsgs.hook";
-import { logSophiaQuery } from "@shared/support/sophia-log";
+import { useSophiaChat } from "@shared/support/useSophiaChat.hook";
 
-type Msg = { me: boolean; body: string; hits?: NavHit[] };
-
-// Modo Sophia (autónomo). Cerebro en CAPAS: (1) determinista (cero tokens) busca en el mapa de navegación y
-// responde los destinos que calzan; (2) si no hay match, IA acotada (S3.5a, sandbox sin datos/tools) guía igual;
-// (3) si la IA tampoco resuelve, escala a un ticket real. Respeta permisos. Fail-safe: ante cualquier fallo, ticket.
+// Modo Sophia (autónomo): UI del chat. El cerebro en capas (saludo/charla sin acción → chips → IA con
+// intención → ticket) y la telemetría viven en useSophiaChat. Fail-safe: ante fallo real, escala a humano.
 export function SophiaChat({ onClose }: { onClose: () => void }) {
   const { t, locale } = useI18n();
   const { can } = useModuleAccess();
-  const [msgs, setMsgs] = usePersistentMsgs<Msg>("sophia.chat.v1", [{ me: false, body: t("sophiaGreeting") }]);
-  const [body, setBody] = useState("");
-  const [shot, setShot] = useState("");
-  const [busy, setBusy] = useState(false);
-  const send = async () => {
-    const q = body.trim();
-    if (!q || busy) return;
-    const pic = shot;
-    setBody(""); setShot("");
-    setMsgs((m) => [...m, { me: true, body: q }]);
-    const hits = searchNav(q, t, can);
-    if (hits.length) { void logSophiaQuery(q, "hit_determinista", hits.map((h) => h.key)); setMsgs((m) => [...m, { me: false, body: t("sophiaHit"), hits }]); return; }
-    setBusy(true);
-    // Capa 2: IA acotada. Si resuelve con destinos, guía con chips; si no, cae al ticket (fail-safe).
-    const ai = await sophiaAsk(q, t, can, locale).catch(() => null);
-    if (ai && ai.hits.length) { void logSophiaQuery(q, "hit_ia", ai.hits.map((h) => h.key)); setMsgs((m) => [...m, { me: false, body: ai.answer || t("sophiaHit"), hits: ai.hits }]); setBusy(false); return; }
-    // Capa 3: fuera de alcance → ticket real (como modo humano) + telemetría al backlog. Sin fricción.
-    const opened = await createHelpRequest("question", q.slice(0, 120), `${q}\n\n${t("sophiaTicketOrigin")}`, pic);
-    void escalateToTeam(q); void logSophiaQuery(q, opened.ok ? "escalado" : "sin_destino", []);
-    const prefix = ai && ai.answer ? `${ai.answer}\n\n` : "";
-    setMsgs((m) => [...m, { me: false, body: prefix + (opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit")) }]);
-    setBusy(false);
-  };
+  const { msgs, body, setBody, shot, setShot, busy, send } = useSophiaChat(t, locale, can);
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
