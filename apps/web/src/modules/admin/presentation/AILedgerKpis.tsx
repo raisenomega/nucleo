@@ -16,7 +16,7 @@ export function AILedgerKpis({ d }: { d: NonNullable<LedgerDetail> }) {
       <Kpi l="Costo" v={formatCurrency(d.cost)} />
       <Kpi l="Token Optimizado" v={formatCurrency(d.saved_usd)} sub={`${d.saved_pct}% ahorrado · original ${formatCurrency(d.cost_original)}`} accent />
       <Kpi l="Conversaciones" v={String(d.sessions)} />
-      <Kpi l="Tokens" v={fmtTok(d.tokens)} />
+      <Kpi l="Tokens" v={fmtTok(d.tokens)} sub={d.tokens_in !== undefined ? `${fmtTok(d.tokens_in)} entrada · ${fmtTok(d.tokens_out ?? 0)} salida` : undefined} />
       <Kpi l="Llamadas LLM" v={String(d.calls)} />
     </div>
   );

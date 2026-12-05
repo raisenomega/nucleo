@@ -3,17 +3,18 @@ import { supabase } from "@shared/lib/supabase";
 
 export type LedgerRow = { tenant_id: string; name: string; cost: number; tokens: number; calls: number; sessions: number };
 export type LedgerBilling = { plan_name: string; plan_hub_monthly: number; plan_calls_monthly: number; has_calls_plan: boolean; income_monthly: number; cost_monthly: number; margin_monthly: number; margin_pct: number };
-export type LedgerTaskRow = { task: string; cost: number; tokens: number; calls: number; failed: number; partial: number };
+export type LedgerTaskRow = { task: string; cost: number; tokens: number; tin?: number; tout?: number; calls: number; failed: number; partial: number };
 export type LedgerAgentRow = { agent: string; cost: number; tokens: number; calls: number; price: number; margin: number };
+export type LedgerModelRow = { model: string; cost: number; tokens: number; tin?: number; tout?: number; calls: number };
 export type LedgerDetail = {
-  cost: number; tokens: number; calls: number; sessions: number;
+  cost: number; tokens: number; tokens_in?: number; tokens_out?: number; calls: number; sessions: number;
   saved_usd: number; cost_original: number; saved_pct: number;
   rate_per_day: number; proj30: number; proj60: number; proj90: number;
   billing: LedgerBilling;
   daily: { date: string; cost: number }[];
   by_task: LedgerTaskRow[];
   by_agent: LedgerAgentRow[];
-  by_model: { model: string; cost: number; tokens: number; calls: number }[];
+  by_model: LedgerModelRow[];
 } | null;
 export type AgentTask = { at: string; task: string; model: string; tokens_in: number; tokens_out: number; cost: number; status: string };
 export type AgentModelRow = { agent: string; tier: string; recommended: string; rationale: string; override: string | null; effective: string };
