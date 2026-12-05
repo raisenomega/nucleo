@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check } from "lucide-react";
 import { MODEL_OPTIONS, modelLabel, tierLabel } from "@admin/presentation/AILedgerLabels";
 import type { AgentModelRow } from "@admin/application/useAILedger.hook";
 
@@ -25,7 +26,7 @@ export function AgentModelControl({ info, onSave }: {
           {MODEL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <button type="button" onClick={() => void save()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Guardar modelo</button>
-        {saved && <span className="text-xs text-green-600">✓ guardado</span>}
+        {saved && <span className="inline-flex items-center gap-1 text-xs text-green-600"><Check className="h-3 w-3" />guardado</span>}
       </div>
     </div>
   );

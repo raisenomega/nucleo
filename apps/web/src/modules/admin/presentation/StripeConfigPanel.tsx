@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CreditCard } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useStripeConfig, type SyncRes } from "@admin/application/useStripeConfig.hook";
 import { StripeConfigForm } from "@admin/presentation/StripeConfigForm";
@@ -32,7 +33,7 @@ export function StripeConfigPanel() {
   return (
     <div className="max-w-md space-y-3 rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-display font-bold text-foreground">💳 Stripe</span>
+        <span className="flex items-center gap-2 font-display font-bold text-foreground"><CreditCard className="h-5 w-5 text-accent" />Stripe</span>
         <span className={`rounded border border-current px-1.5 py-0.5 text-xs font-bold ${config.stripeEnabled ? "text-green-600" : "text-orange-600"}`}>
           {config.stripeEnabled ? t("stripeConnected") : t("stripeNotValidated")}
         </span>

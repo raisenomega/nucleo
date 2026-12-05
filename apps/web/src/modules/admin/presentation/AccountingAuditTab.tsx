@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
+import { KeyRound } from "lucide-react";
 import { supabase } from "@shared/lib/supabase";
 
 type Detail = { requester?: string } | null;
 type Row = { created_at: string; user_name: string | null; action: string; entity_type: string | null; reason: string | null; purpose: string | null; detail: Detail };
 
 const EVENT: Record<string, string> = {
-  pin_reset_approved: "🔑 Reset de PIN — aprobado",
-  pin_reset_denied: "🔑 Reset de PIN — rechazado",
+  pin_reset_approved: "Reset de PIN — aprobado",
+  pin_reset_denied: "Reset de PIN — rechazado",
 };
 
 // Bitácora de Contabilidad (CEO+). Lee get_accounting_audit: accesos a áreas financieras + la acción de
@@ -39,7 +40,7 @@ export function AccountingAuditTab() {
               <tr key={i} className="border-t border-border">
                 <td className={`${td} whitespace-nowrap text-muted-foreground`}>{r.created_at.slice(0, 16).replace("T", " ")}</td>
                 <td className={`${td} font-semibold text-foreground`}>{r.user_name ?? "—"}</td>
-                <td className={`${td} text-foreground`}>{seccion(r)}</td>
+                <td className={`${td} text-foreground`}>{EVENT[r.action] ? <span className="inline-flex items-center gap-1"><KeyRound className="h-3.5 w-3.5 text-muted-foreground" />{seccion(r)}</span> : seccion(r)}</td>
                 <td className={td}>{razon(r)}</td>
                 <td className={td}>{EVENT[r.action] ? "—" : (r.purpose ?? "—")}</td>
               </tr>))}

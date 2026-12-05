@@ -1,3 +1,4 @@
+import { CheckSquare, Square } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { AppRole } from "@admin/domain/admin.types";
 import type { EmployeeDetailUpdate } from "@admin/domain/employee-detail.types";
@@ -46,7 +47,7 @@ export function ProfileAccessTab({ role, onRole, onPin, form, set }: {
                 <td className="px-3 py-2 font-semibold">{m.label}</td>
                 {PERMS.map((p) => <td key={p} className="px-2 py-2 text-center">
                   {m.crud.includes(p)
-                    ? <button type="button" onClick={() => toggle(m.key, p)} className="text-base leading-none">{eff[m.key]?.[p] ? "✅" : "☐"}</button>
+                    ? <button type="button" onClick={() => toggle(m.key, p)} className="inline-flex leading-none">{eff[m.key]?.[p] ? <CheckSquare className="h-4 w-4 text-green-600" /> : <Square className="h-4 w-4 text-muted-foreground" />}</button>
                     : <span className="text-muted-foreground">—</span>}</td>)}
                 <td className="px-3 py-2 text-xs text-muted-foreground">{m.note}</td>
               </tr>

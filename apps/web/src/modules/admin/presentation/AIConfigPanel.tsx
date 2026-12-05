@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Bot, Check, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useAIConfig, type PingRes } from "@admin/application/useAIConfig.hook";
 import { AIConfigForm } from "@admin/presentation/AIConfigForm";
@@ -26,7 +27,7 @@ export function AIConfigPanel() {
 
   if (!config.configured || editing) return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2"><span className="font-display font-bold text-foreground">🤖 {es ? "Agentes IA · Claude" : "AI Agents · Claude"}</span></div>
+      <div className="flex items-center gap-2"><span className="flex items-center gap-2 font-display font-bold text-foreground"><Bot className="h-5 w-5 text-accent" />{es ? "Agentes IA · Claude" : "AI Agents · Claude"}</span></div>
       <p className="max-w-md text-sm text-muted-foreground">{intro}</p>
       <AIConfigForm initialModel={config.model} canKeepKey={config.configured} busy={busy} onSave={onSave} onCancel={editing ? () => setEditing(false) : undefined} />
     </div>
@@ -36,16 +37,17 @@ export function AIConfigPanel() {
   return (
     <div className="max-w-md space-y-3 rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-display font-bold text-foreground">🤖 {es ? "Agentes IA · Claude" : "AI Agents · Claude"}</span>
+        <span className="flex items-center gap-2 font-display font-bold text-foreground"><Bot className="h-5 w-5 text-accent" />{es ? "Agentes IA · Claude" : "AI Agents · Claude"}</span>
         <span className={`rounded border border-current px-1.5 py-0.5 text-xs font-bold ${config.aiEnabled ? "text-green-600" : "text-orange-600"}`}>
           {config.aiEnabled ? (es ? "Conectado" : "Connected") : (es ? "Sin validar" : "Not validated")}
         </span>
       </div>
       <p className="text-sm text-muted-foreground">{es ? "Key" : "Key"}: <span className="font-mono">{config.keyHint ?? "—"}</span> · {es ? "Modelo" : "Model"}: <span className="font-mono">{modelLabel || "—"}</span></p>
       {config.validationError && <p className="text-sm text-destructive">{config.validationError}</p>}
-      {pingRes && <p className={`text-sm ${pingRes.ok ? "text-green-600" : "text-destructive"}`}>
-        {pingRes.ok ? (es ? "✓ Conexión OK — tu key funciona." : "✓ Connection OK — your key works.")
-          : (es ? `✗ Falló (${pingRes.status ?? pingRes.error ?? ""}). Revisa la key y el crédito en Anthropic.` : `✗ Failed (${pingRes.status ?? pingRes.error ?? ""}). Check the key and credit in Anthropic.`)}</p>}
+      {pingRes && <p className={`flex items-center gap-1.5 text-sm ${pingRes.ok ? "text-green-600" : "text-destructive"}`}>
+        {pingRes.ok ? <Check className="h-4 w-4 shrink-0" /> : <X className="h-4 w-4 shrink-0" />}
+        {pingRes.ok ? (es ? "Conexión OK — tu key funciona." : "Connection OK — your key works.")
+          : (es ? `Falló (${pingRes.status ?? pingRes.error ?? ""}). Revisa la key y el crédito en Anthropic.` : `Failed (${pingRes.status ?? pingRes.error ?? ""}). Check the key and credit in Anthropic.`)}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => void onPing()} className="rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold disabled:opacity-50">{es ? "Probar conexión" : "Test connection"}</button>
         <button type="button" onClick={() => setEditing(true)} className="rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold">{es ? "Cambiar key / modelo" : "Change key / model"}</button>
