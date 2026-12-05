@@ -6,6 +6,7 @@ import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useSession } from "@shared/providers/SessionProvider";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { useSophiaChat } from "@shared/support/useSophiaChat.hook";
+import { logSophiaClick } from "@shared/support/sophia-log";
 
 // Modo Sophia (autónomo): UI del chat. El cerebro IA-primero (conversa → guía preciso → escala) y la
 // telemetría viven en useSophiaChat. Auto-scroll al último mensaje. Fail-safe: ante fallo real, escala.
@@ -24,7 +25,7 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
             <div className={`rounded-lg px-3 py-2 text-sm text-foreground ${m.me ? "bg-primary/10" : "bg-secondary"}`}>{m.body}</div>
             {m.hits?.map((h) => (
               <div key={`${h.to}:${h.key}`}>
-                <Link to={h.to} onClick={onClose}
+                <Link to={h.to} onClick={() => { if (m.logId) void logSophiaClick(m.logId, h.key); onClose(); }}
                   className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-secondary">
                   <span className="min-w-0 truncate"><span className="font-semibold text-foreground">{t(h.key)}</span> <span className="text-xs text-muted-foreground">· {t(h.group)}</span></span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
