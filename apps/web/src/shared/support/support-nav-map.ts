@@ -7,6 +7,7 @@ import type { NavDest, NavSub } from "@shared/support/support-nav-types";
 import { BASE_SYNONYMS } from "@shared/support/support-nav-base";
 import { PANEL_SUBS, PANEL_SYNONYMS } from "@shared/support/support-nav-panel";
 import { AGENTES_SUBS, AGENTES_SYNONYMS } from "@shared/support/support-nav-agentes";
+import { CLIENTES_SUBS, CLIENTES_SYNONYMS } from "@shared/support/support-nav-clientes";
 
 // Ensamblador del mapa de Sophia: se DERIVA del sidebar real (si cambia una ruta, cambia la guía).
 // Páginas (NAV_DESTS) + piezas internas por área (NAV_SUBS) + sinónimos. Cada área cura su propio archivo.
@@ -25,6 +26,6 @@ export const NAV_DESTS: NavDest[] = [
   ...SECTION_LIST.flatMap((s) => s.items.flatMap((i) => (i.to ? [{ key: i.key, to: i.to, mod: i.mod, group: s.title }] : []))),
 ];
 
-export const NAV_SUBS: NavSub[] = [...PANEL_SUBS, ...AGENTES_SUBS];
+export const NAV_SUBS: NavSub[] = [...PANEL_SUBS, ...AGENTES_SUBS, ...CLIENTES_SUBS];
 
-export const NAV_SYNONYMS: Partial<Record<string, string[]>> = { ...BASE_SYNONYMS, ...PANEL_SYNONYMS, ...AGENTES_SYNONYMS };
+export const NAV_SYNONYMS: Partial<Record<string, string[]>> = { ...BASE_SYNONYMS, ...PANEL_SYNONYMS, ...AGENTES_SYNONYMS, ...CLIENTES_SYNONYMS };
