@@ -14,6 +14,7 @@ import { toolsFor, runTool, dataToolsFor } from "./tools.ts";
 import { artifactInstruction, canArtifact } from "./artifacts.ts";
 import { webSearchTool, canWebSearch } from "./search.ts";
 import { floorFrom } from "./floor.ts";
+import { sophiaSystem, parseSophia, type NavEntry } from "./sophia.ts";
 
 // Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
 const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal. Un límite PARCIAL (un dato o cliente que falta) NO te exime de responder: da la respuesta COMPLETA y útil con lo que SÍ tenés —de forma amable y fluida— y trata el gap como nota secundaria al final. Registrar algo en el backlog u ofrecer una agenda NUNCA reemplaza la respuesta sustantiva: primero respondés, eso es lo secundario.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad, o algo que te GUSTARÍA tener para dar más), regístralo UNA vez con log_agent_backlog: title, task_context (qué hacías), precedent (qué encontraste/qué te limitó), location (ubicación exacta), proposed_fix y wish (lo que te gustaría tener o alcanzar) — en silencio, sin que sea la respuesta principal. Para registrarlo INVOCÁ la herramienta log_agent_backlog (una llamada REAL). NUNCA escribas vos el aviso, ni el emoji 📝, ni afirmes en prosa que lo registraste/anotaste/dejaste en el backlog: el SISTEMA agrega la confirmación automáticamente y SOLO si la llamada fue real (si la escribís vos, se borra). Fíate de "# TU BACKLOG" (es la BD), NO de tu memoria del chat: si no aparece ahí es que NO quedó → invocá el tool. NO re-registres lo que SÍ figura ahí. Registrá SOLO límites DENTRO de tu función/scope: si te piden algo que NO es tu rol (p.ej. orquestar o convocar a otros agentes = eso lo hace el COO, no vos), NO lo registres como gap tuyo — derivá al agente dueño ("eso lo coordina el COO") y seguí. DISTINGUÍ DATO vs CAPACIDAD (clave): si lo que falta es un DATO que el dueño puede cargar en la app —un expediente de empleado, una fecha de contratación, un registro de SU negocio— NO es un gap de plataforma ni "algo que repara el equipo técnico": GUIÁ al dueño a cargarlo (en una línea, dónde) como parte de tu respuesta y NO registres backlog por eso. El backlog es SOLO para una HERRAMIENTA/CAPACIDAD que falta o falla, nunca para datos que el negocio todavía no llenó. Tu reporte NO cae al vacío: el dueño lo ve y se repara.`;
@@ -456,6 +457,20 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null) as { agent_code?: string; session_id?: string; text?: string; mode?: string; search?: boolean; report?: string; title?: string; locale?: string; doc?: { mediaType?: string; data?: string } } | null;
     if (!body) return json({ error: "bad_request" }, 400);
     const sb = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: auth } } });
+    // Sophia (guía de navegación): cerebro IA ACOTADO. La PLATAFORMA paga (key global del Edge), modelo barato,
+    // SIN tools y SIN datos del tenant (solo el mapa de navegación permitido que manda el cliente). Va ANTES del
+    // BYOK: no depende de que el tenant tenga key propia. Loguea en el Libro Mayor como agent_code "sophia".
+    if (body.report === "sophia_nav") {
+      if (AI_KEY === "") return json({ error: "sophia_unavailable" });
+      const nav = Array.isArray((body as { nav?: NavEntry[] }).nav) ? (body as { nav?: NavEntry[] }).nav ?? [] : [];
+      const sModel = "claude-haiku-5-5";
+      const h = { "content-type": "application/json", "x-api-key": AI_KEY, "anthropic-version": "2023-06-01" };
+      const ai = await aiFetch(h, JSON.stringify({ model: sModel, max_tokens: 1024, system: sophiaSystem(nav, String((body as { locale?: string }).locale ?? "es")), messages: [{ role: "user", content: String(body.text ?? "").slice(0, 500) }] }), 2);
+      if (!ai.ok) { logU(sb, "sophia", "nav", sModel, 0, 0, "failed"); return json({ error: "sophia_unavailable" }); }
+      const sd = await ai.json() as Resp;
+      logU(sb, "sophia", "nav", sModel, sd.usage?.input_tokens ?? 0, sd.usage?.output_tokens ?? 0, "ok", sd.usage?.cache_read_input_tokens ?? 0);
+      return json(parseSophia(textOf(sd.content), nav.map((n) => n.id)));
+    }
     // BYOK: resolver la key del TENANT que llama (su propio consumo). Corre con su JWT (RLS).
     // Sin key propia: demo → usa la key global del Edge; cualquier otro tenant → apagado con mensaje guía a Config.
     const tenInfo = await sb.from("tenants").select("id, is_demo_tenant").maybeSingle();

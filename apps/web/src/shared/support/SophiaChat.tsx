@@ -5,31 +5,40 @@ import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { SupportScreenshot } from "@shared/support/SupportScreenshot";
 import { searchNav, type NavHit } from "@shared/support/support-nav-search";
+import { sophiaAsk } from "@shared/support/sophia-ai";
 import { escalateToTeam } from "@shared/support/sophia-escalate";
 import { createHelpRequest } from "@shared/support/create-help-request";
 
 type Msg = { me: boolean; body: string; hits?: NavHit[] };
 
-// Modo Sophia (autónomo). Cerebro determinista (cero tokens): busca en el mapa de navegación y
-// responde los destinos que calzan con botón para ir. Respeta permisos. La IA Anthropic es S3.5.
+// Modo Sophia (autónomo). Cerebro en CAPAS: (1) determinista (cero tokens) busca en el mapa de navegación y
+// responde los destinos que calzan; (2) si no hay match, IA acotada (S3.5a, sandbox sin datos/tools) guía igual;
+// (3) si la IA tampoco resuelve, escala a un ticket real. Respeta permisos. Fail-safe: ante cualquier fallo, ticket.
 export function SophiaChat({ onClose }: { onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { can } = useModuleAccess();
   const [msgs, setMsgs] = useState<Msg[]>([{ me: false, body: t("sophiaGreeting") }]);
   const [body, setBody] = useState("");
   const [shot, setShot] = useState("");
+  const [busy, setBusy] = useState(false);
   const send = async () => {
     const q = body.trim();
-    if (!q) return;
+    if (!q || busy) return;
     const pic = shot;
     setBody(""); setShot("");
     setMsgs((m) => [...m, { me: true, body: q }]);
     const hits = searchNav(q, t, can);
     if (hits.length) { setMsgs((m) => [...m, { me: false, body: t("sophiaHit"), hits }]); return; }
-    // Fuera de alcance: Sophia abre un ticket real (como modo humano) + telemetría al backlog. Sin fricción.
+    setBusy(true);
+    // Capa 2: IA acotada. Si resuelve con destinos, guía con chips; si no, cae al ticket (fail-safe).
+    const ai = await sophiaAsk(q, t, can, locale).catch(() => null);
+    if (ai && ai.hits.length) { setMsgs((m) => [...m, { me: false, body: ai.answer || t("sophiaHit"), hits: ai.hits }]); setBusy(false); return; }
+    // Capa 3: fuera de alcance → ticket real (como modo humano) + telemetría al backlog. Sin fricción.
     const opened = await createHelpRequest("question", q.slice(0, 120), `${q}\n\n${t("sophiaTicketOrigin")}`, pic);
     void escalateToTeam(q);
-    setMsgs((m) => [...m, { me: false, body: opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit") }]);
+    const prefix = ai && ai.answer ? `${ai.answer}\n\n` : "";
+    setMsgs((m) => [...m, { me: false, body: prefix + (opened.ok ? t("sophiaTicketOpened") : t("sophiaNoHit")) }]);
+    setBusy(false);
   };
   return (
     <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3">
@@ -49,12 +58,13 @@ export function SophiaChat({ onClose }: { onClose: () => void }) {
             ))}
           </div>
         ))}
+        {busy ? <p className="self-start px-1 text-xs text-muted-foreground">{t("sophiaThinking")}</p> : null}
       </div>
       <SupportScreenshot shot={shot} onShot={setShot} />
       <div className="flex items-end gap-2">
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={t("sophiaPlaceholder")}
           className="min-w-0 flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none" />
-        <button type="button" onClick={() => void send()} disabled={!body.trim()} aria-label={t("supportSend")}
+        <button type="button" onClick={() => void send()} disabled={!body.trim() || busy} aria-label={t("supportSend")}
           className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
       </div>
     </div>
