@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check } from "lucide-react";
 import { formatCurrency } from "@shared/lib/format";
 import type { LedgerBilling } from "@admin/application/useAILedger.hook";
 
@@ -24,7 +25,7 @@ export function AILedgerBilling({ b, onSave }: {
         <label className="text-xs text-muted-foreground">Plan llamadas/mes<br /><input value={calls} onChange={(e) => { setCalls(e.target.value); dirty(); }} className={`${inp} w-24`} /></label>
         <label className="flex items-center gap-1 text-xs text-muted-foreground"><input type="checkbox" checked={has} onChange={(e) => { setHas(e.target.checked); dirty(); }} /> tiene plan de llamadas</label>
         <button type="button" onClick={() => void save()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Guardar</button>
-        {saved && <span className="text-xs text-green-600">✓ guardado</span>}
+        {saved && <span className="inline-flex items-center gap-1 text-xs text-green-600"><Check className="h-3 w-3" />guardado</span>}
       </div>
       <div className="mt-2 flex flex-wrap gap-4 text-muted-foreground">
         <span>Ingreso: <b className="text-foreground">{formatCurrency(b.income_monthly)}</b></span>

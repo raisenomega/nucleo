@@ -1,3 +1,4 @@
+import { XCircle, AlertTriangle } from "lucide-react";
 import { formatCurrency } from "@shared/lib/format";
 import { fmtTok } from "@admin/presentation/AILedgerPage";
 import { taskLabel, modelLabel } from "@admin/presentation/AILedgerLabels";
@@ -15,7 +16,7 @@ export function AILedgerBreakdown({ d, modelByAgent, onDrill }: {
       <section>
         <div className="mb-1 text-xs font-bold uppercase text-muted-foreground">Por tipo de tarea</div>
         <table className="w-full text-sm"><tbody>{d.by_task.map((t) => (
-          <tr key={t.task} className="border-t border-border"><td className={td}>{taskLabel(t.task)} <span className="text-xs text-muted-foreground">· {t.calls}{t.failed ? ` · ${t.failed}❌` : ""}{t.partial ? ` · ${t.partial}⚠️` : ""}</span></td><td className={`${td} text-right font-mono`}>{formatCurrency(t.cost)}</td></tr>
+          <tr key={t.task} className="border-t border-border"><td className={td}>{taskLabel(t.task)} <span className="text-xs text-muted-foreground">· {t.calls}</span>{t.failed ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-destructive"><XCircle className="h-3 w-3" />{t.failed}</span> : null}{t.partial ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-amber-600"><AlertTriangle className="h-3 w-3" />{t.partial}</span> : null}</td><td className={`${td} text-right font-mono`}>{formatCurrency(t.cost)}</td></tr>
         ))}</tbody></table>
       </section>
       <section>
@@ -30,7 +31,7 @@ export function AILedgerBreakdown({ d, modelByAgent, onDrill }: {
       <section>
         <div className="mb-1 text-xs font-bold uppercase text-muted-foreground">Por modelo</div>
         <table className="w-full text-sm"><tbody>{d.by_model.map((m) => (
-          <tr key={m.model} className="border-t border-border"><td className={td}>{modelLabel(m.model)} <span className="text-xs text-muted-foreground">· {fmtTok(m.tokens)}</span></td><td className={`${td} text-right font-mono`}>{formatCurrency(m.cost)}</td></tr>
+          <tr key={m.model} className="border-t border-border"><td className={td}>{modelLabel(m.model)} <span className="text-xs text-muted-foreground">· {fmtTok(m.tokens)}</span>{m.cost === 0 && m.tokens > 0 ? <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs text-amber-600" title="Modelo sin precio en el catálogo → costo sin calcular"><AlertTriangle className="h-3 w-3" />sin precio</span> : null}</td><td className={`${td} text-right font-mono`}>{formatCurrency(m.cost)}</td></tr>
         ))}</tbody></table>
       </section>
     </div>

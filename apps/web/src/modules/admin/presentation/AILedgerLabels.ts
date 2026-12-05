@@ -6,13 +6,14 @@ const TASKS: Record<string, string> = {
 };
 export const taskLabel = (t: string) => TASKS[t] ?? t;
 
-// Estado de la tarea: exitosa / falló / quedó a mitad.
-const STATUS: Record<string, { label: string; cls: string }> = {
-  ok: { label: "✅ Exitosa", cls: "text-green-600" },
-  failed: { label: "❌ Falló", cls: "text-destructive" },
-  partial: { label: "⚠️ A mitad", cls: "text-amber-600" },
+// Estado de la tarea: exitosa / falló / quedó a mitad. Icono lucide (SVG), nunca emoji (regla cero-emoji).
+import { CheckCircle2, XCircle, AlertTriangle, Circle, type LucideIcon } from "lucide-react";
+const STATUS: Record<string, { label: string; cls: string; Icon: LucideIcon }> = {
+  ok: { label: "Exitosa", cls: "text-green-600", Icon: CheckCircle2 },
+  failed: { label: "Falló", cls: "text-destructive", Icon: XCircle },
+  partial: { label: "A mitad", cls: "text-amber-600", Icon: AlertTriangle },
 };
-export const statusLabel = (s: string) => STATUS[s] ?? { label: s, cls: "text-muted-foreground" };
+export const statusLabel = (s: string) => STATUS[s] ?? { label: s, cls: "text-muted-foreground", Icon: Circle };
 
 // Modelos (solo los que soportan caché; nunca claude-sonnet-5) + su etiqueta corta por tier.
 export const MODEL_OPTIONS: { value: string; label: string }[] = [
