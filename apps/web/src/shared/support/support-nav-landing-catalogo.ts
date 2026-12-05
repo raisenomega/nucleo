@@ -39,7 +39,7 @@ export const LANDING_CATALOGO_SYNONYMS: Partial<Record<string, string[]>> = {
   prodHighlights: ["destacados del producto", "puntos destacados", "beneficios del producto"],
   prodSeo: ["seo del producto", "meta del producto", "orden del producto", "producto destacado"],
   prodCta: ["boton de compra del producto", "texto del boton producto", "formulario de pedido del producto"],
-  newService: ["nuevo servicio", "crear servicio", "agregar servicio", "vender un servicio"],
+  newService: ["nuevo servicio", "crear servicio", "agregar servicio", "vender un servicio", "servicio en ingles", "traducir servicio", "servicio bilingue", "descripcion en ingles"],
   svcPricing: ["tipo de precio del servicio", "precio por hora", "cotizacion requerida", "unidad de precio"],
   svcAdvPrice: ["precios avanzados del servicio", "tarifas por frecuencia", "niveles", "add-ons", "complementos"],
   svcDuration: ["duracion del servicio", "minutos", "requiere agendar", "reservar cita"],

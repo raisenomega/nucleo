@@ -6,11 +6,11 @@ export type SetSvc = <K extends keyof ServiceInput>(k: K, v: ServiceInput[K]) =>
 export type SvcSectionProps = { form: ServiceInput; set: SetSvc };
 
 const DEFAULTS: ServiceInput = {
-  categoryId: null, slug: "", name: "", shortDescription: "", longDescription: "",
+  categoryId: null, slug: "", name: "", nameEn: "", shortDescription: "", shortDescriptionEn: "", longDescription: "", longDescriptionEn: "",
   pricingType: "quote_required", price: null, priceUnit: null,
   durationEstimateMinutes: null, requiresScheduling: true,
   primaryImageUrl: null, galleryImages: [], highlights: [], landingHero: null, isActive: true, isFeatured: false, displayOrder: 0,
-  metaTitle: "", metaDescription: "", isPublished: false, ctaLabel: null,
+  metaTitle: "", metaTitleEn: "", metaDescription: "", metaDescriptionEn: "", isPublished: false, ctaLabel: null,
 };
 
 // Estado + validación del ServiceModal. price requerido salvo pricing_type='quote_required' (D1).

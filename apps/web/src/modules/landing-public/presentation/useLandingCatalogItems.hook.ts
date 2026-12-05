@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
+import { useI18n } from "@shared/i18n";
 import { type FetchState, initFetchState, readyState, errorState } from "@shared/types/fetch-state.types";
 import { createTtlCache } from "@shared/lib/ttl-cache";
 import { TTL_SHORT_60S } from "@shared/lib/ttl-cache.constants";
@@ -15,17 +16,19 @@ const split = (list: CatalogItem[]): CatalogItems => ({
 
 // Trae todos los items activos+publicados del tenant (products+services+packages) para el dropdown. FetchState unificado.
 export function useLandingCatalogItems(): FetchState<CatalogItems> {
+  const { locale } = useI18n();
   const [state, setState] = useState<FetchState<CatalogItems>>(initFetchState<CatalogItems>());
   useEffect(() => {
     if (typeof window === "undefined") return;
     const host = window.location.hostname;
-    const cached = cache.get(host);
+    const ck = `${host}|${locale}`;
+    const cached = cache.get(ck);
     if (cached) { setState(readyState(split(cached))); return; }
-    void supabase.rpc("_public_get_landing_catalog", { _hostname: host, _type: "all", _page_size: 100 }).then(({ data, error: e }) => {
+    void supabase.rpc("_public_get_landing_catalog", { _hostname: host, _type: "all", _page_size: 100, _lang: locale }).then(({ data, error: e }) => {
       const d = data as { items?: CatalogItem[]; status?: string } | null;
       if (e || !d || d.status === "error") return setState(errorState());
-      const list = d.items ?? []; cache.set(host, list); setState(readyState(split(list)));
+      const list = d.items ?? []; cache.set(ck, list); setState(readyState(split(list)));
     });
-  }, []);
+  }, [locale]);
   return state;
 }

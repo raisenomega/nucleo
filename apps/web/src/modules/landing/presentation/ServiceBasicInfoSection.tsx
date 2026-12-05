@@ -20,10 +20,16 @@ export function ServiceBasicInfoSection({ form, set, categories }: SvcSectionPro
         <label className="flex items-center gap-2 pb-2 text-sm text-foreground"><input type="checkbox" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} /> {t("active")}</label>
         <label className="flex items-center gap-2 pb-2 text-sm text-foreground"><input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} /> {t("featured")}</label>
       </div>
+      <label className="block"><span className={lbl}>{t("nameLabel")} · {t("i18nFieldEn")}</span>
+        <input value={form.nameEn} onChange={(e) => set("nameEn", e.target.value)} className={fld} /></label>
       <label className="block"><span className={lbl}>{t("shortDescription")}</span>
         <input value={form.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} className={fld} /></label>
+      <label className="block"><span className={lbl}>{t("shortDescription")} · {t("i18nFieldEn")}</span>
+        <input value={form.shortDescriptionEn} onChange={(e) => set("shortDescriptionEn", e.target.value)} className={fld} /></label>
       <div><span className={lbl}>{t("longDescription")}</span>
         <MarkdownEditor value={form.longDescription} onChange={(v) => set("longDescription", v)} /></div>
+      <div><span className={lbl}>{t("longDescription")} · {t("i18nFieldEn")}</span>
+        <MarkdownEditor value={form.longDescriptionEn} onChange={(v) => set("longDescriptionEn", v)} /></div>
     </div>
   );
 }
