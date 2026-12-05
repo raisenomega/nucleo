@@ -13,6 +13,7 @@ import { REDES_SUBS, REDES_SYNONYMS } from "@shared/support/support-nav-redes";
 import { VENTAS_SUBS, VENTAS_SYNONYMS } from "@shared/support/support-nav-ventas";
 import { OPERACIONES_SUBS, OPERACIONES_SYNONYMS } from "@shared/support/support-nav-operaciones";
 import { INVENTARIO_SUBS, INVENTARIO_SYNONYMS } from "@shared/support/support-nav-inventario";
+import { FINANZAS_SUBS, FINANZAS_SYNONYMS } from "@shared/support/support-nav-finanzas";
 
 // Ensamblador del mapa de Sophia: se DERIVA del sidebar real (si cambia una ruta, cambia la guía).
 // Páginas (NAV_DESTS) + piezas internas por área (NAV_SUBS) + sinónimos. Cada área cura su propio archivo.
@@ -31,6 +32,6 @@ export const NAV_DESTS: NavDest[] = [
   ...SECTION_LIST.flatMap((s) => s.items.flatMap((i) => (i.to ? [{ key: i.key, to: i.to, mod: i.mod, group: s.title }] : []))),
 ];
 
-export const NAV_SUBS: NavSub[] = [...PANEL_SUBS, ...AGENTES_SUBS, ...CLIENTES_SUBS, ...ORDERS_SUBS, ...REDES_SUBS, ...VENTAS_SUBS, ...OPERACIONES_SUBS, ...INVENTARIO_SUBS];
+export const NAV_SUBS: NavSub[] = [...PANEL_SUBS, ...AGENTES_SUBS, ...CLIENTES_SUBS, ...ORDERS_SUBS, ...REDES_SUBS, ...VENTAS_SUBS, ...OPERACIONES_SUBS, ...INVENTARIO_SUBS, ...FINANZAS_SUBS];
 
-export const NAV_SYNONYMS: Partial<Record<string, string[]>> = { ...BASE_SYNONYMS, ...PANEL_SYNONYMS, ...AGENTES_SYNONYMS, ...CLIENTES_SYNONYMS, ...ORDERS_SYNONYMS, ...REDES_SYNONYMS, ...VENTAS_SYNONYMS, ...OPERACIONES_SYNONYMS, ...INVENTARIO_SYNONYMS };
+export const NAV_SYNONYMS: Partial<Record<string, string[]>> = { ...BASE_SYNONYMS, ...PANEL_SYNONYMS, ...AGENTES_SYNONYMS, ...CLIENTES_SYNONYMS, ...ORDERS_SYNONYMS, ...REDES_SYNONYMS, ...VENTAS_SYNONYMS, ...OPERACIONES_SYNONYMS, ...INVENTARIO_SYNONYMS, ...FINANZAS_SYNONYMS };
