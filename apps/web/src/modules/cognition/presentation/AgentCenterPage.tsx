@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { useAgentCenter } from "@cognition/application/useAgentCenter.hook";
 import { useAgentSessions } from "@cognition/application/useAgentSessions.hook";
+import { useLastAgentSession } from "@cognition/application/useLastAgentSession.hook";
 import { useBoardThreads } from "@cognition/application/useBoardThreads.hook";
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
 import { supabaseAgentChatRepository as chat } from "@cognition/infrastructure/supabase-agent-chat.repository";
@@ -26,7 +27,8 @@ export function AgentCenterPage() {
   const [board, setBoard] = useState(false); // Mesa Colectiva (pizarrón A2A) en el área principal
   const selected = useMemo(() => agents.find((a) => a.code === sel) ?? agents[0], [agents, sel]);
   const code = selected?.code ?? "";
-  const { sessions, folders, refresh } = useAgentSessions(chat, code);
+  const { sessions, folders, loadedCode, refresh } = useAgentSessions(chat, code);
+  useLastAgentSession(code, loadedCode, sessions, sessionId, setSessionId); // auto-reabrir la última sesión por agente
   const pick = (c: string) => { setSel(c); setBoard(false); setSessionId(null); setArtifact(null); };
   const openBoard = () => { setBoard(true); setArtifact(null); };
   const newChat = () => { setSessionId(null); setNonce((n) => n + 1); }; // "+ Nuevo chat" SIEMPRE abre uno nuevo

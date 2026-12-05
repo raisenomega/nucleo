@@ -8,6 +8,7 @@ import { searchNav, type NavHit } from "@shared/support/support-nav-search";
 import { sophiaAsk } from "@shared/support/sophia-ai";
 import { escalateToTeam } from "@shared/support/sophia-escalate";
 import { createHelpRequest } from "@shared/support/create-help-request";
+import { usePersistentMsgs } from "@shared/support/usePersistentMsgs.hook";
 
 type Msg = { me: boolean; body: string; hits?: NavHit[] };
 
@@ -17,7 +18,7 @@ type Msg = { me: boolean; body: string; hits?: NavHit[] };
 export function SophiaChat({ onClose }: { onClose: () => void }) {
   const { t, locale } = useI18n();
   const { can } = useModuleAccess();
-  const [msgs, setMsgs] = useState<Msg[]>([{ me: false, body: t("sophiaGreeting") }]);
+  const [msgs, setMsgs] = usePersistentMsgs<Msg>("sophia.chat.v1", [{ me: false, body: t("sophiaGreeting") }]);
   const [body, setBody] = useState("");
   const [shot, setShot] = useState("");
   const [busy, setBusy] = useState(false);

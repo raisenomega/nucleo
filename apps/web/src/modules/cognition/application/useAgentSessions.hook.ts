@@ -5,11 +5,12 @@ import type { AgentChatRepo, AgentSession, AgentFolder } from "@cognition/domain
 export function useAgentSessions(repo: AgentChatRepo, agentCode: string) {
   const [sessions, setSessions] = useState<AgentSession[]>([]);
   const [folders, setFolders] = useState<AgentFolder[]>([]);
+  const [loadedCode, setLoadedCode] = useState(""); // para qué agente son los datos ya cargados
   const refresh = useCallback(() => {
-    if (agentCode === "") { setSessions([]); setFolders([]); return; }
-    void repo.listSessions(agentCode).then(setSessions);
+    if (agentCode === "") { setSessions([]); setFolders([]); setLoadedCode(""); return; }
+    void repo.listSessions(agentCode).then((s) => { setSessions(s); setLoadedCode(agentCode); });
     void repo.listFolders(agentCode).then(setFolders);
   }, [repo, agentCode]);
   useEffect(() => { refresh(); }, [refresh]);
-  return { sessions, folders, refresh };
+  return { sessions, folders, loadedCode, refresh };
 }
