@@ -2,8 +2,8 @@ import type { Result } from "@landing/domain/landing.types";
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 export interface LandingTestimonial {
-  id: string; clientName: string; clientTitle: string; clientCompany: string;
-  content: string; rating: Rating; avatarUrl: string | null;
+  id: string; clientName: string; clientTitle: string; clientTitleEn: string; clientCompany: string;
+  content: string; contentEn: string; rating: Rating; avatarUrl: string | null;
   language: string; source: string; sourceUrl: string;
   isActive: boolean; isFeatured: boolean; displayOrder: number;
 }

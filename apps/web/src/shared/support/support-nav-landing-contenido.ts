@@ -23,7 +23,7 @@ export const LANDING_CONTENIDO_SUBS: NavSub[] = [
 ];
 
 export const LANDING_CONTENIDO_SYNONYMS: Partial<Record<string, string[]>> = {
-  newTestimonial: ["nuevo testimonio", "agregar reseña", "opinion de cliente", "review"],
+  newTestimonial: ["nuevo testimonio", "agregar reseña", "opinion de cliente", "review", "testimonio en ingles", "traducir testimonio", "testimonio bilingue", "version en ingles"],
   rating: ["calificacion", "estrellas", "puntuacion del testimonio"],
   newFaq: ["nueva pregunta frecuente", "agregar faq", "pregunta y respuesta"],
   category: ["categoria de la faq", "agrupar preguntas"],

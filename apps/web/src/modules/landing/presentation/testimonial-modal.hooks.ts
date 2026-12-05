@@ -3,7 +3,7 @@ import type { LandingTestimonial, TestimonialInput } from "@landing/domain/landi
 
 export type SetT = <K extends keyof TestimonialInput>(k: K, v: TestimonialInput[K]) => void;
 export type TSectionProps = { form: TestimonialInput; set: SetT };
-const DEF: TestimonialInput = { clientName: "", clientTitle: "", clientCompany: "", content: "", rating: 5, avatarUrl: null, language: "es", source: "", sourceUrl: "", isActive: true, isFeatured: false, displayOrder: 0 };
+const DEF: TestimonialInput = { clientName: "", clientTitle: "", clientTitleEn: "", clientCompany: "", content: "", contentEn: "", rating: 5, avatarUrl: null, language: "es", source: "", sourceUrl: "", isActive: true, isFeatured: false, displayOrder: 0 };
 const toInit = (t: LandingTestimonial): TestimonialInput => { const { id: _id, ...rest } = t; void _id; return rest; };
 
 export function useTestimonialForm(initial?: LandingTestimonial) {
