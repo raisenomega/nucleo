@@ -9,6 +9,7 @@
 //   (tool-use loop: el agente llama RPCs SELECT con el MISMO JWT) → agent_record_reply.
 // Los tools SOLO LEEN datos (read-only); jamás escriben. Gotcha: supabase-js no lanza.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
 import { personaFor } from "./personas.ts";
 import { toolsFor, runTool, dataToolsFor } from "./tools.ts";
 import { artifactInstruction, canArtifact } from "./artifacts.ts";
@@ -76,12 +77,6 @@ async function aiFetch(headers: Record<string, string>, body: string, tries = 4)
   }
   return r;
 }
-
-const CORS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 
 type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
 type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
@@ -448,6 +443,7 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
 }
 
 Deno.serve(async (req) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
   const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {

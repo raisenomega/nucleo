@@ -3,12 +3,11 @@
 // descubre api_domain (region) y organization_id de Books. Reusa connector_sync_begin/import_batch/finish (genéricos).
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, OPTIONS" };
-const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 
 // Dominio accounts por DC derivado del api_domain (region-aware). Default .com.
 function accountsBase(apiDomain: string): string {
@@ -54,6 +53,8 @@ async function pullCrm(api: string, token: string, mod: string): Promise<{ exter
 }
 
 Deno.serve(async (req) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
+  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   let sessionId = ""; let sbService: any = null;
   try {

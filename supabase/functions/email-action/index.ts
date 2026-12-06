@@ -3,16 +3,11 @@
 //  - google: Gmail API (modify labels / trash).
 // Autoriza con email_mailbox_can_use; credenciales solo service_role dentro del Edge.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const CORS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
 const enc = new TextEncoder();
 
 async function readTagged(conn: Deno.Conn, tag: string): Promise<string> {
@@ -115,6 +110,8 @@ async function gmailAction(access: string, id: string, action: string, folder = 
 }
 
 Deno.serve(async (req: Request) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
+  const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";
