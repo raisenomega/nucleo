@@ -9,12 +9,12 @@ export function HeroEditor({ hero, slug, onChange }: { hero: Json; slug: string;
   const home = useLandingHeroImage(slug);
   const set = (k: string, v: unknown) => onChange({ ...hero, [k]: v });
   const inp = (k: string, ph: string) => <input value={(hero[k] as string) ?? ""} onChange={(e) => set(k, e.target.value)} placeholder={ph} className={fld} />;
-  const pair = (a: string, b: string, pa: string, pb: string) => <div className="grid grid-cols-2 gap-2">{inp(a, pa)}{inp(b, pb)}</div>;
+  const pair = (a: string, b: string, label: string) => <div><label className="mb-1 block text-xs font-bold text-muted-foreground">{label}</label><div className="grid grid-cols-2 gap-2">{inp(a, "ES")}{inp(b, "EN")}</div></div>;
   return (
     <>
-      {pair("badge_es", "badge_en", "Badge ES", "Badge EN")}
-      {pair("title_es", "title_en", "Título ES", "Title EN")}
-      {pair("subtitle_es", "subtitle_en", "Subtítulo ES", "Subtitle EN")}
+      {pair("badge_es", "badge_en", t("heroBadge"))}
+      {pair("title_es", "title_en", t("heroTitle"))}
+      {pair("subtitle_es", "subtitle_en", t("heroSubtitle"))}
       <div className="rounded-lg border border-border p-3">
         <span className="mb-1 block text-sm font-medium text-foreground">{t("spHeroMediaDedicated")}</span>
         <ImageUploadWithCrop entityType="service-pages" aspectRatio={4 / 3} enableVideo value={(hero.image_url as string) ?? null} onUploaded={(u) => set("image_url", u)} />
@@ -26,7 +26,7 @@ export function HeroEditor({ hero, slug, onChange }: { hero: Json; slug: string;
           <ImageUploadWithCrop entityType="landing-hero" aspectRatio={4 / 5} enableVideo value={home.imageUrl} onUploaded={(u) => void home.save(u)} />
         </div>
       )}
-      {pair("image_alt_es", "image_alt_en", "Alt ES", "Alt EN")}
+      {pair("image_alt_es", "image_alt_en", t("heroImageAlt"))}
     </>
   );
 }
