@@ -32,12 +32,12 @@ export const LANDING_CATALOGO_SUBS: NavSub[] = [
 ];
 
 export const LANDING_CATALOGO_SYNONYMS: Partial<Record<string, string[]>> = {
-  newProduct: ["nuevo producto", "crear producto", "agregar producto a la tienda", "vender un producto"],
+  newProduct: ["nuevo producto", "crear producto", "agregar producto a la tienda", "vender un producto", "producto en ingles", "traducir producto", "producto bilingue", "descripcion en ingles"],
   prodPrice: ["precio del producto", "precio comparativo", "moneda", "impuesto del producto", "iva producto"],
   prodStock: ["stock del producto", "inventario del producto", "controlar existencias", "vincular a inventario"],
   prodImages: ["fotos del producto", "imagen del producto", "galeria del producto", "video del producto"],
   prodHighlights: ["destacados del producto", "puntos destacados", "beneficios del producto"],
-  prodSeo: ["seo del producto", "meta del producto", "orden del producto", "producto destacado"],
+  prodSeo: ["seo del producto", "meta del producto", "orden del producto", "producto destacado", "seo del producto en ingles", "meta en ingles"],
   prodCta: ["boton de compra del producto", "texto del boton producto", "formulario de pedido del producto"],
   newService: ["nuevo servicio", "crear servicio", "agregar servicio", "vender un servicio", "servicio en ingles", "traducir servicio", "servicio bilingue", "descripcion en ingles"],
   svcPricing: ["tipo de precio del servicio", "precio por hora", "cotizacion requerida", "unidad de precio"],

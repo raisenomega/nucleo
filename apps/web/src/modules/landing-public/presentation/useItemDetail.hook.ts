@@ -11,7 +11,7 @@ const cache = createTtlCache<ItemDetail>(TTL_SHORT_60S);
 
 function fetchRow(kind: ItemKind, slug: string, lang: string): PromiseLike<Record<string, unknown> | undefined> {
   const host = window.location.hostname;
-  const p = kind === "product" ? supabase.rpc("_public_get_landing_product", { _hostname: host, _product_slug: slug })
+  const p = kind === "product" ? supabase.rpc("_public_get_landing_product", { _hostname: host, _product_slug: slug, _lang: lang })
     : kind === "service" ? supabase.rpc("_public_get_landing_service", { _hostname: host, _service_slug: slug, _lang: lang })
       : supabase.rpc("_public_get_landing_package", { _hostname: host, _package_slug: slug });
   const root = kind === "product" ? "product" : kind === "service" ? "service" : "package";
