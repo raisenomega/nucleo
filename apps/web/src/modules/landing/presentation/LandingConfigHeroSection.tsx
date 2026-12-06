@@ -1,5 +1,6 @@
 import { useI18n } from "@shared/i18n";
 import { ImageUploadWithCrop } from "@shared/components/ImageUploadWithCrop";
+import { BilingualField } from "@shared/components/BilingualField";
 import { VideoUpload } from "@landing/presentation/VideoUpload";
 import type { LandingConfig, CtaType } from "@landing/domain/landing.types";
 
@@ -8,10 +9,10 @@ export function LandingConfigHeroSection({ c, set }: { c: LandingConfig; set: (p
   const f = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   return (
     <div className="space-y-3">
-      <input value={c.heroTitle} onChange={(e) => set({ heroTitle: e.target.value })} placeholder={t("heroTitle")} className={f} />
-      <input value={c.heroSubtitle} onChange={(e) => set({ heroSubtitle: e.target.value })} placeholder={t("heroSubtitle")} className={f} />
+      <BilingualField label={t("heroTitle")} es={c.heroTitle} en={c.heroTitleEn} onEs={(v) => set({ heroTitle: v })} onEn={(v) => set({ heroTitleEn: v })} />
+      <BilingualField label={t("heroSubtitle")} es={c.heroSubtitle} en={c.heroSubtitleEn} onEs={(v) => set({ heroSubtitle: v })} onEn={(v) => set({ heroSubtitleEn: v })} />
       <p className="text-xs text-muted-foreground">{t("heroSubtitleHint")}</p>
-      <input value={c.heroCtaLabel} onChange={(e) => set({ heroCtaLabel: e.target.value })} placeholder={t("heroCtaLabel")} className={f} />
+      <BilingualField label={t("heroCtaLabel")} es={c.heroCtaLabel} en={c.heroCtaLabelEn} onEs={(v) => set({ heroCtaLabel: v })} onEn={(v) => set({ heroCtaLabelEn: v })} />
       <p className="text-xs text-muted-foreground">{t("heroCtaEmptyHint")}</p>
       <select value={c.heroCtaType} onChange={(e) => set({ heroCtaType: e.target.value as CtaType })} className={f}>
         <option value="quote">{t("ctaQuote")}</option><option value="order">{t("ctaOrder")}</option>

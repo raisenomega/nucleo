@@ -25,12 +25,12 @@ export const LANDING_SITIO_SUBS: NavSub[] = [
 ];
 
 export const LANDING_SITIO_SYNONYMS: Partial<Record<string, string[]>> = {
-  hero: ["portada", "cabecera", "banner principal", "encabezado de la web", "imagen principal del sitio"],
+  hero: ["portada", "cabecera", "banner principal", "encabezado de la web", "imagen principal del sitio", "portada en ingles", "titulo en ingles", "hero bilingue", "traducir la portada"],
   metaSeo: ["seo", "metadatos", "posicionamiento", "og image", "compartir en redes", "palabras clave"],
   contactSection: ["contacto", "telefono publico", "whatsapp", "direccion", "horario de atencion"],
   socialSection: ["redes sociales", "facebook instagram", "schema", "ubicacion geografica", "tipo de negocio"],
-  sectionTitlesSection: ["titulos de secciones", "textos de la home", "encabezados de inicio"],
-  catalogPageSection: ["pagina de catalogo", "titulo del catalogo"],
+  sectionTitlesSection: ["titulos de secciones", "textos de la home", "encabezados de inicio", "titulos de seccion en ingles", "traducir la home", "secciones bilingues"],
+  catalogPageSection: ["pagina de catalogo", "titulo del catalogo", "titulo del catalogo en ingles", "catalogo bilingue"],
   spCreate: ["crear pagina de servicio", "nueva pagina de servicio", "landing de servicio"],
   duplicate: ["duplicar pagina", "copiar pagina de servicio", "activar o desactivar pagina"],
   newCategory: ["nueva categoria", "crear categoria", "categorias del catalogo"],

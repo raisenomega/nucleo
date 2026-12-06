@@ -22,6 +22,9 @@ const EMPTY: LandingConfig = {
   schemaBusinessType: "LocalBusiness", schemaGeoLat: null, schemaGeoLng: null, schemaPriceRange: "$$",
   sectionServicesTitle: "", sectionServicesSubtitle: "", sectionProductsTitle: "", sectionProductsSubtitle: "",
   sectionPackagesTitle: "", sectionPackagesSubtitle: "", catalogPageTitle: "", catalogPageSubtitle: "",
+  heroTitleEn: "", heroSubtitleEn: "", heroCtaLabelEn: "",
+  sectionServicesTitleEn: "", sectionServicesSubtitleEn: "", sectionProductsTitleEn: "", sectionProductsSubtitleEn: "",
+  sectionPackagesTitleEn: "", sectionPackagesSubtitleEn: "", catalogPageTitleEn: "", catalogPageSubtitleEn: "",
 };
 
 function Page() {
