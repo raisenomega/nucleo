@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { PlanBaseSection } from "./PlanBaseSection";
 import { AgentPacksSection } from "./AgentPacksSection";
 import { CapsSection } from "./CapsSection";
@@ -12,6 +13,13 @@ export function PlanesPage() {
         <PlanBaseSection />
         <AgentPacksSection />
         <CapsSection />
+        <Link to="/planes/agentes" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-neutral-900 px-6 py-5">
+          <div>
+            <p className="text-base font-bold text-white">Quiero contratar Agentes individuales</p>
+            <p className="mt-0.5 text-sm text-neutral-300">Contrata agentes uno por uno, sin pack.</p>
+          </div>
+          <span className="rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-white">Ver catálogo</span>
+        </Link>
         <div>
           <div className="h-px w-full bg-neutral-200" />
           <div className="mt-4 flex items-center justify-between text-[11px] text-neutral-400">

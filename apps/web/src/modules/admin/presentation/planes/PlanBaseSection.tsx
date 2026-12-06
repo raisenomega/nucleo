@@ -1,5 +1,6 @@
 import { SectionHeader } from "./SectionHeader";
 import { PlanCard } from "./PlanCard";
+import { BuyButton } from "./BuyButton";
 import { PLANS, SETUP } from "./planes.data";
 
 // Sección 1 — Plan base (pág. 01). Tres planes + servicios de configuración + nota.
@@ -14,12 +15,15 @@ export function PlanBaseSection() {
       <p className="mt-12 text-sm font-bold tracking-[0.15em] text-neutral-400">SERVICIOS DE CONFIGURACIÓN (PAGO ÚNICO)</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {SETUP.map((s) => (
-          <div key={s.tag} className="flex items-center justify-between rounded-xl bg-white p-5 ring-1 ring-neutral-200">
-            <div>
-              <p className="text-[11px] font-bold tracking-wider text-neutral-400">{s.tag}</p>
-              <p className="mt-1 text-sm font-medium text-neutral-800">{s.label}</p>
+          <div key={s.tag} className="rounded-xl bg-white p-5 ring-1 ring-neutral-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-[11px] font-bold tracking-wider text-neutral-400">{s.tag}</p>
+                <p className="mt-1 text-sm font-medium text-neutral-800">{s.label}</p>
+              </div>
+              <p className="text-2xl font-bold text-neutral-900">${s.price}</p>
             </div>
-            <p className="text-2xl font-bold text-neutral-900">${s.price}</p>
+            <BuyButton sku={s.sku} label="Comprar" />
           </div>
         ))}
       </div>

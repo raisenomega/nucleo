@@ -1,3 +1,4 @@
+import { BuyButton } from "./BuyButton";
 import type { Pack } from "./packs.data";
 
 // Fila de un Agent Pack (pág. 02). Ring ámbar para el recomendado (Professional).
@@ -11,9 +12,10 @@ export function AgentPackRow({ pack }: { pack: Pack }) {
         <p className="text-sm text-neutral-500">agentes activos</p>
       </div>
       <p className="text-sm leading-relaxed text-neutral-700">{pack.includes}</p>
-      <div className="md:text-right">
+      <div className="md:w-40 md:text-right">
         <p className="text-3xl font-bold text-neutral-900"><span className="text-amber-500">+</span>${pack.price}</p>
         <p className="text-[11px] font-bold tracking-wider text-neutral-400">POR MES</p>
+        <BuyButton sku={pack.sku} label="Activar pack" />
       </div>
     </div>
   );
