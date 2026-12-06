@@ -36,6 +36,7 @@ export const ACCESS_MODULES: { key: string; label: string; crud: Perm[]; note: s
   { key: "documents", label: "Documentos", crud: ALL, note: "contratos (ceo/coo)" },
   { key: "settings", label: "Configuración", crud: ["view", "edit", "categories"], note: "categories = crear categorías" },
   { key: "accounting", label: "Contabilidad", crud: [...ALL, "cost"], note: "GL / plan de cuentas / libro mayor (ceo/coo)" },
+  { key: "planes", label: "Planes", crud: ["view"], note: "planes y precios de la plataforma (ceo/coo por defecto)" },
 ];
 
 const V = { view: true };
