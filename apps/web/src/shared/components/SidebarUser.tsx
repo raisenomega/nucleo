@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, Settings, CreditCard } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { ThemeToggle } from "@shared/components/ThemeToggle";
 import { DemoPinModal } from "@shared/components/DemoPinModal";
@@ -52,8 +52,8 @@ export function SidebarUser() {
           className="rounded-lg bg-secondary p-2 text-foreground"><Settings className="h-5 w-5" /></button>
         {can("planes", "view") && (
           <button type="button" onClick={() => void navigate({ to: "/planes" })}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-secondary px-2 py-2 text-sm font-body font-bold text-foreground">
-            <CreditCard className="h-4 w-4" /> {locale === "es" ? "Planes" : "Plans"}
+            className="flex flex-1 items-center justify-center rounded-lg bg-secondary px-2 py-2 text-sm font-body text-foreground">
+            {locale === "es" ? "Planes" : "Plans"}
           </button>
         )}
       </div>
