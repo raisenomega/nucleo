@@ -2,13 +2,7 @@
 // Orden: (1) Thunderbird ISPDB por dominio, (2) MX vía DNS-over-HTTPS + mapa de proveedores, (3) adivinar imap./smtp.
 // NO toca secretos ni BD. Lo llama el panel "Correo corporativo" para autollenar el formulario; el usuario solo pone la clave.
 
-const CORS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+import { corsHeaders } from "../_shared/cors.ts";
 
 type Found = { imap_host: string; imap_port: number; smtp_host: string; smtp_port: number; provider: string; source: string };
 
@@ -63,6 +57,9 @@ async function fromMx(domain: string): Promise<Found | null> {
 }
 
 Deno.serve(async (req: Request) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const body = await req.json().catch(() => ({})) as { email?: string };

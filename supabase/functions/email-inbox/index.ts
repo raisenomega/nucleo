@@ -3,16 +3,11 @@
 //  - provider google → Gmail API con el token OAuth (refresh on the fly).
 // action "list" = últimos N (From/Subject/Date/visto). action "body" = texto de un correo (uid). Credenciales nunca salen al cliente.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const CORS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const N = 15; // ley global de correo: 15 filas por página
 
 // ── RFC 2047 (=?charset?B/Q?...?=) para asuntos/remitentes con acentos ──
@@ -333,6 +328,8 @@ async function gmailList(access: string, folder = "INBOX", query = "") {
 }
 
 Deno.serve(async (req: Request) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
+  const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const authz = req.headers.get("Authorization") ?? "";

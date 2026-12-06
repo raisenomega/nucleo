@@ -1,12 +1,8 @@
 // email-verify · prueba el login IMAP de un buzón ANTES de guardarlo (evita "conectar" con clave incorrecta).
 // Devuelve { ok:true } o { ok:false, error:"<mensaje real del servidor>" }. NO toca BD ni Vault; la clave que
 // el usuario escribió viaja una vez por HTTPS solo para la prueba y no se almacena aquí.
-const CORS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
+import { corsHeaders } from "../_shared/cors.ts";
+
 const encTx = new TextEncoder();
 const q = (s: string) => s.replace(/([\\"])/g, "\\$1"); // escapa \ y " para el quoted-string de IMAP
 
@@ -21,6 +17,8 @@ async function readTagged(conn: Deno.Conn, tag: string): Promise<string> {
 }
 
 Deno.serve(async (req: Request) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
+  const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const { email, password, imap_host, imap_port } = await req.json() as { email?: string; password?: string; imap_host?: string; imap_port?: number };
