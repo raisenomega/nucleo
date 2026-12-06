@@ -11,7 +11,7 @@ export interface StatementLabels { statement: string; client: string; totalDue: 
 export async function statementDoc(d: PublicStatementResp, l: StatementLabels): Promise<ReactElement> {
   const { EntityReportPdf } = await import("@shared/pdf/EntityReportPdf");
   const tn = d.tenant!;
-  const brand: PdfBrand = { name: tn.display_name || tn.legal_name || "NÚCLEO",
+  const brand: PdfBrand = { name: tn.display_name || tn.legal_name || "",
     logo: tn.logo_url ? await imgToDataUri(tn.logo_url) : null, primaryColor: tn.primary_color, accentColor: tn.accent_color };
   const infoRows = [{ label: l.client, value: d.customer_name ?? "" }, { label: l.totalDue, value: $(d.total_due ?? 0) }];
   const sections: ReconSection[] = [

@@ -14,7 +14,7 @@ export function usePdfBrand(): PdfBrand {
     return () => { alive = false; };
   }, [brand.logoUrl]);
   return {
-    name: brand.displayName || brand.legalName || "NÚCLEO",
+    name: brand.displayName || brand.legalName || "",
     logo,
     primaryColor: brand.theme.primaryColor || DEFAULT_PDF_COLORS.primary,
     accentColor: brand.theme.accentColor || DEFAULT_PDF_COLORS.accent,
