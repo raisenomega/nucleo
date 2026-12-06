@@ -10,6 +10,7 @@ export interface ServiceRow {
   primary_image_url: string | null; gallery_images: string[] | null; highlights: ItemHighlight[] | null; landing_hero: Record<string, unknown> | null;
   is_active: boolean; is_featured: boolean; display_order: number;
   meta_title: string | null; meta_title_en: string | null; meta_description: string | null; meta_description_en: string | null; is_published: boolean; cta_label?: string | null;
+  badge_label?: string | null; badge_label_en?: string | null;
   form_id?: string | null;
   tenant_landing_categories?: { name: string }[] | { name: string } | null;
 }
@@ -24,6 +25,7 @@ export const toLandingService = (r: ServiceRow): ServiceWithCategory => ({
   primaryImageUrl: r.primary_image_url, galleryImages: r.gallery_images ?? [], highlights: r.highlights ?? [], landingHero: r.landing_hero ?? null,
   isActive: r.is_active, isFeatured: r.is_featured, displayOrder: r.display_order,
   metaTitle: r.meta_title ?? "", metaTitleEn: r.meta_title_en ?? "", metaDescription: r.meta_description ?? "", metaDescriptionEn: r.meta_description_en ?? "", isPublished: r.is_published, ctaLabel: r.cta_label ?? null,
+  badgeLabel: r.badge_label ?? "", badgeLabelEn: r.badge_label_en ?? "",
   categoryName: catName(r.tenant_landing_categories), formId: r.form_id ?? null,
 });
 
@@ -34,6 +36,7 @@ export const toServiceInput = (s: LandingService): ServiceInput => ({
   primaryImageUrl: s.primaryImageUrl, galleryImages: s.galleryImages, highlights: s.highlights, landingHero: s.landingHero,
   isActive: s.isActive, isFeatured: s.isFeatured, displayOrder: s.displayOrder,
   metaTitle: s.metaTitle, metaTitleEn: s.metaTitleEn, metaDescription: s.metaDescription, metaDescriptionEn: s.metaDescriptionEn, isPublished: s.isPublished, ctaLabel: s.ctaLabel,
+  badgeLabel: s.badgeLabel, badgeLabelEn: s.badgeLabelEn,
 });
 
 export const fromLandingServiceInput = (i: ServiceInput) => ({
@@ -43,4 +46,5 @@ export const fromLandingServiceInput = (i: ServiceInput) => ({
   primary_image_url: i.primaryImageUrl, gallery_images: i.galleryImages, highlights: cleanHighlights(i.highlights), landing_hero: i.landingHero,
   is_active: i.isActive, is_featured: i.isFeatured, display_order: i.displayOrder,
   meta_title: i.metaTitle || null, meta_title_en: i.metaTitleEn || null, meta_description: i.metaDescription || null, meta_description_en: i.metaDescriptionEn || null, is_published: i.isPublished, cta_label: i.ctaLabel || null,
+  badge_label: i.badgeLabel || null, badge_label_en: i.badgeLabelEn || null,
 });
