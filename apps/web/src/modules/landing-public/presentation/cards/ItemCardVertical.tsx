@@ -3,6 +3,7 @@ import { useI18n, type TranslationKey } from "@shared/i18n";
 import { GlassCard } from "@landing-public/primitives/GlassCard";
 import { OrderModal } from "@orders-public/presentation/OrderModal";
 import { ItemDetailPopup } from "@landing-public/presentation/popup/ItemDetailPopup";
+import { ShareButton } from "@landing-public/presentation/cards/ShareButton";
 import { type ItemKind } from "@landing-public/presentation/useItemDetail.hook";
 
 export interface CardItemProps {
@@ -25,8 +26,11 @@ export function ItemCardVertical(p: CardItemProps) {
         </div>
         <h3 className="font-bold">{p.name}</h3>
         {p.shortDescription && <p className="mt-1 line-clamp-2 text-sm text-[color:hsl(var(--lp-muted))]">{p.shortDescription}</p>}
-        {p.priceLabel && <span className="mt-2 block font-bold">{p.priceLabel}</span>}
       </button>
+      <div className="mt-2 flex items-center gap-2">
+        {p.priceLabel && <span className="font-bold">{p.priceLabel}</span>}
+        <ShareButton kind={p.kind} slug={p.slug} name={p.name} />
+      </div>
       <button type="button" onClick={() => setOrder(true)} className="mt-3 w-full rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground">{p.ctaLabel || t(p.ctaKey)}</button>
       {popup && <ItemDetailPopup {...p} onOrder={() => { setPopup(false); setOrder(true); }} onClose={() => setPopup(false)} />}
       {order && <OrderModal item={{ kind: p.kind, id: p.id, name: p.name, basePrice: p.basePrice }} onClose={() => setOrder(false)} />}
