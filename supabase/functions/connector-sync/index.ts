@@ -3,6 +3,7 @@
 // Base de API: QB_API_BASE (sandbox por defecto; en producción = https://quickbooks.api.intuit.com).
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -10,8 +11,7 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const QB_TOKEN = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer";
 const QB_ENTITIES = ["Customer", "Invoice", "Item", "Vendor", "Bill", "Payment", "Account"];
 const MINOR = "73";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, OPTIONS" };
-const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+// CORS dinámico (allowlist por tenant, fail-open) se computa por-request dentro del handler.
 
 // Refresca el access token con el refresh (QuickBooks rota el refresh; se guarda el nuevo).
 async function refresh(refreshTok: string, cid: string, csec: string): Promise<{ access: string; refresh: string; expires: string }> {
@@ -43,6 +43,8 @@ async function pull(realm: string, token: string, ent: string, base: string): Pr
 }
 
 Deno.serve(async (req) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
+  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   let sessionId = ""; let sbService: any = null;
   try {
