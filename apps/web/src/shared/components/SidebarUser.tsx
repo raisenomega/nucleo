@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, CreditCard } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { ThemeToggle } from "@shared/components/ThemeToggle";
 import { DemoPinModal } from "@shared/components/DemoPinModal";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useI18n } from "@shared/i18n";
 import { supabase } from "@shared/lib/supabase";
 import { clearAuthStash } from "@shared/gps/gps-auth-stash";
@@ -14,6 +15,7 @@ import { useDemoOwner } from "@shared/providers/demo-owner-context";
 
 export function SidebarUser() {
   const { t, locale, setLocale } = useI18n();
+  const { can } = useModuleAccess();
   const { session } = useSession();
   const { isDemoTenant } = useBrand();
   const { ownerMode } = useDemoOwner();
@@ -48,6 +50,11 @@ export function SidebarUser() {
         </button>
         <button type="button" onClick={onSettings} aria-label={t("systemSettings")} title={t("systemSettings")}
           className="rounded-lg bg-secondary p-2 text-foreground"><Settings className="h-5 w-5" /></button>
+        {can("planes", "view") && (
+          <button type="button" onClick={() => void navigate({ to: "/planes" })}
+            aria-label={locale === "es" ? "Planes" : "Plans"} title={locale === "es" ? "Planes" : "Plans"}
+            className="rounded-lg bg-secondary p-2 text-foreground"><CreditCard className="h-5 w-5" /></button>
+        )}
       </div>
       <button type="button" onClick={onLogout}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-secondary text-foreground px-3 py-2 text-sm font-body font-bold hover:bg-primary hover:text-primary-foreground">
