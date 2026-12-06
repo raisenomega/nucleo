@@ -13,7 +13,7 @@ function fetchRow(kind: ItemKind, slug: string, lang: string): PromiseLike<Recor
   const host = window.location.hostname;
   const p = kind === "product" ? supabase.rpc("_public_get_landing_product", { _hostname: host, _product_slug: slug, _lang: lang })
     : kind === "service" ? supabase.rpc("_public_get_landing_service", { _hostname: host, _service_slug: slug, _lang: lang })
-      : supabase.rpc("_public_get_landing_package", { _hostname: host, _package_slug: slug });
+      : supabase.rpc("_public_get_landing_package", { _hostname: host, _package_slug: slug, _lang: lang });
   const root = kind === "product" ? "product" : kind === "service" ? "service" : "package";
   return p.then(({ data }) => (data as Record<string, Record<string, unknown>> | null)?.[root]);
 }

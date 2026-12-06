@@ -13,6 +13,8 @@ export interface LandingPackage {
   primaryImageUrl: string | null; galleryImages: string[]; highlights: ItemHighlight[];
   isActive: boolean; isFeatured: boolean; displayOrder: number;
   badgeLabel: string; metaTitle: string; metaDescription: string; isPublished: boolean; ctaLabel: string | null;
+  nameEn: string; shortDescriptionEn: string; longDescriptionEn: string; featuresListEn: string[];
+  badgeLabelEn: string; metaTitleEn: string; metaDescriptionEn: string;
 }
 export type PackageInput = Omit<LandingPackage, "id">;
 export interface ILandingPackagesRepository {

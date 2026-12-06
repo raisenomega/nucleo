@@ -10,6 +10,8 @@ export interface PackageRow {
   gallery_images: string[] | null; highlights: ItemHighlight[] | null;
   is_active: boolean; is_featured: boolean; display_order: number;
   badge_label: string | null; meta_title: string | null; meta_description: string | null; is_published: boolean; cta_label?: string | null;
+  name_en: string | null; short_description_en: string | null; long_description_en: string | null; features_list_en: string[] | null;
+  badge_label_en: string | null; meta_title_en: string | null; meta_description_en: string | null;
 }
 
 // Modo derivado (no se persiste): con items en algún jsonb -> bundle; si no -> simple.
@@ -25,6 +27,8 @@ export const toLandingPackage = (r: PackageRow): LandingPackage => ({
   galleryImages: r.gallery_images ?? [], highlights: r.highlights ?? [],
   isActive: r.is_active, isFeatured: r.is_featured, displayOrder: r.display_order,
   badgeLabel: r.badge_label ?? "", metaTitle: r.meta_title ?? "", metaDescription: r.meta_description ?? "", isPublished: r.is_published, ctaLabel: r.cta_label ?? null,
+  nameEn: r.name_en ?? "", shortDescriptionEn: r.short_description_en ?? "", longDescriptionEn: r.long_description_en ?? "", featuresListEn: r.features_list_en ?? [],
+  badgeLabelEn: r.badge_label_en ?? "", metaTitleEn: r.meta_title_en ?? "", metaDescriptionEn: r.meta_description_en ?? "",
 });
 
 export const toPackageInput = (p: LandingPackage): PackageInput => {
@@ -40,4 +44,6 @@ export const fromLandingPackageInput = (i: PackageInput) => ({
   gallery_images: i.galleryImages, highlights: cleanHighlights(i.highlights),
   is_active: i.isActive, is_featured: i.isFeatured, display_order: i.displayOrder,
   badge_label: i.badgeLabel || null, meta_title: i.metaTitle || null, meta_description: i.metaDescription || null, is_published: i.isPublished, cta_label: i.ctaLabel || null,
+  name_en: i.nameEn || null, short_description_en: i.shortDescriptionEn || null, long_description_en: i.longDescriptionEn || null,
+  features_list_en: i.featuresListEn.filter((f) => f.trim() !== ""), badge_label_en: i.badgeLabelEn || null, meta_title_en: i.metaTitleEn || null, meta_description_en: i.metaDescriptionEn || null,
 });
