@@ -4,10 +4,11 @@ import { useI18n } from "@shared/i18n";
 import { getPublicFaqs, type PublicFaqsResp } from "@landing-public/infrastructure/public-faqs.repository";
 import { PublicFaqsView } from "@landing-public/presentation/PublicFaqsView";
 import { loadTenantSeo, tenantPageHead } from "@shared/seo/tenant-page-head";
+import { currentLang } from "@shared/seo/lang";
 
 export const Route = createFileRoute("/preguntas-frecuentes")({
-  loader: async () => ({ tenantSeo: await loadTenantSeo() }),
-  head: ({ loaderData }) => tenantPageHead("Preguntas frecuentes", loaderData?.tenantSeo),
+  loader: async () => ({ tenantSeo: await loadTenantSeo(), lang: currentLang() }),
+  head: ({ loaderData }) => tenantPageHead(loaderData?.lang === "en" ? "FAQ" : "Preguntas frecuentes", loaderData?.tenantSeo),
   component: PublicFaqsPage,
 });
 
