@@ -36,6 +36,14 @@
   }
 }
 
+/* Colores oficiales de redes para el modal de compartir (no son marca de cliente; viven en CSS, no en .tsx) */
+.share-whatsapp { background-color: #25d366; }
+.share-facebook { background-color: #1877f2; }
+.share-x { background-color: #000000; }
+.share-telegram { background-color: #26a5e4; }
+.share-linkedin { background-color: #0a66c2; }
+.share-email { background-color: #6b7280; }
+
 .lp-root { font-family: var(--lp-font); background: hsl(var(--lp-surface)); color: hsl(var(--lp-fg)); }
 .glass-card {
   background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
