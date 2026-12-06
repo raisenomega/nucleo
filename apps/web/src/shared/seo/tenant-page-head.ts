@@ -32,6 +32,12 @@ export function tenantPageHead(pageTitle: string, seo?: TenantSeo | null, canoni
     { name: "twitter:title", content: title },
     { name: "robots", content: "index, follow, max-image-preview:large" },
   ];
+  // Identidad del tenant en el preview compartido (ley White-label): logo/identidad como og:image + nombre como
+  // og:site_name. Sin esto, WhatsApp/redes caían al og por defecto del root (el logo "N" de la plataforma).
+  if (brand) meta.push({ property: "og:site_name", content: brand });
+  if (seo?.image) meta.push({ property: "og:image", content: seo.image }, { name: "twitter:image", content: seo.image });
+  const ogUrl = canonical ?? seo?.canonical;
+  if (ogUrl) meta.push({ property: "og:url", content: ogUrl });
   if (seo?.description) {
     meta.push({ name: "description", content: seo.description },
       { property: "og:description", content: seo.description });
