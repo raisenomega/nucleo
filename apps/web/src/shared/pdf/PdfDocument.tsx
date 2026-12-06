@@ -16,7 +16,7 @@ export function PdfDocument({ title, meta, brand, children, footerNote, cover }:
         <View style={[doc.header, { borderBottomColor: brand.primaryColor }]} fixed>
           <View style={doc.brandRow}>
             {brand.logo ? <Image style={doc.logo} src={brand.logo} /> : null}
-            <Text style={[doc.h1, { color: brand.primaryColor }]}>{brand.name || "NÚCLEO"}</Text>
+            <Text style={[doc.h1, { color: brand.primaryColor }]}>{brand.name || ""}</Text>
           </View>
           <View style={doc.meta}>{meta}</View>
         </View>

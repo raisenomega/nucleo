@@ -13,7 +13,7 @@ export function AgentReportCover({ brand, title, country }: { brand: PdfBrand; t
   const pieLinea = [country, `${fecha} · ${hora}`].filter(Boolean).join("  ·  ");
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 56, paddingVertical: 64 }}>
-      <Text style={{ fontSize: 11, letterSpacing: 2, color: "rgb(120,120,120)", marginBottom: 44 }}>{(brand.name || "NÚCLEO").toUpperCase()}</Text>
+      <Text style={{ fontSize: 11, letterSpacing: 2, color: "rgb(120,120,120)", marginBottom: 44 }}>{(brand.name || "").toUpperCase()}</Text>
       {brand.logo ? <Image src={brand.logo} style={{ width: 230, marginBottom: 36 }} /> : null}
       <Text style={{ fontSize: 28, fontWeight: 700, textAlign: "center", color: brand.primaryColor, marginBottom: 6 }}>{title}</Text>
       <Text style={{ fontSize: 15, textAlign: "center", color: "rgb(40,40,40)", marginBottom: 32 }}>{brand.name}</Text>
