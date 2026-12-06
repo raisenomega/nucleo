@@ -11,6 +11,8 @@ const DEFAULTS: PackageInput = {
   includedProducts: [], includedServices: [], featuresList: [],
   primaryImageUrl: null, galleryImages: [], highlights: [], isActive: true, isFeatured: false, displayOrder: 0,
   badgeLabel: "", metaTitle: "", metaDescription: "", isPublished: false, ctaLabel: null,
+  nameEn: "", shortDescriptionEn: "", longDescriptionEn: "", featuresListEn: [],
+  badgeLabelEn: "", metaTitleEn: "", metaDescriptionEn: "",
 };
 
 // Estado + modo (derivado, no persistido) + validación por modo (D1/D8). Warning bundle->simple con items.
