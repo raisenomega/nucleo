@@ -4,6 +4,7 @@
 // code por tokens y los guarda. Sin JWT en el callback (Intuit no manda) → deploy con --no-verify-jwt.
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -23,9 +24,6 @@ const AUTHORIZE: Record<string, string> = {
 };
 const SCOPES: Record<string, string> = { quickbooks: "com.intuit.quickbooks.accounting", zoho: "ZohoBooks.fullaccess.all,ZohoCRM.modules.ALL,ZohoCRM.settings.READ", google_workspace: "openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send", email_mailbox: "openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send" };
 const ENVP: Record<string, string> = { quickbooks: "QB", zoho: "ZOHO", google_workspace: "GOOGLE", email_mailbox: "GOOGLE" };
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
-
-const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 function back(url: string, provider: string, ok: boolean, reason = ""): Response {
   const base = (url || "https://app.wudy.site").replace(/\/$/, "");
   const q = `tab=connectors&connector=${provider}&status=${ok ? "connected" : "error"}${reason ? `&reason=${encodeURIComponent(reason)}` : ""}`;
@@ -36,12 +34,11 @@ function back(url: string, provider: string, ok: boolean, reason = ""): Response
 function emailFromIdToken(idt?: string): string {
   try { if (!idt) return ""; const p = (idt.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/"); return String(JSON.parse(atob(p.padEnd(Math.ceil(p.length / 4) * 4, "="))).email ?? ""); } catch { return ""; }
 }
-// Buzón conectado vía popup → página que se cierra sola (sin redirect por-dominio).
-function htmlClose(msg: string): Response {
-  return new Response(`<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;padding:2rem;text-align:center">${msg}<script>setTimeout(function(){window.close();},1200)</script></body>`, { status: 200, headers: { ...CORS, "content-type": "text/html; charset=utf-8" } });
-}
-
 Deno.serve(async (req) => {
+  const CORS = await corsHeaders(req, "POST, GET, OPTIONS");
+  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+  // Buzón conectado vía popup → página que se cierra sola (sin redirect por-dominio).
+  const htmlClose = (msg: string) => new Response(`<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;padding:2rem;text-align:center">${msg}<script>setTimeout(function(){window.close();},1200)</script></body>`, { status: 200, headers: { ...CORS, "content-type": "text/html; charset=utf-8" } });
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
     const url = new URL(req.url);
