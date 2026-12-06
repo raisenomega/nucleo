@@ -33,6 +33,6 @@ export const LANDING_SITIO_SYNONYMS: Partial<Record<string, string[]>> = {
   catalogPageSection: ["pagina de catalogo", "titulo del catalogo", "titulo del catalogo en ingles", "catalogo bilingue"],
   spCreate: ["crear pagina de servicio", "nueva pagina de servicio", "landing de servicio"],
   duplicate: ["duplicar pagina", "copiar pagina de servicio", "activar o desactivar pagina"],
-  newCategory: ["nueva categoria", "crear categoria", "categorias del catalogo"],
+  newCategory: ["nueva categoria", "crear categoria", "categorias del catalogo", "categoria en ingles", "traducir categoria", "categoria bilingue"],
   categoryType: ["tipo de categoria", "categoria de producto o servicio"],
 };

@@ -17,7 +17,7 @@ export interface LandingConfig {
 }
 
 export interface LandingCategory {
-  id: string; slug: string; name: string; description: string; iconName: string | null; imageUrl: string | null;
+  id: string; slug: string; name: string; nameEn: string; description: string; iconName: string | null; imageUrl: string | null;
   displayOrder: number; isActive: boolean; categoryType: CategoryType;
 }
 export type CategoryInput = Omit<LandingCategory, "id">;
