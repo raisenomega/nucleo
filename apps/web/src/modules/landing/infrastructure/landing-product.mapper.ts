@@ -11,6 +11,7 @@ export interface ProductRow {
   primary_image_url: string | null; gallery_images: string[] | null; video_url: string | null; highlights: ItemHighlight[] | null;
   is_active: boolean; is_featured: boolean; display_order: number;
   attributes: Record<string, unknown> | null; meta_title: string | null; meta_description: string | null; is_published: boolean;
+  name_en: string | null; short_description_en: string | null; long_description_en: string | null; meta_title_en: string | null; meta_description_en: string | null;
   form_id?: string | null; cta_label?: string | null;
   tenant_landing_categories?: { name: string }[] | { name: string } | null;
 }
@@ -28,6 +29,7 @@ export const toLandingProduct = (r: ProductRow): ProductWithCategory => ({
   isActive: r.is_active, isFeatured: r.is_featured, displayOrder: r.display_order,
   attributes: r.attributes ?? {}, metaTitle: r.meta_title ?? "", metaDescription: r.meta_description ?? "",
   isPublished: r.is_published, formId: r.form_id ?? null, ctaLabel: r.cta_label ?? null, categoryName: catName(r.tenant_landing_categories),
+  nameEn: r.name_en ?? "", shortDescriptionEn: r.short_description_en ?? "", longDescriptionEn: r.long_description_en ?? "", metaTitleEn: r.meta_title_en ?? "", metaDescriptionEn: r.meta_description_en ?? "",
 });
 
 export const toProductInput = (p: LandingProduct): ProductInput => ({
@@ -37,6 +39,7 @@ export const toProductInput = (p: LandingProduct): ProductInput => ({
   lowStockThreshold: p.lowStockThreshold, primaryImageUrl: p.primaryImageUrl, galleryImages: p.galleryImages,
   videoUrl: p.videoUrl, highlights: p.highlights, isActive: p.isActive, isFeatured: p.isFeatured, displayOrder: p.displayOrder,
   attributes: p.attributes, metaTitle: p.metaTitle, metaDescription: p.metaDescription, isPublished: p.isPublished, formId: p.formId, ctaLabel: p.ctaLabel,
+  nameEn: p.nameEn, shortDescriptionEn: p.shortDescriptionEn, longDescriptionEn: p.longDescriptionEn, metaTitleEn: p.metaTitleEn, metaDescriptionEn: p.metaDescriptionEn,
 });
 
 export const fromLandingProductInput = (i: ProductInput) => ({
@@ -47,4 +50,5 @@ export const fromLandingProductInput = (i: ProductInput) => ({
   low_stock_threshold: i.lowStockThreshold, primary_image_url: i.primaryImageUrl, gallery_images: i.galleryImages,
   video_url: i.videoUrl, highlights: cleanHighlights(i.highlights), is_active: i.isActive, is_featured: i.isFeatured, display_order: i.displayOrder,
   attributes: i.attributes, meta_title: i.metaTitle || null, meta_description: i.metaDescription || null, is_published: i.isPublished, form_id: i.formId, cta_label: i.ctaLabel || null,
+  name_en: i.nameEn || null, short_description_en: i.shortDescriptionEn || null, long_description_en: i.longDescriptionEn || null, meta_title_en: i.metaTitleEn || null, meta_description_en: i.metaDescriptionEn || null,
 });
