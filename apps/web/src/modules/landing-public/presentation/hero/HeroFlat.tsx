@@ -5,7 +5,9 @@ import { FadeInUp } from "@landing-public/motion/FadeInUp";
 import { FloatingButton } from "@landing-public/primitives/FloatingButton";
 
 const CTA_HREF: Record<string, string> = { quote: "#quote", order: "#order", contact: "#contact" };
-const DEMO_URL = "https://app.wudy.site/ver-demo"; // acceso directo: auto-login al demo (host de app white-label)
+// Acceso directo al demo del tenant demo. Sin literal de cliente en el núcleo: viene de env (Vercel/.env.local).
+// Vacío = el botón "Ver el sistema" no se muestra (degradación grácil).
+const DEMO_URL = (import.meta.env.VITE_DEMO_URL ?? "").trim();
 
 // Hero flat: título/subtítulo/CTA reales del config. El título cae a display_name si está vacío; el subtítulo y el
 // botón CTA se OCULTAN cuando su campo está vacío (así el owner los controla desde Ajustes del sitio).
@@ -23,7 +25,7 @@ export function HeroFlat({ hero, displayName, isDemo = false }: { hero: Record<s
       <h1 style={{ fontSize: "var(--text-hero)" }} className="font-bold leading-tight text-white drop-shadow-lg">{title}</h1>
       {subtitle && <p style={{ fontSize: "var(--text-h2)" }} className="mx-auto mt-4 max-w-2xl text-white/90 drop-shadow">{subtitle}</p>}
       {ctaLabel && <FloatingButton href={href} variant="primary" size="lg" className="mt-8">{ctaLabel}</FloatingButton>}
-      {isDemo && (
+      {isDemo && DEMO_URL && (
         <div className="mt-6 flex flex-col items-center gap-2">
           <a href={DEMO_URL} target="_blank" rel="noopener noreferrer"
              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20">

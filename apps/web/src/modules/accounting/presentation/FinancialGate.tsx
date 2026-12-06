@@ -15,7 +15,7 @@ async function logSection(section: string) {
 
 // Candado PIN compartido de áreas financieras sensibles. Un desbloqueo (tope absoluto 10 min) cubre todas; cada
 // sección abierta queda en bitácora (dedup). Se envuelve el contenido TRAS el check de acceso al módulo.
-// EXCEPCIÓN demo: en el tenant con is_demo_tenant (Wudy) el candado se OMITE → sesiones abiertas para la demo en vivo.
+// EXCEPCIÓN demo: en el tenant con is_demo_tenant el candado se OMITE → sesiones abiertas para la demo en vivo.
 export function FinancialGate({ section, children }: { section: string; children: ReactNode }) {
   const navigate = useNavigate();
   const { isDemoTenant, isLoading } = useBrand();
@@ -29,7 +29,7 @@ export function FinancialGate({ section, children }: { section: string; children
     return () => window.clearInterval(id);
   }, [unlocked, section, isDemoTenant]);
   if (isLoading) return <div className="min-h-[40vh]" />;   // evita el flash del PIN mientras carga la marca
-  if (isDemoTenant) return <>{children}</>;                 // Wudy: finanzas abiertas en la demo en vivo
+  if (isDemoTenant) return <>{children}</>;                 // demo: finanzas abiertas en la demo en vivo
   if (!unlocked) return <AccountingLockGate entity={section} onUnlock={() => { acctTouch(); setUnlocked(true); }} onCancel={() => void navigate({ to: "/dashboard" })} />;
   return <>{children}</>;
 }
