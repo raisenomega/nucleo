@@ -1,4 +1,5 @@
 import { Check, Star } from "lucide-react";
+import { BuyButton } from "./BuyButton";
 import type { Plan } from "./planes.data";
 
 // Card de un plan. Reproduce el estilo de la pág. 2 del PDF: fondo blanco, acento ámbar, checks.
@@ -27,6 +28,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
           </li>
         ))}
       </ul>
+      <div className="mt-auto"><BuyButton sku={plan.sku} label="Activar plan" /></div>
     </div>
   );
 }
