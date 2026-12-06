@@ -12,6 +12,7 @@ export function CategoryModal({ initial, onSave, onClose }: {
 }) {
   const { t } = useI18n();
   const [name, setName] = useState(initial?.name ?? "");
+  const [nameEn, setNameEn] = useState(initial?.nameEn ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [iconName, setIconName] = useState<string | null>(initial?.iconName ?? null);
@@ -22,7 +23,7 @@ export function CategoryModal({ initial, onSave, onClose }: {
   const [busy, setBusy] = useState(false);
   const sel = "rounded-lg border border-border bg-background p-2 text-sm";
   const lbl = "mb-1 block text-sm font-medium text-foreground";
-  async function submit() { setBusy(true); await onSave({ name, slug, description, iconName, imageUrl, displayOrder, isActive, categoryType }); setBusy(false); }
+  async function submit() { setBusy(true); await onSave({ name, nameEn, slug, description, iconName, imageUrl, displayOrder, isActive, categoryType }); setBusy(false); }
   return (
     <ScreenModal onClose={onClose}>
       <div className="flex items-center justify-between border-b border-border p-4">
@@ -31,6 +32,8 @@ export function CategoryModal({ initial, onSave, onClose }: {
       </div>
       <div className="space-y-3 p-4 text-foreground">
         <SlugInput name={name} slug={slug} onName={setName} onSlug={setSlug} />
+        <label className="block"><span className={lbl}>{t("nameLabel")} · {t("i18nFieldEn")}</span>
+          <input value={nameEn} onChange={(e) => setNameEn(e.target.value)} className={`w-full ${sel}`} /></label>
         <label className="block"><span className={lbl}>{t("description")}</span>
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={`w-full ${sel}`} /></label>
         <div className="flex flex-wrap items-end gap-4">
