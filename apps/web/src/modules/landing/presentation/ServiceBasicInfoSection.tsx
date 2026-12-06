@@ -24,6 +24,7 @@ export function ServiceBasicInfoSection({ form, set, categories }: SvcSectionPro
         <label className="flex items-center gap-2 pb-2 text-sm text-foreground"><input type="checkbox" checked={form.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} /> {t("featured")}</label>
       </div>
       <BilingualField label={t("shortDescription")} es={form.shortDescription} en={form.shortDescriptionEn} onEs={(v) => set("shortDescription", v)} onEn={(v) => set("shortDescriptionEn", v)} />
+      <BilingualField label={t("badgeLabel")} es={form.badgeLabel} en={form.badgeLabelEn} onEs={(v) => set("badgeLabel", v)} onEn={(v) => set("badgeLabelEn", v)} />
       <div className="grid gap-2 sm:grid-cols-2">
         <div><span className={lbl}>{t("longDescription")}</span><MarkdownEditor value={form.longDescription} onChange={(v) => set("longDescription", v)} /></div>
         <div><span className={lbl}>{t("longDescription")} · {t("i18nFieldEn")}</span><MarkdownEditor value={form.longDescriptionEn} onChange={(v) => set("longDescriptionEn", v)} /></div>

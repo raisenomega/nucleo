@@ -41,7 +41,7 @@ export interface LandingProduct {
   primaryImageUrl: string | null; galleryImages: string[]; videoUrl: string | null; highlights: ItemHighlight[];
   isActive: boolean; isFeatured: boolean; displayOrder: number;
   attributes: Record<string, unknown>; metaTitle: string; metaDescription: string; isPublished: boolean;
-  formId: string | null; ctaLabel: string | null; nameEn: string; shortDescriptionEn: string; longDescriptionEn: string; metaTitleEn: string; metaDescriptionEn: string;
+  formId: string | null; ctaLabel: string | null; nameEn: string; shortDescriptionEn: string; longDescriptionEn: string; metaTitleEn: string; metaDescriptionEn: string; badgeLabel: string; badgeLabelEn: string;
 }
 export type ProductInput = Omit<LandingProduct, "id">;
 export type ProductWithCategory = LandingProduct & { categoryName: string | null };
@@ -62,7 +62,7 @@ export interface LandingService {
   primaryImageUrl: string | null; galleryImages: string[]; highlights: ItemHighlight[];
   landingHero: Record<string, unknown> | null;
   isActive: boolean; isFeatured: boolean; displayOrder: number;
-  metaTitle: string; metaTitleEn: string; metaDescription: string; metaDescriptionEn: string; isPublished: boolean; ctaLabel: string | null;
+  metaTitle: string; metaTitleEn: string; metaDescription: string; metaDescriptionEn: string; isPublished: boolean; ctaLabel: string | null; badgeLabel: string; badgeLabelEn: string;
 }
 export type ServiceInput = Omit<LandingService, "id">;
 export type ServiceWithCategory = LandingService & { categoryName: string | null; formId: string | null };

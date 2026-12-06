@@ -11,6 +11,6 @@ export function ServiceCard({ service: s }: { service: HomeService }) {
   return (
     <ItemCardVertical kind="service" id={s.id} slug={s.slug} name={s.name} shortDescription={s.short_description}
       imageUrl={s.primary_image_url} priceLabel={pricingLabel(s, t)} basePrice={s.price ?? 0}
-      ctaKey={s.is_recurring === false ? "opOrderBtn" : "opSubscribeBtn"} ctaLabel={s.cta_label} isRecurring={s.is_recurring} />
+      ctaKey={s.is_recurring === false ? "opOrderBtn" : "opSubscribeBtn"} badgeLabel={s.badge_label} ctaLabel={s.cta_label} isRecurring={s.is_recurring} />
   );
 }
