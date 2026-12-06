@@ -15,6 +15,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("es");
 
   useEffect(() => {
+    // `?lang=en` (el que anuncian los hreflang del SEO) manda sobre localStorage: así el cuerpo coincide con
+    // el <head> SSR que ya viajó en ese idioma. Sin query, cae a la preferencia guardada.
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q === "es" || q === "en") { setLocaleState(q); return; }
     const saved = localStorage.getItem("locale");
     if (saved === "es" || saved === "en") setLocaleState(saved);
   }, []);

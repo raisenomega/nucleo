@@ -9,6 +9,7 @@ import { fetchTenantSeo } from "@shared/seo/tenant-seo.repository";
 import { getSeoData } from "@shared/seo/seo-data";
 import { fetchLandingData } from "@raisen-marketing/infrastructure/landing-ssr.repository";
 import { hostKind, currentHost } from "@shared/seo/host";
+import { currentLang } from "@shared/seo/lang";
 
 // Landing comercial de Raisen (marketing) — lazy: su chunk (marketing.css, three.js) no entra al bundle
 // inicial del panel ni al de @landing-public. En SSR el módulo se precarga en el loader para que el HTML
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/")({
       if (typeof window !== "undefined") return { kind, seo: null, landing: null, tenantSeo: null };
       const host = currentHost();
       if (/^[^.]+\.[^.]+$/.test(host)) throw redirect({ href: `https://www.${host}/`, statusCode: 301 });
-      return { kind, seo: null, landing: null, tenantSeo: await fetchTenantSeo(host) };
+      return { kind, seo: null, landing: null, tenantSeo: await fetchTenantSeo(host, currentLang()) };
     }
     if (kind !== "raisen") return { kind, seo: null, landing: null, tenantSeo: null };
     if (typeof window !== "undefined") return { kind, seo: null, landing: null, tenantSeo: null }; // en cliente los hooks fetchean solos
