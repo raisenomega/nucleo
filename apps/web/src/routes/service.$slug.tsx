@@ -3,6 +3,7 @@ import { useMounted } from "@shared/hooks/useMounted";
 import { PublicBrandProvider } from "@landing-public/presentation/PublicBrandProvider";
 import { ServiceDetailPage } from "@landing-public/presentation/detail/ServiceDetailPage";
 import { loadTenantSeo, tenantPageHead, tenantOrigin } from "@shared/seo/tenant-page-head";
+import { currentLang } from "@shared/seo/lang";
 import { fetchLandingServiceSeo } from "@landing-public/infrastructure/service-seo.repository";
 
 // Ficha estándar del servicio. Cuando el servicio tiene ADEMÁS página dedicada (`landing_hero` configurado
@@ -10,14 +11,15 @@ import { fetchLandingServiceSeo } from "@landing-public/infrastructure/service-s
 // tiene sentido que las dos compitan entre sí en Google. Si no la tiene, ésta es la única y no apunta a nadie.
 export const Route = createFileRoute("/service/$slug")({
   loader: async ({ params }) => {
+    const lang = currentLang();
     const tenantSeo = await loadTenantSeo();
-    const svc = tenantSeo ? await fetchLandingServiceSeo(params.slug) : null;
-    return { tenantSeo, name: svc?.name ?? null, rica: svc?.tienePaginaRica ?? false };
+    const svc = tenantSeo ? await fetchLandingServiceSeo(params.slug, lang) : null;
+    return { tenantSeo, name: svc?.name ?? null, rica: svc?.tienePaginaRica ?? false, lang };
   },
   head: ({ loaderData, params }) => {
     const origin = tenantOrigin(loaderData?.tenantSeo);
     const canonical = loaderData?.rica && origin ? `${origin}/servicios/${params.slug}` : null;
-    return tenantPageHead(loaderData?.name ?? "Servicio", loaderData?.tenantSeo, canonical);
+    return tenantPageHead(loaderData?.name ?? (loaderData?.lang === "en" ? "Service" : "Servicio"), loaderData?.tenantSeo, canonical);
   },
   component: Page,
 });

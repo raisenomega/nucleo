@@ -6,9 +6,9 @@ import { currentHost } from "@shared/seo/host";
 // anon que ya existe en vez de añadir uno nuevo; sólo se leen dos campos del payload.
 export interface LandingServiceSeo { name: string; tienePaginaRica: boolean }
 
-export async function fetchLandingServiceSeo(slug: string): Promise<LandingServiceSeo | null> {
+export async function fetchLandingServiceSeo(slug: string, lang: "es" | "en" = "es"): Promise<LandingServiceSeo | null> {
   const { data } = await supabase.rpc("_public_get_landing_service", {
-    _hostname: currentHost(), _service_slug: slug,
+    _hostname: currentHost(), _service_slug: slug, _lang: lang,
   });
   const svc = (data as { service?: { name?: string; landing_hero?: unknown } } | null)?.service;
   if (!svc?.name) return null;
