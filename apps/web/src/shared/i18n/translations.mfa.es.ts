@@ -16,4 +16,6 @@ export const esMfa = {
   mfaChallengeHint: "Ingresa el código de 6 dígitos de tu app autenticadora.",
   mfaBannerText: "Tu cuenta de superadmin no tiene 2FA activo. Actívalo para proteger la plataforma.",
   mfaBannerCta: "Activar ahora",
+  retry: "Reintentar",
+  mfaGateError: "No pudimos verificar tu sesión. Reintenta o cierra sesión.",
 } satisfies Partial<Record<TranslationKey, string>>;
