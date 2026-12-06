@@ -1,4 +1,5 @@
 import { hostKind, currentHost } from "@shared/seo/host";
+import { currentLang } from "@shared/seo/lang";
 import { fetchTenantSeo, type TenantSeo } from "@shared/seo/tenant-seo.repository";
 
 // Head SSR para páginas INTERIORES de la landing de un tenant (/catalog, /service/$slug, /preguntas-frecuentes).
@@ -15,7 +16,7 @@ import { fetchTenantSeo, type TenantSeo } from "@shared/seo/tenant-seo.repositor
 export async function loadTenantSeo(): Promise<TenantSeo | null> {
   if (typeof window !== "undefined") return null;
   if (hostKind() !== "tenant") return null;
-  return fetchTenantSeo(currentHost());
+  return fetchTenantSeo(currentHost(), currentLang());
 }
 
 // Compone «{título de la página} · {marca}». Sin marca resuelta cae al título a secas, que es preferible a
