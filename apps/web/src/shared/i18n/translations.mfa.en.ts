@@ -16,4 +16,6 @@ export const enMfa = {
   mfaChallengeHint: "Enter the 6-digit code from your authenticator app.",
   mfaBannerText: "Your superadmin account has no 2FA enabled. Enable it to protect the platform.",
   mfaBannerCta: "Enable now",
+  retry: "Retry",
+  mfaGateError: "We couldn't verify your session. Retry or sign out.",
 } satisfies Partial<Record<TranslationKey, string>>;
