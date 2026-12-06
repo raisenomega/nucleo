@@ -10,6 +10,8 @@ import { fetchLandingServiceSeo } from "@landing-public/infrastructure/service-s
 // desde el CMS, que se sirve en /servicios/{slug}), ESA es la canónica: es la pieza comercial completa y no
 // tiene sentido que las dos compitan entre sí en Google. Si no la tiene, ésta es la única y no apunta a nadie.
 export const Route = createFileRoute("/service/$slug")({
+  validateSearch: (s: Record<string, unknown>): { order?: true } =>
+    (s.order === true || s.order === "true" || s.order === "1" ? { order: true } : {}),
   loader: async ({ params }) => {
     const lang = currentLang();
     const tenantSeo = await loadTenantSeo();
@@ -26,7 +28,8 @@ export const Route = createFileRoute("/service/$slug")({
 
 function Page() {
   const { slug } = Route.useParams();
+  const { order } = Route.useSearch();
   const mounted = useMounted();
   if (!mounted) return <div className="min-h-screen bg-background" />;
-  return <PublicBrandProvider><ServiceDetailPage slug={slug} /></PublicBrandProvider>;
+  return <PublicBrandProvider><ServiceDetailPage slug={slug} openOrder={!!order} /></PublicBrandProvider>;
 }

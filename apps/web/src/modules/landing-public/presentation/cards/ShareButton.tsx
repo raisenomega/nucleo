@@ -9,7 +9,8 @@ import type { ItemKind } from "@landing-public/presentation/useItemDetail.hook";
 export function ShareButton({ kind, slug, name }: { kind: ItemKind; slug: string; name: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const url = typeof window !== "undefined" ? `${window.location.origin}/${kind}/${slug}` : "";
+  // ?order=1 → al abrir el link, la página del ítem auto-abre el formulario de pedido+pago de ESE card.
+  const url = typeof window !== "undefined" ? `${window.location.origin}/${kind}/${slug}?order=1` : "";
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={t("shareCard")} title={t("shareCard")}

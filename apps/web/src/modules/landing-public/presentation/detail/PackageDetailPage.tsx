@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { isReady, isLoading } from "@shared/types/fetch-state.types";
+import { OrderModal } from "@orders-public/presentation/OrderModal";
 import { usePublicBrand } from "@landing-public/presentation/usePublicBrand.hook";
 import { useLandingPackage } from "@landing-public/presentation/useLandingPackage.hook";
 import { useDetailSeo } from "@landing-public/presentation/detail/useDetailSeo.hook";
@@ -15,9 +17,10 @@ import { DetailSkeleton } from "@landing-public/presentation/detail/DetailSkelet
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 
-export function PackageDetailPage({ slug }: { slug: string }) {
+export function PackageDetailPage({ slug, openOrder = false }: { slug: string; openOrder?: boolean }) {
   const { t } = useI18n();
   const s = usePublicBrand();
+  const [order, setOrder] = useState(openOrder);
   const state = useLandingPackage(slug);
   const pk = isReady(state) ? state.data.pkg : undefined;
   useDetailSeo(pk && (pk.meta_title || pk.name), pk && (pk.meta_description || pk.short_description || ""), pk?.primary_image_url);
@@ -38,6 +41,7 @@ export function PackageDetailPage({ slug }: { slug: string }) {
       {state.data.related.length > 0 && <RelatedPackages packages={state.data.related} />}
       <ContactSection preselectedItem={{ kind: "package", id: p.id, name: p.name, slug: p.slug }} />
       <PublicFooter brand={s.brand} tagline={p.meta_description ?? ""} />
+      {order && <OrderModal item={{ kind: "package", id: p.id, name: p.name, basePrice: p.price ?? 0 }} onClose={() => setOrder(false)} />}
     </DetailShell>
   );
 }
