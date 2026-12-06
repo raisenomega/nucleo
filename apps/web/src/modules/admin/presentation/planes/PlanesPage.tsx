@@ -13,7 +13,7 @@ export function PlanesPage() {
         <PlanBaseSection />
         <AgentPacksSection />
         <CapsSection />
-        <Link to="/planes/agentes" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-neutral-900 px-6 py-5">
+        <Link to="/equipo-de-agentes" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-neutral-900 px-6 py-5">
           <div>
             <p className="text-base font-bold text-white">Quiero contratar Agentes individuales</p>
             <p className="mt-0.5 text-sm text-neutral-300">Contrata agentes uno por uno, sin pack.</p>
