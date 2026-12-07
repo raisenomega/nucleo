@@ -9,6 +9,7 @@ import { KpiGrid } from "./KpiGrid";
 import { UsageDailyChart } from "./UsageDailyChart";
 import { UsageByAgentChart } from "./UsageByAgentChart";
 import { ConnectorActivityCard } from "./ConnectorActivityCard";
+import { AgentsPackBar } from "./AgentsPackBar";
 import { PlatformBanner } from "./PlatformBanner";
 import { AGENT_PACKS } from "./packs.data";
 import { PLANS } from "./planes.data";
@@ -35,6 +36,7 @@ export function PlanActualSection() {
       </div>
       {platform && <PlatformBanner />}
       <KpiGrid agentCount={mine.length} status={shownStatus} planName={planName} />
+      <AgentsPackBar agentCount={mine.length} packName={pack?.name ?? null} />
       <UsageMonthStat />
       <PlanLadder planBase={sub?.planBase ?? null} />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -42,12 +44,6 @@ export function PlanActualSection() {
         <UsageByAgentChart labels={agentLabels} />
       </div>
       <ConnectorActivityCard />
-      {pack && (
-        <div className="flex items-center justify-between rounded-2xl bg-neutral-50 px-5 py-3 ring-1 ring-neutral-200">
-          <span className="text-sm text-neutral-600">{en ? "Active agent pack" : "Pack de agentes activo"}</span>
-          <span className="text-sm font-bold text-neutral-900">{pack.name} · ${pack.price}/mes</span>
-        </div>
-      )}
       <p className="text-xs text-neutral-400">{en ? "Payment method and billing appear once payment is connected." : "El método de pago y la facturación aparecen cuando se conecte el pago."}</p>
     </div>
   );
