@@ -15,7 +15,7 @@ export type Field =
   | { kind: "duo"; key: DuoKey; label: Lab; hint?: Lab; bLabel: Lab }
   | { kind: "sem"; key: SemKey; label: Lab; hint?: Lab };
 
-export type Section = { title: Lab; fields: Field[] };
+export type Section = { title: Lab; fields: Field[]; cols?: 1 | 2 };
 
 // Esquema de la hoja PROCESO → lo consume el modal "Escribir". Sigue el orden del PDF de referencia.
 export const PROCESO_SCHEMA: Section[] = [
@@ -33,7 +33,7 @@ export const PROCESO_SCHEMA: Section[] = [
     { kind: "text", key: "lema", label: "lema", hint: "lemaHint", lines: 3 },
     { kind: "text", key: "disenoMarcador", label: "disenoMarcador", hint: "disenoHint", lines: 3 },
   ] },
-  { title: "rendicion", fields: [
+  { title: "rendicion", cols: 1, fields: [
     { kind: "duo", key: "indicadores", label: "indicadores", bLabel: "meta" },
     { kind: "duo", key: "prioridadesTrim", label: "prioridadesTrim", bLabel: "plazo" },
   ] },

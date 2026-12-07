@@ -12,7 +12,7 @@ const Row = ({ label, value, empty }: { label: string; value: string; empty: str
 // Columna central del PDF: Lema + Marcador (fecha límite, objetivo medible, lema, diseño del marcador).
 export function ProcLema({ p, L }: { p: ProcesoData; L: ProcLabels }) {
   return (
-    <SheetCard title={L.lemaTitle} hint={L.lemaHint}>
+    <SheetCard dark title={L.lemaTitle} hint={L.lemaHint}>
       <div className="space-y-2">
         <Row label={L.fechaLimite} value={p.fechaLimite} empty={L.empty} />
         <Row label={L.objetivoMedible} value={p.objetivoMedible} empty={L.empty} />

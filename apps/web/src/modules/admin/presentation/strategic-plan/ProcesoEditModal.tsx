@@ -22,7 +22,7 @@ export function ProcesoEditModal({ data, patch, save, saving, L, onClose }: {
         {PROCESO_SCHEMA.map((sec) => (
           <section key={sec.title}>
             <h3 className="mb-2 font-display text-sm font-bold uppercase tracking-wide text-primary">{L[sec.title]}</h3>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className={`grid gap-3 ${sec.cols === 1 ? "md:grid-cols-1" : "md:grid-cols-2"}`}>
               {sec.fields.map((f) => <ProcEditField key={f.key} field={f} data={data} patch={patch} L={L} onEnter={onSave} />)}
             </div>
           </section>

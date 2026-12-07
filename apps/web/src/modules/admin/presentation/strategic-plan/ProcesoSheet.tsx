@@ -3,9 +3,9 @@ import { Plus } from "lucide-react";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useProcesoPlan } from "@admin/application/useProcesoPlan.hook";
 import type { ProcLabels } from "./proceso.labels";
-import { ListColumns } from "./ui/ListColumns";
 import { SheetCard } from "./ui/SheetCard";
 import { NumberedList } from "./ui/NumberedList";
+import { ProcColumns } from "./sheet/ProcColumns";
 import { DuoList } from "./sheet/DuoList";
 import { ProcLema } from "./sheet/ProcLema";
 import { ProcRendicion } from "./sheet/ProcRendicion";
@@ -28,11 +28,11 @@ export function ProcesoSheet({ L }: { L: ProcLabels }) {
           </button>
         )}
       </div>
-      <ListColumns empty={L.empty} cols={[
+      <ProcColumns empty={L.empty} cols={[
         { title: L.producirComprar, items: p.producirComprar }, { title: L.vender, items: p.vender }, { title: L.contabilidad, items: p.contabilidad },
       ]} />
       <div className="grid gap-3 md:grid-cols-3">
-        <SheetCard title={L.accionesTrim} hint={L.accionesTrimHint}><DuoList rows={p.rocas} bTitle={L.quien} empty={L.empty} /></SheetCard>
+        <SheetCard dark title={L.accionesTrim} hint={L.accionesTrimHint}><DuoList rows={p.rocas} bTitle={L.quien} empty={L.empty} /></SheetCard>
         <ProcLema p={p} L={L} />
         <ProcRendicion p={p} L={L} />
       </div>
