@@ -2,7 +2,7 @@ import type { Variable } from "./dominio.types";
 
 // Consejo automático (motivacional + accionable) que aparece al elegir esquina. Pool por tipo de negocio / veredicto;
 // se elige según el estado (puntaje + variables), así varía cuando el CEO cambia su apuesta. Qué hacer, con quién, cómo.
-export type DomAdvice = { byType: Record<Variable, string[]>; doble: string[]; medio: string[] };
+export type DomAdvice = { byType: Record<Variable, string[]>; doble: string[]; medio: string[]; sin: string[] };
 
 const ES: DomAdvice = {
   byType: {
@@ -29,6 +29,10 @@ const ES: DomAdvice = {
   medio: [
     "Marcaste las TRES para dominar — cuidado: así no dominas ninguna. Vuelve y elige UNA (máximo dos). Tu equipo, clientes y colaboradores necesitan un solo destino para montarse en el mismo carro.",
     "Querer todo es el error #1 de estrategia. Elige dónde ganar y dilo fuerte: el foco es lo que alinea a toda tu empresa —agentes y empleados— hacia la misma meta.",
+  ],
+  sin: [
+    "Aún no marcas dónde ganar. Elige tu esquina: sin un destino, tu equipo, clientes y colaboradores no saben hacia dónde remar. El primer paso es decidir.",
+    "Nada elegido = nada dominado. Abre 'Escribir' y marca en qué vas a ser el MEJOR; de esa decisión cuelga todo lo demás de tu empresa.",
   ],
 };
 
@@ -57,6 +61,10 @@ const EN: DomAdvice = {
   medio: [
     "You marked all THREE to dominate — careful: that way you dominate none. Go back and pick ONE (two at most). Your team, customers and collaborators need a single destination to board the same car.",
     "Wanting it all is strategy mistake #1. Choose where to win and say it loud: focus is what aligns your whole company — agents and employees — toward the same goal.",
+  ],
+  sin: [
+    "You haven't marked where to win yet. Pick your corner: with no destination, your team, customers and collaborators don't know which way to row. The first step is to decide.",
+    "Nothing chosen = nothing dominated. Open 'Write' and mark where you'll be the BEST; everything else in your company hangs on that decision.",
   ],
 };
 
