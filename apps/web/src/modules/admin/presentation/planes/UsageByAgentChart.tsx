@@ -4,11 +4,11 @@ import { useMyUsageByAgent } from "@admin/application/useMyUsageByAgent.hook";
 
 // Uso por agente del mes (barras horizontales). Serie única → hue núcleo (var --color-primary). Hover por
 // defecto. Estado vacío honesto. Datos reales de get_my_ai_usage_by_agent. Top 8 agentes por interacciones.
-export function UsageByAgentChart() {
+export function UsageByAgentChart({ labels }: { labels?: Record<string, string> }) {
   const { locale } = useI18n();
   const en = locale === "en";
   const { data, loading } = useMyUsageByAgent();
-  const rows = data.slice(0, 8).map((a) => ({ name: a.agent, calls: a.calls }));
+  const rows = data.slice(0, 8).map((a) => ({ name: labels?.[a.agent] ?? a.agent, calls: a.calls }));
   return (
     <div className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
       <p className="mb-3 text-xs font-bold uppercase tracking-wide text-neutral-500">{en ? "Usage by agent · this month" : "Uso por agente · este mes"}</p>
