@@ -1,0 +1,25 @@
+import { Users, Cog } from "lucide-react";
+import type { PlanLabels } from "./plan.labels";
+
+export type ValuesView = "equipo" | "proceso";
+
+// Chip bar idéntico al del dashboard: activo = filled con el primary del tema; inactivo = borde + secondary.
+export function ValuesChips({ view, onChange, L }: { view: ValuesView; onChange: (v: ValuesView) => void; L: PlanLabels }) {
+  const chips: { v: ValuesView; label: string; Icon: typeof Users }[] = [
+    { v: "equipo", label: L.equipo, Icon: Users },
+    { v: "proceso", label: L.proceso, Icon: Cog },
+  ];
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {chips.map(({ v, label, Icon }) => {
+        const on = view === v;
+        return (
+          <button key={v} type="button" onClick={() => onChange(v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-foreground"}`}>
+            <Icon className="h-4 w-4" />{label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
