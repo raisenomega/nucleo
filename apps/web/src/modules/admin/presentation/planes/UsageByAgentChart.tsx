@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useI18n } from "@shared/i18n";
 import { useMyUsageByAgent } from "@admin/application/useMyUsageByAgent.hook";
+import { AgentPerformanceModal } from "./AgentPerformanceModal";
 
 // Uso por agente del mes (barras horizontales). Serie única → hue núcleo (var --color-primary). Hover por
-// defecto. Estado vacío honesto. Datos reales de get_my_ai_usage_by_agent. Top 8 agentes por interacciones.
+// defecto. Estado vacío honesto. "Ver todos" abre el modal de performance completo. labels = nombres reales.
 export function UsageByAgentChart({ labels }: { labels?: Record<string, string> }) {
   const { locale } = useI18n();
   const en = locale === "en";
   const { data, loading } = useMyUsageByAgent();
+  const [open, setOpen] = useState(false);
   const rows = data.slice(0, 8).map((a) => ({ name: labels?.[a.agent] ?? a.agent, calls: a.calls }));
   return (
     <div className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
@@ -24,6 +27,8 @@ export function UsageByAgentChart({ labels }: { labels?: Record<string, string> 
               <Bar dataKey="calls" name={en ? "Interactions" : "Interacciones"} fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>)}
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full text-center text-sm font-bold text-amber-600 hover:text-amber-700">{en ? "View all" : "Ver todos"}</button>
+      {open && <AgentPerformanceModal onClose={() => setOpen(false)} />}
     </div>
   );
 }
