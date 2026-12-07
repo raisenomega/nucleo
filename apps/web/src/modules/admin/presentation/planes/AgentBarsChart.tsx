@@ -21,7 +21,7 @@ export function AgentBarsChart({ rows }: { rows: { name: string; calls: number; 
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               <Bar dataKey="calls" name={en ? "Interactions" : "Interacciones"} fill={col.primary} radius={[4, 4, 0, 0]} />
-              <Bar dataKey="ok" name={en ? "Hits" : "Aciertos"} fill={col.primary} fillOpacity={0.45} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="ok" name={en ? "Hits" : "Aciertos"} fill={col.success} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>)}
     </div>
