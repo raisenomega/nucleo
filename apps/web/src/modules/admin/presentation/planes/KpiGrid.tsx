@@ -16,7 +16,7 @@ export function KpiGrid({ agentCount, status, planName }: {
   const en = locale === "en";
   const navigate = useNavigate();
   return (
-    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <KpiCard icon={Bot} label={en ? "Active agents" : "Agentes activos"} value={String(agentCount)} onClick={() => void navigate({ to: "/agentes" })} />
       <KpiCard icon={Layers} label={en ? "Current plan" : "Plan actual"} value={planName} />
       <KpiCard icon={BadgeCheck} label={en ? "Membership" : "Membresía"} value={(en ? STATUS_EN : STATUS_ES)[status]} />
