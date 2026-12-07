@@ -24,15 +24,15 @@ export function EquipoSheet({ L }: { L: PlanLabels }) {
           </button>
         )}
       </div>
-      <ListColumns L={L} cols={[
+      <ListColumns empty={L.empty} cols={[
         { title: L.empleados, items: e.empleados }, { title: L.clientes, items: e.clientes }, { title: L.accionistas, items: e.accionistas },
       ]} />
       <CoreTable e={e} L={L} />
-      <ListColumns L={L} cols={[
+      <ListColumns empty={L.empty} cols={[
         { title: L.acciones, hint: L.accionesHint, items: e.acciones }, { title: L.impulsos, items: e.impulsos }, { title: L.iniciativas, items: e.iniciativas },
       ]} />
       <BrandRow e={e} L={L} />
-      <ListColumns grid="md:grid-cols-2" L={L} cols={[
+      <ListColumns grid="md:grid-cols-2" empty={L.empty} cols={[
         { title: L.fortalezas, items: e.fortalezas }, { title: L.debilidades, items: e.debilidades },
       ]} />
       {open && <EquipoEditModal e={e} patch={patch} save={save} saving={saving} L={L} onClose={() => setOpen(false)} />}
