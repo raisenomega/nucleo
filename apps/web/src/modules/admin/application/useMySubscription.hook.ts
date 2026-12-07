@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 
-export type MembershipStatus = "active" | "paused" | "disabled";
+export type MembershipStatus = "active" | "paused" | "disabled" | "platform";
 export type Subscription = { planBase: string | null; status: MembershipStatus; packCode: string | null };
 
 // Suscripción del tenant a la plataforma (RPC get_my_subscription, tenant-facing). sub=null => RPC aún
