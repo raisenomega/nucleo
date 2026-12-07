@@ -3,7 +3,9 @@ import { useI18n } from "@shared/i18n";
 import { planLabels } from "./plan.labels";
 import { procLabels } from "./proceso.labels";
 import { domLabels } from "./dominio.labels";
+import { pilarLabels } from "./pilar.labels";
 import { ValuesChips, type ValuesView } from "./ValuesChips";
+import { PilaresSheet } from "./PilaresSheet";
 import { EquipoSheet } from "./EquipoSheet";
 import { ProcesoSheet } from "./ProcesoSheet";
 import { DominioSheet } from "./DominioSheet";
@@ -14,7 +16,7 @@ export function StrategicPlanPage() {
   const { t, locale } = useI18n();
   const en = locale === "en";
   const L = planLabels(en);
-  const [view, setView] = useState<ValuesView>("equipo");
+  const [view, setView] = useState<ValuesView>("pilares");
   return (
     <div className="space-y-5 p-4 md:p-8">
       <div>
@@ -22,6 +24,7 @@ export function StrategicPlanPage() {
         <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.tagline}</p>
       </div>
       <ValuesChips view={view} onChange={setView} L={L} />
+      {view === "pilares" && <PilaresSheet L={pilarLabels(en)} en={en} />}
       {view === "equipo" && <EquipoSheet L={L} />}
       {view === "proceso" && <ProcesoSheet L={procLabels(en)} />}
       {view === "dominio" && <DominioSheet L={domLabels(en)} en={en} />}
