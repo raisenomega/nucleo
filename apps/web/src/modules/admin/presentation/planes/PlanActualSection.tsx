@@ -15,7 +15,7 @@ export function PlanActualSection() {
   const label = (m: AgentMesa) => (en ? MESA_LABEL_EN : MESA_LABEL)[m];
   return (
     <div className="mx-auto max-w-3xl">
-      <h2 className="text-2xl font-bold text-neutral-900">{en ? "Current plan" : "Plan actual"}<span className="text-amber-500">.</span></h2>
+      <h2 className="text-2xl font-bold text-neutral-900">{en ? "My subscription" : "Mi suscripción"}<span className="text-amber-500">.</span></h2>
       <p className="mt-2 text-sm text-neutral-500">{en ? "Agents active in your account (núcleo entitlements)." : "Agentes activos en tu cuenta (entitlements de núcleo)."}</p>
       {loading
         ? <p className="mt-6 text-sm text-neutral-500">{en ? "Loading…" : "Cargando…"}</p>
@@ -38,7 +38,7 @@ export function PlanActualSection() {
                 <span className="text-lg font-bold text-neutral-900">${total}<span className="text-xs font-normal text-neutral-400">/mes</span></span>
               </div>
             </>}
-      <p className="mt-6 text-xs text-neutral-400">{en ? "Base plan and billing appear once payment is connected." : "El plan base y la facturación aparecen cuando se conecte el pago."}</p>
+      <p className="mt-6 text-xs text-neutral-400">{en ? "Base plan, status, next charge and usage appear once payment is connected." : "El plan base, el estado, el próximo cobro y el consumo aparecen cuando se conecte el pago."}</p>
     </div>
   );
 }
