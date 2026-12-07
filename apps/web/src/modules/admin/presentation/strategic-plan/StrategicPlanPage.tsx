@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { planLabels } from "./plan.labels";
 import { procLabels } from "./proceso.labels";
+import { domLabels } from "./dominio.labels";
 import { ValuesChips, type ValuesView } from "./ValuesChips";
 import { EquipoSheet } from "./EquipoSheet";
 import { ProcesoSheet } from "./ProcesoSheet";
+import { DominioSheet } from "./DominioSheet";
 
 // Valores de la empresa = Plan Estratégico en Una Página (OPSP). Chip bar [Equipo][Proceso] → cada chip su hoja.
 // Rige a TODOS los empleados (agentes + humanos). Edge-to-edge con identidad del tenant.
@@ -20,7 +22,9 @@ export function StrategicPlanPage() {
         <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.tagline}</p>
       </div>
       <ValuesChips view={view} onChange={setView} L={L} />
-      {view === "equipo" ? <EquipoSheet L={L} /> : <ProcesoSheet L={procLabels(en)} />}
+      {view === "equipo" && <EquipoSheet L={L} />}
+      {view === "proceso" && <ProcesoSheet L={procLabels(en)} />}
+      {view === "dominio" && <DominioSheet L={domLabels(en)} en={en} />}
     </div>
   );
 }
