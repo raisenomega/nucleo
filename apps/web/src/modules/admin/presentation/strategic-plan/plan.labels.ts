@@ -1,0 +1,35 @@
+// Etiquetas estáticas del marco OPSP (bilingües). Son estructura del framework, no contenido del tenant,
+// por eso viven aquí y no en el i18n global. Se eligen por locale. ES y EN comparten exactamente las claves.
+
+const ES = {
+  equipo: "Equipo", proceso: "Proceso", write: "Escribir", save: "Guardar", saved: "Guardado",
+  soon: "Próximamente", productivity: "Factores de Productividad",
+  reputation: "Factores para la Reputación", empleados: "Empleados", clientes: "Clientes", accionistas: "Accionistas",
+  valores: "Valores / Creencias", valoresHint: "Debo / no Debo", proposito: "Propósito", propositoHint: "Para qué",
+  objetivos: "Objetivos (3–5 años)", objetivosHint: "Dónde", metas: "Metas (1 año)", metasHint: "Qué", territorio: "Territorio",
+  acciones: "Acciones", accionesHint: "Para vivir los Valores, Propósito y BHAG",
+  impulsos: "Impulsos Clave / Capacidades", iniciativas: "Iniciativas Clave",
+  utilidadPorX: "Utilidad Por X", bhag: "BHAG", bhagHint: "Meta grande, audaz y ambiciosa (10–25 años)",
+  promesaIndicador: "Indicador de la Promesa de Marca", promesas: "Promesas de Marca",
+  criticoEquipo: "#Crítico · Equipo o B/S", criticoProcesos: "#Crítico · Procesos o F", semaforoHint: "Entre verde y rojo",
+  fortalezas: "Fortalezas / Competencias Propias", debilidades: "Debilidades",
+  tagline: "Mentalidad · Liderazgo · Crecimiento", editTitle: "Escribir el plan · Equipo", empty: "—",
+};
+
+const EN: typeof ES = {
+  equipo: "Team", proceso: "Process", write: "Write", save: "Save", saved: "Saved",
+  soon: "Coming soon", productivity: "Productivity Factors",
+  reputation: "Reputation Factors", empleados: "Employees", clientes: "Customers", accionistas: "Shareholders",
+  valores: "Values / Beliefs", valoresHint: "Should / should not", proposito: "Purpose", propositoHint: "Why",
+  objetivos: "Targets (3–5 yrs)", objetivosHint: "Where", metas: "Goals (1 yr)", metasHint: "What", territorio: "Territory",
+  acciones: "Actions", accionesHint: "To live the Values, Purpose and BHAG",
+  impulsos: "Key Thrusts / Capabilities", iniciativas: "Key Initiatives",
+  utilidadPorX: "Profit per X", bhag: "BHAG", bhagHint: "Big, hairy, audacious goal (10–25 yrs)",
+  promesaIndicador: "Brand Promise KPI", promesas: "Brand Promises",
+  criticoEquipo: "#Critical · Team or B/S", criticoProcesos: "#Critical · Process or F", semaforoHint: "Green to red",
+  fortalezas: "Strengths / Core Competencies", debilidades: "Weaknesses",
+  tagline: "Mindset · Leadership · Growth", editTitle: "Write the plan · Team", empty: "—",
+};
+
+export type PlanLabels = typeof ES;
+export const planLabels = (en: boolean): PlanLabels => (en ? EN : ES);
