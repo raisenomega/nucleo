@@ -6,6 +6,7 @@ import { domContent } from "./dominio.content";
 import { domRefs } from "./dominio.refs";
 import { domCases } from "./dominio.cases";
 import { domAdvice } from "./dominio.advice";
+import { businessOf } from "./dominio.business";
 import type { DomLabels } from "./dominio.labels";
 import { DominioTriangle } from "./dominio/DominioTriangle";
 import { VerdictPanel } from "./dominio/VerdictPanel";
@@ -22,7 +23,7 @@ export function DominioSheet({ L, en }: { L: DomLabels; en: boolean }) {
   const { dominio: d, patch, save, loading, saving } = useDominioPlan();
   const { can } = useModuleAccess();
   const [open, setOpen] = useState(false);
-  const C = domContent(en); const R = domRefs(en); const CS = domCases(en); const A = domAdvice(en);
+  const C = domContent(en); const R = domRefs(en); const CS = domCases(en); const A = domAdvice(en); const B = businessOf(d, en);
   if (loading) return <div className="py-12 text-center text-sm text-muted-foreground">…</div>;
   return (
     <div className="space-y-4">
@@ -40,7 +41,7 @@ export function DominioSheet({ L, en }: { L: DomLabels; en: boolean }) {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-border bg-card p-4"><DominioTriangle d={d} L={L} /></div>
         <div className="space-y-3">
-          <VerdictPanel d={d} L={L} C={C} R={R} />
+          <VerdictPanel d={d} L={L} C={C} B={B} />
           <AdvicePanel d={d} L={L} A={A} />
         </div>
       </div>

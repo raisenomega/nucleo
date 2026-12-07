@@ -14,9 +14,8 @@ function pick(s: string, pool: string[]): string {
 // Consejo automático bajo "Tu tipo de negocio": visión a futuro de qué hacer, con quién y cómo. Aparece al elegir esquina.
 export function AdvicePanel({ d, L, A }: { d: DominioData; L: DomLabels; A: DomAdvice }) {
   const v = verdictOf(d);
-  if (v === "sin") return null;
   const dom = dominantVar(d);
-  const pool = v === "foco" && dom ? A.byType[dom] : v === "doble" ? A.doble : A.medio;
+  const pool = v === "foco" && dom ? A.byType[dom] : v === "doble" ? A.doble : v === "medio" ? A.medio : A.sin;
   const msg = pick(`${d.precio}${d.calidad}${d.servicio}`, pool);
   return (
     <div className="rounded-xl border border-primary bg-primary/5 p-3">
