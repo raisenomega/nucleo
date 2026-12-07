@@ -9,7 +9,7 @@ export function UsageMonthStat() {
   const { calls, loading } = useMyUsageMonth();
   const value = loading ? "…" : calls === null ? "—" : calls.toLocaleString(en ? "en-US" : "es-PR");
   return (
-    <div className="mt-6 flex items-center justify-between rounded-2xl bg-neutral-50 px-5 py-4 ring-1 ring-neutral-200">
+    <div className="flex items-center justify-between rounded-2xl bg-neutral-50 px-5 py-4 ring-1 ring-neutral-200">
       <div>
         <p className="text-sm font-bold text-neutral-900">{en ? "Interactions this month" : "Interacciones este mes"}</p>
         <p className="text-xs text-neutral-500">{en ? "Your platform usage in the current month." : "Tu uso de la plataforma en el mes corriente."}</p>

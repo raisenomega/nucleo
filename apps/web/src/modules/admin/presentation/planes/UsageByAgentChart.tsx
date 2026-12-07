@@ -1,0 +1,29 @@
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { useI18n } from "@shared/i18n";
+import { useMyUsageByAgent } from "@admin/application/useMyUsageByAgent.hook";
+
+// Uso por agente del mes (barras horizontales). Serie única → hue núcleo (var --color-primary). Hover por
+// defecto. Estado vacío honesto. Datos reales de get_my_ai_usage_by_agent. Top 8 agentes por interacciones.
+export function UsageByAgentChart() {
+  const { locale } = useI18n();
+  const en = locale === "en";
+  const { data, loading } = useMyUsageByAgent();
+  const rows = data.slice(0, 8).map((a) => ({ name: a.agent, calls: a.calls }));
+  return (
+    <div className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
+      <p className="mb-3 text-xs font-bold uppercase tracking-wide text-neutral-500">{en ? "Usage by agent · this month" : "Uso por agente · este mes"}</p>
+      {loading ? <div className="flex h-[200px] items-center justify-center text-sm text-neutral-400">…</div>
+        : rows.length === 0 ? <div className="flex h-[200px] items-center justify-center text-sm text-neutral-400">{en ? "No agent usage yet" : "Aún sin uso de agentes"}</div>
+        : (
+          <ResponsiveContainer width="100%" height={Math.max(200, rows.length * 34)}>
+            <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 8 }}>
+              <CartesianGrid horizontal={false} stroke="var(--color-border)" opacity={0.5} />
+              <XAxis type="number" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
+              <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={104} stroke="var(--color-muted-foreground)" />
+              <Tooltip />
+              <Bar dataKey="calls" name={en ? "Interactions" : "Interacciones"} fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
+            </BarChart>
+          </ResponsiveContainer>)}
+    </div>
+  );
+}

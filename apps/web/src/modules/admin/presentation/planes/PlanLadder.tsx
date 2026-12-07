@@ -11,7 +11,7 @@ export function PlanLadder({ planBase }: { planBase: string | null }) {
   const next = idx >= 0 && idx < PLANS.length - 1 ? PLANS[idx + 1] : null;
   const prev = idx > 0 ? PLANS[idx - 1] : null;
   return (
-    <div className="mt-6">
+    <div>
       <div className="flex items-stretch gap-2">
         {PLANS.map((p, i) => (
           <div key={p.sku} className={`flex-1 rounded-xl p-4 text-center ${i === idx ? "bg-amber-50 ring-2 ring-amber-500" : "bg-neutral-50 ring-1 ring-neutral-200"}`}>
