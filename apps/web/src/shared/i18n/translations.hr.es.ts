@@ -31,7 +31,7 @@ export const esHr = {
   videoPreview: "Vista previa", urlNotRecognized: "URL de video no reconocida — se mostrará como enlace", courseMaterials: "Materiales del curso",
   addMaterial: "Añadir material", viewResource: "Ver recurso", unlinkFromCourse: "Desvincular", visibleToEmployees: "Visible para empleados",
   openLink: "Abrir enlace", uploadFile: "Subir archivo", close: "Cerrar", download: "Descargar",
-  myPortal: "Mi portal", employeePortal: "Portal del empleado", myProfile: "Mi perfil", myPayroll: "Mi nómina",
+  myPortal: "Mi portal", companyValues: "Valores de la empresa", employeePortal: "Portal del empleado", myProfile: "Mi perfil", myPayroll: "Mi nómina",
   myEvaluations: "Mis evaluaciones", myLeave: "Mis vacaciones", myTraining: "Mi capacitación", myAttendance: "Mi asistencia",
   myOnboarding: "Mi onboarding", overview: "Resumen", greeting: "Hola", pendingItems: "Pendientes", lastPayroll: "Última nómina",
   availableDays: "Días disponibles", completedCourses: "Cursos completados", payStub: "Recibo de pago", deductions: "Deducciones",

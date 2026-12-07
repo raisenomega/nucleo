@@ -2,7 +2,7 @@ import {
   Route as RouteIcon, Package, Calendar, Truck, DollarSign, CreditCard, Users,
   AlertCircle, Scale, Repeat, HandCoins, RefreshCw, BarChart3, UserPlus, Megaphone, ShoppingCart, FileText,
   ShoppingBag, FileCheck, ClipboardCheck, NotebookPen, GraduationCap, LifeBuoy, Bell,
-  Cog, Wallet, Store, Briefcase, Palette, SlidersHorizontal, Tags, Wrench, Boxes, Quote, HelpCircle, FileInput, Layers, Ticket, MapPin, Navigation, Share2, Globe, Mail,
+  Cog, Wallet, Store, Briefcase, Palette, SlidersHorizontal, Tags, Wrench, Boxes, Quote, HelpCircle, FileInput, Layers, Ticket, MapPin, Gem, Share2, Globe, Mail,
   BookOpen, BookMarked, ScrollText, TrendingUp, Lock, Receipt, Banknote, Clock, CalendarOff, ClipboardList, Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -11,7 +11,7 @@ import type { TranslationKey } from "@shared/i18n";
 // Solo las rutas ya construidas llevan `to`; el resto se renderiza deshabilitado.
 // Solo rutas con archivo real (TanStack <Link to> valida contra rutas generadas). Las rutas landing
 // futuras (products/services/packages/faqs/…) se agregan acá cuando exista su archivo (Sesión 3.b+).
-type EnabledPath = "/dashboard" | "/routes" | "/income" | "/expenses" | "/extraordinary" | "/payroll" | "/inventory" | "/inventory/suppliers" | "/inventory/purchase-orders" | "/inventory/counts" | "/leads" | "/marketing" | "/reconciliation" | "/recurring" | "/accounts-receivable" | "/billing" | "/quotes" | "/sales-orders" | "/delivery-notes" | "/reports" | "/accounting/chart" | "/accounting/journal" | "/accounting/income-statement" | "/accounting/balance-sheet" | "/accounting/period-close" | "/accounting/payables" | "/accounting/cash-flow" | "/evaluations" | "/observations" | "/training" | "/support" | "/recruitment" | "/onboarding" | "/attendance" | "/leave" | "/documents" | "/official-forms" | "/settings" | "/settings-team" | "/settings/agenda" | "/agenda" | "/orders" | "/assets" | "/gps" | "/my-route" | "/employee-portal" | "/notifications" | "/customers" | "/redes" | "/redes/google" | "/agentes" | "/agent-backlog" | "/agent-quality" | "/agent-report" | "/ai-ledger" | "/centro-ayuda" | "/planes"
+type EnabledPath = "/dashboard" | "/routes" | "/income" | "/expenses" | "/extraordinary" | "/payroll" | "/inventory" | "/inventory/suppliers" | "/inventory/purchase-orders" | "/inventory/counts" | "/leads" | "/marketing" | "/reconciliation" | "/recurring" | "/accounts-receivable" | "/billing" | "/quotes" | "/sales-orders" | "/delivery-notes" | "/reports" | "/accounting/chart" | "/accounting/journal" | "/accounting/income-statement" | "/accounting/balance-sheet" | "/accounting/period-close" | "/accounting/payables" | "/accounting/cash-flow" | "/evaluations" | "/observations" | "/training" | "/support" | "/recruitment" | "/onboarding" | "/attendance" | "/leave" | "/documents" | "/official-forms" | "/settings" | "/settings-team" | "/settings/agenda" | "/agenda" | "/orders" | "/assets" | "/gps" | "/my-route" | "/employee-portal" | "/notifications" | "/customers" | "/redes" | "/redes/google" | "/agentes" | "/agent-backlog" | "/agent-quality" | "/agent-report" | "/ai-ledger" | "/centro-ayuda" | "/planes" | "/company-values"
   | "/tenants" | "/platform/analytics" | "/security" | "/web/campanas" | "/web/leads" | "/web/secciones" | "/web/hero" | "/web/features" | "/web/proceso" | "/web/precios" | "/web/testimonios" | "/web/soluciones" | "/web/faq" | "/web/footer" | "/web/legales" | "/web/reservas" | "/web/disponibilidad"
   | "/settings/landing/config" | "/settings/landing/categories" | "/settings/landing/products" | "/settings/landing/services" | "/settings/landing/packages" | "/settings/landing/testimonials" | "/settings/landing/faqs" | "/settings/landing/order-forms" | "/settings/landing/service-pages" | "/settings/landing/coupons" | "/settings/landing/payment-methods" | "/settings/landing/ofertas" | "/settings/landing/legal" | "/settings/landing/analytics" | "/campanas";
 // mod = clave de módulo para el gate (can(mod,"view")). Items sin mod = "próximamente" (solo roadmap coo/ceo).
@@ -21,8 +21,8 @@ export const FULFILLMENT_NAV: NavItem[] = [{ key: "salesOrders", icon: ShoppingC
 // Items fijos arriba (fuera de grupos colapsables), gated por su módulo. Órdenes Web lleva badge de órdenes sin ver.
 export const PINNED_ITEMS: NavItem[] = [
   { key: "navClientes", icon: Users, to: "/customers", mod: "customers" },
-  { key: "navOrdersWeb", icon: ShoppingBag, to: "/orders", mod: "orders" }, { key: "myRoute", icon: Navigation, to: "/my-route", mod: "routes" },
-  { key: "myPortal", icon: Briefcase, to: "/employee-portal" }]; // myPortal sin mod → visible para TODO empleado (incl. CEO)
+  { key: "navOrdersWeb", icon: ShoppingBag, to: "/orders", mod: "orders" }, { key: "companyValues", icon: Gem, to: "/company-values" }]; // companyValues sin mod → visible a todos
+// NOTA 2026-12-07: "Mi ruta" (/my-route, mod routes) y "Mi portal" (/employee-portal) salieron del sidebar a propósito; sus rutas/páginas SIGUEN VIVAS (reactivar luego re-añadiendo sus NavItem con iconos Navigation/Briefcase).
 
 export const SECTIONS: NavSection[] = [
   { title: "salesCrm", icon: Store, items: [
