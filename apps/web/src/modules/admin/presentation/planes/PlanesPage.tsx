@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { PanelLeft, PanelRight } from "lucide-react";
 import { PlanesMenu } from "./PlanesMenu";
-import { PlanesPricing } from "./PlanesPricing";
-import { PlanesSection } from "./PlanesSection";
+import { PlanesContent } from "./PlanesContent";
 import { PlanesDrawer } from "./PlanesDrawer";
 import type { PlanesSectionKey } from "./planes-menu.data";
 
@@ -23,7 +22,7 @@ export function PlanesPage() {
           <button type="button" onClick={() => setPanelOpen((v) => !v)} title="Panel" className="rounded p-1 text-neutral-500 hover:bg-neutral-100"><PanelRight className="h-5 w-5" /></button>
         </header>
         <div className="px-5 py-8 md:px-10">
-          {section === "planes" ? <PlanesPricing /> : <PlanesSection section={section} />}
+          <PlanesContent section={section} />
         </div>
       </div>
       <PlanesDrawer open={panelOpen} side="right" />
