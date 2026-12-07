@@ -14,7 +14,8 @@ const ES = {
   criticoEquipo: "#Crítico · Equipo o B/S", criticoProcesos: "#Crítico · Procesos o F", semaforoHint: "Entre verde y rojo",
   fortalezas: "Fortalezas / Competencias Propias", debilidades: "Debilidades",
   tagline: "Mentalidad · Liderazgo · Crecimiento", editTitle: "Escribir el plan · Equipo", empty: "—",
-  addRow: "Añadir fila", severity: "Color de severidad",
+  addRow: "Añadir fila", severity: "Color de severidad", removeRow: "Quitar fila",
+  semaforoTip: "haz clic en el círculo para cambiar el color",
 };
 
 const EN: typeof ES = {
@@ -30,7 +31,8 @@ const EN: typeof ES = {
   criticoEquipo: "#Critical · Team or B/S", criticoProcesos: "#Critical · Process or F", semaforoHint: "Green to red",
   fortalezas: "Strengths / Core Competencies", debilidades: "Weaknesses",
   tagline: "Mindset · Leadership · Growth", editTitle: "Write the plan · Team", empty: "—",
-  addRow: "Add row", severity: "Severity color",
+  addRow: "Add row", severity: "Severity color", removeRow: "Remove row",
+  semaforoTip: "click the circle to change the color",
 };
 
 export type PlanLabels = typeof ES;
