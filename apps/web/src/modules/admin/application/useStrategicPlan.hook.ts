@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 import { emptyEquipo, type EquipoData } from "@admin/presentation/strategic-plan/plan.types";
+import { normalizeEquipo } from "@admin/presentation/strategic-plan/plan.normalize";
 
 type Plan = Record<string, unknown>;
 
@@ -18,7 +19,7 @@ export function useStrategicPlan() {
       if (!on) return;
       const p = (!error && data && typeof data === "object" ? (data as Plan) : {}) as Plan;
       setPlan(p);
-      setEquipo({ ...emptyEquipo(), ...(p.equipo as Partial<EquipoData> | undefined) });
+      setEquipo(normalizeEquipo(p.equipo));
       setLoading(false);
     });
     return () => { on = false; };
