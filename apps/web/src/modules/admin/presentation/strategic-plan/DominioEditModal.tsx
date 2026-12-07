@@ -17,7 +17,7 @@ export function DominioEditModal({ data, patch, save, saving, L, C, onClose }: {
   const name: Record<Variable, string> = { precio: L.precio, calidad: L.calidad, servicio: L.servicio };
   const vars: Variable[] = ["precio", "calidad", "servicio"];
   return (
-    <ScreenModal onClose={onClose} widthClass="md:max-w-3xl">
+    <ScreenModal onClose={onClose} widthClass="md:max-w-5xl">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-4 py-3">
         <h2 className="font-display text-base font-bold text-foreground">{L.editTitle}</h2>
         <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded-md p-1 text-muted-foreground hover:bg-secondary"><X className="h-5 w-5" /></button>
@@ -36,17 +36,17 @@ export function DominioEditModal({ data, patch, save, saving, L, C, onClose }: {
         <section>
           <h3 className="mb-2 font-display text-sm font-bold uppercase tracking-wide text-primary">{L.qTitle}</h3>
           <div className="grid gap-3 md:grid-cols-2">
-            <TextField title={L.qMejor} lines={2} value={data.mejorEn} onChange={(v) => patch({ mejorEn: v })} />
-            <TextField title={L.qBueno} lines={2} value={data.buenoEn} onChange={(v) => patch({ buenoEn: v })} />
-            <TextField title={L.qSacrificar} lines={2} value={data.sacrificas} onChange={(v) => patch({ sacrificas: v })} />
-            <TextField title={L.qDefine} lines={2} value={data.defineNegocio} onChange={(v) => patch({ defineNegocio: v })} />
+            <TextField title={L.qMejor} lines={2} maxLen={5000} value={data.mejorEn} onChange={(v) => patch({ mejorEn: v })} />
+            <TextField title={L.qBueno} lines={2} maxLen={5000} value={data.buenoEn} onChange={(v) => patch({ buenoEn: v })} />
+            <TextField title={L.qSacrificar} lines={2} maxLen={5000} value={data.sacrificas} onChange={(v) => patch({ sacrificas: v })} />
+            <TextField title={L.qDefine} lines={2} maxLen={5000} value={data.defineNegocio} onChange={(v) => patch({ defineNegocio: v })} />
           </div>
         </section>
         <section>
           <h3 className="mb-2 font-display text-sm font-bold uppercase tracking-wide text-primary">{L.reflexTitle}</h3>
           <div className="grid gap-3 md:grid-cols-2">
-            <TextField title={L.aprendi} hint={L.aprendiHint} lines={3} value={data.aprendi} onChange={(v) => patch({ aprendi: v })} />
-            <TextField title={L.enfoque} hint={L.enfoqueHint} lines={3} value={data.enfoque} onChange={(v) => patch({ enfoque: v })} />
+            <TextField title={L.aprendi} hint={L.aprendiHint} lines={3} maxLen={5000} value={data.aprendi} onChange={(v) => patch({ aprendi: v })} />
+            <TextField title={L.enfoque} hint={L.enfoqueHint} lines={3} maxLen={5000} value={data.enfoque} onChange={(v) => patch({ enfoque: v })} />
           </div>
         </section>
       </div>

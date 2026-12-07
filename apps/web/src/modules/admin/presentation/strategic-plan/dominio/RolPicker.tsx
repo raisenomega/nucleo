@@ -15,13 +15,13 @@ export function RolPicker({ label, disc, value, onChange, L, help }: {
         <span className="font-display text-sm font-bold text-foreground">{label}</span>
         <span className="ml-1.5 text-[11px] text-muted-foreground">{disc}</span>
       </div>
-      <div className="flex gap-1.5">
+      <div className="flex gap-1">
         {OPTS.map((r) => {
           const on = value === r;
           return (
             <button key={r} type="button" onClick={() => onChange(r)}
-              className={`inline-flex flex-1 items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-xs font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-foreground"}`}>
-              <span className={`h-2.5 w-2.5 rounded-full ${on ? "bg-primary-foreground" : ROL_DOT[r]}`} />{name[r]}
+              className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-1 text-[11px] font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-foreground"}`}>
+              <span className={`h-2 w-2 shrink-0 rounded-full ${on ? "bg-primary-foreground" : ROL_DOT[r]}`} />{name[r]}
             </button>
           );
         })}
