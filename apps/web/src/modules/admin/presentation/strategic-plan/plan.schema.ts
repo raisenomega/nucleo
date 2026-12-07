@@ -1,10 +1,10 @@
 import type { PlanLabels } from "./plan.labels";
-import type { EquipoData, Semaforo } from "./plan.types";
+import type { EquipoData, SemRow } from "./plan.types";
 
-type KeysOfType<T, V> = { [K in keyof T]: T[K] extends V ? K : never }[keyof T];
-type StrKey = KeysOfType<EquipoData, string>;
-type ListKey = KeysOfType<EquipoData, string[]>;
-type SemKey = KeysOfType<EquipoData, Semaforo>;
+type KeysOfType<T, V> = { [K in keyof T]: [T[K]] extends [V] ? K : never }[keyof T];
+export type StrKey = KeysOfType<EquipoData, string>;
+export type ListKey = KeysOfType<EquipoData, string[]>;
+export type SemKey = KeysOfType<EquipoData, SemRow[]>;
 type Lab = keyof PlanLabels;
 
 export type Field =

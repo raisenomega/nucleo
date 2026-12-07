@@ -13,10 +13,10 @@ export function BrandRow({ e, L }: { e: EquipoData; L: PlanLabels }) {
     <div className="grid gap-3 md:grid-cols-3">
       <SheetCard title={L.utilidadPorX}><Txt v={e.utilidadPorX} empty={L.empty} /></SheetCard>
       <SheetCard title={L.promesaIndicador}><Txt v={e.promesaIndicador} empty={L.empty} /></SheetCard>
-      <SheetCard title={L.criticoEquipo} hint={L.semaforoHint}><Semaforo value={e.criticoEquipo} empty={L.empty} /></SheetCard>
+      <SheetCard title={L.criticoEquipo} hint={L.semaforoHint}><Semaforo rows={e.criticoEquipo} empty={L.empty} /></SheetCard>
       <SheetCard title={L.bhag} hint={L.bhagHint}><Txt v={e.bhag} empty={L.empty} /></SheetCard>
       <SheetCard title={L.promesas}><Txt v={e.promesas} empty={L.empty} /></SheetCard>
-      <SheetCard title={L.criticoProcesos} hint={L.semaforoHint}><Semaforo value={e.criticoProcesos} empty={L.empty} /></SheetCard>
+      <SheetCard title={L.criticoProcesos} hint={L.semaforoHint}><Semaforo rows={e.criticoProcesos} empty={L.empty} /></SheetCard>
     </div>
   );
 }
