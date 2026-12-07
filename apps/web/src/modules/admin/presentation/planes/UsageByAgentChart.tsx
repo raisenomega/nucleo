@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useI18n } from "@shared/i18n";
+import { useChartColors } from "@shared/hooks/useChartColors";
 import { useMyUsageByAgent } from "@admin/application/useMyUsageByAgent.hook";
 import { AgentPerformanceModal } from "./AgentPerformanceModal";
 
-// Uso por agente del mes (barras horizontales). Serie única → hue núcleo (var --color-primary). Hover por
-// defecto. Estado vacío honesto. "Ver todos" abre el modal de performance completo. labels = nombres reales.
+// Uso por agente del mes (barras horizontales). Serie única → hue núcleo (ámbar real vía useChartColors).
+// "Ver todos" abre el modal de performance completo. labels = nombres reales. Estado vacío honesto.
 export function UsageByAgentChart({ labels }: { labels?: Record<string, string> }) {
   const { locale } = useI18n();
   const en = locale === "en";
+  const col = useChartColors();
   const { data, loading } = useMyUsageByAgent();
   const [open, setOpen] = useState(false);
   const rows = data.slice(0, 8).map((a) => ({ name: labels?.[a.agent] ?? a.agent, calls: a.calls }));
@@ -20,11 +22,11 @@ export function UsageByAgentChart({ labels }: { labels?: Record<string, string> 
         : (
           <ResponsiveContainer width="100%" height={Math.max(200, rows.length * 34)}>
             <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 8 }}>
-              <CartesianGrid horizontal={false} stroke="var(--color-border)" opacity={0.5} />
-              <XAxis type="number" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-              <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={104} stroke="var(--color-muted-foreground)" />
+              <CartesianGrid horizontal={false} stroke={col.grid} opacity={0.6} />
+              <XAxis type="number" tick={{ fontSize: 11 }} stroke={col.axis} />
+              <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={104} stroke={col.axis} />
               <Tooltip />
-              <Bar dataKey="calls" name={en ? "Interactions" : "Interacciones"} fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="calls" name={en ? "Interactions" : "Interacciones"} fill={col.primary} radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>)}
       <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full text-center text-sm font-bold text-amber-600 hover:text-amber-700">{en ? "View all" : "Ver todos"}</button>

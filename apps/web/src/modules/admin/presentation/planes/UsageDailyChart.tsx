@@ -1,12 +1,14 @@
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useI18n } from "@shared/i18n";
+import { useChartColors } from "@shared/hooks/useChartColors";
 import { useMyUsageDaily } from "@admin/application/useMyUsageDaily.hook";
 
-// Tendencia de interacciones (últimos 30 días). Serie única → sin leyenda; hue núcleo (var --color-primary).
-// Hover por defecto. Estado vacío honesto si no hay historial. Datos reales de get_my_ai_usage_daily.
+// Tendencia de interacciones (últimos 30 días). Serie única → sin leyenda; hue núcleo (ámbar real vía
+// useChartColors). Hover por defecto. Estado vacío honesto. Datos reales de get_my_ai_usage_daily.
 export function UsageDailyChart() {
   const { locale } = useI18n();
   const en = locale === "en";
+  const col = useChartColors();
   const { data, loading } = useMyUsageDaily();
   const rows = data.map((p) => ({ name: p.d.slice(5), calls: p.calls }));
   return (
@@ -17,11 +19,11 @@ export function UsageDailyChart() {
         : (
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: -12 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" opacity={0.5} />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-              <YAxis tick={{ fontSize: 11 }} width={36} stroke="var(--color-muted-foreground)" />
+              <CartesianGrid strokeDasharray="3 3" stroke={col.grid} opacity={0.6} />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={col.axis} />
+              <YAxis tick={{ fontSize: 11 }} width={36} stroke={col.axis} />
               <Tooltip />
-              <Area type="monotone" dataKey="calls" name={en ? "Interactions" : "Interacciones"} stroke="var(--color-primary)" fill="var(--color-primary)" fillOpacity={0.18} strokeWidth={2} />
+              <Area type="monotone" dataKey="calls" name={en ? "Interactions" : "Interacciones"} stroke={col.primary} fill={col.primary} fillOpacity={0.2} strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>)}
     </div>

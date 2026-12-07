@@ -1,5 +1,6 @@
 import { LineChart, Line, YAxis, ResponsiveContainer } from "recharts";
 import { useI18n } from "@shared/i18n";
+import { useChartColors } from "@shared/hooks/useChartColors";
 import type { AgentDailyPoint } from "@admin/application/useMyAgentDaily.hook";
 
 // Crecimiento por agente en small multiples: una mini-línea por agente (hue núcleo único cada una → sin
@@ -7,6 +8,7 @@ import type { AgentDailyPoint } from "@admin/application/useMyAgentDaily.hook";
 export function AgentGrowthLines({ daily, nameOf }: { daily: AgentDailyPoint[]; nameOf: (c: string) => string }) {
   const { locale } = useI18n();
   const en = locale === "en";
+  const col = useChartColors();
   const days = Array.from(new Set(daily.map((p) => p.d))).sort();
   const byAgent = new Map<string, Map<string, number>>();
   for (const p of daily) {
@@ -31,7 +33,7 @@ export function AgentGrowthLines({ daily, nameOf }: { daily: AgentDailyPoint[]; 
                   <ResponsiveContainer width="100%" height={56}>
                     <LineChart data={series} margin={{ top: 2, right: 2, bottom: 0, left: 2 }}>
                       <YAxis hide domain={[0, "dataMax"]} />
-                      <Line type="monotone" dataKey="calls" stroke="var(--color-primary)" strokeWidth={2} dot={false} />
+                      <Line type="monotone" dataKey="calls" stroke={col.primary} strokeWidth={2} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

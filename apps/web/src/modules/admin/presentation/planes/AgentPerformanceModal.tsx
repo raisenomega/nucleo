@@ -36,7 +36,7 @@ export function AgentPerformanceModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="flex items-start gap-4">
           <div className="text-right">
-            <p className="font-display text-2xl font-bold text-foreground">{nf(data?.totalTokens ?? 0)}</p>
+            <p className="font-display text-2xl font-bold text-amber-500">{nf(data?.totalTokens ?? 0)}</p>
             <p className="text-xs text-muted-foreground">{en ? "AI tokens · this month" : "Tokens de IA · este mes"}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={en ? "Close" : "Cerrar"} className="rounded p-1 text-muted-foreground hover:bg-muted"><X className="h-5 w-5" /></button>
