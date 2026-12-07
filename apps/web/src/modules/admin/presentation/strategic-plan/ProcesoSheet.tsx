@@ -6,10 +6,7 @@ import type { ProcLabels } from "./proceso.labels";
 import { SheetCard } from "./ui/SheetCard";
 import { NumberedList } from "./ui/NumberedList";
 import { ProcColumns } from "./sheet/ProcColumns";
-import { DuoList } from "./sheet/DuoList";
-import { ProcLema } from "./sheet/ProcLema";
-import { ProcRendicion } from "./sheet/ProcRendicion";
-import { ProcCriticos } from "./sheet/ProcCriticos";
+import { ProcGrid } from "./sheet/ProcGrid";
 import { ProcesoEditModal } from "./ProcesoEditModal";
 
 // Hoja PROCESO (Factores de Productividad): render tipo PDF, identidad del tenant, misma mecánica que Equipo.
@@ -31,12 +28,7 @@ export function ProcesoSheet({ L }: { L: ProcLabels }) {
       <ProcColumns empty={L.empty} cols={[
         { title: L.producirComprar, items: p.producirComprar }, { title: L.vender, items: p.vender }, { title: L.contabilidad, items: p.contabilidad },
       ]} />
-      <div className="grid gap-3 md:grid-cols-3">
-        <SheetCard dark title={L.accionesTrim} hint={L.accionesTrimHint}><DuoList rows={p.rocas} bTitle={L.quien} empty={L.empty} /></SheetCard>
-        <ProcLema p={p} L={L} />
-        <ProcRendicion p={p} L={L} />
-      </div>
-      <ProcCriticos p={p} L={L} />
+      <ProcGrid p={p} L={L} />
       <SheetCard title={L.tendencias}><NumberedList items={p.tendencias} empty={L.empty} /></SheetCard>
       {open && <ProcesoEditModal data={p} patch={patch} save={save} saving={saving} L={L} onClose={() => setOpen(false)} />}
     </div>

@@ -19,7 +19,7 @@ export function DuoField({ title, hint, bTitle, rows, onChange, onEnter, addLabe
         {rows.map((r, i) => (
           <div key={i} className="flex items-center gap-2">
             <span className="w-4 shrink-0 text-right text-xs font-bold text-primary">{i + 1}</span>
-            <input value={r.a} maxLength={MAX_LEN} onChange={(e) => setA(i, e.target.value)} onKeyDown={enter} className={INPUT} />
+            <input value={r.a} maxLength={MAX_LEN} onChange={(e) => setA(i, e.target.value)} onKeyDown={enter} className={`${INPUT} min-w-0`} />
             <input value={r.b} maxLength={MAX_LEN} placeholder={bTitle} onChange={(e) => setB(i, e.target.value)} onKeyDown={enter} className={`${INPUT} w-24 shrink-0`} />
             <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} aria-label={removeLabel} className={DEL_BTN}><X className="h-4 w-4" /></button>
           </div>
