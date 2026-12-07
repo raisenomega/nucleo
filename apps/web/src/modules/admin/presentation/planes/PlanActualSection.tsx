@@ -2,6 +2,7 @@ import { useI18n } from "@shared/i18n";
 import { useAgentCenter } from "@cognition/application/useAgentCenter.hook";
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
 import { MESA_LABEL, MESA_LABEL_EN, type AgentMesa } from "@cognition/domain/agent-catalog.types";
+import { UsageMonthStat } from "./UsageMonthStat";
 
 // Plan actual (SOLO LECTURA, identidad núcleo). Muestra los agentes ACTIVOS del tenant (entitlements
 // reales núcleo→tenant, vía useAgentCenter) + su precio de catálogo mensual y subtotal. El plan base
@@ -17,6 +18,7 @@ export function PlanActualSection() {
     <div className="mx-auto max-w-3xl">
       <h2 className="text-2xl font-bold text-neutral-900">{en ? "My subscription" : "Mi suscripción"}<span className="text-amber-500">.</span></h2>
       <p className="mt-2 text-sm text-neutral-500">{en ? "Agents active in your account (núcleo entitlements)." : "Agentes activos en tu cuenta (entitlements de núcleo)."}</p>
+      <UsageMonthStat />
       {loading
         ? <p className="mt-6 text-sm text-neutral-500">{en ? "Loading…" : "Cargando…"}</p>
         : mine.length === 0
