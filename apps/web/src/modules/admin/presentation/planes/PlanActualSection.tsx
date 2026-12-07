@@ -8,6 +8,7 @@ import { PlanLadder } from "./PlanLadder";
 import { KpiGrid } from "./KpiGrid";
 import { UsageDailyChart } from "./UsageDailyChart";
 import { UsageByAgentChart } from "./UsageByAgentChart";
+import { ConnectorActivityCard } from "./ConnectorActivityCard";
 import { PlatformBanner } from "./PlatformBanner";
 import { AGENT_PACKS } from "./packs.data";
 import { PLANS } from "./planes.data";
@@ -25,6 +26,7 @@ export function PlanActualSection() {
   const platform = sub?.status === "platform";
   const planName = PLANS.find((p) => p.sku === sub?.planBase)?.name ?? "—";
   const shownStatus: MembershipStatus = platform ? "active" : (sub?.status ?? "active");
+  const agentLabels = Object.fromEntries(agents.map((a) => [a.code, en ? a.nameEn : a.name]));
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -37,8 +39,9 @@ export function PlanActualSection() {
       <PlanLadder planBase={sub?.planBase ?? null} />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <UsageDailyChart />
-        <UsageByAgentChart />
+        <UsageByAgentChart labels={agentLabels} />
       </div>
+      <ConnectorActivityCard />
       {pack && (
         <div className="flex items-center justify-between rounded-2xl bg-neutral-50 px-5 py-3 ring-1 ring-neutral-200">
           <span className="text-sm text-neutral-600">{en ? "Active agent pack" : "Pack de agentes activo"}</span>
