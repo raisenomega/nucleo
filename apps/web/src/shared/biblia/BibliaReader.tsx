@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { BIBLE_BOOKS } from "@shared/biblia/biblia-books";
 import { fetchPassage, type BiblePassage } from "@shared/biblia/biblia-api";
+import { BibliaVerse } from "@shared/biblia/BibliaVerse";
 
 // Pestaña "Leer": selector de libro + capítulo, o buscador libre por referencia ("Juan 3:16"). Solo lectura.
 export function BibliaReader() {
@@ -41,11 +42,7 @@ export function BibliaReader() {
         <div className="space-y-2">
           <h3 className="font-display text-lg font-bold text-foreground">{data.reference}</h3>
           <div className="space-y-1.5 leading-relaxed">
-            {data.verses.map((v) => (
-              <p key={`${v.chapter}:${v.verse}`} className="text-sm text-foreground">
-                <sup className="mr-1 font-bold text-primary">{v.verse}</sup>{v.text}
-              </p>
-            ))}
+            {data.verses.map((v) => (<BibliaVerse key={`${v.chapter}:${v.verse}`} v={v} />))}
           </div>
           <p className="pt-2 text-[10px] text-muted-foreground">{t("bibliaSource")}</p>
         </div>
