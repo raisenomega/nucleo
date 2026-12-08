@@ -7,7 +7,7 @@ import { b5es, b5en } from "./destino.b5";
 export type Source = { label: string; url: string };
 export type Quote = { text: string; who: string; src: Source };
 export type Block = {
-  title: string; lead: string; body: string[];
+  title: string; lead: string; list?: string[]; body: string[];
   example: string; quotes: Quote[]; books: string[]; sources: Source[];
 };
 

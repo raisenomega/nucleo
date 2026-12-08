@@ -11,6 +11,11 @@ export function BlockRead({ b, mark, onMark, L }: { b: Block; mark: Mark; onMark
     <article className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h3 className="font-display text-base font-bold text-foreground">{b.title}</h3>
       <p className="text-sm font-bold text-foreground">{b.lead}</p>
+      {b.list && (
+        <div className="space-y-1.5 rounded-lg border border-border bg-background p-3">
+          {b.list.map((it, i) => <p key={i} className="text-sm text-foreground">{it}</p>)}
+        </div>
+      )}
       {b.body.map((p, i) => <p key={i} className="text-sm text-muted-foreground">{p}</p>)}
       {b.quotes.map((q, i) => (
         <blockquote key={i} className="flex gap-2 rounded-lg bg-primary/5 p-3">

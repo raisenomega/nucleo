@@ -5,8 +5,12 @@ import type { Block } from "./destino.content";
 export const b2es: Block = {
   title: "Bloque 2 · ¿Qué tipo de CEO eres? — El Triángulo del Erizo",
   lead: "El corazón del módulo. Jim Collins lo llama el Concepto del Erizo: una idea simple y cristalina que nace de entender dónde se cruzan tres círculos. Tu tipo de CEO se define por si persigues ese cruce o te conformas con menos.",
+  list: [
+    "1) Tu pasión — lo que te apasiona de verdad.",
+    "2) En qué puedes ser el mejor del mundo… y, igual de importante, en qué NO.",
+    "3) Tu motor económico — qué mueve tu ganancia (el denominador: utilidad por cliente, por empleado, por ruta, por transacción).",
+  ],
   body: [
-    "Los tres círculos: 1) tu pasión — lo que te apasiona de verdad; 2) en qué puedes ser el mejor del mundo… y, igual de importante, en qué NO; 3) tu motor económico — qué mueve tu ganancia (el denominador: utilidad por cliente, por empleado, por ruta, por transacción).",
     "La magia no está en los tres círculos sueltos, sino en dónde se cruzan: ahí vive tu estrategia. Collins advierte lo que define tu tipo de CEO: no te conformes con dos círculos. Si haces dinero en algo en lo que nunca serás el mejor, levantas una empresa exitosa, pero no una grande.",
   ],
   example: "Una herrería/soldadura en PR. Pasión: dejar obra que dure 30 años. En qué es la mejor: rejas y portones ornamentales a medida (no compite en volumen barato). Motor económico: ganancia por proyecto instalado. Intersección → 'somos los artesanos del hierro a medida del área; cobramos por obra, no por hora.' Esa frase es su Erizo, y de ahí salen su precio, su marketing y a quién contrata.",
@@ -21,8 +25,12 @@ export const b2es: Block = {
 export const b2en: Block = {
   title: "Block 2 · What kind of CEO are you? — The Hedgehog Triangle",
   lead: "The heart of the module. Jim Collins calls it the Hedgehog Concept: a simple, crystalline idea born from understanding where three circles intersect. Your kind of CEO is defined by whether you pursue that intersection or settle for less.",
+  list: [
+    "1) Your passion — what you are truly passionate about.",
+    "2) What you can be the best in the world at… and, just as important, what you can NOT.",
+    "3) Your economic engine — what drives your profit (the denominator: profit per customer, per employee, per route, per transaction).",
+  ],
   body: [
-    "The three circles: 1) your passion — what you are truly passionate about; 2) what you can be the best in the world at… and, just as important, what you can NOT; 3) your economic engine — what drives your profit (the denominator: profit per customer, per employee, per route, per transaction).",
     "The magic is not in the three loose circles but in where they cross: that is where your strategy lives. Collins warns what defines your kind of CEO: don't settle for two circles. If you make money at something you'll never be the best at, you build a successful company, but not a great one.",
   ],
   example: "An ironwork/welding shop in PR. Passion: leave work that lasts 30 years. Best at: custom ornamental gates and railings (not cheap-volume competition). Economic engine: profit per installed project. Intersection → 'we are the area's custom-iron artisans; we charge by the job, not by the hour.' That sentence is its Hedgehog, and from it flow its pricing, its marketing and who it hires.",
