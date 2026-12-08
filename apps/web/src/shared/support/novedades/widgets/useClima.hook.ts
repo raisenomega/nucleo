@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { parseOM, type Clima, type OMResp } from "@shared/support/novedades/widgets/clima.parse";
 
-export type ClimaDay = { date: string; max: number; min: number; code: number };
-export type Clima = { temp: number; humidity: number; code: number; isDay: boolean; days: ClimaDay[] };
-type Daily = { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; weather_code: number[] };
-type OMResp = { current: { temperature_2m: number; relative_humidity_2m: number; weather_code: number; is_day: number }; daily: Daily };
+const Q = "current=temperature_2m,relative_humidity_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto&forecast_days=7";
 
-// Clima en vivo vía Open-Meteo (sin API key, CORS habilitado → client-side). Actual + pronóstico 7 días.
+// Clima en vivo vía Open-Meteo (sin API key, CORS → client-side). Actual + 7 días + 24 h por hora.
 export function useClima(lat: number, lon: number) {
   const [data, setData] = useState<Clima | null>(null);
   const [loading, setLoading] = useState(true);
@@ -13,13 +11,9 @@ export function useClima(lat: number, lon: number) {
   const load = useCallback(async () => {
     setLoading(true); setError(false);
     try {
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&timezone=auto&forecast_days=7`);
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&${Q}`);
       if (!r.ok) throw new Error("http");
-      const j = (await r.json()) as OMResp;
-      const d = j.daily;
-      const days = d.time.map((date, i) => ({ date, max: Math.round(d.temperature_2m_max[i] ?? 0), min: Math.round(d.temperature_2m_min[i] ?? 0), code: d.weather_code[i] ?? 0 }));
-      const c = j.current;
-      setData({ temp: Math.round(c.temperature_2m), humidity: Math.round(c.relative_humidity_2m), code: c.weather_code, isDay: c.is_day === 1, days });
+      setData(parseOM((await r.json()) as OMResp));
     } catch { setError(true); } finally { setLoading(false); }
   }, [lat, lon]);
   useEffect(() => { void load(); }, [load]);
