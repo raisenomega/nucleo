@@ -3,6 +3,7 @@ import { BookMarked } from "lucide-react";
 import { useI18n, type TranslationKey } from "@shared/i18n";
 import { CenteredModal } from "@shared/components/CenteredModal";
 import { BibliaReader } from "@shared/biblia/BibliaReader";
+import { BibliaFavoritos } from "@shared/biblia/BibliaFavoritos";
 
 type Tab = "read" | "favorites" | "petitions" | "devotional";
 const TABS: { id: Tab; label: TranslationKey }[] = [
@@ -25,7 +26,9 @@ export function BibliaModal({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      {tab === "read" ? <BibliaReader /> : <p className="py-10 text-center text-sm text-muted-foreground">{t("bibliaSoon")}</p>}
+      {tab === "read" && <BibliaReader />}
+      {tab === "favorites" && <BibliaFavoritos />}
+      {(tab === "petitions" || tab === "devotional") && <p className="py-10 text-center text-sm text-muted-foreground">{t("bibliaSoon")}</p>}
     </CenteredModal>
   );
 }
