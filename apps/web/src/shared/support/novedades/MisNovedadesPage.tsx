@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pin, X } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useNovedadesPins } from "@shared/support/novedades/useNovedadesPins.hook";
 import { NovedadesStage } from "@shared/support/novedades/NovedadesStage";
@@ -20,9 +20,11 @@ function CloseBtn({ onClose, label }: { onClose: () => void; label: string }) {
 export function MisNovedadesPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const router = useRouter();
   const { pins } = useNovedadesPins();
   const [sel, setSel] = useState<string | null>(null);
-  const close = () => void navigate({ to: "/novedades" });
+  // [x] cierra Mis Novedades: vuelve a la página anterior; si se abrió directo, cae a /novedades.
+  const close = () => { if (window.history.length > 1) router.history.back(); else void navigate({ to: "/novedades" }); };
   if (!pins.length) return (
     <div className="relative flex h-[calc(100dvh-3.5rem)] flex-col items-center justify-center gap-3 p-6 text-center">
       <div className="absolute right-3 top-3"><CloseBtn onClose={close} label={t("nvCerrar")} /></div>
