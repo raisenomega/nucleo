@@ -1,33 +1,32 @@
-import { useState } from "react";
-import { PanelLeft } from "lucide-react";
+import { useMemo, useState } from "react";
+import { PanelLeft, PanelRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { SUPPORT_HOST } from "@shared/support/support-host";
-import { SophiaChat } from "@shared/support/SophiaChat";
-import { NovedadesSidebar } from "@shared/support/novedades/NovedadesSidebar";
-import { NOVEDAD_SESSIONS } from "@shared/support/novedades/novedades.sessions";
+import { SophiaPanel } from "@shared/support/novedades/SophiaPanel";
+import { NovedadesStage } from "@shared/support/novedades/NovedadesStage";
+import { NovedadesCovers } from "@shared/support/novedades/NovedadesCovers";
+import { NOVEDAD_PORTADAS } from "@shared/support/novedades/novedades.portadas";
 
-// Novedades: Sophia EXPANDIDA a página completa con el mismo layer que el Agent Center (COO/CFO) —
-// sidebar izq (Sophia fija + próximas sesiones) + panel central. Puerta de entrada del Widget Hub.
+// Novedades: layer de 3 columnas, todo fondo blanco. Izq = Sophia fija (chat) colapsable · centro =
+// render de la portada · der = bento de portadas en vivo colapsable. Puerta de entrada del Widget Hub.
 export function NovedadesPage() {
   const { t } = useI18n();
-  const [open, setOpen] = useState(true);
-  const [sel, setSel] = useState("sophia");
+  const [left, setLeft] = useState(true);   // Sophia visible
+  const [right, setRight] = useState(true); // bento de portadas visible
+  const [sel, setSel] = useState<string | null>(null);
+  const portada = useMemo(() => NOVEDAD_PORTADAS.find((p) => p.key === sel) ?? null, [sel]);
+  const btn = "rounded p-1 text-muted-foreground hover:bg-secondary";
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden">
-      <NovedadesSidebar open={open} sessions={NOVEDAD_SESSIONS} selected={sel} onPick={setSel} />
+    <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-card">
+      <SophiaPanel open={left} />
       <div className="flex min-w-0 flex-1 flex-col bg-card">
-        <div className="flex shrink-0 items-center gap-3 border-b border-border px-3 py-3">
-          <button type="button" onClick={() => setOpen((v) => !v)} title={t("agSidebar")} className="rounded p-1 text-muted-foreground hover:bg-secondary"><PanelLeft className="h-5 w-5" /></button>
-          <img src={SUPPORT_HOST.photo} alt={SUPPORT_HOST.name} className="h-9 w-9 shrink-0 rounded-full object-cover" />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-base font-bold text-foreground">{SUPPORT_HOST.name}</h2>
-            <p className="truncate text-xs text-muted-foreground">{t("supportHostRole")}</p>
-          </div>
+        <div className="flex shrink-0 items-center border-b border-border px-3 py-3">
+          <button type="button" onClick={() => setLeft((v) => !v)} title={t("nvToggleSophia")} className={btn}><PanelLeft className="h-5 w-5" /></button>
+          <div className="flex-1" />
+          <button type="button" onClick={() => setRight((v) => !v)} title={t("nvTogglePortadas")} className={btn}><PanelRight className="h-5 w-5" /></button>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
-          <SophiaChat onClose={() => {}} />
-        </div>
+        <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage portada={portada} /></div>
       </div>
+      <NovedadesCovers open={right} portadas={NOVEDAD_PORTADAS} selected={sel} onPick={setSel} />
     </div>
   );
 }
