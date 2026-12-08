@@ -21,13 +21,13 @@ export const FULFILLMENT_NAV: NavItem[] = [{ key: "salesOrders", icon: ShoppingC
 // Items fijos arriba (fuera de grupos colapsables), gated por su módulo. Órdenes Web lleva badge de órdenes sin ver.
 export const PINNED_ITEMS: NavItem[] = [
   { key: "navClientes", icon: Users, to: "/customers", mod: "customers" },
-  { key: "navOrdersWeb", icon: ShoppingBag, to: "/orders", mod: "orders" }, { key: "companyValues", icon: Gem, to: "/company-values" }]; // companyValues sin mod → visible a todos
+  { key: "companyValues", icon: Gem, to: "/company-values" }]; // companyValues sin mod → visible a todos. Órdenes Web ahora vive en Ventas y CRM.
 // NOTA 2026-12-07: "Mi ruta" (/my-route, mod routes) y "Mi portal" (/employee-portal) salieron del sidebar a propósito; sus rutas/páginas SIGUEN VIVAS (reactivar luego re-añadiendo sus NavItem con iconos Navigation/Briefcase).
 
 export const SECTIONS: NavSection[] = [
   { title: "salesCrm", icon: Store, items: [
     { key: "leads", icon: UserPlus, to: "/leads", mod: "leads" }, { key: "marketing", icon: Megaphone, to: "/marketing", mod: "marketing" },
-    { key: "quotes", icon: FileText, to: "/quotes", mod: "quotes" }, { key: "billing", icon: RefreshCw, to: "/billing", mod: "billing" },
+    { key: "quotes", icon: FileText, to: "/quotes", mod: "quotes" }, { key: "billing", icon: RefreshCw, to: "/billing", mod: "billing" }, { key: "navOrdersWeb", icon: ShoppingBag, to: "/orders", mod: "orders" },
   ] },
   { title: "operations", icon: Cog, items: [
     { key: "routes", icon: RouteIcon, to: "/routes", mod: "routes" },
