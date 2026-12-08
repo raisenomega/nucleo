@@ -14,10 +14,10 @@ export function NovedadesBoard({ tab, expanded, onPick }: {
       {Array.from({ length: 6 }).map((_, i) => (<div key={i} className={`aspect-square ${tile}`}>{t("nvSoon")}</div>))}
     </div>
   );
-  if (!expanded) return <ClimaWidget onOpen={() => onPick("clima")} />;
+  if (!expanded) return <ClimaWidget onOpen={() => onPick("clima")} pinKey="clima" />;
   return (
     <div className="grid grid-cols-3 gap-3">
-      <ClimaWidget onOpen={() => onPick("clima")} />
+      <ClimaWidget onOpen={() => onPick("clima")} pinKey="clima" />
       <div className={`col-span-2 min-h-40 ${tile}`}>{t("nvSoon")}</div>
     </div>
   );
