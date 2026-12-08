@@ -37,7 +37,7 @@ export function StrategicPlanPage() {
       {view === "destino" && <DestinoSheet L={destinoLabels(en)} en={en} />}
       {view === "pilares" && <PilaresSheet L={pilarLabels(en)} en={en} />}
       {view === "equipo" && <EquipoSheet L={L} />}
-      {view === "proceso" && <ProcesoSheet L={procLabels(en)} />}
+      {view === "proceso" && <ProcesoSheet L={procLabels(en)} en={en} />}
       {view === "dominio" && <DominioSheet L={domLabels(en)} en={en} />}
     </div>
   );
