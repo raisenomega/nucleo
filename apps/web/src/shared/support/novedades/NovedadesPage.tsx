@@ -21,7 +21,7 @@ export function NovedadesPage() {
           <div className="flex shrink-0 items-center border-b border-border px-3 py-3">
             <button type="button" onClick={() => setLeft((v) => !v)} title={t("nvToggleSophia")} className="rounded p-1 text-muted-foreground hover:bg-secondary"><PanelLeft className="h-5 w-5" /></button>
           </div>
-          <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage sel={sel} /></div>
+          <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage sel={sel} onClose={() => setSel(null)} /></div>
         </div>
         <NovedadesCovers open={right} onToggle={() => setRight((v) => !v)} onPick={setSel} />
       </div>
