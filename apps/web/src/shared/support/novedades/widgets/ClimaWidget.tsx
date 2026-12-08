@@ -1,15 +1,13 @@
 import { Droplets, MapPin, RefreshCw } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { useClima } from "@shared/support/novedades/widgets/useClima.hook";
+import { useClimaLive } from "@shared/support/novedades/widgets/useClimaLive.hook";
 import { wxOf } from "@shared/support/novedades/widgets/clima.codes";
 
-// Ubicación por defecto (San Juan, igual que el hook); la config por tenant/usuario llega después.
-const CITY = "San Juan";
-
-// Portada Clima estilo Windows: fondo en vivo (cielo de día / noche), temp real, condición y humedad.
+// Portada Clima estilo Windows: fondo en vivo (cielo de día / noche), temp real, condición, humedad y
+// ubicación real (geolocalización del navegador; fallback San Juan).
 export function ClimaWidget({ onOpen }: { onOpen?: () => void }) {
   const { t } = useI18n();
-  const { data, loading, error, reload } = useClima();
+  const { geo, data, loading, error, reload } = useClimaLive();
   if (loading) return <div className="h-40 animate-pulse rounded-2xl bg-secondary" />;
   if (error || !data) return (
     <div className="rounded-2xl border border-border bg-card p-6 text-center">
@@ -21,7 +19,7 @@ export function ClimaWidget({ onOpen }: { onOpen?: () => void }) {
   const sky = data.isDay ? "from-sky-400 via-sky-500 to-blue-600" : "from-slate-800 via-slate-900 to-slate-950";
   return (
     <button type="button" onClick={onOpen} className={`block w-full rounded-2xl bg-gradient-to-br ${sky} p-5 text-left text-white shadow-lg transition hover:brightness-105`}>
-      <div className="flex items-center gap-1.5 text-sm font-semibold"><MapPin className="h-4 w-4 shrink-0" />{CITY}</div>
+      <div className="flex items-center gap-1.5 text-sm font-semibold"><MapPin className="h-4 w-4 shrink-0" />{geo.city || t("nvMiUbicacion")}</div>
       <div className="mt-3 flex items-center gap-3">
         <Icon className="h-14 w-14 shrink-0" strokeWidth={1.5} />
         <p className="text-6xl font-bold leading-none tracking-tight">{data.temp}<span className="align-top text-2xl font-semibold">°C</span></p>
