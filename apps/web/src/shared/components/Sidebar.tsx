@@ -43,7 +43,7 @@ export function Sidebar({ expanded, onClose, onToggle }: { expanded: boolean; on
   const { count: lowStock } = useLowStockCount(pathname);
   const { count: assetsDue } = useAssetsDueCount(pathname);
   const { count: notifs } = useNotifCount(pathname);
-  const badges = { leads: unseenWeb, agenda: upcomingApts, orders: unseenOrders, inventory: lowStock, assets: assetsDue, notifications: notifs };
+  const badges = { leads: unseenWeb, agenda: upcomingApts, navOrdersWeb: unseenOrders, inventory: lowStock, assets: assetsDue, notifications: notifs };
   const onNavigate = () => onClose(); // solo un link de página cierra el sidebar
   const panelActive = pathname.startsWith("/dashboard");
   return (
