@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Check, Save } from "lucide-react";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useDestinoPlan } from "@admin/application/useDestinoPlan.hook";
+import { useBusinessContext } from "@admin/application/useBusinessContext.hook";
+import { exampleLead } from "./destino.example";
 import { BLOCK_KEYS, type BlockKey } from "./destino.types";
 import { destinoBlocks } from "./destino.content";
 import { destinoFields } from "./destino.fields";
@@ -15,6 +17,7 @@ import { BlockPanel } from "./destino/BlockPanel";
 // alternan Lectura/Llenar de ese bloque. Gate por bloque (entendí/no entendí) + persistencia + Guardar.
 export function DestinoSheet({ L, en }: { L: DestinoLabels; en: boolean }) {
   const { data, mark, setField, save, loading, saving } = useDestinoPlan();
+  const { profile } = useBusinessContext();
   const { can } = useModuleAccess();
   const [view, setView] = useState<SubView>("lectura");
   const [active, setActive] = useState<BlockKey>("b1");
@@ -39,7 +42,7 @@ export function DestinoSheet({ L, en }: { L: DestinoLabels; en: boolean }) {
           </button>
         )}
       </div>
-      <BlockPanel k={active} block={blocks[idx]} fields={fields} view={view} data={data}
+      <BlockPanel k={active} block={blocks[idx]} fields={fields} view={view} data={data} exampleLead={exampleLead(profile, en)}
         onMark={(m) => mark(active, m)} onField={setField} L={L} />
     </div>
   );
