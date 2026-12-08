@@ -8,10 +8,9 @@ import { NumberedList } from "./ui/NumberedList";
 import { ProcColumns } from "./sheet/ProcColumns";
 import { ProcGrid } from "./sheet/ProcGrid";
 import { ProcesoEditModal } from "./ProcesoEditModal";
-import { DominioResult } from "./dominio/DominioResult";
 
 // Hoja PROCESO (Factores de Productividad): render tipo PDF, identidad del tenant, misma mecánica que Equipo.
-export function ProcesoSheet({ L, en }: { L: ProcLabels; en: boolean }) {
+export function ProcesoSheet({ L }: { L: ProcLabels }) {
   const { proceso: p, patch, save, loading, saving } = useProcesoPlan();
   const { can } = useModuleAccess();
   const [open, setOpen] = useState(false);
@@ -32,7 +31,7 @@ export function ProcesoSheet({ L, en }: { L: ProcLabels; en: boolean }) {
       <ProcGrid p={p} L={L} />
       <div className="grid gap-3 md:grid-cols-2">
         <SheetCard title={L.tendencias}><NumberedList items={p.tendencias} empty={L.empty} /></SheetCard>
-        <SheetCard title={L.direccion} hint={L.direccionHint}><DominioResult en={en} /></SheetCard>
+        <SheetCard title={L.cuellos} hint={L.cuellosHint}><NumberedList items={p.cuellos} empty={L.empty} /></SheetCard>
       </div>
       {open && <ProcesoEditModal data={p} patch={patch} save={save} saving={saving} L={L} onClose={() => setOpen(false)} />}
     </div>

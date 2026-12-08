@@ -50,4 +50,7 @@ export const PROCESO_SCHEMA: Section[] = [
   { title: "tendencias", fields: [
     { kind: "list", key: "tendencias", label: "tendencias" },
   ] },
+  { title: "cuellos", fields: [
+    { kind: "list", key: "cuellos", label: "cuellos", hint: "cuellosHint" },
+  ] },
 ];
