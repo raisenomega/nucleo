@@ -4,4 +4,6 @@ import type { TranslationKey } from "@shared/i18n";
 // se agrega aquí y aparece como una portada; al hacer clic se renderiza en el centro. NOV-0 nace VACÍO.
 export type NovedadPortada = { key: string; labelKey: TranslationKey };
 
-export const NOVEDAD_PORTADAS: readonly NovedadPortada[] = [];
+export const NOVEDAD_PORTADAS: readonly NovedadPortada[] = [
+  { key: "clima", labelKey: "nvClima" },
+];

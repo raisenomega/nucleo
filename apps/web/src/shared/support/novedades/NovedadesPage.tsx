@@ -3,6 +3,7 @@ import { PanelLeft, PanelRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { SophiaPanel } from "@shared/support/novedades/SophiaPanel";
 import { NovedadesStage } from "@shared/support/novedades/NovedadesStage";
+import { NovedadesVerMas } from "@shared/support/novedades/NovedadesVerMas";
 import { NovedadesCovers } from "@shared/support/novedades/NovedadesCovers";
 import { NOVEDAD_PORTADAS } from "@shared/support/novedades/novedades.portadas";
 
@@ -12,7 +13,8 @@ export function NovedadesPage() {
   const { t } = useI18n();
   const [left, setLeft] = useState(true);   // Sophia visible
   const [right, setRight] = useState(true); // bento de portadas visible
-  const [sel, setSel] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false); // "Ver más": centro colapsa y crece el panel
+  const [sel, setSel] = useState<string | null>("clima");
   const portada = useMemo(() => NOVEDAD_PORTADAS.find((p) => p.key === sel) ?? null, [sel]);
   const btn = "rounded p-1 text-muted-foreground hover:bg-secondary";
   return (
@@ -26,7 +28,12 @@ export function NovedadesPage() {
             <div className="flex-1" />
             <button type="button" onClick={() => setRight((v) => !v)} title={t("nvTogglePortadas")} className={btn}><PanelRight className="h-5 w-5" /></button>
           </div>
-          <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage portada={portada} /></div>
+          <div className="flex min-h-0 flex-1">
+            <div className={`flex min-h-0 flex-col ${expanded ? "w-80 shrink-0 border-r border-border" : "flex-1"}`}>
+              <NovedadesStage portada={portada} onVerMas={() => setExpanded(true)} />
+            </div>
+            {expanded && <NovedadesVerMas onClose={() => setExpanded(false)} />}
+          </div>
         </div>
         <NovedadesCovers open={right} portadas={NOVEDAD_PORTADAS} selected={sel} onPick={setSel} />
       </div>

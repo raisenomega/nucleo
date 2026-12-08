@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { SUPPORT_HOST } from "@shared/support/support-host";
@@ -22,7 +22,7 @@ export function SophiaPanel({ open }: { open: boolean }) {
             <p className="truncate text-xs text-muted-foreground">{t("supportHostRole")}</p>
           </div>
           <button type="button" onClick={back} title={t("nvBackDrawer")} className="flex shrink-0 flex-col items-center gap-0.5 self-stretch justify-center border-l border-border pl-2 text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" />
             <span className="text-[10px] font-semibold">{t("nvBack")}</span>
           </button>
         </div>
