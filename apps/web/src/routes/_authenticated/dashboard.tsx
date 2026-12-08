@@ -14,7 +14,7 @@ import { supabaseDashboardRepository } from "@finance/infrastructure/supabase-da
 import { healthOf, type DashView } from "@finance/application/dash-health";
 import { DashChipsRow } from "@finance/presentation/DashChipsRow";
 import { DashboardHealth } from "@finance/presentation/DashboardHealth";
-import { DashTicker } from "@finance/presentation/DashTicker";
+import { DashMarket } from "@finance/presentation/DashMarket";
 import { DashboardGeneral } from "@finance/presentation/DashboardGeneral";
 import { DashboardFinanzas } from "@finance/presentation/DashboardFinanzas";
 import { DashboardOperaciones } from "@finance/presentation/DashboardOperaciones";
@@ -54,7 +54,7 @@ function Dashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("welcome")} {tenantName}</h1>
           <p className="text-xs text-muted-foreground">{session?.email} · {session?.role ?? "—"}</p></div>
-        <div className="min-w-0 flex-1 overflow-hidden md:max-w-2xl"><DashTicker locale={locale} /></div>
+        <DashMarket locale={locale} />
       </div>
       {errors.length > 0 && <p className="text-sm text-destructive">{rpcErr(errors[0] ?? "", t)}{errors.length > 1 ? ` (+${errors.length - 1})` : ""}</p>}
       {!can("dashboard", "view") ? null : loading || !d ? <p className="font-body text-muted-foreground">{t("noData")}</p> : (
