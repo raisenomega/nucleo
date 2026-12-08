@@ -7,7 +7,7 @@ const ES = {
   locked: "bloqueado · lee y marca el bloque en la pestaña Lectura",
   persist: "Tu avance se mantiene al cambiar de pestaña y entre sesiones. Puedes ir y volver las veces que necesites; pulsa Guardar para no perderlo.",
   save: "Guardar", saved: "Guardado", feeds: "Alimenta", sources: "Fuentes", books: "Libros de apoyo", example: "Ejemplo",
-  progressTitle: "Tu avance por bloque", fillComplete: "Completo", fillPartial: "Incompleto", fillEmpty: "No lleno",
+  progressTitle: "Tu avance por bloque", fillComplete: "Completo", fillPartial: "Incompleto", fillEmpty: "No lleno", goBlock: "Ir al bloque",
 };
 
 const EN: typeof ES = {
@@ -18,7 +18,7 @@ const EN: typeof ES = {
   locked: "locked · read and mark the block in the Reading tab",
   persist: "Your progress stays when you switch tabs and between sessions. Go back and forth as often as you need; press Save so it isn't lost.",
   save: "Save", saved: "Saved", feeds: "Feeds", sources: "Sources", books: "Supporting books", example: "Example",
-  progressTitle: "Your progress by block", fillComplete: "Complete", fillPartial: "Incomplete", fillEmpty: "Empty",
+  progressTitle: "Your progress by block", fillComplete: "Complete", fillPartial: "Incomplete", fillEmpty: "Empty", goBlock: "Go to block",
 };
 
 export type DestinoLabels = typeof ES;

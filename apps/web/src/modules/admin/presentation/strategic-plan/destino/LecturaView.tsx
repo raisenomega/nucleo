@@ -11,7 +11,7 @@ export function LecturaView({ blocks, data, onMark, L }: {
     <div className="space-y-4">
       {blocks.map((b, i) => {
         const k = BLOCK_KEYS[i]!;
-        return <BlockRead key={k} b={b} mark={data.reads[k]} onMark={(m) => onMark(k, m)} L={L} />;
+        return <BlockRead key={k} id={`destino-${k}`} b={b} mark={data.reads[k]} onMark={(m) => onMark(k, m)} L={L} />;
       })}
     </div>
   );

@@ -1,12 +1,12 @@
-import { BLOCK_KEYS } from "../destino.types";
+import { BLOCK_KEYS, type BlockKey } from "../destino.types";
 import type { Fill } from "../destino.progress";
 import type { DestinoLabels } from "../destino.labels";
 
 // Semáforo por bloque (gotcha * { border-color }: color por bg-*, nunca border-<color>).
 const DOT: Record<Fill, string> = { completo: "bg-emerald-500", incompleto: "bg-amber-500", vacio: "bg-rose-500" };
 
-// Línea de tiempo: paradas (1)──(2)──(3)… coloreadas por llenado. Indica por dónde va, qué falta y qué no hizo.
-export function BlockTimeline({ fills, L }: { fills: Fill[]; L: DestinoLabels }) {
+// Línea de tiempo: paradas (1)──(2)──(3)… coloreadas por llenado. Cada parada es clicable y salta a su bloque.
+export function BlockTimeline({ fills, onJump, L }: { fills: Fill[]; onJump: (k: BlockKey) => void; L: DestinoLabels }) {
   const dots: { f: Fill; label: string }[] = [
     { f: "completo", label: L.fillComplete }, { f: "incompleto", label: L.fillPartial }, { f: "vacio", label: L.fillEmpty },
   ];
@@ -16,7 +16,8 @@ export function BlockTimeline({ fills, L }: { fills: Fill[]; L: DestinoLabels })
       <div className="flex items-center">
         {BLOCK_KEYS.map((k, i) => (
           <div key={k} className="flex flex-1 items-center last:flex-none">
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${DOT[fills[i] ?? "vacio"]}`}>{i + 1}</span>
+            <button type="button" onClick={() => onJump(k)} aria-label={`${L.goBlock} ${i + 1}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white transition hover:scale-110 ${DOT[fills[i] ?? "vacio"]}`}>{i + 1}</button>
             {i < BLOCK_KEYS.length - 1 && <span className="h-1 flex-1 rounded bg-border" />}
           </div>
         ))}
