@@ -15,13 +15,16 @@ export function SophiaPanel({ open }: { open: boolean }) {
   return (
     <aside className={`flex shrink-0 flex-col overflow-hidden border-r border-border bg-card transition-all duration-200 ${open ? "w-80" : "w-0"}`}>
       {open && <>
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-3">
-          <button type="button" onClick={back} title={t("nvBackDrawer")} className="rounded p-1 text-muted-foreground hover:bg-secondary"><ArrowLeft className="h-5 w-5" /></button>
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
           <img src={SUPPORT_HOST.photo} alt={SUPPORT_HOST.name} className="h-9 w-9 shrink-0 rounded-full object-cover" />
           <div className="min-w-0 flex-1">
             <h2 className="truncate font-display text-sm font-bold text-foreground">{SUPPORT_HOST.name}</h2>
             <p className="truncate text-xs text-muted-foreground">{t("supportHostRole")}</p>
           </div>
+          <button type="button" onClick={back} title={t("nvBackDrawer")} className="flex shrink-0 flex-col items-center gap-0.5 self-stretch justify-center border-l border-border pl-2 text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" />
+            <span className="text-[10px] font-semibold">{t("nvBack")}</span>
+          </button>
         </div>
         <div className="flex min-h-0 flex-1 flex-col px-3 pb-3"><SophiaChat onClose={() => {}} /></div>
       </>}

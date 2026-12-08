@@ -16,17 +16,20 @@ export function NovedadesPage() {
   const portada = useMemo(() => NOVEDAD_PORTADAS.find((p) => p.key === sel) ?? null, [sel]);
   const btn = "rounded p-1 text-muted-foreground hover:bg-secondary";
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-card">
-      <SophiaPanel open={left} />
-      <div className="flex min-w-0 flex-1 flex-col bg-card">
-        <div className="flex shrink-0 items-center border-b border-border px-3 py-3">
-          <button type="button" onClick={() => setLeft((v) => !v)} title={t("nvToggleSophia")} className={btn}><PanelLeft className="h-5 w-5" /></button>
-          <div className="flex-1" />
-          <button type="button" onClick={() => setRight((v) => !v)} title={t("nvTogglePortadas")} className={btn}><PanelRight className="h-5 w-5" /></button>
+    // Modal flotante: deja ver el header arriba y un margen abajo (fondo de página alrededor), sin taparlos.
+    <div className="h-[calc(100dvh-3.5rem)] bg-background p-2 md:p-3">
+      <div className="flex h-full overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+        <SophiaPanel open={left} />
+        <div className="flex min-w-0 flex-1 flex-col bg-card">
+          <div className="flex shrink-0 items-center border-b border-border px-3 py-3">
+            <button type="button" onClick={() => setLeft((v) => !v)} title={t("nvToggleSophia")} className={btn}><PanelLeft className="h-5 w-5" /></button>
+            <div className="flex-1" />
+            <button type="button" onClick={() => setRight((v) => !v)} title={t("nvTogglePortadas")} className={btn}><PanelRight className="h-5 w-5" /></button>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage portada={portada} /></div>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage portada={portada} /></div>
+        <NovedadesCovers open={right} portadas={NOVEDAD_PORTADAS} selected={sel} onPick={setSel} />
       </div>
-      <NovedadesCovers open={right} portadas={NOVEDAD_PORTADAS} selected={sel} onPick={setSel} />
     </div>
   );
 }
