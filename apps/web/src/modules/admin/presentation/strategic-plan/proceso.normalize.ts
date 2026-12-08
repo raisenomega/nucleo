@@ -32,6 +32,6 @@ export function normalizeProceso(raw: unknown): ProcesoData {
     indicadores: normDuo(o.indicadores, b.indicadores), prioridadesTrim: normDuo(o.prioridadesTrim, b.prioridadesTrim),
     critico1: normSem(o.critico1), critico2: normSem(o.critico2), critico3: normSem(o.critico3), critico4: normSem(o.critico4),
     celebracion: s("celebracion"), recompensa: s("recompensa"),
-    tendencias: normList(o.tendencias, b.tendencias),
+    tendencias: normList(o.tendencias, b.tendencias), cuellos: normList(o.cuellos, b.cuellos),
   };
 }

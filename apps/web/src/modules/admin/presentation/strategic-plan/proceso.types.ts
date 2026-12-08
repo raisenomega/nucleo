@@ -11,7 +11,7 @@ export type ProcesoData = {
   prioridadesTrim: DuoRow[]; // Prioridades Trimestrales (+ Plazo)
   critico1: SemRow[]; critico2: SemRow[]; critico3: SemRow[]; critico4: SemRow[];
   celebracion: string; recompensa: string;
-  tendencias: string[];
+  tendencias: string[]; cuellos: string[];
 };
 
 export const duo = (n: number): DuoRow[] => Array.from({ length: n }, () => ({ a: "", b: "" }));
@@ -24,6 +24,6 @@ export function emptyProceso(): ProcesoData {
     indicadores: duo(3), prioridadesTrim: duo(5),
     critico1: defSem(), critico2: defSem(), critico3: defSem(), critico4: defSem(),
     celebracion: "", recompensa: "",
-    tendencias: rep(6),
+    tendencias: rep(6), cuellos: rep(6),
   };
 }
