@@ -9,7 +9,7 @@ import { personaFor } from "@cognition/domain/agent-personas";
 // Superadmin: clic en un tenant → toggles para activar/desactivar cada agente (provisional hasta Stripe).
 export function AgentAccessAdminPage() {
   const { isSuperAdmin } = useSuperAdmin();
-  const { tenants, agents, loading, setEnt } = useAgentAdmin(supabaseAgentAdminRepository, supabaseAgentCatalogRepository);
+  const { tenants, agents, loading, setEnt, setDemo } = useAgentAdmin(supabaseAgentAdminRepository, supabaseAgentCatalogRepository);
   const [sel, setSel] = useState<string | null>(null);
   const tenant = useMemo(() => tenants.find((t) => t.id === sel) ?? tenants[0], [tenants, sel]);
   if (!isSuperAdmin) return <p className="p-6 text-sm text-muted-foreground">Solo superadmin.</p>;
@@ -29,6 +29,13 @@ export function AgentAccessAdminPage() {
           </div>
           {tenant && (
             <div className="space-y-2">
+              <div className="flex items-center gap-3 rounded-lg border border-primary bg-primary/5 px-3 py-2">
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-foreground">Botón "Ver DEMO" (hero público)</p><p className="truncate text-xs text-muted-foreground">Prende el modo demo: muestra el botón y permite el auto-login sin registro.</p></div>
+                <button type="button" onClick={() => void setDemo(tenant.id, !tenant.demoEnabled)} aria-pressed={tenant.demoEnabled} title={tenant.demoEnabled ? "Desactivar demo" : "Activar demo"}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${tenant.demoEnabled ? "bg-accent" : "bg-secondary"}`}>
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-background transition-all ${tenant.demoEnabled ? "left-[22px]" : "left-0.5"}`} />
+                </button>
+              </div>
               {agents.map((a) => {
                 const on = tenant.agents.includes(a.code);
                 const Icon = agentIcon(a.icon);
