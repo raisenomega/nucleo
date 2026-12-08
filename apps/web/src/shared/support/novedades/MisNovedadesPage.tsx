@@ -1,17 +1,31 @@
 import { useState } from "react";
-import { Pin } from "lucide-react";
+import { Pin, X } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useNovedadesPins } from "@shared/support/novedades/useNovedadesPins.hook";
 import { NovedadesStage } from "@shared/support/novedades/NovedadesStage";
 import { ClimaWidget } from "@shared/support/novedades/widgets/ClimaWidget";
 
-// Mis Novedades: solo las portadas que el usuario fijó (pin) según sus gustos. Clic en una → detalle.
+function CloseBtn({ onClose, label }: { onClose: () => void; label: string }) {
+  return (
+    <button type="button" onClick={onClose} title={label} aria-label={label}
+      className="rounded-lg border border-border bg-transparent p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+      <X className="h-4 w-4" />
+    </button>
+  );
+}
+
+// Mis Novedades: solo las portadas que el usuario fijó (pin) según sus gustos. Persisten en DB (cruzan
+// dispositivos). Clic en una → detalle; [x] cierra y vuelve a Novedades.
 export function MisNovedadesPage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const { pins } = useNovedadesPins();
   const [sel, setSel] = useState<string | null>(null);
+  const close = () => void navigate({ to: "/novedades" });
   if (!pins.length) return (
-    <div className="flex h-[calc(100dvh-3.5rem)] flex-col items-center justify-center gap-3 p-6 text-center">
+    <div className="relative flex h-[calc(100dvh-3.5rem)] flex-col items-center justify-center gap-3 p-6 text-center">
+      <div className="absolute right-3 top-3"><CloseBtn onClose={close} label={t("nvCerrar")} /></div>
       <Pin className="h-8 w-8 text-muted-foreground" />
       <p className="max-w-sm text-sm text-muted-foreground">{t("nvMyNewsEmpty")}</p>
     </div>
@@ -20,7 +34,10 @@ export function MisNovedadesPage() {
     <div className="h-[calc(100dvh-3.5rem)] bg-background p-2 md:p-3">
       <div className="flex h-full overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
         <aside className="w-80 shrink-0 overflow-y-auto border-r border-border p-3">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{t("nvMyNews")}</p>
+          <div className="mb-3 flex items-center justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{t("nvMyNews")}</p>
+            <CloseBtn onClose={close} label={t("nvCerrar")} />
+          </div>
           {pins.includes("clima") && <ClimaWidget onOpen={() => setSel("clima")} pinKey="clima" />}
         </aside>
         <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage sel={sel} onClose={() => setSel(null)} /></div>

@@ -1,23 +1,36 @@
 import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@shared/lib/supabase";
 
-const KEY = "nv:pins";
-const read = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]; } catch { return []; } };
+const EVT = "nv:pins";
+let cache: string[] = [];
 
-// Novedades fijadas por el usuario (sus gustos/intereses). Fase 1: localStorage; DB con tenant_id+RLS luego.
-// Sincroniza entre pestañas/instancias con el evento "storage" y uno propio ("nv:pins") en la misma pestaña.
+async function fetchPins(): Promise<string[]> {
+  const { data, error } = await supabase.from("novedades_pins").select("pin_key");
+  if (error || !data) return cache;
+  return (data as { pin_key: string }[]).map((r) => r.pin_key);
+}
+
+// Pins del usuario en DB (tenant_id + RLS de solo-dueño: cruzan dispositivos, sobreviven limpiar el
+// navegador). Optimista: la UI cambia al instante y la DB confirma detrás; si falla, se revierte al
+// estado real. Un cache de módulo + evento propio sincronizan todas las instancias en la misma pestaña.
 export function useNovedadesPins() {
-  const [pins, setPins] = useState<string[]>([]);
+  const [pins, setPins] = useState<string[]>(cache);
   useEffect(() => {
-    setPins(read());
-    const sync = () => setPins(read());
-    window.addEventListener("storage", sync);
-    window.addEventListener(KEY, sync);
-    return () => { window.removeEventListener("storage", sync); window.removeEventListener(KEY, sync); };
+    let alive = true;
+    const onEvt = () => setPins(cache);
+    void (async () => { const p = await fetchPins(); if (alive) { cache = p; setPins(p); } })();
+    window.addEventListener(EVT, onEvt);
+    return () => { alive = false; window.removeEventListener(EVT, onEvt); };
   }, []);
-  const toggle = useCallback((key: string) => {
-    const next = read().includes(key) ? read().filter((k) => k !== key) : [...read(), key];
-    localStorage.setItem(KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(KEY));
+  const toggle = useCallback(async (key: string) => {
+    const on = cache.includes(key);
+    cache = on ? cache.filter((k) => k !== key) : [...cache, key]; // optimista
+    setPins(cache);
+    window.dispatchEvent(new Event(EVT));
+    const { error } = on
+      ? await supabase.from("novedades_pins").delete().eq("pin_key", key)
+      : await supabase.from("novedades_pins").insert({ pin_key: key });
+    if (error) { cache = await fetchPins(); setPins(cache); window.dispatchEvent(new Event(EVT)); } // revertir
   }, []);
   return { pins, isPinned: (key: string) => pins.includes(key), toggle };
 }
