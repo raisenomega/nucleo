@@ -3,16 +3,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@shared/lib/supabase";
 import { useMounted } from "@shared/hooks/useMounted";
 
-// Acceso DIRECTO al demo (tenant demo configurado por env): auto-login con la cuenta demo y entra al sistema.
-// Público, SOLO demo. NO toca /login ni ninguna contraseña existente — ruta nueva y aislada. Si ya hay sesión
-// (usuario real), NO la reemplaza: entra directo a su dashboard. Un usuario real que caiga aquí no es desplazado.
+// Acceso DIRECTO al demo con login ANÓNIMO (sin credenciales): crea una sesión anónima y la ata al tenant demo
+// (demo_join) para entrar al sistema sin registro. Público, SOLO en hosts en modo demo. NO toca /login ni ninguna
+// sesión real: si ya hay sesión (usuario real o invitado anterior), NO se reemplaza; entra a su dashboard.
 export const Route = createFileRoute("/ver-demo")({ component: VerDemo });
-
-// Credenciales/host/nombre del demo desde env (Vercel/.env.local) — sin literal de cliente en el núcleo.
-const EMAIL = (import.meta.env.VITE_DEMO_EMAIL ?? "").trim();
-const PASS = import.meta.env.VITE_DEMO_PASS ?? "";
-const DEMO_HOST = (import.meta.env.VITE_DEMO_HOST ?? "").trim();
-const DEMO_NAME = (import.meta.env.VITE_DEMO_NAME ?? "").trim();
 
 function VerDemo() {
   const nav = useNavigate();
@@ -21,36 +15,28 @@ function VerDemo() {
   useEffect(() => {
     if (!mounted) return;
     let off = false;
-    // BLINDAJE: el auto-login del demo SOLO corre en el host del demo. En cualquier otro host (p.ej.
-    // app.zramos.com) NO auto-loguea — va al login normal. Evita entrar al demo desde el host de otro tenant.
-    const host = window.location.hostname;
-    const allowed = [DEMO_HOST, "localhost", "127.0.0.1"].filter(Boolean);
-    if (!EMAIL || !DEMO_HOST || !allowed.includes(host)) {
-      void nav({ to: "/login" }); return;
-    }
     void (async () => {
-      const { data } = await supabase.auth.getSession();
-      let session = data.session;
-      if (session) {
-        // Sesión del demo ya existe: refrescar re-ejecuta custom_access_token_hook → claims frescos (cura un JWT
-        // viejo sin user_role tras una rotación de llaves de Supabase). Si el refresh falla, relogin limpio.
+      const { data: s } = await supabase.auth.getSession();
+      if (s.session) {
         const { error } = await supabase.auth.refreshSession();
-        if (error) { await supabase.auth.signOut(); session = null; }
+        if (!error) { if (!off) void nav({ to: "/dashboard" }); return; }
+        await supabase.auth.signOut();
       }
-      if (!session) {
-        const { error } = await supabase.auth.signInWithPassword({ email: EMAIL, password: PASS });
-        if (error) { if (!off) setErr(error.message); return; }
-      }
+      const host = window.location.hostname;
+      const { data: isDemo } = await supabase.rpc("_public_is_demo_host", { _hostname: host });
+      if (!isDemo) { void nav({ to: "/login" }); return; }
+      const { error: e1 } = await supabase.auth.signInAnonymously();
+      if (e1) { if (!off) setErr(e1.message); return; }
+      const { error: e2 } = await supabase.rpc("demo_join", { _hostname: host });
+      if (e2) { await supabase.auth.signOut(); if (!off) setErr(e2.message); return; }
+      await supabase.auth.refreshSession(); // claims frescos: tenant_id + user_role
       if (!off) void nav({ to: "/dashboard" });
     })();
     return () => { off = true; };
   }, [mounted, nav]);
   return (
     <main className="grid min-h-screen place-items-center bg-background p-6 text-center text-foreground">
-      <div className="space-y-2">
-        {DEMO_NAME && <p className="font-display text-2xl font-bold">{DEMO_NAME}</p>}
-        <p className="text-sm text-muted-foreground">{err ?? "Entrando al demo…"}</p>
-      </div>
+      <p className="text-sm text-muted-foreground">{err ?? "Entrando al demo…"}</p>
     </main>
   );
 }
