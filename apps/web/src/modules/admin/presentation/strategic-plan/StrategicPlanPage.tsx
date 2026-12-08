@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ShieldAlert } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { planLabels } from "./plan.labels";
 import { procLabels } from "./proceso.labels";
@@ -28,6 +29,10 @@ export function StrategicPlanPage() {
           <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.tagline}</p>
         </div>
         <VideoLauncher L={L} />
+      </div>
+      <div className="flex items-start gap-2 rounded-xl border border-primary bg-primary/5 p-3">
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+        <p className="text-sm font-medium text-foreground">{L.govLegend}</p>
       </div>
       <ValuesChips view={view} onChange={setView} L={L} />
       {view === "destino" && <DestinoSheet L={destinoLabels(en)} en={en} />}
