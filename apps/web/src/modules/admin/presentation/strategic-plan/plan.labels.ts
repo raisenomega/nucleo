@@ -17,6 +17,7 @@ const ES = {
   addRow: "Añadir fila", severity: "Color de severidad", removeRow: "Quitar fila",
   semaforoTip: "haz clic en el círculo para cambiar el color",
   watchVideo: "Ver video", videoTitle: "Video de referencia · Destino CEO",
+  videoHint: "Video guía que te ayudará a llenar y completar todas las sesiones.",
   videoMinimize: "Minimizar", videoExpand: "Ampliar", videoClose: "Cerrar video",
 };
 
@@ -36,6 +37,7 @@ const EN: typeof ES = {
   addRow: "Add row", severity: "Severity color", removeRow: "Remove row",
   semaforoTip: "click the circle to change the color",
   watchVideo: "Watch video", videoTitle: "Reference video · CEO Destiny",
+  videoHint: "Guide video to help you fill in and complete every session.",
   videoMinimize: "Minimize", videoExpand: "Expand", videoClose: "Close video",
 };
 

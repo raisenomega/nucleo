@@ -1,24 +1,29 @@
 import { createPortal } from "react-dom";
 import { Minimize2, Maximize2, X } from "lucide-react";
 import type { PlanLabels } from "../plan.labels";
+import { useDrag } from "./useDrag";
 
 export type VideoMode = "closed" | "modal" | "mini";
 const SRC = "https://www.youtube-nocookie.com/embed/VFInyqqKfj8?start=6629&rel=0&autoplay=1";
 
 // Un solo iframe montado una vez; alternar modal↔mini solo cambia el contenedor (el video NO se reinicia).
-// Portal a body para escapar de ancestros con overflow/transform. Solo se cierra con el [x] duro.
+// En mini se puede arrastrar por la barra de título y queda donde se suelte. Solo cierra con el [x] duro.
 export function VideoPanel({ mode, onMode, L }: { mode: "modal" | "mini"; onMode: (m: VideoMode) => void; L: PlanLabels }) {
+  const { pos, onPointerDown, onPointerMove, onPointerUp } = useDrag();
   if (typeof document === "undefined") return null;
   const modal = mode === "modal";
-  const shell = modal ? "fixed inset-0 z-[60] flex items-center justify-center p-4" : "fixed right-4 top-4 z-[60]";
+  const dragged = !modal && pos !== null;
+  const shell = modal ? "fixed inset-0 z-[60] flex items-center justify-center p-4" : dragged ? "fixed z-[60]" : "fixed right-4 top-4 z-[60]";
+  const style = dragged && pos ? { left: pos.x, top: pos.y } : undefined;
   const card = modal ? "w-full max-w-3xl" : "w-72 shadow-xl";
   return createPortal(
     <>
       {modal && <div className="fixed inset-0 z-[55] bg-black/60" onClick={() => onMode("mini")} />}
-      <div className={shell}>
-        <div className={`overflow-hidden rounded-xl border border-border bg-card ${card}`}>
+      <div className={shell} style={style}>
+        <div data-drag-card className={`overflow-hidden rounded-xl border border-border bg-card ${card}`}>
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
-            <span className="truncate text-xs font-bold text-foreground">{L.videoTitle}</span>
+            <span onPointerDown={modal ? undefined : onPointerDown} onPointerMove={modal ? undefined : onPointerMove} onPointerUp={modal ? undefined : onPointerUp}
+              className={`truncate text-xs font-bold text-foreground ${modal ? "" : "cursor-move touch-none select-none"}`}>{L.videoTitle}</span>
             <div className="flex shrink-0 items-center gap-1">
               <button type="button" onClick={() => onMode(modal ? "mini" : "modal")} aria-label={modal ? L.videoMinimize : L.videoExpand}
                 className="rounded p-1 text-muted-foreground hover:bg-secondary">
