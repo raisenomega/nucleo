@@ -1,0 +1,39 @@
+import { createPortal } from "react-dom";
+import { Minimize2, Maximize2, X } from "lucide-react";
+import type { PlanLabels } from "../plan.labels";
+
+export type VideoMode = "closed" | "modal" | "mini";
+const SRC = "https://www.youtube-nocookie.com/embed/VFInyqqKfj8?start=6629&rel=0&autoplay=1";
+
+// Un solo iframe montado una vez; alternar modal↔mini solo cambia el contenedor (el video NO se reinicia).
+// Portal a body para escapar de ancestros con overflow/transform. Solo se cierra con el [x] duro.
+export function VideoPanel({ mode, onMode, L }: { mode: "modal" | "mini"; onMode: (m: VideoMode) => void; L: PlanLabels }) {
+  if (typeof document === "undefined") return null;
+  const modal = mode === "modal";
+  const shell = modal ? "fixed inset-0 z-[60] flex items-center justify-center p-4" : "fixed right-4 top-4 z-[60]";
+  const card = modal ? "w-full max-w-3xl" : "w-72 shadow-xl";
+  return createPortal(
+    <>
+      {modal && <div className="fixed inset-0 z-[55] bg-black/60" onClick={() => onMode("mini")} />}
+      <div className={shell}>
+        <div className={`overflow-hidden rounded-xl border border-border bg-card ${card}`}>
+          <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
+            <span className="truncate text-xs font-bold text-foreground">{L.videoTitle}</span>
+            <div className="flex shrink-0 items-center gap-1">
+              <button type="button" onClick={() => onMode(modal ? "mini" : "modal")} aria-label={modal ? L.videoMinimize : L.videoExpand}
+                className="rounded p-1 text-muted-foreground hover:bg-secondary">
+                {modal ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+              <button type="button" onClick={() => onMode("closed")} aria-label={L.videoClose}
+                className="rounded p-1 text-muted-foreground hover:bg-secondary"><X className="h-4 w-4" /></button>
+            </div>
+          </div>
+          <div className="aspect-video w-full bg-black">
+            <iframe src={SRC} title={L.videoTitle} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" />
+          </div>
+        </div>
+      </div>
+    </>,
+    document.body,
+  );
+}

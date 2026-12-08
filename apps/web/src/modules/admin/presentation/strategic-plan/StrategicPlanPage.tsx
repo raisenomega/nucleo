@@ -9,6 +9,7 @@ import { PilaresSheet } from "./PilaresSheet";
 import { EquipoSheet } from "./EquipoSheet";
 import { ProcesoSheet } from "./ProcesoSheet";
 import { DominioSheet } from "./DominioSheet";
+import { VideoLauncher } from "./video/VideoLauncher";
 
 // Valores de la empresa = Plan Estratégico en Una Página (OPSP). Chip bar [Equipo][Proceso] → cada chip su hoja.
 // Rige a TODOS los empleados (agentes + humanos). Edge-to-edge con identidad del tenant.
@@ -19,9 +20,12 @@ export function StrategicPlanPage() {
   const [view, setView] = useState<ValuesView>("pilares");
   return (
     <div className="space-y-5 p-4 md:p-8">
-      <div>
-        <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("companyValues")}<span className="text-primary">.</span></h1>
-        <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.tagline}</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("companyValues")}<span className="text-primary">.</span></h1>
+          <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.tagline}</p>
+        </div>
+        <VideoLauncher L={L} />
       </div>
       <ValuesChips view={view} onChange={setView} L={L} />
       {view === "pilares" && <PilaresSheet L={pilarLabels(en)} en={en} />}

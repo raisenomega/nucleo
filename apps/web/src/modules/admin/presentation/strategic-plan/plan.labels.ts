@@ -16,6 +16,8 @@ const ES = {
   tagline: "Mentalidad · Liderazgo · Crecimiento", editTitle: "Escribir el plan · Equipo", empty: "—",
   addRow: "Añadir fila", severity: "Color de severidad", removeRow: "Quitar fila",
   semaforoTip: "haz clic en el círculo para cambiar el color",
+  watchVideo: "Ver video", videoTitle: "Video de referencia · Destino CEO",
+  videoMinimize: "Minimizar", videoExpand: "Ampliar", videoClose: "Cerrar video",
 };
 
 const EN: typeof ES = {
@@ -33,6 +35,8 @@ const EN: typeof ES = {
   tagline: "Mindset · Leadership · Growth", editTitle: "Write the plan · Team", empty: "—",
   addRow: "Add row", severity: "Severity color", removeRow: "Remove row",
   semaforoTip: "click the circle to change the color",
+  watchVideo: "Watch video", videoTitle: "Reference video · CEO Destiny",
+  videoMinimize: "Minimize", videoExpand: "Expand", videoClose: "Close video",
 };
 
 export type PlanLabels = typeof ES;
