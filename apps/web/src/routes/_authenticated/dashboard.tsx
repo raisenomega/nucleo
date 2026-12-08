@@ -12,9 +12,9 @@ import { rpcErr } from "@finance/presentation/rpc-error";
 import { useDashboard } from "@finance/application/useDashboard.hook";
 import { supabaseDashboardRepository } from "@finance/infrastructure/supabase-dashboard.repository";
 import { healthOf, type DashView } from "@finance/application/dash-health";
-import { DashboardChips } from "@finance/presentation/DashboardChips";
+import { DashChipsRow } from "@finance/presentation/DashChipsRow";
 import { DashboardHealth } from "@finance/presentation/DashboardHealth";
-import { DashPeriod } from "@finance/presentation/DashPeriod";
+import { DashTicker } from "@finance/presentation/DashTicker";
 import { DashboardGeneral } from "@finance/presentation/DashboardGeneral";
 import { DashboardFinanzas } from "@finance/presentation/DashboardFinanzas";
 import { DashboardOperaciones } from "@finance/presentation/DashboardOperaciones";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({ component: D
 // Centro de comando con chips de navegación + un semáforo único adaptativo. General = las 6 bandas resumidas.
 function Dashboard() {
   const { isSuperAdmin } = useSuperAdmin();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { can } = useModuleAccess();
   const { session } = useSession();
   const brand = useBrand();
@@ -51,16 +51,16 @@ function Dashboard() {
   return (
     <div className="space-y-6 p-4 md:p-8">
       <TrialBanner />
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("welcome")} {tenantName}</h1>
           <p className="text-xs text-muted-foreground">{session?.email} · {session?.role ?? "—"}</p></div>
-        {can("dashboard", "view") && <DashPeriod value={monthsAgo} onChange={setMonthsAgo} />}
+        <div className="min-w-0 flex-1 overflow-hidden md:max-w-2xl"><DashTicker locale={locale} /></div>
       </div>
       {errors.length > 0 && <p className="text-sm text-destructive">{rpcErr(errors[0] ?? "", t)}{errors.length > 1 ? ` (+${errors.length - 1})` : ""}</p>}
       {!can("dashboard", "view") ? null : loading || !d ? <p className="font-body text-muted-foreground">{t("noData")}</p> : (
         <div className="space-y-4">
           <DashboardHealth level={healthOf(active, d)} />
-          <DashboardChips views={views} active={active} onChange={setView} />
+          <DashChipsRow views={views} active={active} onChange={setView} monthsAgo={monthsAgo} onMonth={setMonthsAgo} showPeriod={can("dashboard", "view")} />
           {active === "general" && <DashboardGeneral d={d} gl={gl} />}
           {active === "finanzas" && <DashboardFinanzas d={d} gl={gl} />}
           {active === "operaciones" && <DashboardOperaciones d={d} />}
