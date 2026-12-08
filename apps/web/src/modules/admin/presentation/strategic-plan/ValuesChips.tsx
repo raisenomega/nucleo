@@ -1,11 +1,12 @@
-import { Users, Cog, Triangle, Layers } from "lucide-react";
+import { Users, Cog, Triangle, Layers, Compass } from "lucide-react";
 import type { PlanLabels } from "./plan.labels";
 
-export type ValuesView = "pilares" | "equipo" | "proceso" | "dominio";
+export type ValuesView = "destino" | "pilares" | "equipo" | "proceso" | "dominio";
 
 // Chip bar idéntico al del dashboard: activo = filled con el primary del tema; inactivo = borde + secondary.
 export function ValuesChips({ view, onChange, L }: { view: ValuesView; onChange: (v: ValuesView) => void; L: PlanLabels }) {
   const chips: { v: ValuesView; label: string; Icon: typeof Users }[] = [
+    { v: "destino", label: L.destinoCeo, Icon: Compass },
     { v: "pilares", label: L.pilares, Icon: Layers },
     { v: "equipo", label: L.equipo, Icon: Users },
     { v: "proceso", label: L.proceso, Icon: Cog },

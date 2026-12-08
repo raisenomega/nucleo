@@ -2,7 +2,7 @@
 // por eso viven aquí y no en el i18n global. Se eligen por locale. ES y EN comparten exactamente las claves.
 
 const ES = {
-  pilares: "Pilares", equipo: "Equipo", proceso: "Proceso", dominio: "Variables de Dominio", write: "Escribir", save: "Guardar", saved: "Guardado",
+  destinoCeo: "Destino · CEO", pilares: "Pilares", equipo: "Equipo", proceso: "Proceso", dominio: "Variables de Dominio", write: "Escribir", save: "Guardar", saved: "Guardado",
   soon: "Próximamente", productivity: "Factores de Productividad",
   reputation: "Factores para la Reputación", empleados: "Empleados", clientes: "Clientes", accionistas: "Accionistas",
   valores: "Valores / Creencias", valoresHint: "Debo / no Debo", proposito: "Propósito", propositoHint: "Para qué",
@@ -22,7 +22,7 @@ const ES = {
 };
 
 const EN: typeof ES = {
-  pilares: "Pillars", equipo: "Team", proceso: "Process", dominio: "Domain Variables", write: "Write", save: "Save", saved: "Saved",
+  destinoCeo: "Destiny · CEO", pilares: "Pillars", equipo: "Team", proceso: "Process", dominio: "Domain Variables", write: "Write", save: "Save", saved: "Saved",
   soon: "Coming soon", productivity: "Productivity Factors",
   reputation: "Reputation Factors", empleados: "Employees", clientes: "Customers", accionistas: "Shareholders",
   valores: "Values / Beliefs", valoresHint: "Should / should not", proposito: "Purpose", propositoHint: "Why",
