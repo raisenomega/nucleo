@@ -22,6 +22,7 @@ const ES = {
   videoHint: "Video guía que te ayudará a llenar y completar todas las sesiones.",
   videoMinimize: "Minimizar", videoExpand: "Ampliar", videoClose: "Cerrar video",
   govTag: "Ley", govTitle: "Esto es ley", close: "Cerrar",
+  noAccess: "No tienes acceso a ninguna sesión de este plan. Pídele al CEO que te otorgue una.",
 };
 
 const EN: typeof ES = {
@@ -45,6 +46,7 @@ const EN: typeof ES = {
   videoHint: "Guide video to help you fill in and complete every session.",
   videoMinimize: "Minimize", videoExpand: "Expand", videoClose: "Close video",
   govTag: "Law", govTitle: "This is law", close: "Close",
+  noAccess: "You don't have access to any session of this plan. Ask the CEO to grant you one.",
 };
 
 export type PlanLabels = typeof ES;

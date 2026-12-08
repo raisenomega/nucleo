@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useI18n } from "@shared/i18n";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { allowedValuesViews } from "./cv.access";
 import { planLabels } from "./plan.labels";
 import { procLabels } from "./proceso.labels";
 import { domLabels } from "./dominio.labels";
@@ -20,7 +22,10 @@ export function StrategicPlanPage() {
   const { t, locale } = useI18n();
   const en = locale === "en";
   const L = planLabels(en);
+  const { can } = useModuleAccess();
+  const views = useMemo(() => allowedValuesViews(can), [can]);
   const [view, setView] = useState<ValuesView>("destino");
+  const active = views.includes(view) ? view : views[0]; // nunca muestra una sesión sin acceso
   return (
     <div className="space-y-5 p-4 md:p-8">
       <div className="flex items-start justify-between gap-3">
@@ -33,12 +38,18 @@ export function StrategicPlanPage() {
         </div>
         <VideoLauncher L={L} />
       </div>
-      <ValuesChips view={view} onChange={setView} L={L} />
-      {view === "destino" && <DestinoSheet L={destinoLabels(en)} en={en} />}
-      {view === "pilares" && <PilaresSheet L={pilarLabels(en)} en={en} />}
-      {view === "equipo" && <EquipoSheet L={L} />}
-      {view === "proceso" && <ProcesoSheet L={procLabels(en)} />}
-      {view === "dominio" && <DominioSheet L={domLabels(en)} en={en} />}
+      {active === undefined ? (
+        <p className="text-sm text-muted-foreground">{L.noAccess}</p>
+      ) : (
+        <>
+          <ValuesChips view={active} onChange={setView} L={L} views={views} />
+          {active === "destino" && <DestinoSheet L={destinoLabels(en)} en={en} />}
+          {active === "pilares" && <PilaresSheet L={pilarLabels(en)} en={en} />}
+          {active === "equipo" && <EquipoSheet L={L} />}
+          {active === "proceso" && <ProcesoSheet L={procLabels(en)} />}
+          {active === "dominio" && <DominioSheet L={domLabels(en)} en={en} />}
+        </>
+      )}
     </div>
   );
 }
