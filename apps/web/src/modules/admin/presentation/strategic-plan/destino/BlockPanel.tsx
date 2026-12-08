@@ -8,12 +8,12 @@ import { BlockRead } from "./BlockRead";
 import { FieldRow } from "./FieldRow";
 
 // Una sola pantalla: el bloque ACTIVO (elegido en la línea de tiempo), en modo Lectura o Llenar.
-export function BlockPanel({ k, block, fields, view, data, onMark, onField, L }: {
+export function BlockPanel({ k, block, fields, view, data, exampleLead, onMark, onField, L }: {
   k: BlockKey; block: Block | undefined; fields: FieldDef[]; view: SubView; data: DestinoData;
-  onMark: (m: Mark) => void; onField: (key: string, v: string) => void; L: DestinoLabels;
+  exampleLead?: string | null; onMark: (m: Mark) => void; onField: (key: string, v: string) => void; L: DestinoLabels;
 }) {
   if (!block) return <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">{L.soon}</div>;
-  if (view === "lectura") return <BlockRead b={block} mark={data.reads[k]} onMark={onMark} L={L} />;
+  if (view === "lectura") return <BlockRead b={block} mark={data.reads[k]} onMark={onMark} exampleLead={exampleLead} L={L} />;
   const defs = fields.filter((f) => f.block === k);
   return (
     <div className="space-y-3">
