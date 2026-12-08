@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { parseOM, type Clima, type OMResp } from "@shared/support/novedades/widgets/clima.parse";
 
-const Q = "current=temperature_2m,relative_humidity_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto&forecast_days=7";
+const Q = "current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,uv_index_max,sunrise,sunset&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,relative_humidity_2m,weather_code,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7";
 
 // Clima en vivo vía Open-Meteo (sin API key, CORS → client-side). Actual + 7 días + 24 h por hora.
 export function useClima(lat: number, lon: number) {

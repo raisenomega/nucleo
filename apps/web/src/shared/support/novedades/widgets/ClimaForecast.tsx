@@ -2,6 +2,7 @@ import { Droplets } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useClimaLive } from "@shared/support/novedades/widgets/useClimaLive.hook";
 import { ClimaWidget } from "@shared/support/novedades/widgets/ClimaWidget";
+import { ClimaMetrics } from "@shared/support/novedades/widgets/ClimaMetrics";
 import { ClimaRainWindow } from "@shared/support/novedades/widgets/ClimaRainWindow";
 import { ClimaHourly } from "@shared/support/novedades/widgets/ClimaHourly";
 import { wxOf } from "@shared/support/novedades/widgets/clima.codes";
@@ -16,6 +17,7 @@ export function ClimaForecast() {
     <div className="mx-auto max-w-xl space-y-4">
       <ClimaWidget />
       {data && <>
+        <ClimaMetrics m={data.metrics} />
         <ClimaRainWindow hours={data.hours} />
         <ClimaHourly hours={data.hours} />
         <section>
