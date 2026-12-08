@@ -4,8 +4,10 @@ import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useDestinoPlan } from "@admin/application/useDestinoPlan.hook";
 import { destinoBlocks } from "./destino.content";
 import { destinoFields } from "./destino.fields";
+import { allFills } from "./destino.progress";
 import type { DestinoLabels } from "./destino.labels";
 import { SubChips, type SubView } from "./destino/SubChips";
+import { BlockTimeline } from "./destino/BlockTimeline";
 import { LecturaView } from "./destino/LecturaView";
 import { LlenarView } from "./destino/LlenarView";
 
@@ -23,6 +25,7 @@ export function DestinoSheet({ L, en }: { L: DestinoLabels; en: boolean }) {
         <span className="font-display text-sm font-bold uppercase tracking-wide text-primary">{L.sheetTitle}</span>
         <p className="text-xs text-muted-foreground">{L.sheetTag}</p>
       </div>
+      <BlockTimeline fills={allFills(destinoFields(en), data)} L={L} />
       <div className="flex items-center justify-between gap-3">
         <SubChips view={view} onChange={setView} L={L} />
         {can("settings", "edit") && (
