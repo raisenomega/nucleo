@@ -22,7 +22,7 @@ export function ClimaWidget({ onOpen }: { onOpen?: () => void }) {
       <div className="flex items-center gap-1.5 text-sm font-semibold"><MapPin className="h-4 w-4 shrink-0" />{geo.city || t("nvMiUbicacion")}</div>
       <div className="mt-3 flex items-center gap-3">
         <Icon className="h-14 w-14 shrink-0" strokeWidth={1.5} />
-        <p className="text-6xl font-bold leading-none tracking-tight">{data.temp}<span className="align-top text-2xl font-semibold">°C</span></p>
+        <p className="text-6xl font-bold leading-none tracking-tight">{data.temp}<span className="align-top text-2xl font-semibold">°F</span></p>
       </div>
       <p className="mt-3 text-base font-medium">{t(labelKey)}</p>
       <div className="mt-1 flex items-center gap-1.5 text-sm text-white/90"><Droplets className="h-4 w-4 shrink-0" />{t("nvHumedad")} {data.humidity}%</div>
