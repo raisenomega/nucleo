@@ -25,7 +25,7 @@ export function HeroFlat({ hero, displayName, isDemo = false }: { hero: Record<s
       {ctaLabel && <FloatingButton href={href} variant="primary" size="lg" className="mt-8">{ctaLabel}</FloatingButton>}
       {isDemo && (
         <div className="mt-6 flex flex-col items-center gap-2">
-          <a href="/ver-demo"
+          <a href="/ver-demo" target="_blank" rel="noopener noreferrer"
              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20">
             <MonitorPlay className="h-5 w-5" />{es ? "Ver DEMO" : "View DEMO"}
           </a>
