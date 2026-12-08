@@ -8,6 +8,7 @@ import { GpsResilience } from "@shared/gps/GpsResilience";
 import { NotificationBell } from "@shared/notifications/NotificationBell";
 import { OwnerModeIndicator } from "@shared/components/OwnerModeIndicator";
 import { SupportDrawer } from "@shared/support/SupportDrawer";
+import { SupportDrawerCtx } from "@shared/support/support-drawer.context";
 import { HelpDot } from "@shared/support/HelpDot";
 import { useSupportStatus } from "@shared/support/useSupportStatus";
 import { VideoPanelProvider } from "@shared/providers/VideoPanelProvider";
@@ -25,6 +26,7 @@ export function AppLayout() {
   const { state: supState, refresh: supRefresh } = useSupportStatus();
   return (
     <VideoPanelProvider>
+    <SupportDrawerCtx.Provider value={{ openDrawer: () => setSupport(true) }}>
     <div className="min-h-screen bg-background text-foreground">
       <GpsResilience />
       <Sidebar expanded={expanded} onClose={() => setExpanded(false)} onToggle={() => setExpanded((v) => !v)} />
@@ -47,6 +49,7 @@ export function AppLayout() {
       <MobileNav />
       {support && <SupportDrawer onClose={() => { setSupport(false); supRefresh(); }} />}
     </div>
+    </SupportDrawerCtx.Provider>
     </VideoPanelProvider>
   );
 }

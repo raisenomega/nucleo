@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles, X } from "lucide-react";
+import { PartyPopper, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { SupportWrite } from "@shared/support/SupportWrite";
@@ -22,10 +22,10 @@ export function SupportDrawer({ onClose }: { onClose: () => void }) {
     <div data-support-ignore="1" className="fixed inset-0 z-50 flex justify-end">
       <button type="button" aria-label={t("close")} onClick={onClose} className="flex-1 bg-black/30" />
       <aside className="flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-border bg-card p-4 shadow-xl">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-end gap-2">
           <button type="button" onClick={() => { onClose(); void nav({ to: "/novedades" }); }}
             className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary">
-            <Sparkles className="h-3.5 w-3.5 text-accent" /> {t("novedades")}
+            <PartyPopper className="h-3.5 w-3.5 text-accent" /> {t("novedades")}
           </button>
           <button type="button" aria-label={t("close")} onClick={onClose} className="rounded p-1 text-muted-foreground hover:bg-secondary"><X className="h-5 w-5" /></button>
         </div>
