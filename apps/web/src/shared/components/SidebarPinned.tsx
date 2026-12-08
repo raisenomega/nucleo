@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { canSeeCompanyValues } from "@admin/domain/module-access";
 import { PINNED_ITEMS } from "@shared/components/sidebar.nav";
 
 // Items fijos arriba del sidebar (fuera de grupos): Clientes, Órdenes Web. Gated por su módulo; badge en Órdenes.
@@ -13,6 +14,7 @@ export function SidebarPinned({ expanded, pathname, ordersBadge, onNavigate }: {
   return (
     <>{PINNED_ITEMS.map((n) => {
       if (!n.to || (n.mod && !can(n.mod, "view"))) return null;
+      if (n.key === "companyValues" && !canSeeCompanyValues(can)) return null; // visible si hay ≥1 sesión otorgada
       const act = pathname.startsWith(n.to); const badge = n.key === "navOrdersWeb" ? ordersBadge : 0;
       return (
         <Link key={n.key} to={n.to} onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${act ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}>
