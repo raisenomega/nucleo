@@ -7,19 +7,21 @@ import type { DestinoLabels } from "../destino.labels";
 // Semáforo por bloque (gotcha * { border-color }: color por bg-*, nunca border-<color>).
 const DOT: Record<Fill, string> = { completo: "bg-emerald-500", incompleto: "bg-amber-500", vacio: "bg-rose-500" };
 
-// Línea de tiempo colapsable: por defecto solo el título; el chevron ^ despliega/oculta la barra de paradas
-// (1)──(2)──(3)… y la leyenda de colores. Sin burbuja (fondo blanco, sin borde) → menos ruido visual.
+// Línea de tiempo colapsable: ABIERTA por defecto; el chevron ^ (destacado, pill) despliega/oculta la barra de
+// paradas (1)──(2)──(3)… y la leyenda de colores. Sin burbuja (fondo blanco, sin borde) → menos ruido visual.
 export function BlockTimeline({ fills, active, onSelect, L }: { fills: Fill[]; active: BlockKey; onSelect: (k: BlockKey) => void; L: DestinoLabels }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const dots: { f: Fill; label: string }[] = [
     { f: "completo", label: L.fillComplete }, { f: "incompleto", label: L.fillPartial }, { f: "vacio", label: L.fillEmpty },
   ];
   return (
     <div className="bg-card">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="flex w-full items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+        className="flex w-full items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
         {L.progressTitle}
-        {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-primary bg-primary/10 text-primary">
+          {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </span>
       </button>
       {open && (
         <>
