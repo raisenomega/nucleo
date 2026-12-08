@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LifeBuoy, Pin } from "lucide-react";
+import { BookMarked, LifeBuoy, Pin } from "lucide-react";
 import { Outlet, useNavigate } from "@tanstack/react-router";
 import { Sidebar } from "@shared/components/Sidebar";
 import { MobileNav } from "@shared/components/MobileNav";
@@ -12,6 +12,7 @@ import { SupportDrawerCtx } from "@shared/support/support-drawer.context";
 import { HelpDot } from "@shared/support/HelpDot";
 import { useSupportStatus } from "@shared/support/useSupportStatus";
 import { VideoPanelProvider } from "@shared/providers/VideoPanelProvider";
+import { BibliaModal } from "@shared/biblia/BibliaModal";
 import { useI18n } from "@shared/i18n";
 
 // Semaforo del boton de soporte por PUNTO (bg-*): verde parpadea = respuesta sin ver · rojo = esperando · apagado = nada.
@@ -24,6 +25,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const [support, setSupport] = useState(false);
+  const [biblia, setBiblia] = useState(false);
   const { state: supState, refresh: supRefresh } = useSupportStatus();
   return (
     <VideoPanelProvider>
@@ -35,6 +37,10 @@ export function AppLayout() {
         <header className="sticky top-0 z-30 flex items-start gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
           <GpsIndicator />
           <div className="flex-1" />
+          <button type="button" onClick={() => setBiblia(true)} title={t("bibliaOpen")}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent text-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
+            <BookMarked className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("bibliaOpen")}</span>
+          </button>
           <button type="button" onClick={() => void navigate({ to: "/mis-novedades" })}
             className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent text-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
             <Pin className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("nvMyNews")}</span>
@@ -53,6 +59,7 @@ export function AppLayout() {
       </div>
       <MobileNav />
       {support && <SupportDrawer onClose={() => { setSupport(false); supRefresh(); }} />}
+      {biblia && <BibliaModal onClose={() => setBiblia(false)} />}
     </div>
     </SupportDrawerCtx.Provider>
     </VideoPanelProvider>
