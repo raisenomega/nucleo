@@ -9,6 +9,8 @@ import { PilaresSheet } from "./PilaresSheet";
 import { EquipoSheet } from "./EquipoSheet";
 import { ProcesoSheet } from "./ProcesoSheet";
 import { DominioSheet } from "./DominioSheet";
+import { DestinoSheet } from "./DestinoSheet";
+import { destinoLabels } from "./destino.labels";
 import { VideoLauncher } from "./video/VideoLauncher";
 
 // Valores de la empresa = Plan Estratégico en Una Página (OPSP). Chip bar [Equipo][Proceso] → cada chip su hoja.
@@ -17,7 +19,7 @@ export function StrategicPlanPage() {
   const { t, locale } = useI18n();
   const en = locale === "en";
   const L = planLabels(en);
-  const [view, setView] = useState<ValuesView>("pilares");
+  const [view, setView] = useState<ValuesView>("destino");
   return (
     <div className="space-y-5 p-4 md:p-8">
       <div className="flex items-start justify-between gap-3">
@@ -28,6 +30,7 @@ export function StrategicPlanPage() {
         <VideoLauncher L={L} />
       </div>
       <ValuesChips view={view} onChange={setView} L={L} />
+      {view === "destino" && <DestinoSheet L={destinoLabels(en)} en={en} />}
       {view === "pilares" && <PilaresSheet L={pilarLabels(en)} en={en} />}
       {view === "equipo" && <EquipoSheet L={L} />}
       {view === "proceso" && <ProcesoSheet L={procLabels(en)} />}
