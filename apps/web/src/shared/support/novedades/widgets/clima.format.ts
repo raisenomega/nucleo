@@ -2,3 +2,8 @@
 export function hourLabel(iso: string, locale: string): string {
   return new Date(iso).toLocaleTimeString(locale, { hour: "numeric" });
 }
+
+// Hora con minutos (amanecer/atardecer): "6:12 a. m." / "6:12 AM". Vacío si no hay ISO.
+export function clockLabel(iso: string, locale: string): string {
+  return iso ? new Date(iso).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) : "";
+}
