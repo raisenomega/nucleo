@@ -21,6 +21,7 @@ const ES = {
   watchVideo: "Ver video", videoTitle: "Video de referencia · Destino CEO",
   videoHint: "Video guía que te ayudará a llenar y completar todas las sesiones.",
   videoMinimize: "Minimizar", videoExpand: "Ampliar", videoClose: "Cerrar video",
+  govTag: "Ley", govTitle: "Esto es ley", close: "Cerrar",
 };
 
 const EN: typeof ES = {
@@ -43,6 +44,7 @@ const EN: typeof ES = {
   watchVideo: "Watch video", videoTitle: "Reference video · CEO Destiny",
   videoHint: "Guide video to help you fill in and complete every session.",
   videoMinimize: "Minimize", videoExpand: "Expand", videoClose: "Close video",
+  govTag: "Law", govTitle: "This is law", close: "Close",
 };
 
 export type PlanLabels = typeof ES;

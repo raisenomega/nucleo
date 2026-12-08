@@ -12,6 +12,7 @@ import { DominioSheet } from "./DominioSheet";
 import { DestinoSheet } from "./DestinoSheet";
 import { destinoLabels } from "./destino.labels";
 import { VideoLauncher } from "./video/VideoLauncher";
+import { GovLegendTag } from "./ui/GovLegendTag";
 
 // Valores de la empresa = Plan Estratégico en Una Página (OPSP). Chip bar [Equipo][Proceso] → cada chip su hoja.
 // Rige a TODOS los empleados (agentes + humanos). Edge-to-edge con identidad del tenant.
@@ -25,11 +26,13 @@ export function StrategicPlanPage() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("companyValues")}<span className="text-primary">.</span></h1>
-          <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.tagline}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{L.tagline}</p>
+            <GovLegendTag L={L} />
+          </div>
         </div>
         <VideoLauncher L={L} />
       </div>
-      <p className="text-[11px] leading-tight text-muted-foreground">{L.govLegend}</p>
       <ValuesChips view={view} onChange={setView} L={L} />
       {view === "destino" && <DestinoSheet L={destinoLabels(en)} en={en} />}
       {view === "pilares" && <PilaresSheet L={pilarLabels(en)} en={en} />}
