@@ -5,8 +5,9 @@ import type { DestinoLabels } from "../destino.labels";
 // Semáforo por bloque (gotcha * { border-color }: color por bg-*, nunca border-<color>).
 const DOT: Record<Fill, string> = { completo: "bg-emerald-500", incompleto: "bg-amber-500", vacio: "bg-rose-500" };
 
-// Línea de tiempo: paradas (1)──(2)──(3)… coloreadas por llenado. Cada parada es clicable y salta a su bloque.
-export function BlockTimeline({ fills, onJump, L }: { fills: Fill[]; onJump: (k: BlockKey) => void; L: DestinoLabels }) {
+// Línea de tiempo: paradas (1)──(2)──(3)… coloreadas por llenado. Cada parada elige el bloque que se muestra
+// (un bloque por pantalla); la activa lleva un anillo. Color por bg-* (gotcha border).
+export function BlockTimeline({ fills, active, onSelect, L }: { fills: Fill[]; active: BlockKey; onSelect: (k: BlockKey) => void; L: DestinoLabels }) {
   const dots: { f: Fill; label: string }[] = [
     { f: "completo", label: L.fillComplete }, { f: "incompleto", label: L.fillPartial }, { f: "vacio", label: L.fillEmpty },
   ];
@@ -16,8 +17,8 @@ export function BlockTimeline({ fills, onJump, L }: { fills: Fill[]; onJump: (k:
       <div className="flex items-center">
         {BLOCK_KEYS.map((k, i) => (
           <div key={k} className="flex flex-1 items-center last:flex-none">
-            <button type="button" onClick={() => onJump(k)} aria-label={`${L.goBlock} ${i + 1}`}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white transition hover:scale-110 ${DOT[fills[i] ?? "vacio"]}`}>{i + 1}</button>
+            <button type="button" onClick={() => onSelect(k)} aria-label={`${L.goBlock} ${i + 1}`} aria-current={active === k}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white transition hover:scale-110 ${active === k ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""} ${DOT[fills[i] ?? "vacio"]}`}>{i + 1}</button>
             {i < BLOCK_KEYS.length - 1 && <span className="h-1 flex-1 rounded bg-border" />}
           </div>
         ))}

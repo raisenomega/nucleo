@@ -6,9 +6,9 @@ import { SourceLink } from "./SourceLink";
 import { MarkBar } from "./MarkBar";
 
 // Una lectura (un bloque): texto + ejemplo real + cita con fuente clicable + fuentes + libros, y al final el marcador.
-export function BlockRead({ id, b, mark, onMark, L }: { id: string; b: Block; mark: Mark; onMark: (m: Mark) => void; L: DestinoLabels }) {
+export function BlockRead({ b, mark, onMark, L }: { b: Block; mark: Mark; onMark: (m: Mark) => void; L: DestinoLabels }) {
   return (
-    <article id={id} className="scroll-mt-24 space-y-3 rounded-xl border border-border bg-card p-4">
+    <article className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h3 className="font-display text-base font-bold text-foreground">{b.title}</h3>
       <p className="text-sm font-bold text-foreground">{b.lead}</p>
       {b.body.map((p, i) => <p key={i} className="text-sm text-muted-foreground">{p}</p>)}

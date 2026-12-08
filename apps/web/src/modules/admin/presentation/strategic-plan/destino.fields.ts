@@ -13,6 +13,19 @@ const ES: FieldDef[] = [
   { key: "2.2", block: "b2", label: "Círculo 2 — En qué puedo ser el mejor", guide: "Y en qué NO (sé honesto).", opsp: "Impulsos Clave / Capacidades" },
   { key: "2.3", block: "b2", label: "Círculo 3 — Mi motor económico", guide: "El denominador: ganancia por X.", opsp: "Utilidad Por X" },
   { key: "2.4", block: "b2", label: "Mi Erizo (la intersección, 1 frase)", guide: "Dónde se cruzan los tres. Esta frase manda.", opsp: "Propósito · Promesas de Marca" },
+  { key: "3.1", block: "b3", label: "Mi BHAG (10–25 años)", guide: "Una meta que te haga tragar saliva. Clara y con línea de meta.", opsp: "BHAG" },
+  { key: "3.2", block: "b3", label: "Objetivos 3–5 años (territorio)", guide: "Dónde vas a jugar y ganar.", opsp: "Objetivos 3–5 años" },
+  { key: "3.3", block: "b3", label: "Metas de 1 año", guide: "Lo medible de este año.", opsp: "Metas (1 año)" },
+  { key: "4.1", block: "b4", label: "Estrategia — ¿cómo gano en el mercado?", guide: "Tu plan para crecer 2X el ritmo de la industria.", opsp: "Iniciativas · Promesas de Marca" },
+  { key: "4.2", block: "b4", label: "Gente — ¿quiénes van en el camión?", guide: "Asientos clave y quién falta o sobra.", opsp: "Equipo · Rendición de cuentas" },
+  { key: "4.3", block: "b4", label: "Ejecución — mis 3–5 Rocas del trimestre", guide: "Prioridades con dueño.", opsp: "Prioridades – Rocas" },
+  { key: "4.4", block: "b4", label: "Ejecución — mis KPIs numéricos", guide: "3 números que miras cada semana.", opsp: "Indicadores Clave" },
+  { key: "4.5", block: "b4", label: "Ritmo de juntas", guide: "Qué junta, cada cuánto, con qué objetivo.", opsp: "Rendición de cuentas (Quién/Cuándo)" },
+  { key: "4.6", block: "b4", label: "Efectivo — mi margen meta", guide: "A dónde tiene que llegar el margen.", opsp: "#Crítico · Metas" },
+  { key: "5.1", block: "b5", label: "Organigrama al que voy", guide: "Los asientos que necesita el negocio dentro de 3 años.", opsp: "Equipo · Capacidades" },
+  { key: "5.2", block: "b5", label: "Próximas 2–3 contrataciones clave", guide: "Qué asiento y para cuándo.", opsp: "Acciones · Rendición de cuentas" },
+  { key: "5.3", block: "b5", label: "Mi lógica de precios", guide: "Cómo fijo precio y por qué protege el margen.", opsp: "Utilidad Por X · #Crítico" },
+  { key: "5.4", block: "b5", label: "Mi mentalidad de aprendiz", guide: "Qué vas a estudiar o mentorías este año.", opsp: "Acciones (vivir el propósito)" },
 ];
 
 const EN: FieldDef[] = [
@@ -24,6 +37,19 @@ const EN: FieldDef[] = [
   { key: "2.2", block: "b2", label: "Circle 2 — What I can be the best at", guide: "And what NOT (be honest).", opsp: "Key Thrusts / Capabilities" },
   { key: "2.3", block: "b2", label: "Circle 3 — My economic engine", guide: "The denominator: profit per X.", opsp: "Profit per X" },
   { key: "2.4", block: "b2", label: "My Hedgehog (the intersection, 1 sentence)", guide: "Where the three cross. This sentence rules.", opsp: "Purpose · Brand Promises" },
+  { key: "3.1", block: "b3", label: "My BHAG (10–25 yrs)", guide: "A goal that makes you gulp. Clear, with a finish line.", opsp: "BHAG" },
+  { key: "3.2", block: "b3", label: "3–5-year targets (territory)", guide: "Where you'll play and win.", opsp: "Targets 3–5 yrs" },
+  { key: "3.3", block: "b3", label: "1-year goals", guide: "The measurable part of this year.", opsp: "Goals (1 yr)" },
+  { key: "4.1", block: "b4", label: "Strategy — how do I win the market?", guide: "Your plan to grow 2X the industry's pace.", opsp: "Initiatives · Brand Promises" },
+  { key: "4.2", block: "b4", label: "People — who's on the bus?", guide: "Key seats and who's missing or surplus.", opsp: "Team · Accountability" },
+  { key: "4.3", block: "b4", label: "Execution — my 3–5 quarterly Rocks", guide: "Priorities with an owner.", opsp: "Priorities – Rocks" },
+  { key: "4.4", block: "b4", label: "Execution — my numeric KPIs", guide: "3 numbers you watch weekly.", opsp: "Key Indicators" },
+  { key: "4.5", block: "b4", label: "Meeting rhythm", guide: "Which meeting, how often, with what goal.", opsp: "Accountability (Who/When)" },
+  { key: "4.6", block: "b4", label: "Cash — my target margin", guide: "Where margin has to land.", opsp: "#Critical · Goals" },
+  { key: "5.1", block: "b5", label: "The org chart I'm heading to", guide: "The seats the business needs within 3 years.", opsp: "Team · Capabilities" },
+  { key: "5.2", block: "b5", label: "Next 2–3 key hires", guide: "Which seat and by when.", opsp: "Actions · Accountability" },
+  { key: "5.3", block: "b5", label: "My pricing logic", guide: "How I set price and why it protects margin.", opsp: "Profit per X · #Critical" },
+  { key: "5.4", block: "b5", label: "My learner's mindset", guide: "What you'll study or mentorships this year.", opsp: "Actions (live the purpose)" },
 ];
 
 export const destinoFields = (en: boolean): FieldDef[] => (en ? EN : ES);
