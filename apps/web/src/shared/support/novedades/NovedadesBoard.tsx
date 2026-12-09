@@ -22,9 +22,9 @@ export function NovedadesBoard({ tab, expanded, onPick }: {
   return (
     <div className="grid grid-cols-3 gap-3">
       <div className="space-y-3">
-        <PinsStrip onPick={onPick} />
         <ClimaWidget onOpen={() => onPick("clima")} pinKey="clima" />
         <PeriodicosGrid onPick={onPick} />
+        <PinsStrip onPick={onPick} />
       </div>
       <div className="col-span-2 space-y-3">
         <NoticiasWidget onOpen={onPick} />
