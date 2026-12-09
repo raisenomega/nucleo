@@ -19,6 +19,23 @@ export const FEEDS: Record<Lang, Feed[]> = {
   ],
 };
 
+// Categorías del Hub por id (RSS legal/gratis con imagen, ES+EN). El front manda el id; el feed vive aquí.
+// Solo las cableadas aparecen; el resto son esqueleto en el front. Verificadas en vivo (imagen + fecha fresca).
+export const CATEGORIES: Record<string, Record<Lang, Feed[]>> = {
+  deportes: {
+    es: [{ url: "https://www.mundodeportivo.com/rss/home.xml", source: "Mundo Deportivo", category: "deportes" }],
+    en: [{ url: "https://feeds.bbci.co.uk/sport/rss.xml", source: "BBC Sport", category: "deportes" }],
+  },
+  finanzas: {
+    es: [{ url: "https://e00-expansion.uecdn.es/rss/portada.xml", source: "Expansión", category: "finanzas" }],
+    en: [{ url: "https://www.theguardian.com/uk/business/rss", source: "The Guardian", category: "finanzas" }],
+  },
+  tecnologia: {
+    es: [{ url: "https://www.xataka.com/index.xml", source: "Xataka", category: "tecnologia" }],
+    en: [{ url: "https://feeds.bbci.co.uk/news/technology/rss.xml", source: "BBC News", category: "tecnologia" }],
+  },
+};
+
 // Periódicos locales por id (RSS legal/gratis). El front manda el id; el feed vive aquí (evita SSRF).
 export type Paper = { url: string; source: string };
 export const PAPERS: Record<string, Paper> = {

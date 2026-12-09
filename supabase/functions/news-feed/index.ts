@@ -4,7 +4,7 @@
 // Caché en memoria 10 min por clave. Auth por JWT (lo llama el panel); NO toca secretos ni BD de tenant.
 
 import { corsHeaders } from "../_shared/cors.ts";
-import { FEEDS, PAPERS, type Lang, type Feed } from "./sources.ts";
+import { FEEDS, PAPERS, CATEGORIES, type Lang, type Feed } from "./sources.ts";
 import { parseFeed, dedupeSort, type Item } from "./parse.ts";
 
 const TTL = 10 * 60 * 1000;
@@ -27,13 +27,16 @@ async function build(key: string, feeds: Feed[]): Promise<Item[]> {
 Deno.serve(async (req) => {
   const cors = await corsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const body = await req.json().catch(() => ({})) as { lang?: string; paper?: string };
+  const body = await req.json().catch(() => ({})) as { lang?: string; paper?: string; category?: string };
+  const lang: Lang = body.lang === "en" ? "en" : "es";
   let items: Item[] = [];
   if (body.paper) {
     const p = PAPERS[body.paper];
     if (p) items = await build(`paper:${body.paper}`, [{ url: p.url, source: p.source, category: "local" }]);
+  } else if (body.category) {
+    const feeds = CATEGORIES[body.category]?.[lang];
+    if (feeds) items = await build(`cat:${body.category}:${lang}`, feeds);
   } else {
-    const lang: Lang = body.lang === "en" ? "en" : "es";
     items = await build(lang, FEEDS[lang]);
   }
   return new Response(JSON.stringify({ items }), { headers: { ...cors, "Content-Type": "application/json" } });
