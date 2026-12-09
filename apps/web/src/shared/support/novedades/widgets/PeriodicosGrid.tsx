@@ -3,19 +3,23 @@ import { useI18n } from "@shared/i18n";
 import { useCountry } from "@shared/support/novedades/widgets/useCountry.hook";
 import { periodicosFor, type Periodico } from "@shared/support/novedades/widgets/periodicos";
 import { useNoticias } from "@shared/support/novedades/widgets/useNoticias.hook";
+import { NovedadesPinButton } from "@shared/support/novedades/NovedadesPinButton";
 
-// Cuadro de un periódico local: portada en vivo (foto de su última noticia) + nombre. Clic → su carrusel.
+// Cuadro de un periódico local: portada en vivo (foto de su última noticia) + nombre + pin. Clic → su carrusel.
 function PaperTile({ paper, onOpen }: { paper: Periodico; onOpen: (k: string) => void }) {
   const { items } = useNoticias(paper.id);
   const n = items[0];
   return (
-    <button type="button" onClick={() => onOpen(`paper:${paper.id}`)} className="relative h-24 overflow-hidden rounded-xl text-left">
-      {n?.image
-        ? <img src={n.image} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        : <div className="absolute inset-0 bg-gradient-to-br from-slate-600 to-slate-800" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-black/20" />
-      <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 p-2 text-xs font-bold text-white"><Newspaper className="h-3 w-3 shrink-0" />{paper.name}</span>
-    </button>
+    <div className="relative h-24 overflow-hidden rounded-xl">
+      <NovedadesPinButton pinKey={`paper:${paper.id}`} />
+      <button type="button" onClick={() => onOpen(`paper:${paper.id}`)} className="block h-full w-full text-left">
+        {n?.image
+          ? <img src={n.image} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          : <div className="absolute inset-0 bg-gradient-to-br from-slate-600 to-slate-800" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-black/20" />
+        <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 p-2 text-xs font-bold text-white"><Newspaper className="h-3 w-3 shrink-0" />{paper.name}</span>
+      </button>
+    </div>
   );
 }
 

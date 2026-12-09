@@ -1,8 +1,9 @@
 import { useI18n } from "@shared/i18n";
 import { useNoticias } from "@shared/support/novedades/widgets/useNoticias.hook";
+import { NovedadesPinButton } from "@shared/support/novedades/NovedadesPinButton";
 import type { Categoria } from "@shared/support/novedades/widgets/categorias";
 
-// Una card vertical (póster Netflix) = una categoría en vivo: foto + titular del reportaje más reciente.
+// Una card vertical (póster Netflix) = una categoría en vivo: foto + titular del reportaje más reciente + pin.
 // Clic → abre el carrusel de esa categoría a la derecha.
 function CategoriaLive({ cat, onPick }: { cat: Categoria; onPick: (key: string) => void }) {
   const { t } = useI18n();
@@ -11,15 +12,18 @@ function CategoriaLive({ cat, onPick }: { cat: Categoria; onPick: (key: string) 
   const n = items[0];
   if (loading) return <div className="aspect-[2/3] animate-pulse rounded-2xl bg-secondary" />;
   return (
-    <button type="button" onClick={() => onPick(`cat:${cat.id}`)}
-      className="group relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden rounded-2xl text-left text-white shadow-lg">
-      {n?.image
-        ? <img src={n.image} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover transition group-hover:scale-105" />
-        : <div className="absolute inset-0 bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-700" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-      <span className="relative flex items-center gap-1.5 px-3 text-[11px] font-bold uppercase tracking-wide"><Icon className="h-3.5 w-3.5" />{t(cat.key)}</span>
-      <p className="relative mt-1 line-clamp-3 px-3 pb-3 font-display text-sm font-bold leading-tight">{n?.title ?? t(cat.key)}</p>
-    </button>
+    <div className="relative">
+      <NovedadesPinButton pinKey={`cat:${cat.id}`} />
+      <button type="button" onClick={() => onPick(`cat:${cat.id}`)}
+        className="group relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden rounded-2xl text-left text-white shadow-lg">
+        {n?.image
+          ? <img src={n.image} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover transition group-hover:scale-105" />
+          : <div className="absolute inset-0 bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-700" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+        <span className="relative flex items-center gap-1.5 px-3 text-[11px] font-bold uppercase tracking-wide"><Icon className="h-3.5 w-3.5" />{t(cat.key)}</span>
+        <p className="relative mt-1 line-clamp-3 px-3 pb-3 font-display text-sm font-bold leading-tight">{n?.title ?? t(cat.key)}</p>
+      </button>
+    </div>
   );
 }
 

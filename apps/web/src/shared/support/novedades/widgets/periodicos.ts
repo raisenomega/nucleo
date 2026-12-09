@@ -20,3 +20,6 @@ export const PERIODICOS: Record<string, Periodico[]> = {
 export function periodicosFor(cc: string): Periodico[] {
   return PERIODICOS[cc.toUpperCase()] ?? PERIODICOS.PR ?? [];
 }
+
+export const periodicoNombre = (id: string): string =>
+  Object.values(PERIODICOS).flat().find((p) => p.id === id)?.name ?? id;
