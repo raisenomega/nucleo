@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { DashChart } from "@finance/presentation/DashChart";
+import { DashWatchlist } from "@finance/presentation/DashWatchlist";
 
-// Panel que se despliega bajo el ticker: buscador de acción (escribe "AAPL" → la gráfica carga ese símbolo)
-// + Advanced Chart de TradingView. Sin salir del panel. El watchlist persistente (DB) llega en T3.
+// Panel que se despliega bajo el ticker: buscador de acción (escribe "AAPL" → la gráfica carga ese símbolo),
+// watchlist (mi portafolio, DB) al lado y Advanced Chart de TradingView. Todo sin salir del panel.
 export function DashMarketPanel({ symbol, onSymbol, locale }: {
   symbol: string; onSymbol: (s: string) => void; locale: string;
 }) {
@@ -20,7 +21,12 @@ export function DashMarketPanel({ symbol, onSymbol, locale }: {
         </button>
         <span className="text-xs font-bold text-muted-foreground">{symbol}</span>
       </form>
-      <DashChart symbol={symbol} locale={locale} />
+      <div className="flex flex-col gap-3 md:flex-row">
+        <DashWatchlist current={symbol} onPick={onSymbol} />
+        <div className="min-w-0 flex-1">
+          <DashChart symbol={symbol} locale={locale} />
+        </div>
+      </div>
     </div>
   );
 }
