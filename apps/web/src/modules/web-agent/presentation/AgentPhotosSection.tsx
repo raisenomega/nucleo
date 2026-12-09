@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { CenteredModal } from "@shared/components/CenteredModal";
 import { useWebAgentPhotos } from "@web-agent/application/useWebAgentPhotos.hook";
 import { supabaseWebAgentPhotosRepository } from "@web-agent/infrastructure/supabase-web-agent-photos.repository";
 import { AgentPhotoCard } from "@web-agent/presentation/AgentPhotoCard";
@@ -37,17 +38,19 @@ export function AgentPhotosSection({ tenantId }: { tenantId: string }) {
       </div>
       <p className="mb-3 text-xs text-muted-foreground">{t("supAgentPhotoHint")}</p>
       {adding && (
-        <div className="mb-3 space-y-2 rounded-lg border border-border p-3">
-          <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0] ?? null)} className="block w-full text-xs text-muted-foreground file:mr-2 file:rounded file:border-0 file:bg-secondary file:px-2 file:py-1 file:text-xs file:font-bold" />
-          {preview && <img src={preview} alt="" className="h-28 w-full rounded object-cover" />}
-          {tooBig && <p className="text-xs text-destructive">{t("uploadTooLarge", { mb: 10 })}</p>}
-          <textarea value={instr} onChange={(e) => setInstr(e.target.value.slice(0, MAX))} placeholder={t("supAgentPhotoInstr")} rows={3} className="w-full rounded border border-border bg-card p-2 text-sm" />
-          <p className="text-right text-xs text-muted-foreground">{instr.length}/{MAX}</p>
-          <div className="flex gap-2">
-            <button type="button" disabled={!file || tooBig || !instr.trim() || m.busy} onClick={() => void submit()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{t("saveBtn")}</button>
-            <button type="button" onClick={close} className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold">{t("cancelBtn")}</button>
+        <CenteredModal title={t("supAgentPhotoAdd")} onClose={close} closeLabel={t("cancelBtn")}>
+          <div className="space-y-3">
+            <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0] ?? null)} className="block w-full text-xs text-muted-foreground file:mr-2 file:rounded file:border-0 file:bg-secondary file:px-2 file:py-1 file:text-xs file:font-bold" />
+            {preview && <img src={preview} alt="" className="h-40 w-full rounded object-cover" />}
+            {tooBig && <p className="text-xs text-destructive">{t("uploadTooLarge", { mb: 10 })}</p>}
+            <textarea value={instr} onChange={(e) => setInstr(e.target.value.slice(0, MAX))} placeholder={t("supAgentPhotoInstr")} rows={4} className="w-full rounded border border-border bg-card p-2 text-sm" />
+            <p className="text-right text-xs text-muted-foreground">{instr.length}/{MAX}</p>
+            <div className="flex gap-2">
+              <button type="button" disabled={!file || tooBig || !instr.trim() || m.busy} onClick={() => void submit()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{t("saveBtn")}</button>
+              <button type="button" onClick={close} className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold">{t("cancelBtn")}</button>
+            </div>
           </div>
-        </div>
+        </CenteredModal>
       )}
       {m.error && <p className="mb-2 text-xs text-destructive">{m.error}</p>}
       {m.items.length === 0 && !adding && <p className="text-xs text-muted-foreground">{t("supAgentPhotoEmpty")}</p>}

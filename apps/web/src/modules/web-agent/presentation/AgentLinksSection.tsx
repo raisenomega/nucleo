@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { CenteredModal } from "@shared/components/CenteredModal";
 import { useWebAgentKnowledge } from "@web-agent/application/useWebAgentKnowledge.hook";
 import { supabaseWebAgentKnowledgeRepository } from "@web-agent/infrastructure/supabase-web-agent-knowledge.repository";
 
@@ -32,15 +33,17 @@ export function AgentLinksSection() {
       </div>
       <p className="mb-3 text-xs text-muted-foreground">{t("supAgentLinkHint")}</p>
       {editing !== null && (
-        <div className="mb-3 space-y-2 rounded-lg border border-border p-3">
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("supAgentLinkLabel")} className="w-full rounded border border-border bg-card p-2 text-sm" />
-          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className="w-full rounded border border-border bg-card p-2 text-sm" />
-          {url.trim() && !isUrl(url) && <p className="text-xs text-destructive">{t("supAgentLinkInvalid")}</p>}
-          <div className="flex gap-2">
-            <button type="button" disabled={!isUrl(url)} onClick={() => void submit()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{t("saveBtn")}</button>
-            <button type="button" onClick={close} className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold">{t("cancelBtn")}</button>
+        <CenteredModal title={t(editing === "new" ? "supAgentLinkAdd" : "supAgentInstrEdit")} onClose={close} closeLabel={t("cancelBtn")}>
+          <div className="space-y-3">
+            <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("supAgentLinkLabel")} className="w-full rounded border border-border bg-card p-2 text-sm" />
+            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className="w-full rounded border border-border bg-card p-2 text-sm" />
+            {url.trim() && !isUrl(url) && <p className="text-xs text-destructive">{t("supAgentLinkInvalid")}</p>}
+            <div className="flex gap-2">
+              <button type="button" disabled={!isUrl(url)} onClick={() => void submit()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{t("saveBtn")}</button>
+              <button type="button" onClick={close} className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold">{t("cancelBtn")}</button>
+            </div>
           </div>
-        </div>
+        </CenteredModal>
       )}
       {m.error && <p className="mb-2 text-xs text-destructive">{m.error}</p>}
       {m.items.length === 0 && editing === null && <p className="text-xs text-muted-foreground">{t("supAgentLinkEmpty")}</p>}
