@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, GraduationCap, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { CenteredModal } from "@shared/components/CenteredModal";
 import { useWebAgentTones } from "@web-agent/application/useWebAgentTones.hook";
 import { supabaseWebAgentTonesRepository } from "@web-agent/infrastructure/supabase-web-agent-tones.repository";
+import { AgentTonePractice } from "@web-agent/presentation/AgentTonePractice";
 
 const PRESETS = ["Consultivo-cálido", "Directo-eficiente", "Premium-formal", "Caribeño-cercano", "Educador-didáctico"];
 
@@ -14,6 +15,7 @@ export function AgentTonesSection() {
   const [name, setName] = useState("");
   const [when, setWhen] = useState("");
   const [adn, setAdn] = useState("");
+  const [practicing, setPracticing] = useState<{ id: string; name: string } | null>(null);
   const open = (id: string | null, n = "", w = "", a = "") => { setEditing(id ?? "new"); setName(n); setWhen(w); setAdn(a); };
   const close = () => { setEditing(null); setName(""); setWhen(""); setAdn(""); };
   const submit = async () => {
@@ -33,13 +35,7 @@ export function AgentTonesSection() {
         )}
       </div>
       <p className="mb-2 text-xs text-muted-foreground">{t("supAgentToneHint")}</p>
-      {editing === null && (
-        <div className="mb-3 flex flex-wrap gap-1.5">
-          {PRESETS.map((p) => (
-            <button key={p} type="button" onClick={() => open(null, p)} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground">{p}</button>
-          ))}
-        </div>
-      )}
+      {editing === null && <div className="mb-3 flex flex-wrap gap-1.5">{PRESETS.map((p) => (<button key={p} type="button" onClick={() => open(null, p)} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground">{p}</button>))}</div>}
       {editing !== null && (
         <CenteredModal title={t(editing === "new" ? "supAgentToneAdd" : "supAgentInstrEdit")} onClose={close} closeLabel={t("cancelBtn")}>
           <div className="space-y-3">
@@ -63,12 +59,14 @@ export function AgentTonesSection() {
               {it.whenToUse && <p className="truncate text-xs text-muted-foreground">{it.whenToUse}</p>}
               {it.adn && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{it.adn}</p>}
             </div>
+            <button type="button" onClick={() => setPracticing({ id: it.id, name: it.name })} aria-label={t("supAgentPractice")} className="rounded p-1 text-muted-foreground hover:text-foreground"><GraduationCap className="h-4 w-4" /></button>
             <button type="button" onClick={() => void m.toggle(it.id, !it.active)} aria-label={t("supAgentInstrActive")} className="rounded p-1 hover:text-foreground"><Check className={`h-4 w-4 ${it.active ? "text-primary" : "text-muted-foreground"}`} /></button>
             <button type="button" onClick={() => open(it.id, it.name, it.whenToUse ?? "", it.adn ?? "")} aria-label={t("supAgentInstrEdit")} className="rounded p-1 text-muted-foreground hover:text-foreground"><Pencil className="h-4 w-4" /></button>
             <button type="button" onClick={() => void m.remove(it.id)} aria-label={t("supAgentInstrDelete")} className="rounded p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
           </li>
         ))}
       </ul>
+      {practicing && <AgentTonePractice toneId={practicing.id} toneName={practicing.name} onClose={() => setPracticing(null)} onSaved={m.reload} />}
     </div>
   );
 }
