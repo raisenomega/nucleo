@@ -5,22 +5,30 @@ export type Item = { title: string; source: string; url: string; date: string; c
 const tag = (xml: string, name: string): string =>
   xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "i"))?.[1] ?? "";
 
-const attr = (xml: string, re: RegExp): string => xml.match(re)?.[1] ?? "";
+// Decodifica entidades HTML (incluye &amp; de las URLs de imagen de Guardian, que si no rompen la firma).
+const decode = (s: string): string => s
+  .replace(/&amp;/g, "&").replace(/&#38;/g, "&")
+  .replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&quot;/g, '"')
+  .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
-const clean = (s: string): string => s
-  .replace(/<!\[CDATA\[|\]\]>/g, "")
-  .replace(/<[^>]+>/g, " ")
-  .replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&apos;/g, "'")
-  .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-  .replace(/\s+/g, " ").trim();
+// Texto limpio: quita CDATA, DECODIFICA entidades, luego quita etiquetas (orden clave) y colapsa espacios.
+const clean = (s: string): string => decode(s.replace(/<!\[CDATA\[|\]\]>/g, ""))
+  .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-// Miniatura: media:thumbnail (BBC) · media:content (Guardian/France24) · enclosure imagen · <img> embebido.
+// Miniatura: media:content más GRANDE (Guardian da varias por ancho) · media:thumbnail (BBC) · enclosure · img.
 function imageOf(b: string): string {
-  return attr(b, /<media:thumbnail[^>]*url="([^"]+)"/i)
-    || attr(b, /<media:content[^>]*url="([^"]+)"[^>]*(?:medium="image"|type="image)/i)
-    || attr(b, /<media:content[^>]*url="([^"]+)"/i)
-    || attr(b, /<enclosure[^>]*url="([^"]+)"[^>]*type="image/i)
-    || attr(b, /<img[^>]*src="([^"]+)"/i);
+  const mc = [...b.matchAll(/<media:content[^>]*\burl="([^"]+)"[^>]*>/gi)];
+  if (mc.length) {
+    let best = "", bw = -1;
+    for (const m of mc) {
+      const w = Number(m[0].match(/width="(\d+)"/i)?.[1] ?? "0");
+      if (w >= bw) { bw = w; best = m[1] ?? ""; }
+    }
+    if (best) return best;
+  }
+  return b.match(/<media:thumbnail[^>]*url="([^"]+)"/i)?.[1]
+    ?? b.match(/<enclosure[^>]*url="([^"]+)"[^>]*type="image/i)?.[1]
+    ?? b.match(/<img[^>]*src="([^"]+)"/i)?.[1] ?? "";
 }
 
 // Parsea un RSS 2.0 (BBC/Guardian/NPR/CNN/France24): titular, enlace real, fecha, miniatura y resumen corto.
@@ -31,7 +39,7 @@ export function parseFeed(xml: string, feed: Feed): Item[] {
     const title = clean(tag(b, "title"));
     const url = clean(tag(b, "link"));
     if (!title || !url) continue;
-    items.push({ title, source: feed.source, url, date: clean(tag(b, "pubDate")), category: feed.category, image: imageOf(b), summary: clean(tag(b, "description")).slice(0, 220) });
+    items.push({ title, source: feed.source, url, date: clean(tag(b, "pubDate")), category: feed.category, image: decode(imageOf(b)), summary: clean(tag(b, "description")).slice(0, 220) });
   }
   return items;
 }
