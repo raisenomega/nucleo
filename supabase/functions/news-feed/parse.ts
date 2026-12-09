@@ -39,7 +39,7 @@ export function parseFeed(xml: string, feed: Feed): Item[] {
     const title = clean(tag(b, "title"));
     const url = clean(tag(b, "link"));
     if (!title || !url) continue;
-    items.push({ title, source: feed.source, url, date: clean(tag(b, "pubDate")), category: feed.category, image: decode(imageOf(b)), summary: clean(tag(b, "description")).slice(0, 220) });
+    items.push({ title, source: feed.source, url, date: clean(tag(b, "pubDate")), category: feed.category, image: decode(imageOf(b)), summary: clean(tag(b, "description")).slice(0, 600) });
   }
   return items;
 }
