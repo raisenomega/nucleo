@@ -5,6 +5,7 @@ import { AgentIdentityForm } from "@web-agent/presentation/AgentIdentityForm";
 import { AgentInstructionsSection } from "@web-agent/presentation/AgentInstructionsSection";
 import { AgentPhotosSection } from "@web-agent/presentation/AgentPhotosSection";
 import { AgentDocsSection } from "@web-agent/presentation/AgentDocsSection";
+import { AgentLinksSection } from "@web-agent/presentation/AgentLinksSection";
 
 // Superficie de configuración del Agente Web (vendedor_web). Identidad + base de
 // conocimiento (instrucciones, fotos, documentos) ya funcionales; el resto en rebanadas.
@@ -32,6 +33,7 @@ export function AgentConfigPanel({ onClose, tenantId }: { onClose: () => void; t
       <AgentInstructionsSection />
       <AgentPhotosSection tenantId={tenantId} />
       <AgentDocsSection tenantId={tenantId} />
+      <AgentLinksSection />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {SOON.map((s) => (
           <div key={s.key} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3">
