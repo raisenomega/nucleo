@@ -3,13 +3,13 @@ import type { DocItem, IWebAgentDocsRepository } from "@web-agent/domain/web-age
 
 const TBL = "web_agent_knowledge";
 const BUCKET = "tenant-documents";
-type Row = { id: string; title: string | null; file_path: string | null; size_bytes: number | null; active: boolean };
+type Row = { id: string; title: string | null; file_path: string | null; size_bytes: number | null; active: boolean; content: string | null };
 
 export const supabaseWebAgentDocsRepository: IWebAgentDocsRepository = {
   async list(): Promise<DocItem[]> {
     const { data } = await supabase
       .from(TBL)
-      .select("id, title, file_path, size_bytes, active")
+      .select("id, title, file_path, size_bytes, active, content")
       .eq("kind", "doc")
       .order("created_at", { ascending: false });
     const rows = (data as Row[] | null) ?? [];
@@ -25,6 +25,7 @@ export const supabaseWebAgentDocsRepository: IWebAgentDocsRepository = {
       signedUrl: r.file_path ? byPath.get(r.file_path) ?? null : null,
       sizeBytes: r.size_bytes ?? 0,
       active: r.active,
+      hasText: !!(r.content && r.content.trim()),
     }));
   },
   async create(tenantId: string, file: File): Promise<void> {
@@ -32,10 +33,14 @@ export const supabaseWebAgentDocsRepository: IWebAgentDocsRepository = {
     const path = `${tenantId}/agent-kb/${crypto.randomUUID()}.${ext}`;
     const up = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type });
     if (up.error) throw new Error(up.error.message);
-    const { error } = await supabase
+    const ins = await supabase
       .from(TBL)
-      .insert({ kind: "doc", title: file.name, file_path: path, mime: file.type, size_bytes: file.size });
-    if (error) throw new Error(error.message);
+      .insert({ kind: "doc", title: file.name, file_path: path, mime: file.type, size_bytes: file.size })
+      .select("id")
+      .single();
+    if (ins.error) throw new Error(ins.error.message);
+    // Extracción de texto (KB.5): no bloquea el alta si falla; el doc queda igualmente listado.
+    await supabase.functions.invoke("web-agent-kb-extract", { body: { id: (ins.data as { id: string }).id } }).catch(() => undefined);
   },
   async setActive(id: string, active: boolean): Promise<void> {
     const { error } = await supabase.from(TBL).update({ active }).eq("id", id);

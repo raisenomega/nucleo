@@ -38,7 +38,7 @@ export function AgentDocsSection({ tenantId }: { tenantId: string }) {
             <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-foreground">{d.title}</p>
-              <p className="text-xs text-muted-foreground">{fmt(d.sizeBytes)}</p>
+              <p className="text-xs text-muted-foreground">{fmt(d.sizeBytes)} · {d.hasText ? t("supAgentDocRead") : t("supAgentDocUnread")}</p>
             </div>
             {d.signedUrl && <a href={d.signedUrl} target="_blank" rel="noopener noreferrer" aria-label={t("supAgentDocOpen")} className="rounded p-1 text-muted-foreground hover:text-foreground"><ExternalLink className="h-4 w-4" /></a>}
             <button type="button" onClick={() => void m.toggle(d.id, !d.active)} aria-label={t("supAgentInstrActive")} className="rounded p-1 hover:text-foreground"><Check className={`h-4 w-4 ${d.active ? "text-primary" : "text-muted-foreground"}`} /></button>
