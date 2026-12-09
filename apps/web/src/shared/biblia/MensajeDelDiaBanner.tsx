@@ -16,8 +16,8 @@ export function MensajeDelDiaBanner() {
         <button type="button" onClick={() => void dismiss()} title={t("bibliaClose")}
           className="rounded p-1 text-muted-foreground transition hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>
       </div>
-      <p className="text-sm leading-relaxed text-foreground">{passage.verses.map((v) => v.text).join(" ")}</p>
-      <p className="mt-1 text-sm font-bold text-primary">{passage.reference}</p>
+      <p className="text-sm leading-relaxed text-foreground">{passage.text}</p>
+      {passage.reference && <p className="mt-1 text-sm font-bold text-primary">{passage.reference}</p>}
       <button type="button" onClick={() => void amen()}
         className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground transition hover:opacity-90">
         <Check className="h-4 w-4" />{t("bibliaAmen")}

@@ -1,20 +1,18 @@
 import { useEffect, useState } from "react";
 import { Sparkles, Save, Check } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { fetchPassage, type BiblePassage } from "@shared/biblia/biblia-api";
-import { versiculoDelDia } from "@shared/biblia/biblia-versiculos-dia";
-import { defaultVersion } from "@shared/biblia/biblia-versiones";
+import { fetchMensajeDelDia, type MensajeDia } from "@shared/biblia/biblia-mensaje";
 import { useBibliaDevocional } from "@shared/biblia/useBibliaDevocional.hook";
 
-// Pestaña Devocional: versículo del día (card con gradiente, rotación diaria automática = "mensaje del día")
-// + mi devocional de hoy (reflexión/anotaciones) persistido por fecha en DB (RLS solo-dueño). Fail-safe.
+// Pestaña Devocional: mensaje del día (card con gradiente — mensaje del tenant si el CEO/COO lo escribió,
+// si no el versículo automático) + mi devocional de hoy (reflexión) persistido por fecha en DB (RLS solo-dueño).
 export function BibliaDevocional() {
   const { t, locale } = useI18n();
-  const [vod, setVod] = useState<BiblePassage | null>(null);
+  const [vod, setVod] = useState<MensajeDia | null>(null);
   const { reflexion, setReflexion, save, saving, saved } = useBibliaDevocional();
   useEffect(() => {
     let alive = true;
-    void (async () => { try { const p = await fetchPassage(versiculoDelDia(locale), defaultVersion(locale)); if (alive) setVod(p); } catch { /* fail-safe */ } })();
+    void (async () => { try { const p = await fetchMensajeDelDia(locale); if (alive) setVod(p); } catch { /* fail-safe */ } })();
     return () => { alive = false; };
   }, [locale]);
   const hoy = new Date().toLocaleDateString(locale === "en" ? "en-US" : "es-ES", { weekday: "long", day: "numeric", month: "long" });
@@ -24,8 +22,8 @@ export function BibliaDevocional() {
         <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary"><Sparkles className="h-4 w-4" />{t("bibliaVod")}</div>
         {vod ? (
           <>
-            <p className="font-display text-base leading-relaxed text-foreground">{vod.verses.map((v) => v.text).join(" ")}</p>
-            <p className="mt-2 text-sm font-bold text-primary">{vod.reference}</p>
+            <p className="font-display text-base leading-relaxed text-foreground">{vod.text}</p>
+            {vod.reference && <p className="mt-2 text-sm font-bold text-primary">{vod.reference}</p>}
           </>
         ) : <p className="text-sm text-muted-foreground">{t("bibliaLoading")}</p>}
       </div>

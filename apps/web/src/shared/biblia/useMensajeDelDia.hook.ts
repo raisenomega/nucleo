@@ -1,20 +1,18 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 import { useI18n } from "@shared/i18n";
-import { fetchPassage, type BiblePassage } from "@shared/biblia/biblia-api";
-import { versiculoDelDia } from "@shared/biblia/biblia-versiculos-dia";
-import { defaultVersion } from "@shared/biblia/biblia-versiones";
+import { fetchMensajeDelDia, todayLocal, type MensajeDia } from "@shared/biblia/biblia-mensaje";
 
 const GAP = 4 * 3600 * 1000; // 2.ª aparición: a ~4h de la primera.
 type Est = { dismiss_count: number; last_dismiss_at: string | null; answered: boolean };
-const fecha = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const fecha = todayLocal;
 
-// Mensaje del día (in-app, por usuario). Fuente D1 = versículo del día (auto). Cadencia: visible hasta [x];
-// si no contesta (reflexión o Amén) reaparece una 2.ª vez pasadas ~4h; tras 2 cierres o al contestar, se acaba.
+// Mensaje del día (in-app, por usuario). Fuente = mensaje del tenant si el CEO/COO lo escribió, si no el
+// versículo auto. Cadencia: visible hasta [x]; si no contesta (reflexión o Amén) reaparece 1 vez más (~4h).
 export function useMensajeDelDia() {
   const { locale } = useI18n();
   const f = fecha();
-  const [passage, setPassage] = useState<BiblePassage | null>(null);
+  const [passage, setPassage] = useState<MensajeDia | null>(null);
   const [st, setSt] = useState<{ dismiss: number; last: number; answered: boolean }>({ dismiss: 0, last: 0, answered: false });
   const [hidden, setHidden] = useState(false);
   const [ready, setReady] = useState(false);
@@ -23,7 +21,7 @@ export function useMensajeDelDia() {
     void (async () => {
       const est = await supabase.from("biblia_dia_estado").select("dismiss_count,last_dismiss_at,answered").eq("fecha", f).maybeSingle();
       const dev = await supabase.from("biblia_devocional").select("reflexion").eq("fecha", f).maybeSingle();
-      const p = await fetchPassage(versiculoDelDia(locale), defaultVersion(locale)).catch(() => null);
+      const p = await fetchMensajeDelDia(locale).catch(() => null);
       if (!alive) return;
       const e = est.data as Est | null;
       const reflexion = (dev.data as { reflexion: string } | null)?.reflexion?.trim();
