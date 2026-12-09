@@ -1,8 +1,9 @@
 import { useI18n } from "@shared/i18n";
 import type { NovedadesTab } from "@shared/support/novedades/NovedadesPanelHeader";
 import { ClimaWidget } from "@shared/support/novedades/widgets/ClimaWidget";
+import { NoticiasWidget } from "@shared/support/novedades/widgets/NoticiasWidget";
 
-// Tablero de portadas. "Pinear" = widgets fijados (hoy Clima + un rectángulo noticias/portada, placeholder).
+// Tablero de portadas. "Pinear" = widgets fijados (hoy Clima + Noticias, carrusel en vivo al lado del clima).
 // "Descubrir" = catálogo de widgets por venir. Crece scrolleable según haya más variedad disponible.
 export function NovedadesBoard({ tab, expanded, onPick }: {
   tab: NovedadesTab; expanded: boolean; onPick: (key: string) => void;
@@ -18,7 +19,7 @@ export function NovedadesBoard({ tab, expanded, onPick }: {
   return (
     <div className="grid grid-cols-3 gap-3">
       <ClimaWidget onOpen={() => onPick("clima")} pinKey="clima" />
-      <div className={`col-span-2 min-h-40 ${tile}`}>{t("nvSoon")}</div>
+      <NoticiasWidget onOpen={() => onPick("noticias")} />
     </div>
   );
 }

@@ -1,0 +1,46 @@
+import { useEffect, useRef, useState } from "react";
+import { Newspaper, ExternalLink, RefreshCw } from "lucide-react";
+import { useI18n } from "@shared/i18n";
+import { useNoticias } from "@shared/support/novedades/widgets/useNoticias.hook";
+import { NovedadesPinButton } from "@shared/support/novedades/NovedadesPinButton";
+import { encodeNoticia } from "@shared/support/novedades/widgets/noticias.types";
+
+// Portada Noticias: carrusel que rota SOLO (pausa al pasar el mouse) los titulares relevantes (ES/EN según el
+// idioma de la app), cada uno con badge de su fuente (procedencia) y enlace a la nota. Clic → lista completa.
+export function NoticiasWidget({ onOpen }: { onOpen?: () => void }) {
+  const { t } = useI18n();
+  const { items, loading, error, reload } = useNoticias();
+  const [i, setI] = useState(0);
+  const hover = useRef(false);
+  useEffect(() => {
+    if (items.length < 2) return;
+    const id = setInterval(() => { if (!hover.current) setI((p) => (p + 1) % items.length); }, 5000);
+    return () => clearInterval(id);
+  }, [items.length]);
+  if (loading) return <div className="col-span-2 h-40 animate-pulse rounded-2xl bg-secondary" />;
+  if (error || !items.length) return (
+    <div className="col-span-2 flex min-h-40 flex-col items-center justify-center rounded-2xl border border-border bg-card p-6 text-center">
+      <p className="mb-3 text-sm text-muted-foreground">{t("nvNewsError")}</p>
+      <button type="button" onClick={() => void reload()} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"><RefreshCw className="h-4 w-4" />{t("nvReintentar")}</button>
+    </div>
+  );
+  const n = items[i % items.length];
+  if (!n) return null;
+  const dots = Math.min(items.length, 12);
+  return (
+    <div className="relative col-span-2" onMouseEnter={() => { hover.current = true; }} onMouseLeave={() => { hover.current = false; }}>
+      <NovedadesPinButton pinKey={encodeNoticia(n)} />
+      <button type="button" onClick={onOpen} className="flex h-full w-full flex-col rounded-2xl bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-700 p-5 text-left text-white shadow-lg transition hover:brightness-105">
+        <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide"><Newspaper className="h-4 w-4" />{t("nvNews")}</span>
+        <p className="mt-3 line-clamp-3 font-display text-lg font-bold leading-snug">{n.title}</p>
+        <div className="mt-auto flex items-center gap-2 pt-3 text-xs text-white/90">
+          <span className="rounded-full bg-white/20 px-2 py-0.5 font-semibold backdrop-blur">{n.source}</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+        </div>
+        <div className="mt-3 flex gap-1">
+          {Array.from({ length: dots }).map((_, k) => (<span key={k} className={`h-1 rounded-full transition-all ${k === i % dots ? "w-5 bg-white" : "w-1.5 bg-white/40"}`} />))}
+        </div>
+      </button>
+    </div>
+  );
+}
