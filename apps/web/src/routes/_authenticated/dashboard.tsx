@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { useSuperAdmin } from "@shared/hooks/useSuperAdmin";
 import { PlatformDashboard } from "@admin/presentation/PlatformDashboard";
 import { TrialBanner } from "@shared/components/TrialBanner";
-import { OmegaCrossSellCard } from "@shared/components/OmegaCrossSellCard";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useSession } from "@shared/providers/SessionProvider";
@@ -53,7 +52,7 @@ function Dashboard() {
       <TrialBanner />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("welcome")} {tenantName}</h1>
-          <p className="text-xs text-muted-foreground">{session?.email} · {session?.role ?? "—"}</p></div>
+          <p className="text-xs text-muted-foreground">{session?.name || session?.email} · {session?.role ?? "—"}</p></div>
         <DashMarket locale={locale} />
       </div>
       {errors.length > 0 && <p className="text-sm text-destructive">{rpcErr(errors[0] ?? "", t)}{errors.length > 1 ? ` (+${errors.length - 1})` : ""}</p>}
@@ -69,7 +68,6 @@ function Dashboard() {
           {active === "comercial" && <DashboardComercial d={d} />}
         </div>
       )}
-      <OmegaCrossSellCard />
     </div>
   );
 }

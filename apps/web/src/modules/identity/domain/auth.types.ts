@@ -10,6 +10,7 @@ export interface Session {
   readonly tenantId: string | null;
   readonly role: string | null;
   readonly email: string;
+  readonly name: string | null;
 }
 
 export interface AuthError {
