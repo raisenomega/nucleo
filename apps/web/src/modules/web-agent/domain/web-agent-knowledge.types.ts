@@ -17,3 +17,19 @@ export interface IWebAgentKnowledgeRepository {
   setActive(id: string, active: boolean): Promise<void>;
   remove(id: string): Promise<void>;
 }
+
+export type PhotoItem = {
+  id: string;
+  instruction: string;
+  filePath: string | null;
+  signedUrl: string | null;
+  active: boolean;
+};
+
+export interface IWebAgentPhotosRepository {
+  list(): Promise<PhotoItem[]>;
+  create(tenantId: string, file: File, instruction: string): Promise<void>;
+  updateInstruction(id: string, instruction: string): Promise<void>;
+  setActive(id: string, active: boolean): Promise<void>;
+  remove(id: string, filePath: string | null): Promise<void>;
+}
