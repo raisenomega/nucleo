@@ -4,6 +4,7 @@ import { useCountry } from "@shared/support/novedades/widgets/useCountry.hook";
 import { periodicosFor, type Periodico } from "@shared/support/novedades/widgets/periodicos";
 import { useNoticias } from "@shared/support/novedades/widgets/useNoticias.hook";
 import { NovedadesPinButton } from "@shared/support/novedades/NovedadesPinButton";
+import { encodeNoticia } from "@shared/support/novedades/widgets/noticias.types";
 
 // Cuadro de un periódico local: portada en vivo (foto de su última noticia) + nombre + pin. Clic → su carrusel.
 function PaperTile({ paper, onOpen }: { paper: Periodico; onOpen: (k: string) => void }) {
@@ -11,7 +12,7 @@ function PaperTile({ paper, onOpen }: { paper: Periodico; onOpen: (k: string) =>
   const n = items[0];
   return (
     <div className="relative h-24 overflow-hidden rounded-xl">
-      <NovedadesPinButton pinKey={`paper:${paper.id}`} />
+      {n && <NovedadesPinButton pinKey={encodeNoticia(n)} />}
       <button type="button" onClick={() => onOpen(`paper:${paper.id}`)} className="block h-full w-full text-left">
         {n?.image
           ? <img src={n.image} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

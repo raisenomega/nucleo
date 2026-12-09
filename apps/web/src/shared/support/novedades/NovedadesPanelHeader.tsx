@@ -1,13 +1,11 @@
-import { Pin } from "lucide-react";
+import { House, Pin } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 
-export type NovedadesTab = "pinear" | "descubrir";
+export type NovedadesView = "home" | "pins" | "descubrir";
 
-// Cabecera: saludo por hora + fecha + accesos [Mis Novedades (pin)] (abre los fijados) y [Descubrir],
-// que se renderizan en el espacio de la derecha (stage). El fijado ya no vive en el tablero.
-export function NovedadesPanelHeader({ onOpen, active }: {
-  onOpen: (key: string) => void; active: string | null;
-}) {
+// Cabecera: saludo por hora + fecha + chips que cambian la IZQUIERDA (no el render de la derecha):
+// Home = tablero launchpad actual · Mis Novedades = fijadas · Descubrir = catálogo por venir.
+export function NovedadesPanelHeader({ view, onView }: { view: NovedadesView; onView: (v: NovedadesView) => void }) {
   const { t, locale } = useI18n();
   const now = new Date();
   const date = now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
@@ -18,8 +16,9 @@ export function NovedadesPanelHeader({ onOpen, active }: {
       <p className="truncate font-display text-base font-bold text-foreground">{t(greet)}</p>
       <p className="truncate text-xs capitalize text-muted-foreground">{date}</p>
       <div className="mt-2 flex gap-1">
-        <button type="button" onClick={() => onOpen("pins")} className={cls(active === "pins")}><Pin className="h-4 w-4" />{t("nvMyNews")}</button>
-        <button type="button" onClick={() => onOpen("descubrir")} className={cls(active === "descubrir")}>{t("nvTabDiscover")}</button>
+        <button type="button" onClick={() => onView("home")} className={cls(view === "home")}><House className="h-4 w-4" />{t("nvHome")}</button>
+        <button type="button" onClick={() => onView("pins")} className={cls(view === "pins")}><Pin className="h-4 w-4" />{t("nvMyNews")}</button>
+        <button type="button" onClick={() => onView("descubrir")} className={cls(view === "descubrir")}>{t("nvTabDiscover")}</button>
       </div>
     </div>
   );

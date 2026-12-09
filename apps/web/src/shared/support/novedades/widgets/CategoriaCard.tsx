@@ -1,6 +1,7 @@
 import { useI18n } from "@shared/i18n";
 import { useNoticias } from "@shared/support/novedades/widgets/useNoticias.hook";
 import { NovedadesPinButton } from "@shared/support/novedades/NovedadesPinButton";
+import { encodeNoticia } from "@shared/support/novedades/widgets/noticias.types";
 import type { Categoria } from "@shared/support/novedades/widgets/categorias";
 
 // Una card vertical (póster Netflix) = una categoría en vivo: foto + titular del reportaje más reciente + pin.
@@ -13,7 +14,7 @@ function CategoriaLive({ cat, onPick }: { cat: Categoria; onPick: (key: string) 
   if (loading) return <div className="aspect-[2/3] animate-pulse rounded-2xl bg-secondary" />;
   return (
     <div className="relative">
-      <NovedadesPinButton pinKey={`cat:${cat.id}`} />
+      {n && <NovedadesPinButton pinKey={encodeNoticia(n)} />}
       <button type="button" onClick={() => onPick(`cat:${cat.id}`)}
         className="group relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden rounded-2xl text-left text-white shadow-lg">
         {n?.image
