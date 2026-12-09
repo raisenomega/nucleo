@@ -3,6 +3,7 @@ import { Sparkles, Save, Check } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { fetchPassage, type BiblePassage } from "@shared/biblia/biblia-api";
 import { versiculoDelDia } from "@shared/biblia/biblia-versiculos-dia";
+import { defaultVersion } from "@shared/biblia/biblia-versiones";
 import { useBibliaDevocional } from "@shared/biblia/useBibliaDevocional.hook";
 
 // Pestaña Devocional: versículo del día (card con gradiente, rotación diaria automática = "mensaje del día")
@@ -13,9 +14,9 @@ export function BibliaDevocional() {
   const { reflexion, setReflexion, save, saving, saved } = useBibliaDevocional();
   useEffect(() => {
     let alive = true;
-    void (async () => { try { const p = await fetchPassage(versiculoDelDia()); if (alive) setVod(p); } catch { /* fail-safe */ } })();
+    void (async () => { try { const p = await fetchPassage(versiculoDelDia(locale), defaultVersion(locale)); if (alive) setVod(p); } catch { /* fail-safe */ } })();
     return () => { alive = false; };
-  }, []);
+  }, [locale]);
   const hoy = new Date().toLocaleDateString(locale === "en" ? "en-US" : "es-ES", { weekday: "long", day: "numeric", month: "long" });
   return (
     <div className="space-y-4">
