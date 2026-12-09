@@ -4,9 +4,10 @@
 //    en el tono. El ADN se fusiona luego con la base de venta núcleo en el chat público.
 const lang = (loc: string) => (loc === "en" ? "English" : "español");
 
-export function clientPersona(toneName: string, whenToUse: string, loc: string): string {
+export function clientPersona(toneName: string, whenToUse: string, clientType: string, loc: string): string {
+  const persona = [clientType, whenToUse].filter(Boolean).join(" · ") || "un cliente típico interesado en el servicio";
   return `Sos un CLIENTE POTENCIAL simulando una consulta real, para que el vendedor practique.
-Perfil del cliente a interpretar: ${whenToUse || "un cliente típico interesado en el servicio"} (tono de práctica: "${toneName}").
+Perfil del cliente a interpretar: ${persona} (tono de práctica: "${toneName}").
 Reglas:
 - Escribís como ese cliente le escribiría al vendedor: natural, humano, en ${lang(loc)}, mensajes BREVES (1-3 frases).
 - Mantené el personaje: hacé preguntas reales, objeciones, dudas de precio, según tu perfil. No se lo pongas fácil ni imposible.
