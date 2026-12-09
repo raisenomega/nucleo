@@ -10,7 +10,7 @@ export function NoticiaPinView({ pinKey }: { pinKey: string }) {
   if (!n) return <p className="p-4 text-sm text-muted-foreground">{t("nvNewsError")}</p>;
   return (
     <article className="mx-auto max-w-2xl">
-      {n.image && <img src={n.image} alt="" referrerPolicy="no-referrer" className="mb-4 aspect-video w-full rounded-xl object-cover" />}
+      {n.image && <img src={n.image} alt="" referrerPolicy="no-referrer" className="mb-4 max-h-[65vh] w-full rounded-xl object-contain" />}
       <div className="mb-2 flex items-center gap-1.5 text-sm text-primary"><Newspaper className="h-4 w-4 shrink-0" /><span className="font-semibold">{n.source}</span></div>
       <h2 className="font-display text-2xl font-bold leading-tight text-foreground">{n.title}</h2>
       {n.summary && <p className="mt-3 text-base leading-relaxed text-muted-foreground">{n.summary}</p>}
