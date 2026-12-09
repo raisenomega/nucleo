@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
   try {
     const auth = req.headers.get("Authorization") ?? "";
     if (auth === "") return json({ error: "unauthorized" }, 401);
-    const body = (await req.json().catch(() => null)) as { toneId?: string; mode?: string; history?: Turn[]; locale?: string } | null;
+    const body = (await req.json().catch(() => null)) as { toneId?: string; mode?: string; clientType?: string; history?: Turn[]; locale?: string } | null;
     const toneId = (body?.toneId ?? "").trim();
     if (!toneId) return json({ error: "bad_request" }, 400);
     const userSb = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: auth } } });
@@ -65,7 +65,8 @@ Deno.serve(async (req) => {
     // mode "client": la IA es el cliente → sus turnos son assistant, los del vendedor son user.
     const messages = history.map((m) => ({ role: m.from === "client" ? "assistant" : "user", content: String(m.text ?? "").slice(0, 2000) }));
     const seed = messages.length === 0 ? [{ role: "user", content: "(Comienza la práctica: escribime como cliente tu primer mensaje.)" }] : messages;
-    const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify({ model, max_tokens: 500, system: clientPersona(tone.name ?? "", tone.when_to_use ?? "", locale), messages: seed }) });
+    const clientType = String(body?.clientType ?? "").slice(0, 200);
+    const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify({ model, max_tokens: 500, system: clientPersona(tone.name ?? "", tone.when_to_use ?? "", clientType, locale), messages: seed }) });
     if (!ai.ok) return json({ error: "ai_unavailable" });
     const data = await ai.json() as { content?: { type: string; text?: string }[] };
     const message = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();

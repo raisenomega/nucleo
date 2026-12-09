@@ -15,7 +15,7 @@ export function AgentTonesSection() {
   const [name, setName] = useState("");
   const [when, setWhen] = useState("");
   const [adn, setAdn] = useState("");
-  const [practicing, setPracticing] = useState<{ id: string; name: string } | null>(null);
+  const [practice, setPractice] = useState<{ toneId: string | null } | null>(null);
   const open = (id: string | null, n = "", w = "", a = "") => { setEditing(id ?? "new"); setName(n); setWhen(w); setAdn(a); };
   const close = () => { setEditing(null); setName(""); setWhen(""); setAdn(""); };
   const submit = async () => {
@@ -24,14 +24,17 @@ export function AgentTonesSection() {
     const ok = editing === "new" ? await m.create(input) : await m.update(editing ?? "", input);
     if (ok) close();
   };
+  if (practice !== null)
+    return <AgentTonePractice tones={m.items} initialToneId={practice.toneId} onBack={() => setPractice(null)} onSaved={m.reload} />;
   return (
     <div className="rounded-lg border border-border bg-background p-4">
       <div className="mb-1 flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-foreground">{t("supAgentTones")}</h3>
         {editing === null && (
-          <button type="button" onClick={() => open(null)} className="flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-xs font-bold">
-            <Plus className="h-3.5 w-3.5" /> {t("supAgentToneAdd")}
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setPractice({ toneId: null })} className="flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-xs font-bold"><GraduationCap className="h-3.5 w-3.5" /> {t("supAgentPractice")}</button>
+            <button type="button" onClick={() => open(null)} className="flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-xs font-bold"><Plus className="h-3.5 w-3.5" /> {t("supAgentToneAdd")}</button>
+          </div>
         )}
       </div>
       <p className="mb-2 text-xs text-muted-foreground">{t("supAgentToneHint")}</p>
@@ -59,14 +62,13 @@ export function AgentTonesSection() {
               {it.whenToUse && <p className="truncate text-xs text-muted-foreground">{it.whenToUse}</p>}
               {it.adn && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{it.adn}</p>}
             </div>
-            <button type="button" onClick={() => setPracticing({ id: it.id, name: it.name })} aria-label={t("supAgentPractice")} className="rounded p-1 text-muted-foreground hover:text-foreground"><GraduationCap className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setPractice({ toneId: it.id })} aria-label={t("supAgentPractice")} className="rounded p-1 text-muted-foreground hover:text-foreground"><GraduationCap className="h-4 w-4" /></button>
             <button type="button" onClick={() => void m.toggle(it.id, !it.active)} aria-label={t("supAgentInstrActive")} className="rounded p-1 hover:text-foreground"><Check className={`h-4 w-4 ${it.active ? "text-primary" : "text-muted-foreground"}`} /></button>
             <button type="button" onClick={() => open(it.id, it.name, it.whenToUse ?? "", it.adn ?? "")} aria-label={t("supAgentInstrEdit")} className="rounded p-1 text-muted-foreground hover:text-foreground"><Pencil className="h-4 w-4" /></button>
             <button type="button" onClick={() => void m.remove(it.id)} aria-label={t("supAgentInstrDelete")} className="rounded p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
           </li>
         ))}
       </ul>
-      {practicing && <AgentTonePractice toneId={practicing.id} toneName={practicing.name} onClose={() => setPracticing(null)} onSaved={m.reload} />}
     </div>
   );
 }

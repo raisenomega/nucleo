@@ -1,21 +1,28 @@
 import { supabase } from "@shared/lib/supabase";
-import type { IWebAgentTrainer, Turn } from "@web-agent/domain/web-agent-tone.types";
+import type { IWebAgentTrainer, TrainerReply, Turn } from "@web-agent/domain/web-agent-tone.types";
 
-// Canal autenticado hacia el Edge `web-agent-train` (entrenador de tonos, T.2).
-async function invoke(toneId: string, mode: "client" | "distill", history: Turn[], locale: string): Promise<Record<string, unknown> | null> {
-  const { data, error } = await supabase.functions.invoke("web-agent-train", { body: { toneId, mode, history, locale } });
+// Canal autenticado hacia el Edge `web-agent-train` (entrenador de tonos, T.2/T.3).
+// Mapea los códigos del Edge a un mensaje LEGIBLE para que la UI nunca quede muda (fin del "no veo respuesta").
+const REASON: Record<string, string> = {
+  ai_not_configured: "La IA no está configurada para este negocio (activá tu clave en Identidad o pedí el modo demo).",
+  ai_unavailable: "La IA no respondió ahora mismo. Probá de nuevo en un momento.",
+  forbidden: "No tenés permiso sobre este tono.",
+  save_failed: "No se pudo guardar el ADN.",
+  empty: "Todavía no hay conversación para destilar.",
+};
+
+async function invoke(body: Record<string, unknown>, pick: "message" | "adn"): Promise<TrainerReply> {
+  const { data, error } = await supabase.functions.invoke("web-agent-train", { body });
   const d = data as Record<string, unknown> | null;
-  if (error || !d || d.error) return null;
-  return d;
+  if (error) return { text: "", error: "No se pudo contactar al entrenador. Revisá tu conexión." };
+  const code = typeof d?.error === "string" ? d.error : null;
+  if (code) return { text: "", error: REASON[code] ?? "Ocurrió un problema con el entrenador." };
+  return { text: (d?.[pick] as string | undefined) ?? "", error: null };
 }
 
 export const webAgentTrainer: IWebAgentTrainer = {
-  async clientReply(toneId, history, locale) {
-    const d = await invoke(toneId, "client", history, locale);
-    return (d?.message as string | undefined) ?? "";
-  },
-  async distill(toneId, history, locale) {
-    const d = await invoke(toneId, "distill", history, locale);
-    return (d?.adn as string | undefined) ?? "";
-  },
+  clientReply: (toneId, clientType, history: Turn[], locale) =>
+    invoke({ toneId, mode: "client", clientType, history, locale }, "message"),
+  distill: (toneId, history: Turn[], locale) =>
+    invoke({ toneId, mode: "distill", history, locale }, "adn"),
 };
