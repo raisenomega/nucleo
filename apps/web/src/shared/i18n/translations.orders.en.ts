@@ -8,6 +8,7 @@ export const enOrders = {
   ordColOrder: "Order #", ordColCustomer: "Customer", ordColItems: "Items", ordColDate: "Date", ordItemsCount: "{n} items",
   ordEmptyTitle: "No web orders yet", ordEmptyDesc: "Orders placed from your landing page will show up here.",
   ordLoadMore: "Load more", ordErrGeneric: "Could not complete the action",
+  ordFromSite: "These orders come directly from your business's public page or website.",
   ordCustomerTitle: "Customer", ordLinkedCustomer: "Linked customer", ordSource: "Source", ordItemsTitle: "Items",
   ordTotSubtotal: "Subtotal", ordTotTax: "Tax", ordTotShipping: "Shipping", ordTotDiscount: "Discount", ordTotTotal: "Total",
   ordTimelineTitle: "History", ordTimelineCreated: "Order created", ordTimelineChanged: "Status changed to {status}",

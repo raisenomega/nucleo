@@ -21,10 +21,12 @@ export function OrdersFilters({ filters, setStatus, setFrom, setQ }: {
   const chip = (active: boolean) => `rounded-full px-3 py-1 text-xs font-medium ${active ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`;
   return (
     <div className="space-y-2">
-      <input value={q} onChange={(e) => setLocalQ(e.target.value)} placeholder={t("ordSearchPlaceholder")} className="w-full rounded-lg border border-border bg-background p-2 text-sm md:max-w-xs" />
-      <div className="flex flex-wrap gap-1.5">
-        <button type="button" onClick={() => setStatus([])} className={chip(filters.status.length === 0)}>{t("ordFilterAll")}</button>
-        {ORDER_STATUSES.map((s) => <button key={s} type="button" onClick={() => toggle(s)} className={chip(filters.status.includes(s))}>{t(STATUS_LABEL[s])}</button>)}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-1 flex-wrap gap-1.5">
+          <button type="button" onClick={() => setStatus([])} className={chip(filters.status.length === 0)}>{t("ordFilterAll")}</button>
+          {ORDER_STATUSES.map((s) => <button key={s} type="button" onClick={() => toggle(s)} className={chip(filters.status.includes(s))}>{t(STATUS_LABEL[s])}</button>)}
+        </div>
+        <input value={q} onChange={(e) => setLocalQ(e.target.value)} placeholder={t("ordSearchPlaceholder")} className="w-full rounded-lg border border-border bg-background p-2 text-sm md:ml-auto md:w-auto md:max-w-xs" />
       </div>
       <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => <button key={p.key} type="button" onClick={() => setFrom(p.from)} className={chip(filters.from === p.from)}>{t(p.key)}</button>)}

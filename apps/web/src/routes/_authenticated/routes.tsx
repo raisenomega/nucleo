@@ -27,7 +27,7 @@ function RoutesPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
-  const [view, setView] = useState<"day" | "history">("day");
+  const [view, setView] = useState<"day" | "history">("history");
   const search = Route.useSearch();
   useEffect(() => { void supabase.from("profiles").select("id, full_name").then(({ data }) => setEmps((data as Emp[] | null) ?? [])); }, []);
   useEffect(() => { void supabase.from("tenant_assets").select("id, name").eq("asset_type", "vehicle").eq("is_active", true).in("status", ["active", "in_use"]).order("name").then(({ data }) => setVehicles((data as Vehicle[] | null) ?? [])); }, []);
@@ -38,7 +38,7 @@ function RoutesPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("routes")}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          {tog("day", t("rhByDay"))}{tog("history", t("routeHistory"))}
+          {tog("history", t("routeHistory"))}{tog("day", t("rhByDay"))}
           {view === "day" && <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-border bg-background p-2 text-sm" />}
           {view === "day" && can("routes", "create") && <button type="button" onClick={() => setEditing("new")} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-body font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {t("newRoute")}</button>}
         </div>
