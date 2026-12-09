@@ -20,8 +20,8 @@ export type NavSection = { title: TranslationKey; icon: LucideIcon; items: NavIt
 export const FULFILLMENT_NAV: NavItem[] = [{ key: "salesOrders", icon: ShoppingCart, to: "/sales-orders", mod: "sales" }, { key: "deliveryNotes", icon: Truck, to: "/delivery-notes", mod: "sales" }]; // salesCrm si fulfillment
 // Items fijos arriba (fuera de grupos colapsables), gated por su módulo. Órdenes Web lleva badge de órdenes sin ver.
 export const PINNED_ITEMS: NavItem[] = [
-  { key: "navClientes", icon: Users, to: "/customers", mod: "customers" },
-  { key: "companyValues", icon: Gem, to: "/company-values" }]; // companyValues sin mod → visible a todos. Órdenes Web ahora vive en Ventas y CRM.
+  { key: "navClientes", icon: Users, to: "/customers", mod: "customers" }, { key: "support", icon: LifeBuoy, to: "/support", mod: "support" },
+  { key: "companyValues", icon: Gem, to: "/company-values" }]; // Soporte suelto entre Clientes y Valores. companyValues sin mod → visible a todos. Órdenes Web ahora vive en Ventas y CRM.
 // NOTA 2026-12-07: "Mi ruta" (/my-route, mod routes) y "Mi portal" (/employee-portal) salieron del sidebar a propósito; sus rutas/páginas SIGUEN VIVAS (reactivar luego re-añadiendo sus NavItem con iconos Navigation/Briefcase).
 
 export const SECTIONS: NavSection[] = [
@@ -66,10 +66,10 @@ export const ANALYTICS_SECTION: NavSection = {
   items: [{ key: "landingAnalytics", icon: BarChart3, to: "/settings/landing/analytics", mod: "settings" }],
 };
 
-// Reportes: grupo propio. RRHH: expediente/nómina/evaluaciones/capacitación/observaciones/soporte/notificaciones.
+// Reportes: grupo propio. RRHH: expediente/nómina/evaluaciones/capacitación/observaciones/notificaciones (Soporte salió a ítem suelto).
 export const REPORTS_SECTION: NavSection = { title: "reports", icon: FileText, items: [{ key: "reports", icon: BarChart3, to: "/reports", mod: "reports" }] };
 export const HR_SECTION: NavSection = { title: "hr", icon: Users, items: [
   { key: "recruitment", icon: UserPlus, to: "/recruitment", mod: "settings" }, { key: "onboarding", icon: ClipboardList, to: "/onboarding" }, { key: "team", icon: Users, to: "/settings-team", mod: "settings" }, { key: "attendance", icon: Clock, to: "/attendance" }, { key: "leave", icon: CalendarOff, to: "/leave" }, { key: "payroll", icon: Banknote, to: "/payroll", mod: "payroll" }, { key: "evaluations", icon: ClipboardCheck, to: "/evaluations", mod: "evaluations" },
-  { key: "training", icon: GraduationCap, to: "/training", mod: "training" }, { key: "observations", icon: NotebookPen, to: "/observations", mod: "observations" }, { key: "support", icon: LifeBuoy, to: "/support", mod: "support" },
+  { key: "training", icon: GraduationCap, to: "/training", mod: "training" }, { key: "observations", icon: NotebookPen, to: "/observations", mod: "observations" },
   { key: "notifications", icon: Bell, to: "/notifications" }] };
 export const MANAGEMENT_SECTION: NavSection = { title: "management", icon: Briefcase, items: [{ key: "documents", icon: FileCheck, to: "/documents", mod: "documents" }, { key: "officialForms", icon: FileText, to: "/official-forms", mod: "documents" }] }; export const REDES_SECTION: NavSection = { title: "navRedes", icon: Share2, items: [{ key: "redesCorreoCorp", icon: Mail, to: "/redes", mod: "redes" }, { key: "redesGoogleWs", icon: Globe, to: "/redes/google", mod: "redes" }] };
