@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { BookMarked, Pin, X } from "lucide-react";
+import { BookMarked, Newspaper, Pin, X } from "lucide-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useNovedadesPins } from "@shared/support/novedades/useNovedadesPins.hook";
 import { NovedadesStage } from "@shared/support/novedades/NovedadesStage";
 import { ClimaWidget } from "@shared/support/novedades/widgets/ClimaWidget";
+import { decodeNoticia } from "@shared/support/novedades/widgets/noticias.types";
 
 function CloseBtn({ onClose, label }: { onClose: () => void; label: string }) {
   return (
@@ -42,6 +43,12 @@ export function MisNovedadesPage() {
             <button key={p} type="button" onClick={() => setSel(p)}
               className="mt-2 flex w-full items-center gap-2 rounded-xl border border-border bg-background p-3 text-left text-sm font-semibold text-foreground transition hover:border-primary">
               <BookMarked className="h-4 w-4 shrink-0 text-primary" />{p.slice(7)}
+            </button>
+          ))}
+          {pins.filter((p) => p.startsWith("noticia:")).map((p) => (
+            <button key={p} type="button" onClick={() => setSel(p)}
+              className="mt-2 flex w-full items-center gap-2 rounded-xl border border-border bg-background p-3 text-left text-sm font-semibold text-foreground transition hover:border-primary">
+              <Newspaper className="h-4 w-4 shrink-0 text-primary" /><span className="line-clamp-2">{decodeNoticia(p)?.title ?? t("nvNews")}</span>
             </button>
           ))}
         </aside>
