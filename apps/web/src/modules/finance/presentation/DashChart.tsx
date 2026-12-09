@@ -20,5 +20,5 @@ export function DashChart({ symbol, locale }: { symbol: string; locale: string }
     host.appendChild(s);
     return () => { host.innerHTML = ""; };
   }, [symbol, locale]);
-  return <div ref={ref} className="tradingview-widget-container h-80 w-full overflow-hidden rounded-lg" />;
+  return <div ref={ref} className="tradingview-widget-container h-[52vh] min-h-[360px] w-full overflow-hidden rounded-lg" />;
 }
