@@ -10,6 +10,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { webAgentPersona } from "./persona.ts";
+import { buildContext } from "./context.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -68,14 +69,6 @@ async function createLead(sb: ReturnType<typeof createClient>, host: string, ip:
   return { ok: true, msg: "Cliente registrado; el equipo lo contactará pronto." };
 }
 
-function catalogText(items: { name?: string; short_description?: string; price?: number; currency?: string; kind?: string }[]): string {
-  return items.slice(0, 60).map((p) => {
-    const price = p.price != null ? ` — ${p.currency ?? ""} ${p.price}` : "";
-    const d = p.short_description ? ` — ${p.short_description}` : "";
-    return `- [${p.kind ?? "item"}] ${p.name ?? ""}${price}${d}`;
-  }).join("\n");
-}
-
 function knowledgeText(rows: Row[]): string {
   const g = (k: string) => rows.filter((r) => r.active && r.kind === k);
   const instr = g("instruction").map((r) => `- ${r.title ? r.title + ": " : ""}${r.content ?? ""}`).join("\n");
@@ -125,12 +118,12 @@ Deno.serve(async (req) => {
     if (!key) return json({ error: "ai_not_configured" });
 
     const locale = body?.locale === "en" ? "en" : "es";
-    const biz = (await sb.rpc("_public_resolve_tenant_by_host", { _hostname: host })).data as { display_name?: string } | null;
-    const cat = (await sb.rpc("_public_get_landing_catalog", { _hostname: host, _type: "all", _page: 1, _page_size: 60 })).data as { items?: Record<string, unknown>[] } | null;
+    // Contexto determinista del negocio (catálogo rico + negocio + legal + oferta), leído EN VIVO.
+    const ctx = await buildContext(sb, tenantId, locale);
     const kb = (await sb.from("web_agent_knowledge").select("kind, title, content, active").eq("tenant_id", tenantId).eq("active", true)).data as Row[] | null;
     const system = webAgentPersona({
-      name, biz: (biz?.display_name ?? "el negocio"), locale,
-      catalog: catalogText((cat?.items ?? []) as never[]),
+      name, biz: ctx.bizName, locale,
+      catalog: ctx.catalog, business: ctx.business, legal: ctx.legal, offer: ctx.offer,
       knowledge: knowledgeText(kb ?? []),
     });
 
