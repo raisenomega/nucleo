@@ -25,5 +25,5 @@ export function useWebAgentIdentity(repo: IWebAgentRepository, tenantId: string)
       load(); setBusy(false); return true;
     } catch (e) { setError((e as Error).message); setBusy(false); return false; }
   };
-  return { identity, busy, error, save };
+  return { identity, busy, error, save, reload: load };
 }

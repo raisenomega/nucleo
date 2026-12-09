@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { CenteredModal } from "@shared/components/CenteredModal";
 import { useWebAgentKnowledge } from "@web-agent/application/useWebAgentKnowledge.hook";
 import { supabaseWebAgentKnowledgeRepository } from "@web-agent/infrastructure/supabase-web-agent-knowledge.repository";
 
@@ -35,14 +36,16 @@ export function AgentInstructionsSection() {
       </div>
       <p className="mb-3 text-xs text-muted-foreground">{t("supAgentInstrHint")}</p>
       {editing !== null && (
-        <div className="mb-3 space-y-2 rounded-lg border border-border p-3">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("supAgentInstrTitle")} className="w-full rounded border border-border bg-card p-2 text-sm" />
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder={t("supAgentInstrContent")} rows={3} className="w-full rounded border border-border bg-card p-2 text-sm" />
-          <div className="flex gap-2">
-            <button type="button" disabled={!content.trim()} onClick={() => void submit()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{t("saveBtn")}</button>
-            <button type="button" onClick={close} className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold">{t("cancelBtn")}</button>
+        <CenteredModal title={t(editing === "new" ? "supAgentInstrAdd" : "supAgentInstrEdit")} onClose={close} closeLabel={t("cancelBtn")}>
+          <div className="space-y-3">
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("supAgentInstrTitle")} className="w-full rounded border border-border bg-card p-2 text-sm" />
+            <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder={t("supAgentInstrContent")} rows={4} className="w-full rounded border border-border bg-card p-2 text-sm" />
+            <div className="flex gap-2">
+              <button type="button" disabled={!content.trim()} onClick={() => void submit()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{t("saveBtn")}</button>
+              <button type="button" onClick={close} className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold">{t("cancelBtn")}</button>
+            </div>
           </div>
-        </div>
+        </CenteredModal>
       )}
       {m.error && <p className="mb-2 text-xs text-destructive">{m.error}</p>}
       {m.items.length === 0 && editing === null && <p className="text-xs text-muted-foreground">{t("supAgentInstrEmpty")}</p>}
