@@ -5,6 +5,7 @@ import { CenteredModal } from "@shared/components/CenteredModal";
 import { BibliaReader } from "@shared/biblia/BibliaReader";
 import { BibliaFavoritos } from "@shared/biblia/BibliaFavoritos";
 import { BibliaPeticiones } from "@shared/biblia/BibliaPeticiones";
+import { BibliaDevocional } from "@shared/biblia/BibliaDevocional";
 
 type Tab = "read" | "favorites" | "petitions" | "devotional";
 const TABS: { id: Tab; label: TranslationKey }[] = [
@@ -30,7 +31,7 @@ export function BibliaModal({ onClose }: { onClose: () => void }) {
       {tab === "read" && <BibliaReader />}
       {tab === "favorites" && <BibliaFavoritos />}
       {tab === "petitions" && <BibliaPeticiones />}
-      {tab === "devotional" && <p className="py-10 text-center text-sm text-muted-foreground">{t("bibliaSoon")}</p>}
+      {tab === "devotional" && <BibliaDevocional />}
     </CenteredModal>
   );
 }
