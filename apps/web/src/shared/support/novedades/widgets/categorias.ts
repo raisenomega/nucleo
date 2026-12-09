@@ -9,12 +9,12 @@ export const CATEGORIAS: Categoria[] = [
   { id: "deportes", key: "nvCatDeportes", Icon: Trophy, live: true },
   { id: "finanzas", key: "nvCatFinanzas", Icon: LineChart, live: true },
   { id: "tecnologia", key: "nvCatTecnologia", Icon: Cpu, live: true },
-  { id: "entretenimiento", key: "nvCatEntretenimiento", Icon: Clapperboard, live: false },
-  { id: "ciencia", key: "nvCatCiencia", Icon: FlaskConical, live: false },
-  { id: "salud", key: "nvCatSalud", Icon: HeartPulse, live: false },
-  { id: "cultura", key: "nvCatCultura", Icon: Palette, live: false },
-  { id: "viajes", key: "nvCatViajes", Icon: Plane, live: false },
-  { id: "cristianismo", key: "nvCatCristianismo", Icon: Church, live: false },
+  { id: "entretenimiento", key: "nvCatEntretenimiento", Icon: Clapperboard, live: true },
+  { id: "ciencia", key: "nvCatCiencia", Icon: FlaskConical, live: true },
+  { id: "salud", key: "nvCatSalud", Icon: HeartPulse, live: true },
+  { id: "cultura", key: "nvCatCultura", Icon: Palette, live: true },
+  { id: "viajes", key: "nvCatViajes", Icon: Plane, live: true },
+  { id: "cristianismo", key: "nvCatCristianismo", Icon: Church, live: true },
 ];
 
 export const categoriaKey = (id: string): TranslationKey =>

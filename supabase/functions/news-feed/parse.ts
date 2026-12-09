@@ -31,6 +31,9 @@ function imageOf(b: string): string {
     ?? b.match(/<img[^>]*src="([^"]+)"/i)?.[1] ?? "";
 }
 
+// LEY de moderación del Hub: nunca horóscopo/apuestas/tarot/lotería/casino (se descartan de cualquier feed).
+const BLOCK = /hor[óo]scopo|horoscope|tarot|apuesta|casino|loter[íi]a/i;
+
 // Parsea un RSS 2.0 (BBC/Guardian/NPR/CNN/France24): titular, enlace real, fecha, miniatura y resumen corto.
 export function parseFeed(xml: string, feed: Feed): Item[] {
   const items: Item[] = [];
@@ -38,7 +41,7 @@ export function parseFeed(xml: string, feed: Feed): Item[] {
     const b = m[1] ?? "";
     const title = clean(tag(b, "title"));
     const url = clean(tag(b, "link"));
-    if (!title || !url) continue;
+    if (!title || !url || BLOCK.test(title)) continue;
     items.push({ title, source: feed.source, url, date: clean(tag(b, "pubDate")), category: feed.category, image: decode(imageOf(b)), summary: clean(tag(b, "description")).slice(0, 600) });
   }
   return items;

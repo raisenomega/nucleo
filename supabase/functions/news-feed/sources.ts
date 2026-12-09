@@ -34,6 +34,30 @@ export const CATEGORIES: Record<string, Record<Lang, Feed[]>> = {
     es: [{ url: "https://www.xataka.com/index.xml", source: "Xataka", category: "tecnologia" }],
     en: [{ url: "https://feeds.bbci.co.uk/news/technology/rss.xml", source: "BBC News", category: "tecnologia" }],
   },
+  entretenimiento: {
+    es: [{ url: "https://www.20minutos.es/rss/gente/", source: "20minutos", category: "entretenimiento" }],
+    en: [{ url: "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml", source: "BBC News", category: "entretenimiento" }],
+  },
+  ciencia: {
+    es: [{ url: "https://www.20minutos.es/rss/ciencia/", source: "20minutos", category: "ciencia" }],
+    en: [{ url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", source: "BBC News", category: "ciencia" }],
+  },
+  salud: {
+    es: [{ url: "https://www.20minutos.es/rss/salud/", source: "20minutos", category: "salud" }],
+    en: [{ url: "https://feeds.bbci.co.uk/news/health/rss.xml", source: "BBC News", category: "salud" }],
+  },
+  cultura: {
+    es: [{ url: "https://www.20minutos.es/rss/cultura/", source: "20minutos", category: "cultura" }],
+    en: [{ url: "https://www.theguardian.com/culture/rss", source: "The Guardian", category: "cultura" }],
+  },
+  viajes: {
+    es: [{ url: "https://www.20minutos.es/rss/viajes/", source: "20minutos", category: "viajes" }],
+    en: [{ url: "https://www.theguardian.com/travel/rss", source: "The Guardian", category: "viajes" }],
+  },
+  cristianismo: {
+    es: [{ url: "https://www.aciprensa.com/rss/noticias.xml", source: "ACI Prensa", category: "cristianismo" }],
+    en: [{ url: "https://www.christianpost.com/rss", source: "The Christian Post", category: "cristianismo" }],
+  },
 };
 
 // Periódicos locales por id (RSS legal/gratis). El front manda el id; el feed vive aquí (evita SSRF).
