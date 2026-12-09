@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
     const kb = (await sb.from("web_agent_knowledge").select("kind, title, content, active").eq("tenant_id", tenantId).eq("active", true)).data as Row[] | null;
     const system = webAgentPersona({
       name, biz: ctx.bizName, locale,
-      catalog: ctx.catalog, business: ctx.business, legal: ctx.legal, offer: ctx.offer,
+      catalog: ctx.catalog, business: ctx.business, legal: ctx.legal, offer: ctx.offer, tones: ctx.tones,
       knowledge: knowledgeText(kb ?? []),
     });
 

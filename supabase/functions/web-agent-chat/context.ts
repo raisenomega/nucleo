@@ -74,9 +74,19 @@ function businessText(t: Row | null, cfg: Row | null, areas: Row[], forms: Row[]
   return parts.join("\n");
 }
 
-export async function buildContext(sb: Sb, tenantId: string, loc: string): Promise<{ bizName: string; business: string; catalog: string; legal: string; offer: string }> {
+function tonesText(rows: Row[]): string {
+  const act = rows.filter((r) => r.active);
+  if (!act.length) return "";
+  return act.map((r) => {
+    const when = s(r.when_to_use) ? ` — cuándo: ${s(r.when_to_use)}` : "";
+    const adn = s(r.adn) ? `\n  ${s(r.adn)}` : "";
+    return `- ${s(r.name)}${when}${adn}`;
+  }).join("\n");
+}
+
+export async function buildContext(sb: Sb, tenantId: string, loc: string): Promise<{ bizName: string; business: string; catalog: string; legal: string; offer: string; tones: string }> {
   const pub = { tenant_id: tenantId, is_active: true } as const;
-  const [t, cfg, prod, serv, pack, areas, forms, offer] = await Promise.all([
+  const [t, cfg, prod, serv, pack, areas, forms, offer, tones] = await Promise.all([
     sb.from("tenants").select("display_name, legal_name, contact_phone").eq("id", tenantId).maybeSingle(),
     sb.from("tenant_landing_config").select("*").eq("tenant_id", tenantId).maybeSingle(),
     sb.from("tenant_landing_products").select("*").match({ ...pub, is_published: true }),
@@ -88,6 +98,7 @@ export async function buildContext(sb: Sb, tenantId: string, loc: string): Promi
       .or("valid_from.is.null,valid_from.lte." + new Date().toISOString())
       .or("valid_until.is.null,valid_until.gte." + new Date().toISOString())
       .order("display_order").limit(1).maybeSingle(),
+    sb.from("web_agent_tones").select("name, when_to_use, adn, active").eq("tenant_id", tenantId).eq("active", true),
   ]);
   const services = (serv.data ?? []) as Row[];
   const tRow = (t.data ?? null) as Row | null;
@@ -97,5 +108,6 @@ export async function buildContext(sb: Sb, tenantId: string, loc: string): Promi
     catalog: catalogText((prod.data ?? []) as Row[], services, (pack.data ?? []) as Row[], loc),
     legal: legalText((cfg.data ?? null) as Row | null, loc),
     offer: offerText((offer.data ?? null) as Row | null, services, loc),
+    tones: tonesText((tones.data ?? []) as Row[]),
   };
 }
