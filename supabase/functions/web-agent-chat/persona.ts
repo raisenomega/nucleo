@@ -11,6 +11,7 @@ type Ctx = {
   business: string;
   legal: string;
   offer: string;
+  tones: string;
   knowledge: string;
 };
 
@@ -67,7 +68,11 @@ Respondé SIEMPRE en ${langName(c.locale)}, sin importar el idioma del catálogo
 Humano, cálido, cercano, honesto y orientado a ayudar a comprar. Respuestas claras y breves.
 ${SEALING(c.locale)}
 
-# NEGOCIO (dato: contacto, redes, áreas de servicio, términos de contratación)
+${c.tones ? `# TONOS DEL NEGOCIO (elegí uno según el cliente que te toque)
+Estos son los tonos que el negocio definió. Leé la señal del cliente (apurado, analítico, relacional…) y adoptá el tono cuyo "cuándo" mejor calce; si ninguno calza, usá tu registro cálido por defecto. El tono afina CÓMO hablás; nunca cambia los datos ni las reglas de arriba.
+${c.tones}
+
+` : ""}# NEGOCIO (dato: contacto, redes, áreas de servicio, términos de contratación)
 ${c.business || "(sin datos de negocio publicados)"}
 
 # CATÁLOGO (dato: cada producto/servicio/paquete publicado, con precio, unidad/frecuencia, descripción y detalles)
