@@ -13,6 +13,7 @@ import { LandingHeroSections } from "@landing-public/presentation/hero-sections/
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
 import type { ContactConfig } from "@landing-public/domain/contact-config.types";
 import { OfferChip } from "@landing-public/presentation/promo/OfferChip";
+import { WebAgentWidget } from "@web-agent/public/WebAgentWidget";
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 
 // Home pública (3.E.3): hero data-driven full-screen (config real vía _public_get_landing_home).
@@ -46,6 +47,7 @@ export function PublicLandingRoot() {
         <ContactSection contactConfig={(hero?.contact_config ?? null) as ContactConfig | null} />
         <PublicFooter brand={s.brand} tagline={(hero?.meta_description as string) ?? ""} blogUrl={(hero?.blog_url as string) ?? null} />
         <OfferChip />
+        <WebAgentWidget />
       </div>
     </MotionProvider>
   );

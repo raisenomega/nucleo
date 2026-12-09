@@ -1,0 +1,101 @@
+// Edge Function: chat PÚBLICO de ventas del landing (vendedor_web). Fase C.1 (read-only).
+//
+// Deploy (Jojo): supabase functions deploy web-agent-chat --project-ref ultwflbebsdhkphntjkw
+//
+// Canal ANÓNIMO: el visitante llama con la ANON key (JWT anon válido → verify_jwt ON, sin
+// --no-verify-jwt). La función usa service role SOLO para: resolver el tenant POR HOST
+// (_landing_resolve_tenant), rate-limit, leer catálogo público + base de conocimiento ACTIVA
+// y la key de IA (BYOK del tenant; demo → key de plataforma). NO escribe nada. Aislado: la
+// persona no lee pipeline ni convoca a otros agentes. Todo el material es DATO (ver persona.ts).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
+import { webAgentPersona } from "./persona.ts";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const AI_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+const AI_MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "";
+const API = "https://api.anthropic.com/v1/messages";
+const MAX_TOKENS = 1200;
+
+type Msg = { role: "user" | "assistant"; content: string };
+type Row = { kind: string; title: string | null; content: string | null; active: boolean };
+
+function catalogText(items: { name?: string; short_description?: string; price?: number; currency?: string; kind?: string }[]): string {
+  return items.slice(0, 60).map((p) => {
+    const price = p.price != null ? ` — ${p.currency ?? ""} ${p.price}` : "";
+    const d = p.short_description ? ` — ${p.short_description}` : "";
+    return `- [${p.kind ?? "item"}] ${p.name ?? ""}${price}${d}`;
+  }).join("\n");
+}
+
+function knowledgeText(rows: Row[]): string {
+  const g = (k: string) => rows.filter((r) => r.active && r.kind === k);
+  const instr = g("instruction").map((r) => `- ${r.title ? r.title + ": " : ""}${r.content ?? ""}`).join("\n");
+  const photos = g("photo").map((r) => `- ${r.content ?? ""}`).join("\n");
+  const docs = g("doc").map((r) => `### ${r.title ?? "doc"}\n${(r.content ?? "").slice(0, 8000)}`).join("\n\n");
+  const links = g("link").map((r) => `- ${r.title ? r.title + ": " : ""}${r.content ?? ""}`).join("\n");
+  const parts: string[] = [];
+  if (instr) parts.push(`## Instrucciones del negocio\n${instr}`);
+  if (photos) parts.push(`## Guía por fotos (qué hacer al ver algo similar)\n${photos}`);
+  if (links) parts.push(`## Links de referencia\n${links}`);
+  if (docs) parts.push(`## Documentos del negocio\n${docs}`);
+  return parts.join("\n\n");
+}
+
+Deno.serve(async (req) => {
+  const CORS = await corsHeaders(req, "POST, OPTIONS");
+  const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    if ((req.headers.get("Authorization") ?? "") === "") return json({ error: "unauthorized" }, 401);
+    const body = (await req.json().catch(() => null)) as { host?: string; text?: string; history?: Msg[]; locale?: string; probe?: boolean } | null;
+    const host = (body?.host ?? "").trim();
+    if (!host) return json({ error: "bad_request" }, 400);
+    const sb = createClient(SUPABASE_URL, SERVICE);
+    const tenantId = String((await sb.rpc("_landing_resolve_tenant", { _hostname: host })).data ?? "");
+    if (!tenantId) return json({ enabled: false });
+    const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string } | null;
+    const name = (cfg?.display_name ?? "").trim();
+    if (!name) return json({ enabled: false });
+    let avatarUrl: string | null = null;
+    if (cfg?.avatar_path) avatarUrl = sb.storage.from("brand").getPublicUrl(cfg.avatar_path).data.publicUrl ?? null;
+    if (body?.probe) return json({ enabled: true, name, avatarUrl });
+
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+    const rl = await sb.rpc("_landing_rl", { _key: `webchat:${host}:${ip}`, _limit: 30 });
+    if (!rl.error && rl.data === false) return json({ error: "rate_limited" }, 429);
+    const text = (body?.text ?? "").slice(0, 2000).trim();
+    if (!text) return json({ error: "bad_request" }, 400);
+
+    // Clave de IA: BYOK del tenant; demo → key de plataforma. Sin clave → agente apagado.
+    const ten = (await sb.from("tenants").select("is_demo_tenant").eq("id", tenantId).maybeSingle()).data as { is_demo_tenant?: boolean } | null;
+    const aiCfg = (await sb.from("tenant_ai_config").select("model, ai_enabled").eq("tenant_id", tenantId).maybeSingle()).data as { model?: string; ai_enabled?: boolean } | null;
+    let key = "", model = aiCfg?.model || AI_MODEL || "claude-sonnet-5-5";
+    if (aiCfg?.ai_enabled === true) key = String((await sb.rpc("get_tenant_ai_key", { p_tenant_id: tenantId })).data ?? "");
+    if (!key && ten?.is_demo_tenant === true) { key = AI_KEY; model = model || AI_MODEL; }
+    if (!key) return json({ error: "ai_not_configured" });
+
+    const locale = body?.locale === "en" ? "en" : "es";
+    const biz = (await sb.rpc("_public_resolve_tenant_by_host", { _hostname: host })).data as { display_name?: string } | null;
+    const cat = (await sb.rpc("_public_get_landing_catalog", { _hostname: host, _type: "all", _page: 1, _page_size: 60 })).data as { items?: Record<string, unknown>[] } | null;
+    const kb = (await sb.from("web_agent_knowledge").select("kind, title, content, active").eq("tenant_id", tenantId).eq("active", true)).data as Row[] | null;
+    const system = webAgentPersona({
+      name, biz: (biz?.display_name ?? "el negocio"), locale,
+      catalog: catalogText((cat?.items ?? []) as never[]),
+      knowledge: knowledgeText(kb ?? []),
+    });
+
+    const history = Array.isArray(body?.history) ? body!.history.slice(-10).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "").slice(0, 2000) })) : [];
+    const h = { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" };
+    const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify({ model, max_tokens: MAX_TOKENS, system, messages: [...history, { role: "user", content: text }] }) });
+    if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
+    const data = await ai.json() as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
+    const reply = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
+    // Nota: el registro al Libro Mayor de IA y los topes de costo por tenant llegan en C.3.
+    return json({ reply, name, avatarUrl });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: "exception", detail: String(e) }), { status: 500, headers: { "content-type": "application/json" } });
+  }
+});
