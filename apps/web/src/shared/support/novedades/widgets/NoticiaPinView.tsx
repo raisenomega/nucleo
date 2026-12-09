@@ -2,19 +2,21 @@ import { ExternalLink, Newspaper } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { decodeNoticia } from "@shared/support/novedades/widgets/noticias.types";
 
-// Render de UNA noticia pineada (auto-contenida en el pin_key). Titular + fuente (procedencia) + enlace.
+// Nota abierta DENTRO de Novedades (auto-contenida en el sel/pin_key): imagen de portada + titular + fuente
+// (procedencia) + resumen corto. Todo se lee aquí; "Abrir la nota" es un enlace opcional a la fuente original.
 export function NoticiaPinView({ pinKey }: { pinKey: string }) {
   const { t } = useI18n();
   const n = decodeNoticia(pinKey);
   if (!n) return <p className="p-4 text-sm text-muted-foreground">{t("nvNewsError")}</p>;
   return (
-    <a href={n.url} target="_blank" rel="noopener noreferrer" className="block rounded-xl border border-border bg-background p-4 transition hover:border-primary">
-      <p className="font-display text-base font-bold leading-snug text-foreground">{n.title}</p>
-      <div className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
-        <Newspaper className="h-4 w-4 shrink-0 text-primary" />
-        <span className="font-semibold">{n.source}</span>
-        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-      </div>
-    </a>
+    <article className="mx-auto max-w-2xl">
+      {n.image && <img src={n.image} alt="" referrerPolicy="no-referrer" className="mb-4 aspect-video w-full rounded-xl object-cover" />}
+      <div className="mb-2 flex items-center gap-1.5 text-sm text-primary"><Newspaper className="h-4 w-4 shrink-0" /><span className="font-semibold">{n.source}</span></div>
+      <h2 className="font-display text-2xl font-bold leading-tight text-foreground">{n.title}</h2>
+      {n.summary && <p className="mt-3 text-base leading-relaxed text-muted-foreground">{n.summary}</p>}
+      <a href={n.url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:underline">
+        {t("nvOpenSource")}<ExternalLink className="h-3.5 w-3.5 shrink-0" />
+      </a>
+    </article>
   );
 }

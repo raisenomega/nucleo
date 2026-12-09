@@ -3,7 +3,7 @@ import { supabase } from "@shared/lib/supabase";
 import { useI18n } from "@shared/i18n";
 import type { Noticia } from "@shared/support/novedades/widgets/noticias.types";
 
-type Row = { title: string; source: string; url: string; date: string; category?: string };
+type Row = { title: string; source: string; url: string; date: string; image?: string; summary?: string; category?: string };
 const cache = new Map<string, Noticia[]>();
 
 // Noticias en vivo vía Edge `news-feed` (RSS legales agregados del lado servidor; titular + fuente + enlace).

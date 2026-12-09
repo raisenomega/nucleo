@@ -2,7 +2,6 @@ import { PartyPopper, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { ClimaForecast } from "@shared/support/novedades/widgets/ClimaForecast";
 import { BibliaPinView } from "@shared/biblia/BibliaPinView";
-import { NoticiasList } from "@shared/support/novedades/widgets/NoticiasList";
 import { NoticiaPinView } from "@shared/support/novedades/widgets/NoticiaPinView";
 
 // Centro de Novedades: render puro de UNA portada a la vez. Marco con [x] para cerrar/quitar del centro.
@@ -11,7 +10,7 @@ export function NovedadesStage({ sel, onClose }: { sel: string | null; onClose: 
   const { t } = useI18n();
   const biblia = sel?.startsWith("biblia:") ? sel.slice(7) : "";
   const noticia = sel?.startsWith("noticia:") ? sel : "";
-  const titleKey = sel === "clima" ? "nvClima" : sel === "noticias" || noticia ? "nvNews" : "novedades";
+  const titleKey = sel === "clima" ? "nvClima" : noticia ? "nvNews" : "novedades";
   if (!sel) return (
     <div className="m-auto max-w-sm p-6 text-center">
       <PartyPopper className="mx-auto mb-3 h-8 w-8 text-accent" />
@@ -26,7 +25,6 @@ export function NovedadesStage({ sel, onClose }: { sel: string | null; onClose: 
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {sel === "clima" && <ClimaForecast />}
-        {sel === "noticias" && <NoticiasList />}
         {noticia && <NoticiaPinView pinKey={noticia} />}
         {biblia && <BibliaPinView refId={biblia} />}
       </div>

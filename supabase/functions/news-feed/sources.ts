@@ -1,17 +1,20 @@
-// Fuentes de noticias: Google News RSS por tema (sin API key; del lado servidor no hay límite CORS). Cada ítem
-// trae su fuente REAL (el publisher) y el enlace a la nota original. Legal: solo titular + fuente + enlace,
-// nunca el cuerpo del artículo (procedencia obligatoria → el badge muestra el medio de origen).
 export type Lang = "es" | "en";
+export type Feed = { url: string; source: string; category: string };
 
-const PARAMS: Record<Lang, string> = {
-  es: "hl=es-419&gl=US&ceid=US:es-419",
-  en: "hl=en-US&gl=US&ceid=US:en",
+// RSS legales de medios que SÍ traen imagen (media:thumbnail/content/enclosure) + enlace a la nota original.
+// Del lado servidor no hay límite CORS. Solo se usa titular + fuente + miniatura + resumen corto (nunca el
+// cuerpo del artículo). La fuente (publisher) va como badge de procedencia; la categoría da variedad.
+export const FEEDS: Record<Lang, Feed[]> = {
+  es: [
+    { url: "https://feeds.bbci.co.uk/mundo/rss.xml", source: "BBC Mundo", category: "world" },
+    { url: "https://cnnespanol.cnn.com/feed/", source: "CNN Español", category: "general" },
+    { url: "https://www.france24.com/es/rss", source: "France 24", category: "world" },
+  ],
+  en: [
+    { url: "https://feeds.bbci.co.uk/news/world/rss.xml", source: "BBC News", category: "world" },
+    { url: "https://www.theguardian.com/world/rss", source: "The Guardian", category: "world" },
+    { url: "https://feeds.npr.org/1001/rss.xml", source: "NPR", category: "general" },
+    { url: "https://www.theguardian.com/uk/business/rss", source: "The Guardian", category: "business" },
+    { url: "https://feeds.bbci.co.uk/news/technology/rss.xml", source: "BBC News", category: "technology" },
+  ],
 };
-
-// Temas relevantes (todas las categorías posibles). La categoría viaja con cada ítem para el filtro/badge.
-export const TOPICS = ["WORLD", "BUSINESS", "TECHNOLOGY", "NATION", "SCIENCE", "HEALTH"] as const;
-export type Topic = (typeof TOPICS)[number];
-
-export function feedUrl(topic: Topic, lang: Lang): string {
-  return `https://news.google.com/rss/headlines/section/topic/${topic}?${PARAMS[lang]}`;
-}
