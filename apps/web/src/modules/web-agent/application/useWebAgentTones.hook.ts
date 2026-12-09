@@ -22,6 +22,7 @@ export function useWebAgentTones(repo: IWebAgentTonesRepository) {
   return {
     items,
     error,
+    reload: load,
     create: (input: ToneInput) => run(repo.create(input)),
     update: (id: string, input: ToneInput) => run(repo.update(id, input)),
     toggle: (id: string, active: boolean) => run(repo.setActive(id, active)),
