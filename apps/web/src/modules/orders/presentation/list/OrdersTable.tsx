@@ -4,19 +4,13 @@ import type { Order } from "@orders/domain/order.types";
 
 export function OrdersTable({ orders, onOpen }: { orders: Order[]; onOpen: (id: string) => void }) {
   const { t } = useI18n();
-  const th = "p-3 font-medium";
   return (
-    <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
-      <table className="w-full">
-        <thead className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
-          <tr>
-            <th className={th}>{t("ordColOrder")}</th><th className={th}>{t("ordColCustomer")}</th>
-            <th className={th}>{t("total")}</th><th className={th}>{t("status")}</th>
-            <th className={th}>{t("ordColItems")}</th><th className={th}>{t("ordColDate")}</th>
-          </tr>
-        </thead>
-        <tbody>{orders.map((o) => <OrderRow key={o.id} order={o} onOpen={onOpen} />)}</tbody>
-      </table>
-    </div>
+    <table className="hidden w-full text-sm md:table">
+      <thead><tr className="border-b border-border text-left text-xs text-muted-foreground">
+        <th className="p-2">{t("ordColOrder")}</th><th className="p-2">{t("ordColCustomer")}</th>
+        <th className="p-2">{t("total")}</th><th className="p-2">{t("status")}</th>
+        <th className="p-2">{t("ordColItems")}</th><th className="p-2">{t("ordColDate")}</th></tr></thead>
+      <tbody>{orders.map((o) => <OrderRow key={o.id} order={o} onOpen={onOpen} />)}</tbody>
+    </table>
   );
 }
