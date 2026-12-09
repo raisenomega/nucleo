@@ -7,9 +7,9 @@ export type BiblePassage = { reference: string; verses: BibleVerse[] };
 type RawVerse = { book_name?: string; chapter?: number; verse?: number; text?: string };
 type RawResp = { reference?: string; verses?: RawVerse[]; error?: string };
 
-export async function fetchPassage(ref: string): Promise<BiblePassage> {
+export async function fetchPassage(ref: string, translation = "rv1909"): Promise<BiblePassage> {
   const q = encodeURIComponent(ref.trim());
-  const r = await fetch(`https://bible-api.com/${q}?translation=rv1909`);
+  const r = await fetch(`https://bible-api.com/${q}?translation=${encodeURIComponent(translation)}`);
   if (!r.ok) throw new Error("http");
   const j = (await r.json()) as RawResp;
   if (j.error || !j.verses?.length) throw new Error(j.error ?? "empty");

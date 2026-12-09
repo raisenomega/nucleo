@@ -2,22 +2,25 @@ import { useCallback, useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { BIBLE_BOOKS } from "@shared/biblia/biblia-books";
+import { BIBLE_VERSIONS, versionBadge } from "@shared/biblia/biblia-versiones";
 import { fetchPassage, type BiblePassage } from "@shared/biblia/biblia-api";
 import { BibliaVerse } from "@shared/biblia/BibliaVerse";
 
-// Pestaña "Leer": selector de libro + capítulo, o buscador libre por referencia ("Juan 3:16"). Solo lectura.
+// Pestaña "Leer": selector de libro + capítulo, buscador libre ("Juan 3:16") y selector de versión (4 legales
+// gratis). Solo lectura. La procedencia bajo el pasaje muestra la licencia de la versión elegida.
 export function BibliaReader() {
   const { t } = useI18n();
   const [bookIdx, setBookIdx] = useState(42); // Juan
   const [chapter, setChapter] = useState(3);
   const [q, setQ] = useState("");
+  const [version, setVersion] = useState("rv1909");
   const [data, setData] = useState<BiblePassage | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const load = useCallback(async (ref: string) => {
     setLoading(true); setError(false);
-    try { setData(await fetchPassage(ref)); } catch { setError(true); } finally { setLoading(false); }
-  }, []);
+    try { setData(await fetchPassage(ref, version)); } catch { setError(true); } finally { setLoading(false); }
+  }, [version]);
   useEffect(() => { const b = BIBLE_BOOKS[bookIdx]; if (b) void load(`${b.name} ${chapter}`); }, [bookIdx, chapter, load]);
   const book = BIBLE_BOOKS[bookIdx];
   const field = "rounded-lg bg-secondary px-3 py-1.5 text-sm font-semibold text-foreground";
@@ -35,6 +38,9 @@ export function BibliaReader() {
             className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground" />
           <button type="submit" className="rounded-lg bg-primary p-1.5 text-primary-foreground" aria-label={t("bibliaSearch")}><Search className="h-4 w-4" /></button>
         </form>
+        <select value={version} onChange={(e) => setVersion(e.target.value)} className={field} aria-label={t("bibliaVersion")}>
+          {BIBLE_VERSIONS.map((v) => (<option key={v.id} value={v.id}>{v.name}</option>))}
+        </select>
       </div>
       {loading && <p className="text-sm text-muted-foreground">{t("bibliaLoading")}</p>}
       {error && <p className="text-sm text-destructive">{t("bibliaError")}</p>}
@@ -44,7 +50,7 @@ export function BibliaReader() {
           <div className="space-y-1.5 leading-relaxed">
             {data.verses.map((v) => (<BibliaVerse key={`${v.chapter}:${v.verse}`} v={v} />))}
           </div>
-          <p className="pt-2 text-[10px] text-muted-foreground">{t("bibliaSource")}</p>
+          <p className="pt-2 text-[10px] text-muted-foreground">{t("bibliaSource")} {versionBadge(version)}</p>
         </div>
       )}
     </div>
