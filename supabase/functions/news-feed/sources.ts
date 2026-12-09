@@ -18,3 +18,12 @@ export const FEEDS: Record<Lang, Feed[]> = {
     { url: "https://feeds.bbci.co.uk/news/technology/rss.xml", source: "BBC News", category: "technology" },
   ],
 };
+
+// Periódicos locales por id (RSS legal/gratis). El front manda el id; el feed vive aquí (evita SSRF).
+export type Paper = { url: string; source: string };
+export const PAPERS: Record<string, Paper> = {
+  elnuevodia: { url: "https://www.elnuevodia.com/arc/outboundfeeds/rss/?outputType=xml", source: "El Nuevo Día" },
+  primerahora: { url: "https://www.primerahora.com/arc/outboundfeeds/rss/?outputType=xml", source: "Primera Hora" },
+  elvocero: { url: "https://www.elvocero.com/search/?f=rss", source: "El Vocero" },
+  metropr: { url: "https://www.metro.pr/arc/outboundfeeds/rss/?outputType=xml", source: "Metro PR" },
+};

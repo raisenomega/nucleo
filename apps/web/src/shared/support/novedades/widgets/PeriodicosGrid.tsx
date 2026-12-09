@@ -1,24 +1,32 @@
 import { Newspaper } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useCountry } from "@shared/support/novedades/widgets/useCountry.hook";
-import { periodicosFor } from "@shared/support/novedades/widgets/periodicos";
+import { periodicosFor, type Periodico } from "@shared/support/novedades/widgets/periodicos";
+import { useNoticias } from "@shared/support/novedades/widgets/useNoticias.hook";
 
-// Prensa local: los 4 principales periódicos del país del tenant (PR por defecto). Esqueleto nombrado;
-// el feed en vivo de cada uno llega después. Mismo estilo de miniatura que las categorías.
-export function PeriodicosGrid() {
+// Cuadro de un periódico local: portada en vivo (foto de su última noticia) + nombre. Clic → su carrusel.
+function PaperTile({ paper, onOpen }: { paper: Periodico; onOpen: (k: string) => void }) {
+  const { items } = useNoticias(paper.id);
+  const n = items[0];
+  return (
+    <button type="button" onClick={() => onOpen(`paper:${paper.id}`)} className="relative h-24 overflow-hidden rounded-xl text-left">
+      {n?.image
+        ? <img src={n.image} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        : <div className="absolute inset-0 bg-gradient-to-br from-slate-600 to-slate-800" />}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-black/20" />
+      <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 p-2 text-xs font-bold text-white"><Newspaper className="h-3 w-3 shrink-0" />{paper.name}</span>
+    </button>
+  );
+}
+
+// Prensa local: los 4 principales periódicos del país del tenant (PR por defecto), en vivo.
+export function PeriodicosGrid({ onPick }: { onPick: (key: string) => void }) {
   const { t } = useI18n();
   const papers = periodicosFor(useCountry());
   return (
     <div>
       <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground"><Newspaper className="h-3.5 w-3.5" />{t("nvLocalPress")}</p>
-      <div className="grid grid-cols-2 gap-2">
-        {papers.map((p) => (
-          <div key={p.name} className="flex h-20 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-secondary p-2 text-center">
-            <span className="line-clamp-2 text-xs font-bold text-foreground">{p.name}</span>
-            <span className="text-[10px] text-muted-foreground">{t("nvSoon")}</span>
-          </div>
-        ))}
-      </div>
+      <div className="grid grid-cols-2 gap-2">{papers.map((p) => (<PaperTile key={p.id} paper={p} onOpen={onPick} />))}</div>
     </div>
   );
 }

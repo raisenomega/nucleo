@@ -7,24 +7,26 @@ type Row = { title: string; source: string; url: string; date: string; image?: s
 const cache = new Map<string, Noticia[]>();
 
 // Noticias en vivo vía Edge `news-feed` (RSS legales agregados del lado servidor; titular + fuente + enlace).
-// Caché de módulo por idioma: no re-pide al re-montar el widget. Fail-safe: ante error, lista vacía marcada.
-export function useNoticias() {
+// Sin `paper` = feed general por idioma; con `paper` = feed de un periódico local. Caché de módulo por clave:
+// no re-pide al re-montar. Fail-safe: ante error, lista vacía marcada.
+export function useNoticias(paper?: string) {
   const { locale } = useI18n();
   const lang = locale === "en" ? "en" : "es";
-  const [items, setItems] = useState<Noticia[]>(cache.get(lang) ?? []);
-  const [loading, setLoading] = useState(!cache.has(lang));
+  const key = paper ? `paper:${paper}` : lang;
+  const [items, setItems] = useState<Noticia[]>(cache.get(key) ?? []);
+  const [loading, setLoading] = useState(!cache.has(key));
   const [error, setError] = useState(false);
   const load = useCallback(async () => {
     setLoading(true); setError(false);
-    const { data, error: e } = await supabase.functions.invoke("news-feed", { body: { lang } });
+    const { data, error: e } = await supabase.functions.invoke("news-feed", { body: paper ? { paper } : { lang } });
     const rows = (data as { items?: Row[] } | null)?.items ?? [];
     if (e || !rows.length) { setError(true); setLoading(false); return; }
     const mapped = rows.map((r) => ({ id: r.url, ...r }));
-    cache.set(lang, mapped); setItems(mapped); setLoading(false);
-  }, [lang]);
+    cache.set(key, mapped); setItems(mapped); setLoading(false);
+  }, [key, paper, lang]);
   useEffect(() => {
-    if (cache.has(lang)) { setItems(cache.get(lang) ?? []); setLoading(false); return; }
+    if (cache.has(key)) { setItems(cache.get(key) ?? []); setLoading(false); return; }
     void load();
-  }, [lang, load]);
+  }, [key, load]);
   return { items, loading, error, reload: load };
 }

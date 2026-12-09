@@ -1,19 +1,19 @@
-export type Periodico = { name: string; url: string };
+export type Periodico = { id: string; name: string };
 
-// Los 4 principales periódicos por país (dato público, no marca de cliente). Esqueleto: el feed en vivo de
-// cada uno se cablea después. Default PR. Ampliable por país (clave = countryCode ISO-2).
+// Los 4 principales periódicos por país (dato público, no marca de cliente). El id apunta al feed RSS
+// legal que vive en el Edge news-feed (PAPERS). Default PR. Ampliable por país (clave = countryCode ISO-2).
 export const PERIODICOS: Record<string, Periodico[]> = {
   PR: [
-    { name: "El Nuevo Día", url: "https://www.elnuevodia.com" },
-    { name: "Primera Hora", url: "https://www.primerahora.com" },
-    { name: "El Vocero", url: "https://www.elvocero.com" },
-    { name: "Metro PR", url: "https://www.metro.pr" },
+    { id: "elnuevodia", name: "El Nuevo Día" },
+    { id: "primerahora", name: "Primera Hora" },
+    { id: "elvocero", name: "El Vocero" },
+    { id: "metropr", name: "Metro PR" },
   ],
   MX: [
-    { name: "El Universal", url: "https://www.eluniversal.com.mx" },
-    { name: "Reforma", url: "https://www.reforma.com" },
-    { name: "Milenio", url: "https://www.milenio.com" },
-    { name: "Excélsior", url: "https://www.excelsior.com.mx" },
+    { id: "eluniversal", name: "El Universal" },
+    { id: "reforma", name: "Reforma" },
+    { id: "milenio", name: "Milenio" },
+    { id: "excelsior", name: "Excélsior" },
   ],
 };
 

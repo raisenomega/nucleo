@@ -1,34 +1,40 @@
-// news-feed · agrega varios RSS legales de medios (del lado servidor → sin límite CORS), normaliza a
-// {titular, fuente, url, fecha, categoría, imagen, resumen} y devuelve 12+ titulares relevantes en el idioma
-// pedido (es/en). Legal: solo titular + fuente + miniatura + resumen corto + enlace (nunca el cuerpo). Caché
-// en memoria 10 min por idioma. Auth por JWT (lo llama el panel); NO toca secretos ni BD de tenant.
+// news-feed · agrega RSS legales de medios (del lado servidor → sin límite CORS), normaliza a {titular, fuente,
+// url, fecha, categoría, imagen, resumen} y devuelve 12+ titulares relevantes. Modo general por idioma (es/en)
+// o modo periódico local por id (?paper). Legal: solo titular + fuente + miniatura + resumen corto + enlace.
+// Caché en memoria 10 min por clave. Auth por JWT (lo llama el panel); NO toca secretos ni BD de tenant.
 
 import { corsHeaders } from "../_shared/cors.ts";
-import { FEEDS, type Lang } from "./sources.ts";
+import { FEEDS, PAPERS, type Lang, type Feed } from "./sources.ts";
 import { parseFeed, dedupeSort, type Item } from "./parse.ts";
 
 const TTL = 10 * 60 * 1000;
-const cache = new Map<Lang, { at: number; items: Item[] }>();
+const cache = new Map<string, { at: number; items: Item[] }>();
 
-async function build(lang: Lang): Promise<Item[]> {
-  const hit = cache.get(lang);
+async function build(key: string, feeds: Feed[]): Promise<Item[]> {
+  const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.items;
-  const feeds = await Promise.all(FEEDS[lang].map(async (feed) => {
+  const all = await Promise.all(feeds.map(async (f) => {
     try {
-      const r = await fetch(feed.url, { signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0 (compatible; RSSReader/1.0)" } });
-      return r.ok ? parseFeed(await r.text(), feed) : [];
+      const r = await fetch(f.url, { signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0 (compatible; RSSReader/1.0)" } });
+      return r.ok ? parseFeed(await r.text(), f) : [];
     } catch { return []; }
   }));
-  const items = dedupeSort(feeds.flat(), 30);
-  if (items.length) cache.set(lang, { at: Date.now(), items });
+  const items = dedupeSort(all.flat(), 30);
+  if (items.length) cache.set(key, { at: Date.now(), items });
   return items;
 }
 
 Deno.serve(async (req) => {
   const cors = await corsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const body = await req.json().catch(() => ({})) as { lang?: string };
-  const lang: Lang = body.lang === "en" ? "en" : "es";
-  const items = await build(lang);
+  const body = await req.json().catch(() => ({})) as { lang?: string; paper?: string };
+  let items: Item[] = [];
+  if (body.paper) {
+    const p = PAPERS[body.paper];
+    if (p) items = await build(`paper:${body.paper}`, [{ url: p.url, source: p.source, category: "local" }]);
+  } else {
+    const lang: Lang = body.lang === "en" ? "en" : "es";
+    items = await build(lang, FEEDS[lang]);
+  }
   return new Response(JSON.stringify({ items }), { headers: { ...cors, "Content-Type": "application/json" } });
 });
