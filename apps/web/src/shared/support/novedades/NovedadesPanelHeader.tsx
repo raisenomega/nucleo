@@ -6,7 +6,7 @@ const greetKey = (h: number) => (h < 12 ? "nvGoodMorning" : h < 19 ? "nvGoodAfte
 
 // Cabecera del panel estilo Windows: saludo según la hora + fecha + tabs Descubrir/Pinear (sin juegos).
 export function NovedadesPanelHeader({ tab, onTab, onCollapse }: {
-  tab: NovedadesTab; onTab: (t: NovedadesTab) => void; onCollapse: () => void;
+  tab: NovedadesTab; onTab: (t: NovedadesTab) => void; onCollapse?: () => void;
 }) {
   const { t, locale } = useI18n();
   const now = new Date();
@@ -19,7 +19,7 @@ export function NovedadesPanelHeader({ tab, onTab, onCollapse }: {
           <p className="truncate font-display text-base font-bold text-foreground">{t(greetKey(now.getHours()))}</p>
           <p className="truncate text-xs capitalize text-muted-foreground">{date}</p>
         </div>
-        <button type="button" onClick={onCollapse} title={t("nvVerMenos")} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><PanelRightClose className="h-5 w-5" /></button>
+        {onCollapse && <button type="button" onClick={onCollapse} title={t("nvVerMenos")} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><PanelRightClose className="h-5 w-5" /></button>}
       </div>
       <div className="mt-2 flex gap-1">
         <button type="button" onClick={() => onTab("pinear")} className={tabCls(tab === "pinear")}>{t("nvTabPinned")}</button>
