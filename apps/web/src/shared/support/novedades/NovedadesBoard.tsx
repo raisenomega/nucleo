@@ -4,6 +4,7 @@ import { ClimaWidget } from "@shared/support/novedades/widgets/ClimaWidget";
 import { NoticiasWidget } from "@shared/support/novedades/widgets/NoticiasWidget";
 import { CategoriasGrid } from "@shared/support/novedades/widgets/CategoriasGrid";
 import { PeriodicosGrid } from "@shared/support/novedades/widgets/PeriodicosGrid";
+import { PinsStrip } from "@shared/support/novedades/widgets/PinsStrip";
 
 // Tablero de portadas. "Pinear" (expandido): Clima + prensa local debajo · Noticias (carrusel) + categorías.
 // "Descubrir" = catálogo de widgets por venir. Crece scrolleable según haya más variedad disponible.
@@ -21,6 +22,7 @@ export function NovedadesBoard({ tab, expanded, onPick }: {
   return (
     <div className="grid grid-cols-3 gap-3">
       <div className="space-y-3">
+        <PinsStrip onPick={onPick} />
         <ClimaWidget onOpen={() => onPick("clima")} pinKey="clima" />
         <PeriodicosGrid onPick={onPick} />
       </div>

@@ -1,4 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { NovedadesPage } from "@shared/support/novedades/NovedadesPage";
+import { MisNovedadesPage } from "@shared/support/novedades/MisNovedadesPage";
 
-export const Route = createFileRoute("/_authenticated/novedades")({ component: NovedadesPage });
+export const Route = createFileRoute("/_authenticated/novedades")({ component: MisNovedadesPage });
