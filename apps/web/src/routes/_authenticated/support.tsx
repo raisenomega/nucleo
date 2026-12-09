@@ -7,7 +7,7 @@ import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useSupport } from "@hr/application/useSupport.hook";
 import { supabaseSupportRepository } from "@hr/infrastructure/supabase-support.repository";
-import { AgentConfigPanel } from "@hr/presentation/AgentConfigPanel";
+import { AgentConfigPanel } from "@web-agent/presentation/AgentConfigPanel";
 import { TicketForm } from "@hr/presentation/TicketForm";
 import { TicketTable } from "@hr/presentation/TicketTable";
 import { TicketDetail } from "@hr/presentation/TicketDetail";
@@ -51,7 +51,7 @@ function SupportPage() {
         </div>
         <p className="text-xs text-muted-foreground">{t("supportSubtitle")}</p>
       </div>
-      {configuring && <AgentConfigPanel onClose={() => setConfiguring(false)} />}
+      {configuring && <AgentConfigPanel onClose={() => setConfiguring(false)} tenantId={session?.tenantId ?? ""} />}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{KPIS.map((k) => (
         <div key={k} className="rounded-xl border border-border bg-card p-3">
           <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(TST_KEY[k])}</span>
