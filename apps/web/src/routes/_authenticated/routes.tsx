@@ -39,8 +39,8 @@ function RoutesPage() {
         <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("routes")}</h1>
         <div className="flex flex-wrap items-center gap-2">
           {tog("history", t("routeHistory"))}{tog("day", t("rhByDay"))}
-          {view === "day" && <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-border bg-background p-2 text-sm" />}
-          {view === "day" && can("routes", "create") && <button type="button" onClick={() => setEditing("new")} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-body font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {t("newRoute")}</button>}
+          {can("routes", "create") && <button type="button" onClick={() => { setView("day"); setEditing("new"); }} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-body font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {t("newRoute")}</button>}
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-border bg-background p-2 text-sm" />
         </div>
       </div>
       {view === "history"
