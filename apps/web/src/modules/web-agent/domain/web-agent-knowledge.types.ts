@@ -41,6 +41,7 @@ export type DocItem = {
   signedUrl: string | null;
   sizeBytes: number;
   active: boolean;
+  hasText: boolean;
 };
 
 export interface IWebAgentDocsRepository {
