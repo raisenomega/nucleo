@@ -45,12 +45,15 @@ export function MisNovedadesPage() {
               <BookMarked className="h-4 w-4 shrink-0 text-primary" />{p.slice(7)}
             </button>
           ))}
-          {pins.filter((p) => p.startsWith("noticia:")).map((p) => (
+          {pins.filter((p) => p.startsWith("noticia:")).map((p) => { const n = decodeNoticia(p); return (
             <button key={p} type="button" onClick={() => setSel(p)}
-              className="mt-2 flex w-full items-center gap-2 rounded-xl border border-border bg-background p-3 text-left text-sm font-semibold text-foreground transition hover:border-primary">
-              <Newspaper className="h-4 w-4 shrink-0 text-primary" /><span className="line-clamp-2">{decodeNoticia(p)?.title ?? t("nvNews")}</span>
+              className="mt-2 flex w-full items-center gap-3 overflow-hidden rounded-xl border border-border bg-background p-2 text-left transition hover:border-primary">
+              {n?.image
+                ? <img src={n.image} alt="" referrerPolicy="no-referrer" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary"><Newspaper className="h-5 w-5 text-primary" /></span>}
+              <span className="line-clamp-2 text-sm font-semibold text-foreground">{n?.title ?? t("nvNews")}</span>
             </button>
-          ))}
+          ); })}
         </aside>
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div className="absolute right-3 top-3 z-10"><CloseBtn onClose={close} label={t("nvCerrar")} /></div>
