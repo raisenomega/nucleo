@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { SmartSearch } from "@shared/components/SmartSearch";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useQuotes } from "@quotes/application/useQuotes.hook";
@@ -27,6 +28,11 @@ function QuotesPage() {
   const [creating, setCreating] = useState(false); const [viewing, setViewing] = useState<Quote | null>(null);
   const [editing, setEditing] = useState<Quote | null>(null); const [sending, setSending] = useState<Quote | null>(null);
   const [openedId, setOpenedId] = useState<string | undefined>();
+  const [q, setQ] = useState("");
+  const shown = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return s ? m.list.filter((x) => `${x.clientName} ${x.quoteNumber ?? ""}`.toLowerCase().includes(s)) : m.list;
+  }, [m.list, q]);
   // Deep-link desde el detalle del cliente: abre la cotización indicada al cargar la lista.
   useEffect(() => {
     if (!quote || quote === openedId || m.list.length === 0) return;
@@ -43,8 +49,11 @@ function QuotesPage() {
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("quotes")}</h1>
-          {can("quotes", "create") && <button type="button" onClick={() => setCreating((v) => !v)}
-            className="flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-bold"><Plus className="h-4 w-4" /> {t("newQuote")}</button>}
+          <div className="flex flex-1 items-center justify-end gap-2">
+            <SmartSearch value={q} onChange={setQ} placeholder={t("searchClient")} className="w-full max-w-xs" />
+            {can("quotes", "create") && <button type="button" onClick={() => setCreating((v) => !v)}
+              className="flex shrink-0 items-center gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-bold"><Plus className="h-4 w-4" /> {t("newQuote")}</button>}
+          </div>
         </div>
         <p className="text-xs text-muted-foreground">{t("quotesSubtitle")}</p>
       </div>
@@ -52,7 +61,7 @@ function QuotesPage() {
       {(creating || editing) && <QuoteForm initial={editing ?? undefined}
         onSubmit={editing ? (d) => m.update(editing.id, d) : m.save}
         onCancel={() => { setCreating(false); setEditing(null); }} />}
-      <QuoteTable rows={m.list} onView={setViewing} />
+      <QuoteTable rows={shown} onView={setViewing} />
       {viewing && <QuoteDetail quote={viewing} canManage={can("quotes", "edit")} onStatus={onStatus} onConvert={onConvert} onOpenInvoice={onOpenInvoice} onCreateOrder={onCreateOrder}
         onEdit={() => { setEditing(viewing); setViewing(null); }} onSend={() => { setSending(viewing); setViewing(null); }} onClose={() => setViewing(null)} />}
       {sending && <SendQuoteDialog quote={sending} tenantId={session?.tenantId ?? ""}
