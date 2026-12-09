@@ -13,6 +13,7 @@ import { HelpDot } from "@shared/support/HelpDot";
 import { useSupportStatus } from "@shared/support/useSupportStatus";
 import { VideoPanelProvider } from "@shared/providers/VideoPanelProvider";
 import { BibliaModal } from "@shared/biblia/BibliaModal";
+import { MensajeDelDiaBanner } from "@shared/biblia/MensajeDelDiaBanner";
 import { useI18n } from "@shared/i18n";
 
 // Semaforo del boton de soporte por PUNTO (bg-*): verde parpadea = respuesta sin ver · rojo = esperando · apagado = nada.
@@ -60,6 +61,7 @@ export function AppLayout() {
       <MobileNav />
       {support && <SupportDrawer onClose={() => { setSupport(false); supRefresh(); }} />}
       {biblia && <BibliaModal onClose={() => setBiblia(false)} />}
+      <MensajeDelDiaBanner />
     </div>
     </SupportDrawerCtx.Provider>
     </VideoPanelProvider>
