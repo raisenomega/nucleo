@@ -20,6 +20,44 @@ const MAX_TOKENS = 1200;
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Row = { kind: string; title: string | null; content: string | null; active: boolean };
+type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
+type Resp = { content?: Block[]; stop_reason?: string };
+
+// Única tool de ESCRITURA del agente público: registra el interés del cliente. Esquema con
+// whitelist estricta (solo estos campos) → el modelo no puede escribir columnas arbitrarias.
+const LEAD_TOOL = {
+  name: "crear_lead",
+  description: "Registra al cliente interesado para que el equipo del negocio lo contacte. Úsalo UNA sola vez por conversación, cuando tengas su nombre y su email. No inventes ni completes datos: usá solo lo que el cliente te dio.",
+  input_schema: {
+    type: "object",
+    properties: {
+      nombre: { type: "string", description: "Nombre del cliente, tal como lo dio." },
+      email: { type: "string", description: "Email del cliente, tal como lo dio." },
+      telefono: { type: "string", description: "Teléfono del cliente, si lo dio (opcional)." },
+      interes: { type: "string", description: "Resumen breve de qué le interesa y detalles útiles para el equipo." },
+    },
+    required: ["nombre", "email"],
+  },
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const clip = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+
+// Cuarentena de SALIDA (capa 6): antes de tocar la DB se valida en el Edge (defensa en profundidad
+// sobre la validación de _public_create_lead). Reusa la puerta pública → rate-limit, idempotencia y
+// notificación al CEO (trigger trg_notify_lead_web). lead_source='web-landing'; marca [Agente Web] en notas.
+async function createLead(sb: ReturnType<typeof createClient>, host: string, ip: string, input: Record<string, unknown> | undefined): Promise<{ ok: boolean; msg: string }> {
+  const nombre = clip(input?.nombre, 120);
+  const email = clip(input?.email, 160).toLowerCase();
+  const telefono = clip(input?.telefono, 40);
+  const interes = clip(input?.interes, 1500);
+  if (nombre.length < 2) return { ok: false, msg: "Falta el nombre del cliente." };
+  if (!EMAIL_RE.test(email)) return { ok: false, msg: "Falta un email válido del cliente." };
+  const payload = { form_type: "contact", customer_name: nombre, customer_email: email, customer_phone: telefono, message: `[Agente Web] ${interes || "Interés registrado desde el chat de ventas."}` };
+  const r = (await sb.rpc("_public_create_lead", { _hostname: host, _payload: payload, _client_ip: ip })).data as { status?: string; message?: string } | null;
+  if (!r || r.status !== "ok") return { ok: false, msg: r?.message || "No se pudo registrar ahora mismo." };
+  return { ok: true, msg: "Cliente registrado; el equipo lo contactará pronto." };
+}
 
 function catalogText(items: { name?: string; short_description?: string; price?: number; currency?: string; kind?: string }[]): string {
   return items.slice(0, 60).map((p) => {
@@ -89,12 +127,30 @@ Deno.serve(async (req) => {
 
     const history = Array.isArray(body?.history) ? body!.history.slice(-10).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "").slice(0, 2000) })) : [];
     const h = { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" };
-    const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify({ model, max_tokens: MAX_TOKENS, system, messages: [...history, { role: "user", content: text }] }) });
-    if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
-    const data = await ai.json() as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
-    const reply = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
+    const messages: { role: string; content: unknown }[] = [...history, { role: "user", content: text }];
+    let reply = "", leadDone = false;
+    // Bucle tool-use ACOTADO (máx 4 rondas). Una ronda final SIN tools fuerza la respuesta al cliente.
+    // Un solo lead por request: tras registrar se retira la tool y toda llamada extra se rechaza.
+    for (let i = 0; i < 4; i++) {
+      const payload: Record<string, unknown> = { model, max_tokens: MAX_TOKENS, system, messages };
+      if (!leadDone && i < 3) payload.tools = [LEAD_TOOL];
+      const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify(payload) });
+      if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
+      const data = await ai.json() as Resp;
+      reply = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
+      if (data.stop_reason !== "tool_use") break;
+      messages.push({ role: "assistant", content: data.content });
+      const results: { type: string; tool_use_id?: string; content: string }[] = [];
+      for (const b of data.content ?? []) {
+        if (b.type !== "tool_use") continue;
+        const out = b.name === "crear_lead" && !leadDone ? await createLead(sb, host, ip, b.input) : { ok: false, msg: "Ya quedó registrado; no hace falta de nuevo." };
+        if (out.ok) leadDone = true;
+        results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
+      }
+      messages.push({ role: "user", content: results });
+    }
     // Nota: el registro al Libro Mayor de IA y los topes de costo por tenant llegan en C.3.
-    return json({ reply, name, avatarUrl });
+    return json({ reply, name, avatarUrl, leadCreated: leadDone });
   } catch (e) {
     return new Response(JSON.stringify({ error: "exception", detail: String(e) }), { status: 500, headers: { "content-type": "application/json" } });
   }
