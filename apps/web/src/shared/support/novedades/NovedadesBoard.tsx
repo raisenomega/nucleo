@@ -2,7 +2,7 @@ import { useI18n } from "@shared/i18n";
 import type { NovedadesTab } from "@shared/support/novedades/NovedadesPanelHeader";
 import { ClimaWidget } from "@shared/support/novedades/widgets/ClimaWidget";
 import { NoticiasWidget } from "@shared/support/novedades/widgets/NoticiasWidget";
-import { CategoriasGrid } from "@shared/support/novedades/widgets/CategoriasGrid";
+import { CategoriasCarrusel } from "@shared/support/novedades/widgets/CategoriasCarrusel";
 import { PeriodicosGrid } from "@shared/support/novedades/widgets/PeriodicosGrid";
 import { PinsStrip } from "@shared/support/novedades/widgets/PinsStrip";
 
@@ -28,7 +28,7 @@ export function NovedadesBoard({ tab, expanded, onPick }: {
       </div>
       <div className="col-span-2 space-y-3">
         <NoticiasWidget onOpen={onPick} />
-        <CategoriasGrid />
+        <CategoriasCarrusel onPick={onPick} />
       </div>
     </div>
   );

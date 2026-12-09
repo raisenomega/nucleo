@@ -7,9 +7,9 @@ import { NoticiaPinView } from "@shared/support/novedades/widgets/NoticiaPinView
 
 // Detalle de un periódico local: carrusel de 3 noticias distintas (rota solo, puntos clicables). Cada una se
 // lee dentro de Novedades (foto + titular + resumen + enlace opcional). Todo del RSS legal del medio.
-export function PaperCarousel({ paperId }: { paperId: string }) {
+export function PaperCarousel({ paperId, category }: { paperId?: string; category?: string }) {
   const { t } = useI18n();
-  const { items, loading, error, reload } = useNoticias(paperId);
+  const { items, loading, error, reload } = useNoticias(paperId, category);
   const three = items.slice(0, 3);
   const [i, setI] = useState(0);
   useEffect(() => {
