@@ -27,16 +27,18 @@ type Resp = { content?: Block[]; stop_reason?: string };
 // whitelist estricta (solo estos campos) → el modelo no puede escribir columnas arbitrarias.
 const LEAD_TOOL = {
   name: "crear_lead",
-  description: "Registra al cliente interesado para que el equipo del negocio lo contacte. Úsalo UNA sola vez por conversación, cuando tengas su nombre y su email. No inventes ni completes datos: usá solo lo que el cliente te dio.",
+  description: "Registra al cliente interesado para que el equipo del negocio lo contacte. Úsalo UNA sola vez por conversación, cuando tengas sus 4 datos requeridos: nombre, dirección, teléfono y email. No inventes ni completes datos: usá solo lo que el cliente te dio.",
   input_schema: {
     type: "object",
     properties: {
       nombre: { type: "string", description: "Nombre del cliente, tal como lo dio." },
+      direccion: { type: "string", description: "Dirección del cliente, tal como la dio." },
+      telefono: { type: "string", description: "Teléfono del cliente, tal como lo dio." },
       email: { type: "string", description: "Email del cliente, tal como lo dio." },
-      telefono: { type: "string", description: "Teléfono del cliente, si lo dio (opcional)." },
-      interes: { type: "string", description: "Resumen breve de qué le interesa y detalles útiles para el equipo." },
+      nota: { type: "string", description: "Nota adicional opcional que el cliente quiera dejar (p. ej. acceso controlado: qué decir en la caseta de seguridad, horario preferido, o algo que el equipo deba saber)." },
+      interes: { type: "string", description: "Resumen breve de qué producto/servicio le interesa." },
     },
-    required: ["nombre", "email"],
+    required: ["nombre", "direccion", "telefono", "email"],
   },
 };
 
@@ -48,12 +50,19 @@ const clip = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001
 // notificación al CEO (trigger trg_notify_lead_web). lead_source='web-landing'; marca [Agente Web] en notas.
 async function createLead(sb: ReturnType<typeof createClient>, host: string, ip: string, input: Record<string, unknown> | undefined): Promise<{ ok: boolean; msg: string }> {
   const nombre = clip(input?.nombre, 120);
-  const email = clip(input?.email, 160).toLowerCase();
+  const direccion = clip(input?.direccion, 240);
   const telefono = clip(input?.telefono, 40);
-  const interes = clip(input?.interes, 1500);
+  const email = clip(input?.email, 160).toLowerCase();
+  const nota = clip(input?.nota, 1000);
+  const interes = clip(input?.interes, 1000);
+  // Cuarentena de salida: los 4 campos requeridos (determinista, como el form de Cotizaciones).
   if (nombre.length < 2) return { ok: false, msg: "Falta el nombre del cliente." };
+  if (direccion.length < 3) return { ok: false, msg: "Falta la dirección del cliente." };
+  if (telefono.replace(/\D/g, "").length < 5) return { ok: false, msg: "Falta un teléfono válido del cliente." };
   if (!EMAIL_RE.test(email)) return { ok: false, msg: "Falta un email válido del cliente." };
-  const payload = { form_type: "contact", customer_name: nombre, customer_email: email, customer_phone: telefono, message: `[Agente Web] ${interes || "Interés registrado desde el chat de ventas."}` };
+  // Interés y nota van a las notas del lead, etiquetados; la dirección aterriza en su propio campo (migr ...050).
+  const message = `[Agente Web]${interes ? ` Interés: ${interes}.` : ""}${nota ? ` Nota: ${nota}` : ""}`.trim();
+  const payload = { form_type: "contact", customer_name: nombre, customer_email: email, customer_phone: telefono, address: direccion, message };
   const r = (await sb.rpc("_public_create_lead", { _hostname: host, _payload: payload, _client_ip: ip })).data as { status?: string; message?: string } | null;
   if (!r || r.status !== "ok") return { ok: false, msg: r?.message || "No se pudo registrar ahora mismo." };
   return { ok: true, msg: "Cliente registrado; el equipo lo contactará pronto." };
