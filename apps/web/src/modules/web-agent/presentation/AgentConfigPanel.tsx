@@ -1,14 +1,14 @@
-import { Globe, BookOpen, Sparkles, ShieldCheck, X } from "lucide-react";
+import { Globe, Sparkles, ShieldCheck, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { AgentIdentityForm } from "@web-agent/presentation/AgentIdentityForm";
 import { AgentInstructionsSection } from "@web-agent/presentation/AgentInstructionsSection";
 import { AgentPhotosSection } from "@web-agent/presentation/AgentPhotosSection";
+import { AgentDocsSection } from "@web-agent/presentation/AgentDocsSection";
 
-// Superficie de configuración del Agente Web (vendedor_web). Identidad ya funcional;
-// el resto de secciones se construye end-to-end en rebanadas posteriores.
+// Superficie de configuración del Agente Web (vendedor_web). Identidad + base de
+// conocimiento (instrucciones, fotos, documentos) ya funcionales; el resto en rebanadas.
 const SOON: { icon: typeof Globe; key: TranslationKey }[] = [
-  { icon: BookOpen, key: "supAgentKnowledge" },
   { icon: Sparkles, key: "supAgentSkills" },
   { icon: ShieldCheck, key: "supAgentSecurity" },
 ];
@@ -31,7 +31,8 @@ export function AgentConfigPanel({ onClose, tenantId }: { onClose: () => void; t
       <AgentIdentityForm tenantId={tenantId} />
       <AgentInstructionsSection />
       <AgentPhotosSection tenantId={tenantId} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <AgentDocsSection tenantId={tenantId} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {SOON.map((s) => (
           <div key={s.key} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3">
             <span className="flex items-center gap-2 text-sm font-semibold text-foreground"><s.icon className="h-4 w-4 text-muted-foreground" /> {t(s.key)}</span>

@@ -33,3 +33,19 @@ export interface IWebAgentPhotosRepository {
   setActive(id: string, active: boolean): Promise<void>;
   remove(id: string, filePath: string | null): Promise<void>;
 }
+
+export type DocItem = {
+  id: string;
+  title: string;
+  filePath: string | null;
+  signedUrl: string | null;
+  sizeBytes: number;
+  active: boolean;
+};
+
+export interface IWebAgentDocsRepository {
+  list(): Promise<DocItem[]>;
+  create(tenantId: string, file: File): Promise<void>;
+  setActive(id: string, active: boolean): Promise<void>;
+  remove(id: string, filePath: string | null): Promise<void>;
+}
