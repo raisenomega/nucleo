@@ -3,6 +3,7 @@ import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { AgentIdentityForm } from "@web-agent/presentation/AgentIdentityForm";
 import { AgentInstructionsSection } from "@web-agent/presentation/AgentInstructionsSection";
+import { AgentPhotosSection } from "@web-agent/presentation/AgentPhotosSection";
 
 // Superficie de configuración del Agente Web (vendedor_web). Identidad ya funcional;
 // el resto de secciones se construye end-to-end en rebanadas posteriores.
@@ -29,6 +30,7 @@ export function AgentConfigPanel({ onClose, tenantId }: { onClose: () => void; t
       </div>
       <AgentIdentityForm tenantId={tenantId} />
       <AgentInstructionsSection />
+      <AgentPhotosSection tenantId={tenantId} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {SOON.map((s) => (
           <div key={s.key} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3">
