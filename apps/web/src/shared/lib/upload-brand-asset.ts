@@ -6,12 +6,12 @@ const EXT: Record<string, string> = {
   "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg",
 };
 
-export type BrandAssetResult = { ok: true; publicUrl: string } | { ok: false; error: string };
+export type BrandAssetResult = { ok: true; publicUrl: string; path: string } | { ok: false; error: string };
 type T = (k: "fileFormatUnsupported" | "fileTooLarge") => string;
 
-// Sube logo/favicon del tenant a brand/{tenant}/{kind}.{ext}. Valida MIME+tamaño (sin tocar Storage si falla)
-// y limpia huérfanos ({kind}.* previos) para que solo quede un asset por tipo. Devuelve la URL pública.
-export async function uploadBrandAsset(tenantId: string, kind: "logo" | "favicon", file: File, t?: T): Promise<BrandAssetResult> {
+// Sube logo/favicon/agent del tenant a brand/{tenant}/{kind}.{ext}. Valida MIME+tamaño (sin tocar Storage si falla)
+// y limpia huérfanos ({kind}.* previos) para que solo quede un asset por tipo. Devuelve la URL pública y el path.
+export async function uploadBrandAsset(tenantId: string, kind: "logo" | "favicon" | "agent", file: File, t?: T): Promise<BrandAssetResult> {
   const msg = (fb: string, key: "fileFormatUnsupported" | "fileTooLarge") => (t ? t(key) : fb);
   const ext = EXT[file.type];
   if (!ext) return { ok: false, error: msg("Formato no soportado. Usa PNG, JPG, WebP o SVG.", "fileFormatUnsupported") };
@@ -25,5 +25,5 @@ export async function uploadBrandAsset(tenantId: string, kind: "logo" | "favicon
   const path = `${tenantId}/${kind}.${ext}`;
   const { error } = await store.upload(path, file, { upsert: true, contentType: file.type });
   if (error) return { ok: false, error: error.message };
-  return { ok: true, publicUrl: store.getPublicUrl(path).data.publicUrl };
+  return { ok: true, publicUrl: store.getPublicUrl(path).data.publicUrl, path };
 }

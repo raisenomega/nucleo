@@ -35,6 +35,7 @@
       "@crm/*":       ["./apps/web/src/modules/crm/*"],
       "@operations/*": ["./apps/web/src/modules/operations/*"],
       "@hr/*":        ["./apps/web/src/modules/hr/*"],
+      "@web-agent/*": ["./apps/web/src/modules/web-agent/*"],
       "@documents/*": ["./apps/web/src/modules/documents/*"],
       "@billing/*":   ["./apps/web/src/modules/billing/*"],
       "@quotes/*":    ["./apps/web/src/modules/quotes/*"],

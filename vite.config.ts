@@ -54,6 +54,7 @@ export default defineConfig({
       "@crm": r("apps/web/src/modules/crm"),
       "@operations": r("apps/web/src/modules/operations"),
       "@hr": r("apps/web/src/modules/hr"),
+      "@web-agent": r("apps/web/src/modules/web-agent"),
       "@documents": r("apps/web/src/modules/documents"),
       "@billing": r("apps/web/src/modules/billing"),
       "@quotes": r("apps/web/src/modules/quotes"),
