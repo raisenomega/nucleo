@@ -10,7 +10,7 @@ export function BibliaVerse({ v }: { v: BibleVerse }) {
   const refId = `${v.book_name} ${v.chapter}:${v.verse}`;
   const bg = hiliteBg(colorOf(refId));
   return (
-    <div className="group relative">
+    <div data-ref={refId} className="group relative">
       <p className={`flex gap-1.5 rounded px-1 text-sm text-foreground ${bg}`}>
         <sup className="mt-1 shrink-0 font-bold text-primary">{v.verse}</sup>
         <span className="flex-1">{v.text}</span>

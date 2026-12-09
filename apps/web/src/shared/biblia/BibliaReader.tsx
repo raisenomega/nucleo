@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { BIBLE_BOOKS, bookName } from "@shared/biblia/biblia-books";
 import { versionsFor, defaultVersion, versionBadge } from "@shared/biblia/biblia-versiones";
 import { fetchPassage, type BiblePassage } from "@shared/biblia/biblia-api";
 import { BibliaVerse } from "@shared/biblia/BibliaVerse";
+import { useTextSelection } from "@shared/biblia/useTextSelection.hook";
+import { BibliaSelectionToolbar } from "@shared/biblia/BibliaSelectionToolbar";
 
 // Pestaña "Leer": selector de libro + capítulo, buscador libre y selector de versión. El idioma de la app
 // (ES/EN) decide libros, versiones y la consulta a la API. La procedencia muestra la licencia de la versión.
@@ -24,6 +26,8 @@ export function BibliaReader() {
   }, [version]);
   useEffect(() => { const b = BIBLE_BOOKS[bookIdx]; if (b) void load(`${bookName(b, locale)} ${chapter}`); }, [bookIdx, chapter, load, locale]);
   const book = BIBLE_BOOKS[bookIdx];
+  const versesRef = useRef<HTMLDivElement>(null);
+  const { sel, clear } = useTextSelection(versesRef);
   const field = "rounded-lg bg-secondary px-3 py-1.5 text-sm font-semibold text-foreground";
   return (
     <div className="space-y-3">
@@ -48,12 +52,13 @@ export function BibliaReader() {
       {data && !loading && (
         <div className="space-y-2">
           <h3 className="font-display text-lg font-bold text-foreground">{data.reference}</h3>
-          <div className="space-y-1.5 leading-relaxed">
+          <div ref={versesRef} className="space-y-1.5 leading-relaxed">
             {data.verses.map((v) => (<BibliaVerse key={`${v.chapter}:${v.verse}`} v={v} />))}
           </div>
           <p className="pt-2 text-[10px] text-muted-foreground">{t("bibliaSource")} {versionBadge(version)}</p>
         </div>
       )}
+      {sel && <BibliaSelectionToolbar sel={sel} onDone={clear} />}
     </div>
   );
 }
