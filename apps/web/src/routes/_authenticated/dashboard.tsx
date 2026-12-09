@@ -14,12 +14,14 @@ import { healthOf, type DashView } from "@finance/application/dash-health";
 import { DashChipsRow } from "@finance/presentation/DashChipsRow";
 import { DashboardHealth } from "@finance/presentation/DashboardHealth";
 import { DashMarket } from "@finance/presentation/DashMarket";
+import { DashWelcome } from "@finance/presentation/DashWelcome";
 import { DashboardGeneral } from "@finance/presentation/DashboardGeneral";
 import { DashboardFinanzas } from "@finance/presentation/DashboardFinanzas";
 import { DashboardOperaciones } from "@finance/presentation/DashboardOperaciones";
 import { DashboardCartera } from "@finance/presentation/DashboardCartera";
 import { DashboardInventario } from "@finance/presentation/DashboardInventario";
 import { DashboardComercial } from "@finance/presentation/DashboardComercial";
+import { DashQuickActions } from "@finance/presentation/DashQuickActions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({ component: Dashboard });
 
@@ -51,15 +53,15 @@ function Dashboard() {
     <div className="space-y-6 p-4 md:p-8">
       <TrialBanner />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("welcome")} {tenantName}</h1>
-          <p className="text-xs text-muted-foreground">{session?.name || session?.email} · {session?.role ?? "—"}</p></div>
+        <DashWelcome tenantName={tenantName} />
         <DashMarket locale={locale} />
       </div>
       {errors.length > 0 && <p className="text-sm text-destructive">{rpcErr(errors[0] ?? "", t)}{errors.length > 1 ? ` (+${errors.length - 1})` : ""}</p>}
       {!can("dashboard", "view") ? null : loading || !d ? <p className="font-body text-muted-foreground">{t("noData")}</p> : (
         <div className="space-y-4">
           <DashboardHealth level={healthOf(active, d)} />
-          <DashChipsRow views={views} active={active} onChange={setView} monthsAgo={monthsAgo} onMonth={setMonthsAgo} showPeriod={can("dashboard", "view")} />
+          <DashChipsRow views={views} active={active} onChange={setView} monthsAgo={monthsAgo} onMonth={setMonthsAgo} showPeriod={can("dashboard", "view")}
+            actions={<div className="flex flex-wrap items-center gap-2"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t("quickActions")}</span><DashQuickActions alerts={d.ops?.maintAlerts ?? 0} /></div>} />
           {active === "general" && <DashboardGeneral d={d} gl={gl} />}
           {active === "finanzas" && <DashboardFinanzas d={d} gl={gl} />}
           {active === "operaciones" && <DashboardOperaciones d={d} />}

@@ -6,7 +6,6 @@ import { DashTrend } from "@finance/presentation/DashTrend";
 import { DashCommercial } from "@finance/presentation/DashCommercial";
 import { DashOps } from "@finance/presentation/DashOps";
 import { DashInventory } from "@finance/presentation/DashInventory";
-import { DashQuickActions } from "@finance/presentation/DashQuickActions";
 
 // Vista General (default): las 6 bandas resumidas de DASH-1 (el semáforo de salud vive ahora arriba, adaptativo).
 export function DashboardGeneral({ d, gl }: { d: DashData; gl: boolean }) {
@@ -20,7 +19,6 @@ export function DashboardGeneral({ d, gl }: { d: DashData; gl: boolean }) {
       <div className="space-y-2"><h2 className={sh}>{t("portfolio")}</h2><DashCommercial d={d} glEnabled={gl} /></div>
       {can("routes", "view") && <div className="space-y-2"><h2 className={sh}>{t("operations")}</h2><DashOps d={d} /></div>}
       {can("inventory", "view") && d.inv && d.inv.totalItems > 0 && <div className="space-y-2"><h2 className={sh}>{t("inventory")}</h2><DashInventory d={d} /></div>}
-      <div className="space-y-2"><h2 className={sh}>{t("quickActions")}</h2><DashQuickActions alerts={d.ops?.maintAlerts ?? 0} /></div>
     </div>
   );
 }
