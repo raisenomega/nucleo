@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pin, X } from "lucide-react";
+import { BookMarked, Pin, X } from "lucide-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useNovedadesPins } from "@shared/support/novedades/useNovedadesPins.hook";
@@ -38,6 +38,12 @@ export function MisNovedadesPage() {
         <aside className="w-80 shrink-0 overflow-y-auto border-r border-border p-3">
           <p className="mb-3 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{t("nvMyNews")}</p>
           {pins.includes("clima") && <ClimaWidget onOpen={() => setSel("clima")} pinKey="clima" />}
+          {pins.filter((p) => p.startsWith("biblia:")).map((p) => (
+            <button key={p} type="button" onClick={() => setSel(p)}
+              className="mt-2 flex w-full items-center gap-2 rounded-xl border border-border bg-background p-3 text-left text-sm font-semibold text-foreground transition hover:border-primary">
+              <BookMarked className="h-4 w-4 shrink-0 text-primary" />{p.slice(7)}
+            </button>
+          ))}
         </aside>
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div className="absolute right-3 top-3 z-10"><CloseBtn onClose={close} label={t("nvCerrar")} /></div>
