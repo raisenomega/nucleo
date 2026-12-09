@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { Plus, Globe } from "lucide-react";
 import { supabase } from "@shared/lib/supabase";
 import { useI18n } from "@shared/i18n";
@@ -7,7 +7,6 @@ import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useSupport } from "@hr/application/useSupport.hook";
 import { supabaseSupportRepository } from "@hr/infrastructure/supabase-support.repository";
-import { AgentConfigPanel } from "@web-agent/presentation/AgentConfigPanel";
 import { TicketForm } from "@hr/presentation/TicketForm";
 import { TicketTable } from "@hr/presentation/TicketTable";
 import { TicketDetail } from "@hr/presentation/TicketDetail";
@@ -22,10 +21,10 @@ function SupportPage() {
   const { t } = useI18n();
   const { can } = useModuleAccess();
   const { session } = useSession();
+  const navigate = useNavigate();
   const m = useSupport(supabaseSupportRepository);
   const [emps, setEmps] = useState<Emp[]>([]);
   const [creating, setCreating] = useState(false);
-  const [configuring, setConfiguring] = useState(false);
   const [viewing, setViewing] = useState<TD | null>(null);
   useEffect(() => { void supabase.from("profiles").select("id, full_name").then(({ data }) => setEmps((data as Emp[] | null) ?? [])); }, []);
   const names = useMemo(() => Object.fromEntries(emps.map((e) => [e.id, e.full_name])), [emps]);
@@ -41,7 +40,7 @@ function SupportPage() {
         <div className="flex items-center justify-between gap-4">
           <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("support")}</h1>
           <div className="flex items-center gap-2">
-            {can("support", "edit") && <button type="button" onClick={() => setConfiguring((v) => !v)}
+            {can("support", "edit") && <button type="button" onClick={() => void navigate({ to: "/web-agent" })}
               className="flex items-center gap-2 rounded-lg bg-secondary text-foreground px-3 py-2 text-sm font-body font-bold">
               <Globe className="h-4 w-4" /> {t("supAgentConfig")}</button>}
             {can("support", "create") && <button type="button" onClick={() => setCreating((v) => !v)}
@@ -51,7 +50,6 @@ function SupportPage() {
         </div>
         <p className="text-xs text-muted-foreground">{t("supportSubtitle")}</p>
       </div>
-      {configuring && <AgentConfigPanel onClose={() => setConfiguring(false)} tenantId={session?.tenantId ?? ""} />}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{KPIS.map((k) => (
         <div key={k} className="rounded-xl border border-border bg-card p-3">
           <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(TST_KEY[k])}</span>
