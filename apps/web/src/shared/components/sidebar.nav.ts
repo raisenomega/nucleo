@@ -1,7 +1,7 @@
 import {
   Route as RouteIcon, Package, Calendar, Truck, DollarSign, CreditCard, Users,
   AlertCircle, Scale, Repeat, HandCoins, RefreshCw, BarChart3, UserPlus, Megaphone, ShoppingCart, FileText,
-  ShoppingBag, FileCheck, ClipboardCheck, NotebookPen, GraduationCap, LifeBuoy, Bell,
+  ShoppingBag, FileCheck, ClipboardCheck, NotebookPen, GraduationCap, Bell,
   Cog, Wallet, Store, Briefcase, Palette, SlidersHorizontal, Tags, Wrench, Boxes, Quote, HelpCircle, FileInput, Layers, Ticket, MapPin, Gem, Share2, Globe, Mail,
   BookOpen, BookMarked, ScrollText, TrendingUp, Lock, Receipt, Banknote, Clock, CalendarOff, ClipboardList, Sparkles,
 } from "lucide-react";
@@ -20,7 +20,7 @@ export type NavSection = { title: TranslationKey; icon: LucideIcon; items: NavIt
 export const FULFILLMENT_NAV: NavItem[] = [{ key: "salesOrders", icon: ShoppingCart, to: "/sales-orders", mod: "sales" }, { key: "deliveryNotes", icon: Truck, to: "/delivery-notes", mod: "sales" }]; // salesCrm si fulfillment
 // Items fijos arriba (fuera de grupos colapsables), gated por su módulo. Órdenes Web lleva badge de órdenes sin ver.
 export const PINNED_ITEMS: NavItem[] = [
-  { key: "navClientes", icon: Users, to: "/customers", mod: "customers" }, { key: "support", icon: LifeBuoy, to: "/support", mod: "support" },
+  { key: "navClientes", icon: Users, to: "/customers", mod: "customers" }, { key: "support", icon: Globe, to: "/support", mod: "support" },
   { key: "companyValues", icon: Gem, to: "/company-values" }]; // Soporte suelto entre Clientes y Valores. companyValues sin mod → visible a todos. Órdenes Web ahora vive en Ventas y CRM.
 // NOTA 2026-12-07: "Mi ruta" (/my-route, mod routes) y "Mi portal" (/employee-portal) salieron del sidebar a propósito; sus rutas/páginas SIGUEN VIVAS (reactivar luego re-añadiendo sus NavItem con iconos Navigation/Briefcase).
 
