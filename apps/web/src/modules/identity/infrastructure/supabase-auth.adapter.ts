@@ -2,7 +2,8 @@ import { supabase } from "@shared/lib/supabase";
 import type { AuthResult, IAuthPort, Session } from "@identity/domain/auth.types";
 
 // Decodifica los claims del JWT (tenant_id/role los inyecta el custom_access_token_hook).
-function toSession(userId: string, email: string, accessToken: string): Session {
+// El nombre de la persona vive en user_metadata.full_name (lo setea el registro); por usuario y por tenant.
+function toSession(userId: string, email: string, accessToken: string, meta: Record<string, unknown>): Session {
   const payload = accessToken.split(".")[1] ?? "";
   const claims = JSON.parse(atob(payload)) as Record<string, unknown>;
   return {
@@ -10,6 +11,7 @@ function toSession(userId: string, email: string, accessToken: string): Session 
     email,
     tenantId: typeof claims.tenant_id === "string" ? claims.tenant_id : null,
     role: typeof claims.user_role === "string" ? claims.user_role : null,
+    name: typeof meta.full_name === "string" && meta.full_name.trim() ? meta.full_name.trim() : null,
   };
 }
 
@@ -41,7 +43,7 @@ export const supabaseAuthAdapter: IAuthPort = {
     const s = data.session;
     // GUARDIAN (S2): registra el login y detecta IP/dispositivo nuevo (fire-and-forget).
     void supabase.rpc("log_login_success");
-    return { ok: true, value: toSession(s.user.id, s.user.email ?? email, s.access_token) };
+    return { ok: true, value: toSession(s.user.id, s.user.email ?? email, s.access_token, s.user.user_metadata) };
   },
   async signOut() {
     // GUARDIAN (S2): registra el logout ANTES de cerrar sesión (necesita auth.uid()).
@@ -55,11 +57,11 @@ export const supabaseAuthAdapter: IAuthPort = {
   async getSession() {
     const { data } = await supabase.auth.getSession();
     const s = data.session;
-    return s ? toSession(s.user.id, s.user.email ?? "", s.access_token) : null;
+    return s ? toSession(s.user.id, s.user.email ?? "", s.access_token, s.user.user_metadata) : null;
   },
   onAuthStateChange(cb) {
     const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-      cb(session ? toSession(session.user.id, session.user.email ?? "", session.access_token) : null),
+      cb(session ? toSession(session.user.id, session.user.email ?? "", session.access_token, session.user.user_metadata) : null),
     );
     return () => data.subscription.unsubscribe();
   },
