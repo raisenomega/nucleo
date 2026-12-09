@@ -36,13 +36,13 @@ export function MisNovedadesPage() {
     <div className="h-[calc(100dvh-3.5rem)] bg-background p-2 md:p-3">
       <div className="flex h-full overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
         <aside className="w-80 shrink-0 overflow-y-auto border-r border-border p-3">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{t("nvMyNews")}</p>
-            <CloseBtn onClose={close} label={t("nvCerrar")} />
-          </div>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{t("nvMyNews")}</p>
           {pins.includes("clima") && <ClimaWidget onOpen={() => setSel("clima")} pinKey="clima" />}
         </aside>
-        <div className="flex min-h-0 flex-1 flex-col"><NovedadesStage sel={sel} onClose={() => setSel(null)} /></div>
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="absolute right-3 top-3 z-10"><CloseBtn onClose={close} label={t("nvCerrar")} /></div>
+          <NovedadesStage sel={sel} onClose={() => setSel(null)} />
+        </div>
       </div>
     </div>
   );

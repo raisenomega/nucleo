@@ -15,10 +15,14 @@ export function DashMarket({ locale }: { locale: string }) {
     <>
       <div className="flex min-w-0 flex-1 items-center gap-1.5 md:max-w-2xl">
         <DashTicker locale={locale} />
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} title={t("dashMarketToggle")}
-          className="shrink-0 rounded-lg border border-border p-1.5 text-muted-foreground transition hover:bg-secondary">
-          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
-        </button>
+        <div className="flex shrink-0 flex-col items-center gap-0.5">
+          <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer"
+            className="text-[9px] font-bold uppercase leading-none tracking-tight text-muted-foreground hover:text-foreground">TradingView</a>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} title={t("dashMarketToggle")}
+            className="rounded-lg border border-border p-1.5 text-muted-foreground transition hover:bg-secondary">
+            <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+          </button>
+        </div>
       </div>
       {open && <DashMarketPanel symbol={symbol} onSymbol={setSymbol} locale={locale} />}
     </>
