@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
     const sb = createClient(SUPABASE_URL, SERVICE);
     const tenantId = String((await sb.rpc("_landing_resolve_tenant", { _hostname: host })).data ?? "");
     if (!tenantId) return json({ enabled: false });
-    const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path, enabled").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string; enabled?: boolean } | null;
+    const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path, enabled, autonomy_mode, autonomy_channels").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string; enabled?: boolean; autonomy_mode?: string; autonomy_channels?: string[] } | null;
     const name = (cfg?.display_name ?? "").trim();
     if (!name || cfg?.enabled === false) return json({ enabled: false }); // switch super-admin apagado → agente off
     let avatarUrl: string | null = null;
@@ -248,9 +248,17 @@ Deno.serve(async (req) => {
       }
       messages.push({ role: "user", content: results });
     }
+    // Modo AUTÓNOMO (G.2): si el tenant activó autónomo + canal 'email', tras crear la cotización el Edge
+    // acuña el token y manda el correo con el link /aprobar/<token> (variante pública de send_quote).
+    let quoteApprovalUrl: string | null = null;
+    const autoEmail = cfg?.autonomy_mode === "autonomous" && Array.isArray(cfg?.autonomy_channels) && cfg.autonomy_channels.includes("email");
+    if (quoteDone && quoteData && autoEmail) {
+      const sr = (await sb.rpc("_public_send_quote", { _tenant_id: tenantId, _quote_id: quoteData.id })).data as { status?: string; approval_url?: string } | null;
+      if (sr?.status === "ok") quoteApprovalUrl = sr.approval_url ?? null;
+    }
     // Libro Mayor de IA (C.3): registra el consumo del agente web con tenant explícito (canal anónimo).
     void sb.rpc("log_ai_usage_for", { p_tenant_id: tenantId, p_agent_code: "vendedor_web", p_task_type: "chat", p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: "ok", p_cache_read: cread }).then(() => {}, () => {});
-    return json({ reply, name, avatarUrl, leadCreated: leadDone, quoteCreated: quoteDone, quote: quoteData });
+    return json({ reply, name, avatarUrl, leadCreated: leadDone, quoteCreated: quoteDone, quote: quoteData, quoteApprovalUrl });
   } catch (e) {
     return new Response(JSON.stringify({ error: "exception", detail: String(e) }), { status: 500, headers: { "content-type": "application/json" } });
   }

@@ -8,12 +8,12 @@ export type WebQuote = {
   id: string; quoteNumber: string | null; clientName: string; clientPhone: string | null; clientEmail: string | null; clientAddress: string | null;
   items: WebQuoteItem[]; subtotal: number; taxTotal: number; total: number; status: string; validUntil: string | null; notes: string | null; terms: string | null; createdAt: string;
 };
-export type ChatMsg = { role: "user" | "assistant"; content: string; img?: string; quote?: WebQuote };
+export type ChatMsg = { role: "user" | "assistant"; content: string; img?: string; quote?: WebQuote; approvalUrl?: string };
 // Foto adjunta (Fase D, visión): base64 directo a Anthropic (no se almacena). dataUrl = preview local.
 export type ChatImage = { media_type: string; data: string; dataUrl: string };
 
 export type ProbeResult = { enabled: boolean; name?: string; avatarUrl?: string | null };
-export type SendResult = { reply?: string; name?: string; avatarUrl?: string | null; error?: string; quote?: WebQuote };
+export type SendResult = { reply?: string; name?: string; avatarUrl?: string | null; error?: string; quote?: WebQuote; quoteApprovalUrl?: string | null };
 
 export function readChatImage(file: File): Promise<ChatImage> {
   return new Promise((resolve, reject) => {
