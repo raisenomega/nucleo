@@ -33,6 +33,9 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const token = typeof body?.token === "string" ? body.token : "";
     if (!token) return json({ ok: false, reason: "bad_token" });
+    // Camino inline (H.2): el cliente fija su propia contraseña en pantalla. El email sigue viniendo
+    // server-side del token (NUNCA del input); la contraseña es elección del propio cliente.
+    const password = typeof body?.password === "string" && body.password.length >= 8 ? body.password : null;
     const sb = createClient(URL, SERVICE);
 
     // 1) token → aprobación ACEPTADA → cotización (email server-side, nunca del input)
@@ -48,23 +51,31 @@ Deno.serve(async (req) => {
     const { data: staff } = await sb.from("profiles").select("id").eq("tenant_id", tenant).ilike("email", email).limit(1);
     if (staff && staff.length > 0) return json({ ok: false, reason: "is_staff" });
 
-    // 3) find-or-create usuario CONFIRMADO (idempotente: si existe, createUser falla → fresh=false)
-    const created = await sb.auth.admin.createUser({ email, email_confirm: true, user_metadata: { signup_source: "customer_portal" } });
+    // 3) find-or-create usuario CONFIRMADO (idempotente: si existe, createUser falla → fresh=false).
+    //    Si el cliente fijó contraseña (inline), se crea/actualiza con ella.
+    const created = await sb.auth.admin.createUser({ email, email_confirm: true,
+      ...(password ? { password } : {}), user_metadata: { signup_source: "customer_portal" } });
     const fresh = !created.error;
+    let userId = created.data?.user?.id ?? null;
 
-    // 4) magic link al portal del tenant (sirve para nuevo y existente; da el user id autoritativo)
-    const { data: tr } = await sb.from("tenants").select("primary_domain").eq("id", tenant).maybeSingle();
-    const link = await sb.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: portalUrl(tr?.primary_domain ?? null) } });
-    const userId = created.data?.user?.id ?? link.data?.user?.id ?? null;
+    // 4) magic link (solo si hace falta: resolver el id de un usuario existente, o mandar el email de respaldo)
+    let action: string | null = null;
+    if (!userId || !password) {
+      const { data: tr } = await sb.from("tenants").select("primary_domain").eq("id", tenant).maybeSingle();
+      const link = await sb.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: portalUrl(tr?.primary_domain ?? null) } });
+      userId = userId ?? link.data?.user?.id ?? null;
+      action = link.data?.properties?.action_link ?? null;
+    }
     if (!userId) return json({ ok: false, reason: "no_user" });
+    // inline + usuario existente → fijar la contraseña elegida
+    if (password && !fresh) await sb.auth.admin.updateUserById(userId, { password, email_confirm: true });
 
     // 5) reconciliar customer_profiles ↔ user_id (idempotente)
     await sb.rpc("_portal_link_profile", { _tenant: tenant, _email: email, _user: userId });
 
-    // 6) email de activación SOLO si el usuario es nuevo (evita spam en recargas); fail-safe
+    // 6) email de activación SOLO en el camino de respaldo (sin contraseña) y usuario nuevo (anti-spam); fail-safe
     let emailStatus = "skipped";
-    const action = link.data?.properties?.action_link ?? null;
-    if (fresh && action) {
+    if (!password && fresh && action) {
       const sent = await sb.rpc("_portal_send_activation", { _tenant: tenant, _email: email, _link: action });
       emailStatus = (sent.data as string | null) ?? "failed";
     }

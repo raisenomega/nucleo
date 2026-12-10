@@ -32,3 +32,10 @@ export async function respondQuote(token: string, decision: "accepted" | "reject
 export function provisionPortal(token: string): void {
   void supabase.functions.invoke("portal-provision", { body: { token } }).catch(() => {});
 }
+
+// H.2: camino inline — el cliente fija su contraseña y entra al toque. El Edge la setea (email del token,
+// server-side); luego el panel hace signInWithPassword. Devuelve true si el Edge dejó la cuenta lista.
+export async function enterPortal(token: string, password: string): Promise<boolean> {
+  const { data } = await supabase.functions.invoke("portal-provision", { body: { token, password } });
+  return !!(data as { ok?: boolean } | null)?.ok;
+}

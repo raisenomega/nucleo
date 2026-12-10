@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { respondQuote, provisionPortal } from "@quotes/infrastructure/supabase-public-quote.repository";
@@ -7,10 +6,9 @@ import { respondQuote, provisionPortal } from "@quotes/infrastructure/supabase-p
 // Sección PDF prominente + separación + decisión (aceptar/rechazar) de la página /aprobar.
 export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, onDone }: {
   token: string; tenantName: string; contactPhone: string | null; pdfUrl: string | null; pdfOk: boolean;
-  onDone: (d: "accepted" | "rejected") => void;
+  onDone: (d: "accepted" | "rejected", invoiceToken?: string | null) => void;
 }) {
   const { t } = useI18n();
-  const nav = useNavigate();
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,10 +19,9 @@ export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, 
     if (r.status !== "ok") { setBusy(false); window.alert(t("respondError")); return; }
     // H.1b: al aceptar, provisiona el portal del cliente (fire-and-forget; no bloquea ni rompe la venta).
     if (decision === "accepted") provisionPortal(token);
-    // Si aceptó y se generó factura (fulfillment OFF), lleva al cliente a su factura pagable.
-    if (decision === "accepted" && r.invoice_token) { void nav({ to: "/factura/$token", params: { token: r.invoice_token } }); return; }
+    // H.2: no saltamos solo a la factura; mostramos éxito + panel "Creá tu cuenta" y pasamos el token de factura.
     setBusy(false);
-    onDone(decision);
+    onDone(decision, decision === "accepted" ? r.invoice_token ?? null : null);
   }
 
   return (
