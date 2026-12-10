@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
   try {
     if (req.method !== "POST") return json({ error: "method" }, 405);
     if ((req.headers.get("Authorization") ?? "") === "") return json({ error: "unauthorized" }, 401);
-    const body = (await req.json().catch(() => null)) as { host?: string; text?: string; history?: Msg[]; locale?: string; probe?: boolean } | null;
+    const body = (await req.json().catch(() => null)) as { host?: string; text?: string; history?: Msg[]; locale?: string; probe?: boolean; image?: { media_type?: string; data?: string } } | null;
     const host = (body?.host ?? "").trim();
     if (!host) return json({ error: "bad_request" }, 400);
     const sb = createClient(SUPABASE_URL, SERVICE);
@@ -107,7 +107,17 @@ Deno.serve(async (req) => {
     const rl = await sb.rpc("_landing_rl", { _key: `webchat:${host}:${ip}`, _limit: 30 });
     if (!rl.error && rl.data === false) return json({ error: "rate_limited" }, 429);
     const text = (body?.text ?? "").slice(0, 2000).trim();
-    if (!text) return json({ error: "bad_request" }, 400);
+    // Visión (Fase D): el cliente adjunta UNA foto. Va EN BASE64 directo a Anthropic y se descarta —
+    // NO se almacena (no abre upload público, no necesita AV scanner). Validación estricta de tipo/tamaño.
+    const img = body?.image;
+    let imgBlock: Record<string, unknown> | null = null;
+    if (img && typeof img.data === "string" && img.data.length > 0) {
+      const mt = String(img.media_type ?? "");
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(mt)) return json({ error: "bad_image" }, 200);
+      if (img.data.length > 7_000_000) return json({ error: "image_too_large" }, 200); // ~5 MB en base64
+      imgBlock = { type: "image", source: { type: "base64", media_type: mt, data: img.data } };
+    }
+    if (!text && !imgBlock) return json({ error: "bad_request" }, 400);
 
     // Clave de IA: BYOK del tenant; demo → key de plataforma. Sin clave → agente apagado.
     const ten = (await sb.from("tenants").select("is_demo_tenant").eq("id", tenantId).maybeSingle()).data as { is_demo_tenant?: boolean } | null;
@@ -129,7 +139,10 @@ Deno.serve(async (req) => {
 
     const history = Array.isArray(body?.history) ? body!.history.slice(-10).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "").slice(0, 2000) })) : [];
     const h = { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" };
-    const messages: { role: string; content: unknown }[] = [...history, { role: "user", content: text }];
+    const userContent = imgBlock
+      ? [...(text ? [{ type: "text", text }] : [{ type: "text", text: "(foto adjunta)" }]), imgBlock]
+      : text;
+    const messages: { role: string; content: unknown }[] = [...history, { role: "user", content: userContent }];
     let reply = "", leadDone = false, tin = 0, tout = 0, cread = 0;
     // Bucle tool-use ACOTADO (máx 4 rondas). Una ronda final SIN tools fuerza la respuesta al cliente.
     // Un solo lead por request: tras registrar se retira la tool y toda llamada extra se rechaza.
