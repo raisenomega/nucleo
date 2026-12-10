@@ -20,5 +20,8 @@ export function tenantLandingHead(seo?: TenantSeo | null) {
   if (seo.image) {
     meta.push({ property: "og:image", content: seo.image }, { name: "twitter:image", content: seo.image });
   }
-  return { meta, links: [{ rel: "canonical", href: seo.canonical }] };
+  const links: Record<string, string>[] = [{ rel: "canonical", href: seo.canonical }];
+  // Favicon del tenant en SSR (ley White-label): sin esto el navegador/Google caían al ícono "N" de NÚCLEO del root.
+  if (seo.favicon) links.push({ rel: "icon", href: seo.favicon });
+  return { meta, links };
 }
