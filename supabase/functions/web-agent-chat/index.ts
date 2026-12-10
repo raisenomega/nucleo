@@ -22,7 +22,7 @@ const MAX_TOKENS = 1200;
 type Msg = { role: "user" | "assistant"; content: string };
 type Row = { kind: string; title: string | null; content: string | null; active: boolean };
 type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
-type Resp = { content?: Block[]; stop_reason?: string };
+type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
 
 // Única tool de ESCRITURA del agente público: registra el interés del cliente. Esquema con
 // whitelist estricta (solo estos campos) → el modelo no puede escribir columnas arbitrarias.
@@ -96,9 +96,9 @@ Deno.serve(async (req) => {
     const sb = createClient(SUPABASE_URL, SERVICE);
     const tenantId = String((await sb.rpc("_landing_resolve_tenant", { _hostname: host })).data ?? "");
     if (!tenantId) return json({ enabled: false });
-    const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string } | null;
+    const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path, enabled").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string; enabled?: boolean } | null;
     const name = (cfg?.display_name ?? "").trim();
-    if (!name) return json({ enabled: false });
+    if (!name || cfg?.enabled === false) return json({ enabled: false }); // switch super-admin apagado → agente off
     let avatarUrl: string | null = null;
     if (cfg?.avatar_path) avatarUrl = sb.storage.from("brand").getPublicUrl(cfg.avatar_path).data.publicUrl ?? null;
     if (body?.probe) return json({ enabled: true, name, avatarUrl });
@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
     const history = Array.isArray(body?.history) ? body!.history.slice(-10).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "").slice(0, 2000) })) : [];
     const h = { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" };
     const messages: { role: string; content: unknown }[] = [...history, { role: "user", content: text }];
-    let reply = "", leadDone = false;
+    let reply = "", leadDone = false, tin = 0, tout = 0, cread = 0;
     // Bucle tool-use ACOTADO (máx 4 rondas). Una ronda final SIN tools fuerza la respuesta al cliente.
     // Un solo lead por request: tras registrar se retira la tool y toda llamada extra se rechaza.
     for (let i = 0; i < 4; i++) {
@@ -139,6 +139,9 @@ Deno.serve(async (req) => {
       const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify(payload) });
       if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
       const data = await ai.json() as Resp;
+      tin += (data.usage?.input_tokens ?? 0) + (data.usage?.cache_creation_input_tokens ?? 0);
+      tout += data.usage?.output_tokens ?? 0;
+      cread += data.usage?.cache_read_input_tokens ?? 0;
       reply = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
       if (data.stop_reason !== "tool_use") break;
       messages.push({ role: "assistant", content: data.content });
@@ -151,7 +154,8 @@ Deno.serve(async (req) => {
       }
       messages.push({ role: "user", content: results });
     }
-    // Nota: el registro al Libro Mayor de IA y los topes de costo por tenant llegan en C.3.
+    // Libro Mayor de IA (C.3): registra el consumo del agente web con tenant explícito (canal anónimo).
+    void sb.rpc("log_ai_usage_for", { p_tenant_id: tenantId, p_agent_code: "vendedor_web", p_task_type: "chat", p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: "ok", p_cache_read: cread }).then(() => {}, () => {});
     return json({ reply, name, avatarUrl, leadCreated: leadDone });
   } catch (e) {
     return new Response(JSON.stringify({ error: "exception", detail: String(e) }), { status: 500, headers: { "content-type": "application/json" } });

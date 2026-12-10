@@ -9,7 +9,7 @@ import { personaFor } from "@cognition/domain/agent-personas";
 // Superadmin: clic en un tenant → toggles para activar/desactivar cada agente (provisional hasta Stripe).
 export function AgentAccessAdminPage() {
   const { isSuperAdmin } = useSuperAdmin();
-  const { tenants, agents, loading, setEnt, setDemo } = useAgentAdmin(supabaseAgentAdminRepository, supabaseAgentCatalogRepository);
+  const { tenants, agents, loading, setEnt, setDemo, setWeb } = useAgentAdmin(supabaseAgentAdminRepository, supabaseAgentCatalogRepository);
   const [sel, setSel] = useState<string | null>(null);
   const tenant = useMemo(() => tenants.find((t) => t.id === sel) ?? tenants[0], [tenants, sel]);
   if (!isSuperAdmin) return <p className="p-6 text-sm text-muted-foreground">Solo superadmin.</p>;
@@ -34,6 +34,13 @@ export function AgentAccessAdminPage() {
                 <button type="button" onClick={() => void setDemo(tenant.id, !tenant.demoEnabled)} aria-pressed={tenant.demoEnabled} title={tenant.demoEnabled ? "Desactivar demo" : "Activar demo"}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${tenant.demoEnabled ? "bg-accent" : "bg-secondary"}`}>
                   <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-background transition-all ${tenant.demoEnabled ? "left-[22px]" : "left-0.5"}`} />
+                </button>
+              </div>
+              <div className="flex items-center gap-3 rounded-lg border border-primary bg-primary/5 px-3 py-2">
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-foreground">Agente Web (vendedor del landing)</p><p className="truncate text-xs text-muted-foreground">Prende el agente de ventas del sitio público. Apagado = el widget no aparece y el chat no responde.</p></div>
+                <button type="button" onClick={() => void setWeb(tenant.id, !tenant.webAgentEnabled)} aria-pressed={tenant.webAgentEnabled} title={tenant.webAgentEnabled ? "Desactivar agente web" : "Activar agente web"}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${tenant.webAgentEnabled ? "bg-accent" : "bg-secondary"}`}>
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-background transition-all ${tenant.webAgentEnabled ? "left-[22px]" : "left-0.5"}`} />
                 </button>
               </div>
               {agents.map((a) => {
