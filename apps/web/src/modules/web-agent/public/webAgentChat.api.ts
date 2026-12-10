@@ -2,12 +2,18 @@ import { supabase } from "@shared/lib/supabase";
 
 // Canal público (anónimo) hacia el Edge `web-agent-chat`. Se invoca con la ANON key (sesión
 // anónima o no), el Edge resuelve el tenant por host con service role. Read-only (Fase C.1).
-export type ChatMsg = { role: "user" | "assistant"; content: string; img?: string };
+// Cotización borrador devuelta por el Edge (Fase E.2): el widget la rinde como PDF réplica exacta client-side.
+export type WebQuoteItem = { description: string; quantity: number; unitPrice: number; taxPct: number; discountPct: number; lineTotal: number };
+export type WebQuote = {
+  id: string; quoteNumber: string | null; clientName: string; clientPhone: string | null; clientEmail: string | null; clientAddress: string | null;
+  items: WebQuoteItem[]; subtotal: number; taxTotal: number; total: number; status: string; validUntil: string | null; notes: string | null; terms: string | null; createdAt: string;
+};
+export type ChatMsg = { role: "user" | "assistant"; content: string; img?: string; quote?: WebQuote };
 // Foto adjunta (Fase D, visión): base64 directo a Anthropic (no se almacena). dataUrl = preview local.
 export type ChatImage = { media_type: string; data: string; dataUrl: string };
 
 export type ProbeResult = { enabled: boolean; name?: string; avatarUrl?: string | null };
-export type SendResult = { reply?: string; name?: string; avatarUrl?: string | null; error?: string };
+export type SendResult = { reply?: string; name?: string; avatarUrl?: string | null; error?: string; quote?: WebQuote };
 
 export function readChatImage(file: File): Promise<ChatImage> {
   return new Promise((resolve, reject) => {
