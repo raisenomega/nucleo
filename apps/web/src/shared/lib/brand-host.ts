@@ -7,8 +7,10 @@ export interface HostBrand {
   contact_phone: string | null; is_fallback: boolean; is_raisen?: boolean; status?: string;
 }
 // Colores neutros del fallback en rgb() (no hex) — solo si la RPC falla; el server ya devuelve su propio fallback.
+// display_name/legal_name vacíos a propósito: en dominio de tenant NUNCA se emite "Portal" ni "Núcleo" (fuga de
+// marca). Solo aplica si la RPC falla; el server ya devuelve su propio fallback neutro (migr ..090).
 export const HOST_FALLBACK: HostBrand = {
-  tenant_id: null, display_name: "Portal", legal_name: "Portal", primary_color: "rgb(31,41,55)",
+  tenant_id: null, display_name: "", legal_name: "", primary_color: "rgb(31,41,55)",
   accent_color: "rgb(55,65,81)", logo_url: null, favicon_url: null, contact_phone: null, is_fallback: true,
 };
 const KEY = "nucleo:host-brand:v1"; const TTL = 24 * 3600 * 1000;

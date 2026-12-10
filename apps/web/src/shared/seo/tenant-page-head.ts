@@ -42,7 +42,10 @@ export function tenantPageHead(pageTitle: string, seo?: TenantSeo | null, canoni
     meta.push({ name: "description", content: seo.description },
       { property: "og:description", content: seo.description });
   }
-  const links = canonical ? [{ rel: "canonical", href: canonical }] : [];
+  const links: Record<string, string>[] = canonical ? [{ rel: "canonical", href: canonical }] : [];
+  // Favicon del tenant en SSR (ley White-label): el crawler/preview no ejecuta el JS que repunta el ícono en
+  // cliente, así que sin esto caía al favicon estático "N" de NÚCLEO del root.
+  if (seo?.favicon) links.push({ rel: "icon", href: seo.favicon });
   return { meta, links };
 }
 

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { noindexHead } from "@shared/seo/noindex-head";
+import { loadTokenSeo, tenantTokenHead } from "@shared/seo/tenant-token-head";
 import { getContractByToken, type PublicContractResp } from "@orders/infrastructure/supabase-contract-share.repository";
 import { PublicContractView } from "@orders/presentation/PublicContractView";
 
-export const Route = createFileRoute("/contrato/$token")({ component: PublicContractPage, head: noindexHead });
+export const Route = createFileRoute("/contrato/$token")({ component: PublicContractPage, loader: () => loadTokenSeo(), head: ({ loaderData }) => tenantTokenHead(loaderData) });
 
 // v2a.5 · Página pública (sin auth): el firmante ve su contrato branded por token. INFRA DORMIDA — nadie
 // enlaza aquí todavía; v2a.6 la enciende (email + WhatsApp tras aceptar). noindexHead cierra el indexado:

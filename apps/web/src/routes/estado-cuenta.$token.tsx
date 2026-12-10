@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { noindexHead } from "@shared/seo/noindex-head";
+import { loadTokenSeo, tenantTokenHead } from "@shared/seo/tenant-token-head";
 import { getStatementByToken, type PublicStatementResp } from "@shared/customers/customer-statement.repository";
 import { PublicStatementView } from "@shared/customers/PublicStatementView";
 
-export const Route = createFileRoute("/estado-cuenta/$token")({ component: PublicStatementPage, head: noindexHead });
+export const Route = createFileRoute("/estado-cuenta/$token")({ component: PublicStatementPage, loader: () => loadTokenSeo(), head: ({ loaderData }) => tenantTokenHead(loaderData) });
 
 // Página pública (sin auth): el cliente ve su estado de cuenta branded por token. Enlazada desde el WhatsApp.
 function PublicStatementPage() {

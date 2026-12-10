@@ -17,7 +17,9 @@ export function applyBranding(b: { tenantId: string; displayName: string; legalN
   const vars = themeVars(b.theme);
   const root = document.documentElement.style;
   for (const k in vars) root.setProperty(k, vars[k]!);
-  document.title = b.displayName || b.legalName || "Portal";
+  // Nunca "Portal"/"Núcleo" en dominio de tenant: sin marca resuelta, no se pisa el título (lo deja el head SSR).
+  const brandTitle = b.displayName || b.legalName;
+  if (brandTitle) document.title = brandTitle;
   if (b.faviconUrl) setFavicon(b.faviconUrl);
   else if (b.theme.primaryColor) applyFavicon(b.theme.primaryColor, b.displayName || b.legalName);
   if (!localStorage.getItem("theme")) document.documentElement.classList.toggle("dark", resolveMode(b.theme.defaultMode));
