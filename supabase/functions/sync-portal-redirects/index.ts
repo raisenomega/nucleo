@@ -1,7 +1,8 @@
 // Edge Function: sincroniza la lista blanca de Redirect URLs de Supabase Auth con el /portal de CADA tenant.
 //
 // Deploy (Jojo): supabase functions deploy sync-portal-redirects --project-ref ultwflbebsdhkphntjkw
-// Secreto requerido: SUPABASE_MANAGEMENT_TOKEN (personal access token de supabase.com/account/tokens).
+// Secreto requerido: SB_MGMT_TOKEN (personal access token de supabase.com/account/tokens). NO puede empezar
+// con SUPABASE_ (prefijo reservado por la CLI), por eso SB_MGMT_TOKEN.
 //
 // Problema: el magic link de activación del portal (H.1b) necesita que `https://<dominio>/portal` esté en la
 // lista blanca de Auth, o Supabase rechaza el redirect. Con dominios propios por tenant eso sería manual N
@@ -15,7 +16,7 @@ import { corsHeaders } from "../_shared/cors.ts";
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const MGMT = Deno.env.get("SUPABASE_MANAGEMENT_TOKEN") ?? "";
+const MGMT = Deno.env.get("SB_MGMT_TOKEN") ?? "";
 
 const norm = (d: string | null) => (d ?? "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
 
