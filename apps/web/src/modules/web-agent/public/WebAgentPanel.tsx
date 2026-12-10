@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Paperclip, Send, UserCircle, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { readChatImage, type ChatImage, type ChatMsg } from "@web-agent/public/webAgentChat.api";
+import { QuoteDownloadButton } from "@web-agent/public/QuoteDownloadButton";
 
 type Props = { name: string; avatarUrl: string | null; messages: ChatMsg[]; busy: boolean; onSend: (t: string, img?: ChatImage) => void };
 
@@ -35,6 +36,7 @@ export function WebAgentPanel({ name, avatarUrl, messages, busy, onSend }: Props
             <span className={`max-w-[85%] space-y-1.5 rounded-2xl px-3 py-2 text-sm ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
               {m.img && <img src={m.img} alt="" className="max-h-40 rounded-lg object-cover" />}
               <span className="block whitespace-pre-wrap">{m.content}</span>
+              {m.quote && <QuoteDownloadButton quote={m.quote} />}
             </span>
           </div>
         ))}
