@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { IWebAgentRepository, WebAgentIdentity } from "@web-agent/domain/web-agent.types";
+import type { AutonomyChannel, AutonomyMode, IWebAgentRepository, WebAgentAutonomy, WebAgentIdentity } from "@web-agent/domain/web-agent.types";
 
 const BUCKET = "brand";
 const urlOf = (path: string | null) =>
@@ -14,6 +14,17 @@ export const supabaseWebAgentRepository: IWebAgentRepository = {
   },
   async saveIdentity(displayName: string, avatarPath: string | null): Promise<void> {
     const { error } = await supabase.rpc("save_web_agent_identity", { p_display_name: displayName, p_avatar_path: avatarPath });
+    if (error) throw new Error(error.message);
+  },
+  async getAutonomy(): Promise<WebAgentAutonomy> {
+    const { data } = await supabase.from("web_agent_config").select("autonomy_mode, autonomy_channels").maybeSingle();
+    const mode: AutonomyMode = data?.autonomy_mode === "autonomous" ? "autonomous" : "supervised";
+    const raw = Array.isArray(data?.autonomy_channels) ? (data!.autonomy_channels as string[]) : [];
+    const channels = raw.filter((c): c is AutonomyChannel => c === "email" || c === "whatsapp");
+    return { mode, channels };
+  },
+  async saveAutonomy(mode: AutonomyMode, channels: AutonomyChannel[]): Promise<void> {
+    const { error } = await supabase.rpc("set_web_agent_autonomy", { p_mode: mode, p_channels: channels });
     if (error) throw new Error(error.message);
   },
 };

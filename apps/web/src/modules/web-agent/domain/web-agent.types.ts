@@ -5,7 +5,14 @@ export type WebAgentIdentity = {
   avatarUrl: string | null;
 };
 
+// Autonomía del agente (Fase G.1): supervisado (default) vs autónomo + canales de auto-envío.
+export type AutonomyMode = "supervised" | "autonomous";
+export type AutonomyChannel = "email" | "whatsapp";
+export type WebAgentAutonomy = { mode: AutonomyMode; channels: AutonomyChannel[] };
+
 export interface IWebAgentRepository {
   getIdentity(): Promise<WebAgentIdentity>;
   saveIdentity(displayName: string, avatarPath: string | null): Promise<void>;
+  getAutonomy(): Promise<WebAgentAutonomy>;
+  saveAutonomy(mode: AutonomyMode, channels: AutonomyChannel[]): Promise<void>;
 }
