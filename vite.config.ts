@@ -18,6 +18,8 @@ const nitroConfig = {
   handlers: [
     { route: "/api/manifest.webmanifest", handler: r("apps/web/server/manifest-handler.ts") },
     { route: "/robots.txt", handler: r("apps/web/server/robots-handler.ts") },
+    { route: "/favicon.ico", handler: r("apps/web/server/favicon-handler.ts") },
+    { route: "/favicon.svg", handler: r("apps/web/server/favicon-handler.ts") },
     { route: "/sitemap.xml", handler: r("apps/web/server/sitemap-handler.ts") },
     { route: "/llms.txt", handler: r("apps/web/server/llms-handler.ts") },
     { route: "/llms-full.txt", handler: r("apps/web/server/llms-full-handler.ts") },
