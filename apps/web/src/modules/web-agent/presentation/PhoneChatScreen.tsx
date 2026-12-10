@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Send, UserRound } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { Turn } from "@web-agent/domain/web-agent-tone.types";
@@ -6,9 +6,12 @@ import type { Turn } from "@web-agent/domain/web-agent-tone.types";
 type Props = { title: string; subtitle: string; turns: Turn[]; busy: boolean; error: string | null; onSend: (t: string) => void };
 
 // Pantalla de chat del celular: arriba el AGENTE-cliente, abajo el SERVICIO (vos). Enter envía.
+// Auto-scroll: al entrar un mensaje nuevo baja solo al final, sin que tengas que buscar la respuesta.
 export function PhoneChatScreen({ title, subtitle, turns, busy, error, onSend }: Props) {
   const { t } = useI18n();
   const [draft, setDraft] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [turns, busy, error]);
   const submit = () => { const v = draft.trim(); if (!v || busy) return; setDraft(""); onSend(v); };
   return (
     <>
@@ -24,6 +27,7 @@ export function PhoneChatScreen({ title, subtitle, turns, busy, error, onSend }:
         ))}
         {busy && <p className="text-[0.65rem] text-muted-foreground">{t("webAgentChatTyping")}</p>}
         {error && <p className="flex items-start gap-1 text-[0.65rem] text-destructive"><AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />{error}</p>}
+        <div ref={endRef} />
       </div>
       <div className="flex items-center gap-2 border-t border-border p-2">
         <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
