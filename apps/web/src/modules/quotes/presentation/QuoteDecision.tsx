@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { FileText } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { respondQuote, provisionPortal } from "@quotes/infrastructure/supabase-public-quote.repository";
+import { respondQuote } from "@quotes/infrastructure/supabase-public-quote.repository";
+import { provisionPortal } from "@shared/portal/portal-provision.repository";
 
 // Sección PDF prominente + separación + decisión (aceptar/rechazar) de la página /aprobar.
 export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, onDone }: {
@@ -18,7 +19,7 @@ export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, 
     const r = await respondQuote(token, decision, note);
     if (r.status !== "ok") { setBusy(false); window.alert(t("respondError")); return; }
     // H.1b: al aceptar, provisiona el portal del cliente (fire-and-forget; no bloquea ni rompe la venta).
-    if (decision === "accepted") provisionPortal(token);
+    if (decision === "accepted") provisionPortal({ token });
     // H.2: no saltamos solo a la factura; mostramos éxito + panel "Creá tu cuenta" y pasamos el token de factura.
     setBusy(false);
     onDone(decision, decision === "accepted" ? r.invoice_token ?? null : null);

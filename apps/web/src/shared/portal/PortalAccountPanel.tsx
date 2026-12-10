@@ -2,12 +2,12 @@ import { useState } from "react";
 import { UserCircle } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { supabase } from "@shared/lib/supabase";
-import { enterPortal } from "@quotes/infrastructure/supabase-public-quote.repository";
+import { enterPortal, type ProvisionRef } from "@shared/portal/portal-provision.repository";
 
-// H.2: panel inline "Creá tu cuenta" tras aceptar. Email precargado (solo lectura) + fijar contraseña +
-// Entrar al toque. Mensaje honesto (M3) con el email como referencia. El respaldo (magic link) ya salió
-// por email en la provisión automática del aceptar.
-export function PortalAccountPanel({ token, email }: { token: string; email: string }) {
+// H.2/H.3: panel inline "Creá tu cuenta" tras aceptar una cotización ó colocar una orden. Email precargado
+// (solo lectura) + fijar contraseña + Entrar al toque. El respaldo (magic link) ya salió por email en la
+// provisión automática. La ref identifica el objeto (cotización ú orden); el Edge resuelve el email server-side.
+export function PortalAccountPanel({ provision, email }: { provision: ProvisionRef; email: string }) {
   const { t } = useI18n();
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
@@ -16,7 +16,7 @@ export function PortalAccountPanel({ token, email }: { token: string; email: str
   async function enter() {
     if (pw.length < 8) { setErr(t("portalAccountWeak")); return; }
     setBusy(true); setErr("");
-    const ok = await enterPortal(token, pw);
+    const ok = await enterPortal(provision, pw);
     if (!ok) { setBusy(false); setErr(t("portalAccountError")); return; }
     const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
     if (error) { setBusy(false); setErr(t("portalAccountError")); return; }
