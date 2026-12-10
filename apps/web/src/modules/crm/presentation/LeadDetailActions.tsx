@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, Copy, Pencil, Receipt, FileText, FileDown } from "lucide-react";
+import { Archive, Copy, Pencil, Receipt, FileText, FileDown, Send } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
@@ -38,6 +38,13 @@ export function LeadDetailActions({ lead, onEdit, onDuplicate, onArchive }: {
     const ex = await leadExistingQuote(lead.id);
     if (ex) setDlg({ kind: "quote", id: ex.id, number: ex.number }); else void newQuote();
   }
+  // Enviar cotización: crea/reusa la del lead y abre DIRECTO el diálogo WA+Email en /quotes.
+  async function sendQuote() {
+    const ex = await leadExistingQuote(lead.id);
+    if (ex) { void nav({ to: "/quotes", search: { quote: ex.id, send: true } }); return; }
+    const r = await supabaseQuoteRepository.fromLead(lead.id);
+    if (r.ok) void nav({ to: "/quotes", search: { quote: r.value, send: true } }); else window.alert(r.error);
+  }
   async function invoice() {
     const ex = await leadExistingInvoice(lead.id);
     if (ex) setDlg({ kind: "invoice", id: ex.id, number: ex.number }); else void newInvoice();
@@ -55,6 +62,7 @@ export function LeadDetailActions({ lead, onEdit, onDuplicate, onArchive }: {
       {create && <button type="button" onClick={onDuplicate} className={b}><Copy className="h-3 w-3" /> {t("duplicate")}</button>}
       {edit && <button type="button" onClick={onArchive} className={b}><Archive className="h-3 w-3" /> {t("archive")}</button>}
       {docs && <button type="button" onClick={() => void quote()} className={b}><FileText className="h-3 w-3" /> {t("quote")}</button>}
+      {docs && <button type="button" onClick={() => void sendQuote()} className={b}><Send className="h-3 w-3" /> {t("sendQuote")}</button>}
       {docs && <button type="button" onClick={() => void invoice()} className={b}><Receipt className="h-3 w-3" /> {t("invoice")}</button>}
       {docs && <button type="button" disabled={generating} onClick={() => void exportPdf(() => leadDoc(lead, brand, t))} className={`${b} disabled:opacity-50`}><FileDown className="h-3 w-3" /> {generating ? t("generatingPdf") : "PDF"}</button>}
       {dlg && <LeadDocExistsDialog docLabel={dlg.kind === "quote" ? t("quote") : t("invoice")} number={dlg.number}

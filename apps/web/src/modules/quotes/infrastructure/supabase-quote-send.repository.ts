@@ -11,12 +11,17 @@ export async function createApprovalToken(quoteId: string): Promise<ApprovalToke
   return { tokenPlain: d.token_plain, approvalUrl: d.approval_url, expiresAt: d.expires_at };
 }
 
-// Marca la cotización como enviada + dispara email si 'email' está en canales.
-export async function markQuoteSent(quoteId: string, channels: string[], tokenPlain: string, message: string): Promise<boolean> {
-  const { error } = await supabase.rpc("send_quote", {
+// Estado honesto del email: 'sent' entregó, 'failed' Resend/excepción, 'no_key' sin API key,
+// 'no_email' cotización sin correo, 'skipped' no se pidió email. null = la RPC falló entera.
+export type EmailDelivery = "sent" | "failed" | "no_key" | "no_email" | "skipped";
+
+// Marca la cotización como enviada + dispara email si 'email' está en canales. Devuelve el estado real.
+export async function markQuoteSent(quoteId: string, channels: string[], tokenPlain: string, message: string): Promise<EmailDelivery | null> {
+  const { data, error } = await supabase.rpc("send_quote", {
     p_quote_id: quoteId, p_channels: channels, p_token_plain: tokenPlain, p_message: message,
   });
-  return !error;
+  if (error) return null;
+  return ((data as { email?: EmailDelivery } | null)?.email ?? "skipped");
 }
 
 // Guarda la signed URL del PDF (o NULL si el render/subida falló) para exponerla en /aprobar.

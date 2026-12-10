@@ -17,13 +17,13 @@ import type { Quote, QuoteStatus } from "@quotes/domain/quote.types";
 
 export const Route = createFileRoute("/_authenticated/quotes")({
   component: QuotesPage,
-  validateSearch: (s: Record<string, unknown>): { quote?: string } => ({ quote: typeof s.quote === "string" ? s.quote : undefined }),
+  validateSearch: (s: Record<string, unknown>): { quote?: string; send?: boolean } => ({ quote: typeof s.quote === "string" ? s.quote : undefined, send: s.send === true || s.send === "1" }),
 });
 
 function QuotesPage() {
   const { t } = useI18n(); const { can } = useModuleAccess(); const { session } = useSession();
   const navigate = useNavigate();
-  const { quote } = Route.useSearch();
+  const { quote, send } = Route.useSearch();
   const m = useQuotes(supabaseQuoteRepository);
   const [creating, setCreating] = useState(false); const [viewing, setViewing] = useState<Quote | null>(null);
   const [editing, setEditing] = useState<Quote | null>(null); const [sending, setSending] = useState<Quote | null>(null);
@@ -37,8 +37,8 @@ function QuotesPage() {
   useEffect(() => {
     if (!quote || quote === openedId || m.list.length === 0) return;
     const q = m.list.find((x) => x.id === quote);
-    if (q) { setViewing(q); setOpenedId(quote); }
-  }, [quote, openedId, m.list]);
+    if (q) { if (send && can("quotes", "edit")) setSending(q); else setViewing(q); setOpenedId(quote); }
+  }, [quote, send, openedId, m.list, can]);
   if (!can("quotes", "view")) return <Navigate to="/dashboard" />;
   const onStatus = (s: QuoteStatus) => { if (viewing) { void m.setStatus(viewing.id, s); setViewing(null); } };
   const onConvert = () => { if (viewing) { void m.convert(viewing.id).then((r) => { if (r.ok) void navigate({ to: "/billing", search: { invoice: r.value } }); else window.alert(r.error); }); setViewing(null); } };

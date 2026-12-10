@@ -38,7 +38,12 @@ export function SendQuoteDialog({ quote: q, tenantId, onClose, onSent }: {
       const text = `${msg ? msg + "\n\n" : ""}${t("quote")} ${q.quoteNumber ?? ""} — ${formatCurrency(q.total)}\n\n${t("viewAndRespond")}:\n${r.approvalUrl}`;
       window.open(waLink(q.clientPhone, text), "_blank", "noopener");
     }
-    toast.success(t("sentOk")); onSent();
+    // Confirmación HONESTA del email: solo "enviado" si Resend respondió 2xx.
+    if (em && r.email === "sent") toast.success(t("emailSentOk"));
+    else if (em && r.email === "no_key") toast.error(t("emailNoKey"));
+    else if (em && (r.email === "failed" || r.email === "no_email")) toast.error(t("emailFailed"));
+    else toast.success(t("sentOk"));
+    onSent();
   }
 
   return (
