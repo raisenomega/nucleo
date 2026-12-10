@@ -8,6 +8,7 @@ import { useSession } from "@shared/providers/SessionProvider";
 import { AgentIdentityCard } from "@web-agent/presentation/AgentIdentityCard";
 import { AgentKnowledgeTab } from "@web-agent/presentation/AgentKnowledgeTab";
 import { AgentTonesSection } from "@web-agent/presentation/AgentTonesSection";
+import { AgentAutonomySwitch } from "@web-agent/presentation/AgentAutonomySwitch";
 
 export const Route = createFileRoute("/_authenticated/web-agent")({ component: WebAgentPage });
 
@@ -29,11 +30,14 @@ function WebAgentPage() {
   const tenantId = session?.tenantId ?? "";
   return (
     <div className="space-y-6 p-4 md:p-8">
-      <div className="space-y-2">
-        <h1 className="flex items-center gap-2 font-display text-xl font-bold text-foreground md:text-3xl">
-          <Globe className="h-6 w-6 text-primary" /> {t("supAgentConfig")}
-        </h1>
-        <p className="text-xs text-muted-foreground">{t("supAgentSubtitle")}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="flex items-center gap-2 font-display text-xl font-bold text-foreground md:text-3xl">
+            <Globe className="h-6 w-6 text-primary" /> {t("supAgentConfig")}
+          </h1>
+          <p className="text-xs text-muted-foreground">{t("supAgentSubtitle")}</p>
+        </div>
+        <AgentAutonomySwitch />
       </div>
       <div className="flex flex-wrap gap-2 border-b border-border">
         {TABS.map((x) => (
