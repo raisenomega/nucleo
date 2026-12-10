@@ -43,6 +43,38 @@ const LEAD_TOOL = {
   },
 };
 
+// Segunda tool de ESCRITURA (Fase E.1): arma una COTIZACIÓN borrador. El agente referencia ítems del
+// catálogo por id (NO pone precios); la RPC _public_create_quote resuelve el precio real del catálogo y
+// calcula los totales server-side (REGLA DE ORO: cero invento). Whitelist estricta de campos.
+const QUOTE_TOOL = {
+  name: "crear_cotizacion",
+  description: "Arma una COTIZACIÓN borrador para el cliente con ítems del catálogo. Úsala cuando el cliente ya definió qué quiere y tenés sus datos (nombre, email, teléfono, dirección). Referenciá cada ítem por su id del catálogo (lo ves como [tipo id:XXXX] en el contexto) y la cantidad. NO pongas precios: el sistema los toma del catálogo. Úsala UNA sola vez por conversación.",
+  input_schema: {
+    type: "object",
+    properties: {
+      nombre: { type: "string", description: "Nombre del cliente, tal como lo dio." },
+      email: { type: "string", description: "Email del cliente, tal como lo dio." },
+      telefono: { type: "string", description: "Teléfono del cliente, tal como lo dio." },
+      direccion: { type: "string", description: "Dirección del cliente, tal como la dio." },
+      items: {
+        type: "array",
+        description: "Ítems a cotizar, cada uno referenciado por su id y tipo del catálogo.",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", description: "Id del ítem del catálogo (el UUID que ves en [tipo id:XXXX])." },
+            kind: { type: "string", enum: ["servicio", "producto", "paquete"], description: "Tipo del ítem." },
+            cantidad: { type: "number", description: "Cantidad, mayor que 0." },
+          },
+          required: ["id", "kind", "cantidad"],
+        },
+      },
+      nota: { type: "string", description: "Nota opcional para el negocio (contexto de la cotización)." },
+    },
+    required: ["nombre", "email", "telefono", "direccion", "items"],
+  },
+};
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clip = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 
@@ -67,6 +99,29 @@ async function createLead(sb: ReturnType<typeof createClient>, host: string, ip:
   const r = (await sb.rpc("_public_create_lead", { _hostname: host, _payload: payload, _client_ip: ip })).data as { status?: string; message?: string } | null;
   if (!r || r.status !== "ok") return { ok: false, msg: r?.message || "No se pudo registrar ahora mismo." };
   return { ok: true, msg: "Cliente registrado; el equipo lo contactará pronto." };
+}
+
+// Cuarentena de salida (capa 6) para la COTIZACIÓN: valida datos del cliente e ítems en el Edge antes
+// de tocar la DB. Los precios/totales los resuelve _public_create_quote desde el catálogo (no el modelo).
+async function createQuote(sb: ReturnType<typeof createClient>, tenantId: string, input: Record<string, unknown> | undefined): Promise<{ ok: boolean; msg: string }> {
+  const nombre = clip(input?.nombre, 120);
+  const email = clip(input?.email, 160).toLowerCase();
+  const telefono = clip(input?.telefono, 40);
+  const direccion = clip(input?.direccion, 240);
+  const nota = clip(input?.nota, 1000);
+  if (nombre.length < 2) return { ok: false, msg: "Falta el nombre del cliente." };
+  if (!EMAIL_RE.test(email)) return { ok: false, msg: "Falta un email válido del cliente." };
+  const raw = Array.isArray(input?.items) ? (input!.items as unknown[]) : [];
+  if (raw.length === 0) return { ok: false, msg: "No hay ítems para cotizar." };
+  if (raw.length > 20) return { ok: false, msg: "Demasiados ítems en la cotización." };
+  const items = raw.slice(0, 20).map((x) => {
+    const o = (x ?? {}) as Record<string, unknown>;
+    return { id: clip(o.id, 40), kind: clip(o.kind, 16), cantidad: Number(o.cantidad) || 0 };
+  });
+  const payload = { client_name: nombre, client_email: email, client_phone: telefono, client_address: direccion, note: nota, items };
+  const r = (await sb.rpc("_public_create_quote", { _tenant_id: tenantId, _payload: payload })).data as { status?: string; message?: string; total?: number } | null;
+  if (!r || r.status !== "ok") return { ok: false, msg: r?.message || "No se pudo armar la cotización ahora mismo." };
+  return { ok: true, msg: `Cotización borrador creada (total ${r.total}); el equipo la revisa y te la envía.` };
 }
 
 function knowledgeText(rows: Row[]): string {
@@ -143,12 +198,13 @@ Deno.serve(async (req) => {
       ? [...(text ? [{ type: "text", text }] : [{ type: "text", text: "(foto adjunta)" }]), imgBlock]
       : text;
     const messages: { role: string; content: unknown }[] = [...history, { role: "user", content: userContent }];
-    let reply = "", leadDone = false, tin = 0, tout = 0, cread = 0;
+    let reply = "", leadDone = false, quoteDone = false, tin = 0, tout = 0, cread = 0;
     // Bucle tool-use ACOTADO (máx 4 rondas). Una ronda final SIN tools fuerza la respuesta al cliente.
-    // Un solo lead por request: tras registrar se retira la tool y toda llamada extra se rechaza.
+    // Un lead y una cotización por request: tras usarse, la tool se retira y toda llamada extra se rechaza.
     for (let i = 0; i < 4; i++) {
       const payload: Record<string, unknown> = { model, max_tokens: MAX_TOKENS, system, messages };
-      if (!leadDone && i < 3) payload.tools = [LEAD_TOOL];
+      const tools = [...(leadDone ? [] : [LEAD_TOOL]), ...(quoteDone ? [] : [QUOTE_TOOL])];
+      if (tools.length && i < 3) payload.tools = tools;
       const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify(payload) });
       if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
       const data = await ai.json() as Resp;
@@ -161,15 +217,19 @@ Deno.serve(async (req) => {
       const results: { type: string; tool_use_id?: string; content: string }[] = [];
       for (const b of data.content ?? []) {
         if (b.type !== "tool_use") continue;
-        const out = b.name === "crear_lead" && !leadDone ? await createLead(sb, host, ip, b.input) : { ok: false, msg: "Ya quedó registrado; no hace falta de nuevo." };
-        if (out.ok) leadDone = true;
+        let out: { ok: boolean; msg: string };
+        if (b.name === "crear_lead") out = leadDone ? { ok: false, msg: "El cliente ya quedó registrado; no hace falta de nuevo." } : await createLead(sb, host, ip, b.input);
+        else if (b.name === "crear_cotizacion") out = quoteDone ? { ok: false, msg: "La cotización ya se creó; no la repitas." } : await createQuote(sb, tenantId, b.input);
+        else out = { ok: false, msg: "Acción no disponible." };
+        if (out.ok && b.name === "crear_lead") leadDone = true;
+        if (out.ok && b.name === "crear_cotizacion") quoteDone = true;
         results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
       }
       messages.push({ role: "user", content: results });
     }
     // Libro Mayor de IA (C.3): registra el consumo del agente web con tenant explícito (canal anónimo).
     void sb.rpc("log_ai_usage_for", { p_tenant_id: tenantId, p_agent_code: "vendedor_web", p_task_type: "chat", p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: "ok", p_cache_read: cread }).then(() => {}, () => {});
-    return json({ reply, name, avatarUrl, leadCreated: leadDone });
+    return json({ reply, name, avatarUrl, leadCreated: leadDone, quoteCreated: quoteDone });
   } catch (e) {
     return new Response(JSON.stringify({ error: "exception", detail: String(e) }), { status: 500, headers: { "content-type": "application/json" } });
   }
