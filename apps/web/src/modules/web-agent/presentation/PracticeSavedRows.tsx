@@ -23,7 +23,10 @@ export function PracticeSavedRows({ items, onRename, onDelete }: Props) {
               <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") commit(); }}
                 className="w-full rounded border border-border bg-card px-2 py-1 text-xs" />
             ) : (
-              <p className="truncate text-sm font-semibold text-foreground">{s.title || `${s.clientType ?? ""}${s.toneName ? " · " + s.toneName : ""}` || t("supAgentPractice")}</p>
+              <p className="truncate text-sm font-semibold text-foreground">{s.title || t("supAgentPractice")}</p>
+            )}
+            {(s.clientType || s.toneName) && (
+              <span className="mt-0.5 inline-block max-w-full truncate rounded-full bg-primary/10 px-2 py-0.5 align-middle text-[0.6rem] font-semibold text-primary">{[s.clientType, s.toneName].filter(Boolean).join(" · ")}</span>
             )}
             <p className="flex items-center gap-1 text-[0.65rem] text-muted-foreground">
               <CalendarDays className="h-3 w-3" />{s.createdAt ? new Date(s.createdAt).toLocaleString(locale) : ""}
