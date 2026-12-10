@@ -1,10 +1,10 @@
-// Edge Function: provisión automática de cuenta de portal del cliente. Fase H.1b.
+// Edge Function: provisión automática de cuenta de portal del cliente. Fases H.1b / H.2 / H.3.
 //
 // Deploy (Jojo): supabase functions deploy portal-provision --project-ref ultwflbebsdhkphntjkw
 //
-// Canal ANÓNIMO: la pantalla pública /aprobar llama con la ANON key (verify_jwt ON, sin --no-verify-jwt),
-// pasando SOLO el token de aprobación. El email del cliente se lee SERVER-SIDE de la cotización aceptada,
-// NUNCA del input (M4/M5). Usa service role para: validar el token, guard anti-staff, crear el usuario
+// Canal ANÓNIMO: las pantallas públicas /aprobar (cotización) y /orden (orden, H.3) llaman con la ANON key
+// (verify_jwt ON, sin --no-verify-jwt), pasando SOLO el token. El email del cliente se lee SERVER-SIDE
+// del objeto (cotización aceptada ó orden pública), NUNCA del input (M4/M5). Usa service role para: validar el token, guard anti-staff, crear el usuario
 // CONFIRMADO (auth.admin), generar el magic link y reconciliar el customer_profiles (RPCs DEFINER).
 // Idempotente (si el usuario ya existía no re-manda email), fail-safe (nunca cuenta a medias; la venta ya
 // quedó registrada por el accept). Aislado: no toca pipeline ni otros tenants; marca del tenant en el email.
@@ -32,19 +32,33 @@ Deno.serve(async (req) => {
     if (req.method !== "POST") return json({ ok: false, reason: "method" }, 405);
     const body = await req.json().catch(() => ({}));
     const token = typeof body?.token === "string" ? body.token : "";
-    if (!token) return json({ ok: false, reason: "bad_token" });
+    const orderToken = typeof body?.orderToken === "string" ? body.orderToken : "";
+    if (!token && !orderToken) return json({ ok: false, reason: "bad_token" });
     // Camino inline (H.2): el cliente fija su propia contraseña en pantalla. El email sigue viniendo
     // server-side del token (NUNCA del input); la contraseña es elección del propio cliente.
     const password = typeof body?.password === "string" && body.password.length >= 8 ? body.password : null;
     const sb = createClient(URL, SERVICE);
 
-    // 1) token → aprobación ACEPTADA → cotización (email server-side, nunca del input)
-    const hash = await sha256Hex(token);
-    const { data: appr } = await sb.from("quote_approvals").select("quote_id, response").eq("token_hash", hash).maybeSingle();
-    if (!appr || appr.response !== "accepted") return json({ ok: false, reason: "not_accepted" });
-    const { data: q } = await sb.from("quotes").select("tenant_id, client_email, client_name, client_phone").eq("id", appr.quote_id).maybeSingle();
-    const email = String(q?.client_email ?? "").toLowerCase().trim();
-    const tenant = q?.tenant_id as string | undefined;
+    // 1) resolver tenant+email SERVER-SIDE del token (nunca del input).
+    //    (a) cotización aceptada (/aprobar) ó (b) orden pública (/orden) — H.3.
+    let email = ""; let tenant: string | undefined;
+    if (token) {
+      const hash = await sha256Hex(token);
+      const { data: appr } = await sb.from("quote_approvals").select("quote_id, response").eq("token_hash", hash).maybeSingle();
+      if (!appr || appr.response !== "accepted") return json({ ok: false, reason: "not_accepted" });
+      const { data: q } = await sb.from("quotes").select("tenant_id, client_email").eq("id", appr.quote_id).maybeSingle();
+      email = String(q?.client_email ?? "").toLowerCase().trim();
+      tenant = q?.tenant_id as string | undefined;
+    } else {
+      // H.3: solo sobre VENTA REAL — espejo exacto de _on_order_insert (migr 319):
+      // provisionar si NO es Stripe, ó Stripe ya pagado. Una orden Stripe pendiente NO provisiona.
+      const { data: ord } = await sb.from("tenant_landing_orders")
+        .select("tenant_id, customer_email, payment_method_key, payment_status").eq("public_token", orderToken).maybeSingle();
+      if (!ord) return json({ ok: false, reason: "no_order" });
+      if (ord.payment_method_key === "stripe" && ord.payment_status !== "paid") return json({ ok: false, reason: "unpaid" });
+      email = String(ord.customer_email ?? "").toLowerCase().trim();
+      tenant = ord.tenant_id as string | undefined;
+    }
     if (!tenant || !email) return json({ ok: false, reason: "no_email" });
 
     // 2) guard anti-staff: un staff del tenant NO recibe perfil/cuenta de cliente

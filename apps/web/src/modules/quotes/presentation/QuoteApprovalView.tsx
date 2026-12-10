@@ -5,7 +5,7 @@ import { formatCurrency } from "@shared/lib/format";
 import { publicLandingHref } from "@shared/lib/public-landing-href";
 import type { PublicQuoteResp } from "@quotes/infrastructure/supabase-public-quote.repository";
 import { QuoteDecision } from "@quotes/presentation/QuoteDecision";
-import { PortalAccountPanel } from "@quotes/presentation/PortalAccountPanel";
+import { PortalAccountPanel } from "@shared/portal/PortalAccountPanel";
 
 // Estado 'valid': branding del tenant + detalle + sección decisión + confirmación post-respuesta.
 export function QuoteApprovalView({ token, data }: { token: string; data: PublicQuoteResp }) {
@@ -20,7 +20,7 @@ export function QuoteApprovalView({ token, data }: { token: string; data: Public
         <p className="text-2xl font-bold text-foreground">{done.d === "accepted" ? t("quoteAcceptedThanks") : t("quoteRejectedThanks")}</p>
         <p className="font-bold">{tn.display_name}</p>
         {tn.contact_phone && <p className="text-muted-foreground">{tn.contact_phone}</p>}
-        {done.d === "accepted" && q.client_email && <PortalAccountPanel token={token} email={q.client_email} />}
+        {done.d === "accepted" && q.client_email && <PortalAccountPanel provision={{ token }} email={q.client_email} />}
         {done.d === "accepted" && done.invoice && <a href={`/factura/${done.invoice}`}
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground"><FileText className="h-4 w-4" /> {t("viewPayInvoice")}</a>}
         <div><a href={publicLandingHref()} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 font-bold text-foreground"><ArrowLeft className="h-4 w-4" /> {t("backToHome")}</a></div>
