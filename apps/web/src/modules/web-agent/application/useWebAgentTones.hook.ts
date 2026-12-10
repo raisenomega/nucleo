@@ -4,8 +4,9 @@ import type { IWebAgentTonesRepository, ToneInput, ToneItem } from "@web-agent/d
 export function useWebAgentTones(repo: IWebAgentTonesRepository) {
   const [items, setItems] = useState<ToneItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const load = useCallback(() => {
-    repo.list().then(setItems).catch(() => setItems([]));
+    repo.list().then(setItems).catch(() => setItems([])).finally(() => setLoaded(true));
   }, [repo]);
   useEffect(() => load(), [load]);
   const run = async (op: Promise<void>): Promise<boolean> => {
@@ -22,6 +23,7 @@ export function useWebAgentTones(repo: IWebAgentTonesRepository) {
   return {
     items,
     error,
+    loaded,
     reload: load,
     create: (input: ToneInput) => run(repo.create(input)),
     update: (id: string, input: ToneInput) => run(repo.update(id, input)),

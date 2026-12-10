@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Save, Sparkles } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useToast } from "@shared/providers/toast-context";
 import { CLIENT_TYPES } from "@web-agent/domain/client-types";
@@ -12,10 +13,13 @@ import { PhoneChatScreen } from "@web-agent/presentation/PhoneChatScreen";
 import { PracticeSelectors } from "@web-agent/presentation/PracticeSelectors";
 import { PracticeSidebar } from "@web-agent/presentation/PracticeSidebar";
 
-type Props = { tones: ToneItem[]; initialToneId: string | null; onDistilledTone: () => void };
+type Props = {
+  tones: ToneItem[]; initialToneId: string | null; onDistilledTone: () => void;
+  onAddTone: () => void; onEditTone: (t: ToneItem) => void; onDeleteTone: (id: string) => void;
+};
 
-// Pantalla única: hilos+botones (izq) · celular grande con auto-scroll (centro) · selectores (der).
-export function PracticePanel({ tones, initialToneId, onDistilledTone }: Props) {
+// Pantalla única: hilos (izq) · celular grande + botones lado a lado (centro) · selectores+tonos (der).
+export function PracticePanel({ tones, initialToneId, onDistilledTone, onAddTone, onEditTone, onDeleteTone }: Props) {
   const { t, locale } = useI18n();
   const toast = useToast();
   const [client, setClient] = useState<string | null>(null);
@@ -32,13 +36,20 @@ export function PracticePanel({ tones, initialToneId, onDistilledTone }: Props) 
   };
   const distill = async () => { const adn = await p.distill(); if (adn) { onDistilledTone(); toast.success(t("supAgentDistilledOk")); } };
   const canAct = p.turns.length >= 2;
+  const btn = "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50";
   return (
-    <div className="flex flex-wrap items-start justify-center gap-4 xl:flex-nowrap xl:justify-start">
-      <PracticeSidebar items={s.items} busy={p.busy} canAct={canAct} error={s.error} onSave={() => void save()} onDistill={() => void distill()} onRename={s.rename} onDelete={s.remove} />
-      <PhoneShell>
-        <PhoneChatScreen title={clientLabel || t("supAgentPracticePick")} subtitle={toneName || t("supAgentPracticeTone")} turns={p.turns} busy={p.busy} error={p.error} onSend={p.send} />
-      </PhoneShell>
-      <PracticeSelectors tones={tones} selectedClient={client} selectedTone={tone} onPickClient={setClient} onPickTone={setTone} />
+    <div className="flex flex-wrap items-start justify-center gap-4 xl:flex-nowrap xl:justify-center">
+      <PracticeSidebar items={s.items} error={s.error} onRename={s.rename} onDelete={s.remove} />
+      <div className="flex flex-col items-center gap-3">
+        <PhoneShell>
+          <PhoneChatScreen title={clientLabel || t("supAgentPracticePick")} subtitle={toneName || t("supAgentPracticeTone")} turns={p.turns} busy={p.busy} error={p.error} onSend={p.send} />
+        </PhoneShell>
+        <div className="flex w-full max-w-[25rem] gap-2">
+          <button type="button" onClick={() => void save()} disabled={!canAct} className={`${btn} bg-primary text-primary-foreground`}><Save className="h-4 w-4" /> {t("supAgentPracticeSave")}</button>
+          <button type="button" onClick={() => void distill()} disabled={!canAct || p.busy} className={`${btn} bg-foreground text-background`}><Sparkles className="h-4 w-4" /> {t("supAgentDistill")}</button>
+        </div>
+      </div>
+      <PracticeSelectors tones={tones} selectedClient={client} selectedTone={tone} onPickClient={setClient} onPickTone={setTone} onAddTone={onAddTone} onEditTone={onEditTone} onDeleteTone={onDeleteTone} />
     </div>
   );
 }
