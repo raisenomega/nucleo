@@ -17,7 +17,7 @@ function itemBlock(r: Row, loc: string, kind: string): string {
   const unit = s(r.price_unit) ? ` por ${s(r.price_unit)}` : "";
   const ptype = s(r.pricing_type) && s(r.pricing_type) !== "fixed" ? ` [precio: ${s(r.pricing_type)}]` : "";
   const badge = L(r, "badge_label", loc);
-  const head = `### [${kind}] ${name}${price ? ` — ${price}${unit}${cmp}` : ""}${ptype}${badge ? ` · ${badge}` : ""}`;
+  const head = `### [${kind} id:${s(r.id)}] ${name}${price ? ` — ${price}${unit}${cmp}` : ""}${ptype}${badge ? ` · ${badge}` : ""}`;
   const short = L(r, "short_description", loc);
   const long = L(r, "long_description", loc).slice(0, 600);
   const hl = Array.isArray(r.highlights) ? (r.highlights as unknown[]).map(s).filter(Boolean) : [];
