@@ -26,3 +26,9 @@ export async function respondQuote(token: string, decision: "accepted" | "reject
   const { data } = await supabase.rpc("_public_quote_respond", { _token: token, _decision: decision, _note: note });
   return (data as PublicQuoteResp | null) ?? { status: "error" };
 }
+
+// H.1b: provisión automática de portal al aceptar (fire-and-forget). El Edge lee el email server-side del
+// token; no bloquea la confirmación y nunca rompe la venta si falla (fail-safe).
+export function provisionPortal(token: string): void {
+  void supabase.functions.invoke("portal-provision", { body: { token } }).catch(() => {});
+}

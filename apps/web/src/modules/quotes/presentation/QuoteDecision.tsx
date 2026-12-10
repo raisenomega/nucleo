@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { respondQuote } from "@quotes/infrastructure/supabase-public-quote.repository";
+import { respondQuote, provisionPortal } from "@quotes/infrastructure/supabase-public-quote.repository";
 
 // Sección PDF prominente + separación + decisión (aceptar/rechazar) de la página /aprobar.
 export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, onDone }: {
@@ -19,6 +19,8 @@ export function QuoteDecision({ token, tenantName, contactPhone, pdfUrl, pdfOk, 
     setBusy(true);
     const r = await respondQuote(token, decision, note);
     if (r.status !== "ok") { setBusy(false); window.alert(t("respondError")); return; }
+    // H.1b: al aceptar, provisiona el portal del cliente (fire-and-forget; no bloquea ni rompe la venta).
+    if (decision === "accepted") provisionPortal(token);
     // Si aceptó y se generó factura (fulfillment OFF), lleva al cliente a su factura pagable.
     if (decision === "accepted" && r.invoice_token) { void nav({ to: "/factura/$token", params: { token: r.invoice_token } }); return; }
     setBusy(false);
