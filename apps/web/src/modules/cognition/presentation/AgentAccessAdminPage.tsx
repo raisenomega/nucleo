@@ -5,6 +5,7 @@ import { supabaseAgentAdminRepository } from "@cognition/infrastructure/supabase
 import { supabaseAgentCatalogRepository } from "@cognition/infrastructure/supabase-agent-catalog.repository";
 import { agentIcon } from "@cognition/presentation/agent-icon";
 import { personaFor } from "@cognition/domain/agent-personas";
+import { SyncPortalRedirectsButton } from "@cognition/presentation/SyncPortalRedirectsButton";
 
 // Superadmin: clic en un tenant → toggles para activar/desactivar cada agente (provisional hasta Stripe).
 export function AgentAccessAdminPage() {
@@ -15,8 +16,13 @@ export function AgentAccessAdminPage() {
   if (!isSuperAdmin) return <p className="p-6 text-sm text-muted-foreground">Solo superadmin.</p>;
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <h1 className="font-display text-2xl font-bold text-foreground">Acceso a agentes por tenant</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Activá o desactivá cada agente por cliente. Provisional hasta que Stripe lo haga automático.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-foreground">Acceso a agentes por tenant</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Activá o desactivá cada agente por cliente. Provisional hasta que Stripe lo haga automático.</p>
+        </div>
+        <SyncPortalRedirectsButton />
+      </div>
       {loading ? <p className="mt-6 text-sm text-muted-foreground">Cargando…</p> : (
         <div className="mt-5 grid gap-6 md:grid-cols-[16rem_1fr]">
           <div className="space-y-1">
