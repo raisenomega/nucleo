@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Paperclip, Send, UserCircle, X } from "lucide-react";
+import { FileText, Paperclip, Send, UserCircle, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { readChatImage, type ChatImage, type ChatMsg } from "@web-agent/public/webAgentChat.api";
 import { QuoteDownloadButton } from "@web-agent/public/QuoteDownloadButton";
@@ -37,6 +37,14 @@ export function WebAgentPanel({ name, avatarUrl, messages, busy, onSend }: Props
               {m.img && <img src={m.img} alt="" className="max-h-40 rounded-lg object-cover" />}
               <span className="block whitespace-pre-wrap">{m.content}</span>
               {m.quote && <QuoteDownloadButton quote={m.quote} />}
+              {m.approvalUrl && (
+                <span className="block space-y-1">
+                  <a href={m.approvalUrl} target="_blank" rel="noopener" className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-bold text-foreground">
+                    <FileText className="h-3.5 w-3.5" />{t("webAgentChatViewRespondQuote")}
+                  </a>
+                  <span className="block text-xs text-muted-foreground">{t("webAgentChatQuoteSentEmail")}</span>
+                </span>
+              )}
             </span>
           </div>
         ))}

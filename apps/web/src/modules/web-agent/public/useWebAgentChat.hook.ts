@@ -32,7 +32,7 @@ export function useWebAgentChat() {
     const res = await sendWebAgentMessage(clean, next, locale, image);
     setBusy(false);
     const reply = res.error ? t("webAgentChatError") : (res.reply ?? t("webAgentChatError"));
-    setMessages([...next, { role: "assistant", content: reply, quote: res.error ? undefined : res.quote }]);
+    setMessages([...next, { role: "assistant", content: reply, quote: res.error ? undefined : res.quote, approvalUrl: res.error ? undefined : (res.quoteApprovalUrl ?? undefined) }]);
   }
 
   return { enabled, name, avatarUrl, messages, busy, send };
