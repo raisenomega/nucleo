@@ -27,7 +27,7 @@ function Row({ label, hint, on, onClick }: { label: string; hint?: string; on: b
 export function PracticeSelectors({ tones, selectedClient, selectedTone, onPickClient, onPickTone, onAddTone, onEditTone, onDeleteTone }: Props) {
   const { t, locale } = useI18n();
   return (
-    <div className="flex h-[40rem] w-full max-w-[17rem] flex-col gap-3">
+    <div className="flex h-[44rem] w-full max-w-[17rem] flex-col gap-3">
       <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-background p-2">
         <p className="mb-1 px-1 text-[0.7rem] font-bold uppercase tracking-wide text-muted-foreground">{t("supAgentPracticeClient")}</p>
         <div className="flex-1 space-y-1 overflow-y-auto pr-0.5">
