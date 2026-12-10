@@ -22,5 +22,8 @@ export function useAgentAdmin(repo: AgentAdminRepo, catalog: AgentCatalogRepo) {
   const setDemo = async (tenantId: string, enabled: boolean) => {
     await repo.setDemo(tenantId, enabled); refresh();
   };
-  return { tenants, agents, loading, setEnt, setDemo };
+  const setWeb = async (tenantId: string, enabled: boolean) => {
+    await repo.setWebAgent(tenantId, enabled); refresh();
+  };
+  return { tenants, agents, loading, setEnt, setDemo, setWeb };
 }
