@@ -1,4 +1,6 @@
 // BC seguridad (S6) — tipos de dominio del dashboard /security. Puro.
+import type { AvDashboard } from "./security-av.types";
+export type { AvDashboard, AvEvent } from "./security-av.types";
 export interface GuardianEvent {
   readonly id: string;
   readonly tenantId: string | null;
@@ -59,6 +61,7 @@ export interface EventFilters { severity?: string; eventType?: string; unresolve
 export interface Paged<T> { total: number; rows: T[]; }
 export interface ISecurityRepository {
   getDashboard(): Promise<SecurityDashboardData | null>;
+  getAvEvents(): Promise<AvDashboard | null>;
   getAuditLog(f: AuditFilters): Promise<Paged<AuditEntry>>;
   getGuardianEvents(f: EventFilters): Promise<Paged<GuardianEvent>>;
   listScans(): Promise<SentinelScan[]>;

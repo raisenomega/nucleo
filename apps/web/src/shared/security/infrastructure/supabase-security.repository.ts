@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import type {
-  AuditEntry, AuditFilters, EventFilters, GuardianEvent, HermesCheckpoint, ISecurityRepository,
+  AuditEntry, AuditFilters, AvDashboard, EventFilters, GuardianEvent, HermesCheckpoint, ISecurityRepository,
   IpWatchEntry, Paged, SecurityDashboardData, SentinelScan,
 } from "@shared/security/domain/security.types";
 
@@ -11,6 +11,10 @@ export const supabaseSecurityRepository: ISecurityRepository = {
     if (error || !data) return null;
     const d = data as unknown as SecurityDashboardData;
     return { ...d, securityScore: Number(d.securityScore ?? 100) };
+  },
+  async getAvEvents(): Promise<AvDashboard | null> {
+    const { data, error } = await supabase.rpc("get_av_events", { _limit: 100 });
+    return error || !data ? null : (data as unknown as AvDashboard);
   },
   async getAuditLog(f: AuditFilters): Promise<Paged<AuditEntry>> {
     const { data } = await supabase.rpc("get_audit_log", { p_filters: f });
