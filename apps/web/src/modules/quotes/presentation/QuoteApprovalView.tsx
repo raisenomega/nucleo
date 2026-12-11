@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ArrowLeft, CreditCard } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { formatCurrency } from "@shared/lib/format";
 import { publicLandingHref } from "@shared/lib/public-landing-href";
 import type { PublicQuoteResp } from "@quotes/infrastructure/supabase-public-quote.repository";
 import { QuoteDecision } from "@quotes/presentation/QuoteDecision";
+import { DirectInvoicePayButton } from "@billing/presentation/DirectInvoicePayButton";
 import { PortalAccountPanel } from "@shared/portal/PortalAccountPanel";
 
 // Estado 'valid': branding del tenant + detalle + sección decisión + confirmación post-respuesta.
@@ -21,8 +22,7 @@ export function QuoteApprovalView({ token, data }: { token: string; data: Public
         <p className="text-2xl font-bold text-foreground">{done.d === "accepted" ? t("quoteAcceptedThanks") : t("quoteRejectedThanks")}</p>
         <p className="font-bold">{tn.display_name}</p>
         {tn.contact_phone && <p className="text-muted-foreground">{tn.contact_phone}</p>}
-        {done.d === "accepted" && done.invoice && <a href={`/factura/${done.invoice}`}
-          className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 font-bold text-white"><CreditCard className="h-5 w-5" /> {t("payWithCardNow")}</a>}
+        {done.d === "accepted" && done.invoice && <DirectInvoicePayButton token={done.invoice} />}
         {done.d === "accepted" && q.client_email && <PortalAccountPanel provision={{ token }} email={q.client_email} />}
         <a href={publicLandingHref()} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 font-bold text-foreground"><ArrowLeft className="h-4 w-4" /> {t("backToHome")}</a>
       </div>
