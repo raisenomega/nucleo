@@ -38,15 +38,44 @@ export function screenAttachments(atts: Att[]): Screen {
   return { ok: true };
 }
 
-export async function scanAttachments(atts: Att[]): Promise<Screen> {
-  const url = Deno.env.get("ATTACHMENT_SCAN_URL"); if (!url || atts.length === 0) return { ok: true };
+function b64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64.replace(/[^A-Za-z0-9+/=]/g, ""));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+// Cloudmersive Virus Scan API: multipart inputFile + header Apikey; respuesta { CleanResult: bool }.
+// FAIL-SAFE: solo CleanResult===true pasa; cualquier otra cosa (o no-200) bloquea.
+async function scanCloudmersive(a: Att, key: string): Promise<{ ok: boolean; reason?: string }> {
+  const fd = new FormData();
+  fd.append("inputFile", new Blob([b64ToBytes(a.b64 ?? "") as BlobPart]), a.filename || "file");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const r = await fetch("https://api.cloudmersive.com/virus/scan/file", { method: "POST", headers: { Apikey: key }, body: fd, signal: ctrl.signal });
+    if (!r.ok) return { ok: false, reason: `scanner_${r.status}` };
+    const j = await r.json().catch(() => null) as { CleanResult?: boolean } | null;
+    return j?.CleanResult === true ? { ok: true } : { ok: false, reason: "malware detectado" };
+  } finally { clearTimeout(timer); }
+}
+
+// Contrato genérico (fallback): POST {filename,b64} → { malicious|clean|infected }.
+async function scanGeneric(a: Att, url: string): Promise<{ ok: boolean; reason?: string }> {
   const key = Deno.env.get("ATTACHMENT_SCAN_KEY") ?? "";
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ filename: a.filename, b64: a.b64 }) });
+  if (!r.ok) return { ok: false, reason: `scanner_${r.status}` };
+  const j = await r.json().catch(() => ({})) as { malicious?: boolean; clean?: boolean; infected?: boolean };
+  return (j?.malicious === true || j?.clean === false || j?.infected === true) ? { ok: false, reason: "malware detectado" } : { ok: true };
+}
+
+export async function scanAttachments(atts: Att[]): Promise<Screen> {
+  if (atts.length === 0) return { ok: true };
+  const cmKey = Deno.env.get("CLOUDMERSIVE_KEY");
+  const url = Deno.env.get("ATTACHMENT_SCAN_URL");
+  if (!cmKey && !url) return { ok: true }; // AV no configurado → quedan las defensas por firma/allowlist (screen)
   for (const a of atts) {
     try {
-      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ filename: a.filename, b64: a.b64 }) });
-      if (!r.ok) return { ok: false, filename: a.filename, reason: `scanner_${r.status}` };
-      const j = await r.json().catch(() => ({}));
-      if (j?.malicious === true || j?.clean === false || j?.infected === true) return { ok: false, filename: a.filename, reason: "malware detectado" };
+      const v = cmKey ? await scanCloudmersive(a, cmKey) : await scanGeneric(a, url!);
+      if (!v.ok) return { ok: false, filename: a.filename, reason: v.reason ?? "malware detectado" };
     } catch { return { ok: false, filename: a.filename, reason: "scanner no disponible" }; }
   }
   return { ok: true };
