@@ -34,14 +34,16 @@ export function LeadDetailActions({ lead, onEdit, onDuplicate, onArchive }: {
     const r = await supabaseInvoiceRepository.fromLead(lead.id);
     if (r.ok) void nav({ to: "/billing", search: { invoice: r.value } }); else window.alert(r.error);
   }
+  // COT-DUP-1: borrador → actualizar+abrir directo (fromLead re-sincroniza, no duplica);
+  // enviada/aceptada → diálogo honesto (abrir la enviada vs crear revisión nueva).
   async function quote() {
     const ex = await leadExistingQuote(lead.id);
-    if (ex) setDlg({ kind: "quote", id: ex.id, number: ex.number }); else void newQuote();
+    if (ex && ex.status !== "draft") setDlg({ kind: "quote", id: ex.id, number: ex.number }); else void newQuote();
   }
-  // Enviar cotización: crea/reusa la del lead y abre DIRECTO el diálogo WA+Email en /quotes.
+  // Enviar cotización: reusa la enviada, o crea/re-sincroniza el borrador, y abre el diálogo WA+Email.
   async function sendQuote() {
     const ex = await leadExistingQuote(lead.id);
-    if (ex) { void nav({ to: "/quotes", search: { quote: ex.id, send: true } }); return; }
+    if (ex && ex.status !== "draft") { void nav({ to: "/quotes", search: { quote: ex.id, send: true } }); return; }
     const r = await supabaseQuoteRepository.fromLead(lead.id);
     if (r.ok) void nav({ to: "/quotes", search: { quote: r.value, send: true } }); else window.alert(r.error);
   }
