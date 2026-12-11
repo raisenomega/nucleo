@@ -66,7 +66,10 @@ Deno.serve(async (req) => {
     if (staff && staff.length > 0) return json({ ok: false, reason: "is_staff" });
 
     // 3) find-or-create usuario CONFIRMADO (idempotente: si existe, createUser falla → fresh=false).
-    //    Si el cliente fijó contraseña (inline), se crea/actualiza con ella.
+    //    Gap 4 (anti toma de cuenta): la contraseña inline SOLO aplica al CREAR un usuario nuevo. Este es
+    //    un canal ANÓNIMO con token COMPARTIBLE; a un usuario EXISTENTE jamás se le sobrescribe la clave
+    //    por acá (si no, cualquiera con el link reseteaba la cuenta del cliente). El que regresa entra con
+    //    su contraseña real o la recupera en el login del portal.
     const created = await sb.auth.admin.createUser({ email, email_confirm: true,
       ...(password ? { password } : {}), user_metadata: { signup_source: "customer_portal" } });
     const fresh = !created.error;
@@ -81,8 +84,7 @@ Deno.serve(async (req) => {
       action = link.data?.properties?.action_link ?? null;
     }
     if (!userId) return json({ ok: false, reason: "no_user" });
-    // inline + usuario existente → fijar la contraseña elegida
-    if (password && !fresh) await sb.auth.admin.updateUserById(userId, { password, email_confirm: true });
+    // (Gap 4: ELIMINADO el updateUserById de password para usuario existente — ver nota en el paso 3.)
 
     // 5) reconciliar customer_profiles ↔ user_id (idempotente)
     await sb.rpc("_portal_link_profile", { _tenant: tenant, _email: email, _user: userId });
