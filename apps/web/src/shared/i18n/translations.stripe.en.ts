@@ -15,6 +15,8 @@ export const enStripe = {
   stripeEditKeys: "Edit keys",
   stripeNextSteps: "Next: sync your catalog and enable card payments on invoices and orders.",
   stripeValidateFail: "Keys were saved but Stripe could not validate them. Check they are correct.",
+  stripeCurrencyLabel: "Charge currency",
+  stripeCurrencyHint: "Currency used to charge invoices and orders in Stripe. New orders inherit it.",
   payWithCard: "Pay by card",
   payProcessing: "Redirecting…",
   payReceived: "Payment received, processing… The invoice will update in a few seconds.",

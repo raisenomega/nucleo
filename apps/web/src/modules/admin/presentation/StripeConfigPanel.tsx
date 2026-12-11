@@ -3,11 +3,12 @@ import { CreditCard } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useStripeConfig, type SyncRes } from "@admin/application/useStripeConfig.hook";
 import { StripeConfigForm } from "@admin/presentation/StripeConfigForm";
+import { StripeCurrencySelect } from "@admin/presentation/StripeCurrencySelect";
 
 // Ajustes → Métodos de pago (STRIPE-1). 3 estados: sin configurar / editar / conectado.
 export function StripeConfigPanel() {
   const { t } = useI18n();
-  const { config, busy, save, validate, syncCatalog } = useStripeConfig();
+  const { config, busy, save, validate, syncCatalog, saveCurrency } = useStripeConfig();
   const [editing, setEditing] = useState(false);
   const [syncRes, setSyncRes] = useState<SyncRes>(null);
 
@@ -40,6 +41,7 @@ export function StripeConfigPanel() {
         <span className="rounded bg-secondary px-1.5 py-0.5 text-xs font-bold">{config.testMode ? "TEST" : "LIVE"}</span>
       </div>
       {config.accountId && <p className="text-sm text-muted-foreground">{t("stripeAccount")}: <span className="font-mono">{config.accountId}</span></p>}
+      <StripeCurrencySelect value={config.defaultCurrency ?? "usd"} busy={busy} onChange={(c) => void saveCurrency(c)} />
       {config.validationError && <p className="text-sm text-destructive">{config.validationError}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => void validate()} className="rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold disabled:opacity-50">{t("stripeRevalidate")}</button>
