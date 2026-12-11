@@ -16,10 +16,10 @@ import { PromoOrderHeader, type PromoHeaderCtx } from "@orders-public/presentati
 import { OfferDisclosureBlock, type OfferCtx } from "@orders-public/presentation/OfferDisclosureBlock";
 import { FormTermsBlock } from "@orders-public/presentation/FormTermsBlock";
 import { firstInvalidField } from "@orders-public/domain/validate-order";
+import { ERR, PAY_ERR } from "@orders-public/presentation/order-error.maps";
 
 export interface OrderItem { kind: "product" | "service" | "package"; id: string; name: string; basePrice: number }
-const ERR: Record<string, string> = { total_mismatch: "opErrTotal", rate_limited: "opErrRate", coupon_invalid: "opErrCoupon", payment_method_invalid: "opErrPayment", form_invalid: "opErrForm" };
-const bar = "sticky z-10 border-border bg-card/85 p-4 backdrop-blur supports-[backdrop-filter]:bg-card/70";
+const bar ="sticky z-10 border-border bg-card/85 p-4 backdrop-blur supports-[backdrop-filter]:bg-card/70";
 
 export function OrderModal({ item, onClose, defaultValues, defaultCoupon, promoContext, offerContext }: { item: OrderItem; onClose: () => void; defaultValues?: Record<string, unknown>; defaultCoupon?: string | null; promoContext?: PromoHeaderCtx; offerContext?: OfferCtx }) {
   const { t, locale } = useI18n(); const toast = useToast();
@@ -39,10 +39,10 @@ export function OrderModal({ item, onClose, defaultValues, defaultCoupon, promoC
     if (bad) { const msg = (locale === "en" ? bad.validation.error_en : bad.validation.error_es) as string | undefined; return toast.error(msg || t("checkoutRequiredField")); }
     const r = await submit({ formId: form.id, items, customFields: values, paymentMethodKey: useStripe ? "stripe" : pm, couponCode: coupon, clientTotal: totals.total, offerId: offerContext?.offerId ?? null });
     if (!r.ok) return toast.error(t((ERR[r.code] ?? "opErrNetwork") as Parameters<typeof t>[0]));
-    if (useStripe) { // crea la orden pending → redirige a Stripe Checkout (suscripción o one-time); el webhook confirma.
-      setRedirecting(true); const url = r.publicToken ? await checkout(r.publicToken, isSub) : null;
-      if (url) window.location.assign(url); else { setRedirecting(false); toast.error(t("payError")); }
-      return;
+    if (useStripe) { setRedirecting(true); // crea la orden pending → redirige a Stripe Checkout; el webhook confirma
+      const res = r.publicToken ? await checkout(r.publicToken, isSub) : { error: "network" };
+      if (res.url) { window.location.assign(res.url); return; }
+      setRedirecting(false); toast.error(t((PAY_ERR[res.error ?? ""] ?? "payError") as Parameters<typeof t>[0])); return;
     }
     setDone({ orderNumber: r.orderNumber, orderId: r.orderId });
   }

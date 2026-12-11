@@ -62,11 +62,11 @@ export const ordersPublicRepository = {
     const d = (data ?? {}) as Partial<PayConfig>;
     return { stripeEnabled: d.stripeEnabled ?? false, publishableKey: d.publishableKey ?? null };
   },
-  async createCheckout(orderToken: string, subscription = false): Promise<string | null> { // one-time (STRIPE-2) o suscripción inline
+  async createCheckout(orderToken: string, subscription = false): Promise<{ url?: string; error?: string }> { // one-time (STRIPE-2) o suscripción inline
     const { data } = subscription
       ? await supabase.rpc("create_stripe_subscription_checkout", { p_order_token: orderToken })
       : await supabase.rpc("create_stripe_checkout_session", { p_invoice_token: null, p_order_token: orderToken });
-    return (data as { checkout_url?: string } | null)?.checkout_url ?? null;
+    const d = (data ?? {}) as { checkout_url?: string; error?: string }; return d.checkout_url ? { url: d.checkout_url } : { error: d.error ?? "network" };
   },
   async confirmAthSent(orderId: string): Promise<boolean> {
     const { data } = await supabase.rpc("_public_confirm_ath_movil_sent", { _hostname: window.location.hostname, _order_id: orderId, _idempotency_key: crypto.randomUUID(), _client_ip: null });
