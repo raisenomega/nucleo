@@ -4,6 +4,7 @@ import { useI18n } from "@shared/i18n";
 import { useToast } from "@shared/providers/toast-context";
 import { isReady } from "@shared/types/fetch-state.types";
 import { useOrderForm } from "@order-forms/application/useOrderForm.hook";
+import { needsTermsReview } from "@order-forms/domain/terms-review";
 import { supabaseOrderFormsRepository as repo } from "@order-forms/infrastructure/supabase-order-forms.repository";
 import { TermsEditor } from "@order-forms/presentation/editor/TermsEditor";
 
@@ -30,6 +31,7 @@ export function FormTermsSection({ formId }: { formId: string }) {
         <button type="button" onClick={() => setOpen(true)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground">{t("edit")}</button>
       </div>
       <p className="text-xs text-muted-foreground">{t("tcItemHint")}</p>
+      {needsTermsReview(es, en) && <p className="rounded-md bg-amber-500/10 p-2 text-xs text-amber-700">{t("tcDefaultBanner")}</p>}
       {open && <TermsEditor es={es} en={en} onEs={setEs} onEn={setEn} onClose={() => setOpen(false)} onSave={() => void save()} saving={busy} />}
     </div>
   );
