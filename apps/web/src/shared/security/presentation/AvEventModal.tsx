@@ -35,6 +35,14 @@ export function AvEventModal({ e, repo, onClose, onChange }: { e: AvEvent; repo:
           <Row k={t("secAvUploader")} v={e.userName ?? "—"} />
           <Row k={t("secResolved")} v={e.resolved ? t("secResolvedYes") : t("secResolvedNo")} />
         </div>
+        {e.triageSummary && (
+          <div className="rounded-lg border border-border bg-secondary p-3 text-sm">
+            <p className="font-bold text-foreground">{t("secAvTriage")}</p>
+            <p className="text-muted-foreground">{e.triageSummary}</p>
+            <p className="mt-2 font-bold text-foreground">{t("secAvTriageReco")}</p>
+            <p className="text-muted-foreground">{e.triageRecommendation}</p>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2 pt-2">
           {!e.resolved && <button type="button" disabled={busy} onClick={() => void act(() => repo.resolveEvent(e.id, "AV"))} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground disabled:opacity-50">{t("secResolve")}</button>}
           {e.userId && (confirmS
