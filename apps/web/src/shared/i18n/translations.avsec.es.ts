@@ -14,4 +14,6 @@ export const esAvsec = {
   secAvUploader: "Subido por",
   secAvSuspend: "Suspender uploader",
   secAvSuspendConfirm: "Confirmar suspensión",
+  secAvTriage: "Triage automático",
+  secAvTriageReco: "Recomendación",
 } satisfies Partial<Record<TranslationKey, string>>;

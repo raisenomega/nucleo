@@ -9,6 +9,8 @@ export interface AvEvent {
   readonly userId: string | null;
   readonly userName: string | null;
   readonly tenantName: string | null;
+  readonly triageSummary: string | null;
+  readonly triageRecommendation: string | null;
   readonly resolved: boolean;
 }
 export interface AvDashboard {
