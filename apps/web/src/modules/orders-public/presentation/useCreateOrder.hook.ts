@@ -18,7 +18,7 @@ export function useCreateOrder() {
     } finally { setBusy(false); }
   }
   // Checkout Stripe (one-time o suscripción) para una orden ya creada (redirige a Stripe).
-  async function checkout(orderToken: string, subscription: boolean): Promise<string | null> {
+  async function checkout(orderToken: string, subscription: boolean): Promise<{ url?: string; error?: string }> {
     return ordersPublicRepository.createCheckout(orderToken, subscription);
   }
   return { busy, submit, checkout };
