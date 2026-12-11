@@ -34,12 +34,27 @@ const tenantOf = (name: string): string | null => {
   return UUID.test(seg) ? seg : null;
 };
 
+// Rol del JWT del bearer. verify_jwt ON ya validó la FIRMA en el gateway; acá solo leemos el claim.
+// Exigimos role=service_role (solo el trigger, que lee el service_role del Vault, lo tiene) — robusto
+// a rotación/formato de keys: no compara string exacto contra el env inyectado.
+function roleOf(bearer: string): string | null {
+  const m = bearer.match(/^Bearer\s+(.+)$/i);
+  if (!m) return null;
+  const parts = m[1].split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const b = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    return (JSON.parse(atob(b + "=".repeat((4 - (b.length % 4)) % 4))) as { role?: string }).role ?? null;
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   const json = (b: unknown, s = 200) =>
     new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
   if (req.method !== "POST") return json({ error: "method" }, 405);
-  const auth = req.headers.get("Authorization") ?? "";
-  if (!SERVICE_ROLE || auth !== `Bearer ${SERVICE_ROLE}`) return json({ error: "unauthorized" }, 401);
+  if (roleOf(req.headers.get("Authorization") ?? "") !== "service_role") return json({ error: "unauthorized" }, 401);
 
   const body = (await req.json().catch(() => null)) as { bucket_id?: string; name?: string; size?: string | number } | null;
   const bucket = body?.bucket_id ?? "";
