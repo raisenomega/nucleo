@@ -39,8 +39,18 @@ export const supabaseWebAgentDocsRepository: IWebAgentDocsRepository = {
       .select("id")
       .single();
     if (ins.error) throw new Error(ins.error.message);
-    // Extracción de texto (KB.5): no bloquea el alta si falla; el doc queda igualmente listado.
-    await supabase.functions.invoke("web-agent-kb-extract", { body: { id: (ins.data as { id: string }).id } }).catch(() => undefined);
+    const docId = (ins.data as { id: string }).id;
+    // WEBAG-AV-1: screening server-side autoritativo. Si bloquea, el Edge ya puso en cuarentena; ante
+    // cualquier no-ok (o fallo del Edge) limpiamos lo recién subido (fail-safe) y abortamos con el motivo.
+    const scr = await supabase.functions.invoke("web-agent-kb-screen", { body: { id: docId } });
+    const sres = scr.data as { ok?: boolean; reason?: string } | null;
+    if (!sres?.ok) {
+      await supabase.storage.from(BUCKET).remove([path]).catch(() => undefined);
+      await supabase.from(TBL).delete().eq("id", docId);
+      throw new Error(sres?.reason ? `Archivo bloqueado: ${sres.reason}` : "No se pudo verificar el archivo. Intenta de nuevo.");
+    }
+    // Extracción de texto (KB.5): solo si pasó el screening; no bloquea el alta si falla.
+    await supabase.functions.invoke("web-agent-kb-extract", { body: { id: docId } }).catch(() => undefined);
   },
   async setActive(id: string, active: boolean): Promise<void> {
     const { error } = await supabase.from(TBL).update({ active }).eq("id", id);
