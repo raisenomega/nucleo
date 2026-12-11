@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, CreditCard } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { formatCurrency } from "@shared/lib/format";
 import { publicLandingHref } from "@shared/lib/public-landing-href";
@@ -12,18 +12,19 @@ export function QuoteApprovalView({ token, data }: { token: string; data: Public
   const { t } = useI18n();
   const q = data.quote!; const tn = data.tenant!;
   const [done, setDone] = useState<{ d: "accepted" | "rejected"; invoice: string | null } | null>(null);
-  const pdfOk = !!data.pdf_url && !!data.pdf_url_expires_at && data.pdf_url_expires_at > new Date().toISOString();
 
+  // Éxito (Opción A): al aceptar la pantalla cambia a "Pagar con tarjeta ahora" (arriba) + "Creá tu cuenta"
+  // (abajo). Sin PDF acá: descargar/imprimir vive en el portal del cliente tras crear la cuenta.
   if (done) return (
     <main className="min-h-screen bg-background flex items-center justify-center p-4 text-center">
-      <div className="space-y-3">
+      <div className="w-full max-w-sm space-y-3">
         <p className="text-2xl font-bold text-foreground">{done.d === "accepted" ? t("quoteAcceptedThanks") : t("quoteRejectedThanks")}</p>
         <p className="font-bold">{tn.display_name}</p>
         {tn.contact_phone && <p className="text-muted-foreground">{tn.contact_phone}</p>}
-        {done.d === "accepted" && q.client_email && <PortalAccountPanel provision={{ token }} email={q.client_email} />}
         {done.d === "accepted" && done.invoice && <a href={`/factura/${done.invoice}`}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground"><FileText className="h-4 w-4" /> {t("viewPayInvoice")}</a>}
-        <div><a href={publicLandingHref()} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 font-bold text-foreground"><ArrowLeft className="h-4 w-4" /> {t("backToHome")}</a></div>
+          className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 font-bold text-white"><CreditCard className="h-5 w-5" /> {t("payWithCardNow")}</a>}
+        {done.d === "accepted" && q.client_email && <PortalAccountPanel provision={{ token }} email={q.client_email} />}
+        <a href={publicLandingHref()} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 font-bold text-foreground"><ArrowLeft className="h-4 w-4" /> {t("backToHome")}</a>
       </div>
     </main>
   );
@@ -45,8 +46,7 @@ export function QuoteApprovalView({ token, data }: { token: string; data: Public
         </div>
         {q.valid_until && <p className="text-sm"><b>{t("validUntil")}:</b> {q.valid_until}</p>}
         {q.terms && <p className="text-xs text-muted-foreground"><b>{t("terms")}:</b> {q.terms}</p>}
-        <QuoteDecision token={token} tenantName={tn.display_name ?? ""} contactPhone={tn.contact_phone}
-          pdfUrl={data.pdf_url ?? null} pdfOk={pdfOk} onDone={(d, invoice) => setDone({ d, invoice: invoice ?? null })} />
+        <QuoteDecision token={token} onDone={(d, invoice) => setDone({ d, invoice: invoice ?? null })} />
       </div>
     </main>
   );
