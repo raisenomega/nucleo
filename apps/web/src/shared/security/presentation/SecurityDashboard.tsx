@@ -40,7 +40,7 @@ export function SecurityDashboard() {
       {tab === "watch" && <SecurityWatchlistTab items={data?.activeWatchlist ?? []} repo={repo} onChange={refresh} />}
       {tab === "sentinel" && <SecuritySentinelTab scans={scans} repo={repo} onChange={refresh} />}
       {tab === "hermes" && <SecurityHermesTab repo={repo} />}
-      {tab === "antivirus" && <SecurityAntivirusTab repo={repo} />}
+      {tab === "antivirus" && <SecurityAntivirusTab />}
       {tab === "payments" && <SecurityPaymentsTab />}
     </div>
   );
