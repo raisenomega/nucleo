@@ -21,6 +21,8 @@ export const enOrderForms = {
   tcEs: "Terms (ES)", tcEn: "Terms (EN)",
   tcBoldHint: "Use **text** for bold. The customer reads them in an accordion and must accept them (a digital signature with date, time and IP is kept).",
   tcItemHint: "What the customer accepts when buying this item; saved on its order form.",
+  tcDefaultBanner:
+    "These are DEFAULT base terms (the customer doesn't see them yet). Review and replace them with your business's own before selling.",
   tcSaveDefault: "Save as business template", tcDefaultSaved: "Business template saved",
   tcSaveDefaultHint: "Optional: new products, services and packages of this business will be born with these terms.",
 } satisfies Partial<Record<TranslationKey, string>>;
