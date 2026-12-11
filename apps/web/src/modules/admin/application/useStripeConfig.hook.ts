@@ -4,7 +4,7 @@ import { supabase } from "@shared/lib/supabase";
 export interface StripeConfig {
   configured: boolean; stripeEnabled?: boolean; publishableKey?: string | null; accountId?: string | null;
   testMode?: boolean; lastValidatedAt?: string | null; validationError?: string | null;
-  hasSecret?: boolean; hasWebhook?: boolean; catalogSyncStatus?: string | null;
+  hasSecret?: boolean; hasWebhook?: boolean; catalogSyncStatus?: string | null; defaultCurrency?: string;
 }
 type SaveRes = { saved?: boolean; error?: string } | null;
 type ValRes = { valid?: boolean; error?: string; account_id?: string } | null;
@@ -38,6 +38,16 @@ export function useStripeConfig() {
     return data as ValRes;
   }, [refresh]);
 
+  const saveCurrency = useCallback(async (cur: string): Promise<string | null> => {
+    setBusy(true);
+    const { data, error } = await supabase.rpc("set_stripe_currency", { p_currency: cur });
+    setBusy(false);
+    const r = data as SaveRes;
+    if (error || !r?.saved) return r?.error ?? error?.message ?? "Error";
+    await refresh();
+    return null;
+  }, [refresh]);
+
   const syncCatalog = useCallback(async (): Promise<SyncRes> => {
     setBusy(true);
     const { data } = await supabase.rpc("sync_catalog_to_stripe");
@@ -46,5 +56,5 @@ export function useStripeConfig() {
     return data as SyncRes;
   }, [refresh]);
 
-  return { config, busy, save, validate, syncCatalog };
+  return { config, busy, save, validate, syncCatalog, saveCurrency };
 }

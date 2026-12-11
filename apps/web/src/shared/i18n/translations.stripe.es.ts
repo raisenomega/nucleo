@@ -15,6 +15,8 @@ export const esStripe = {
   stripeEditKeys: "Editar claves",
   stripeNextSteps: "Próximo: sincronizar catálogo y activar el cobro con tarjeta en facturas y órdenes.",
   stripeValidateFail: "Las claves se guardaron pero Stripe no las validó. Revisa que sean correctas.",
+  stripeCurrencyLabel: "Moneda de cobro",
+  stripeCurrencyHint: "Moneda con la que se cobran facturas y órdenes en Stripe. Las nuevas órdenes la heredan.",
   payWithCard: "Pagar con tarjeta",
   payProcessing: "Redirigiendo…",
   payReceived: "Pago recibido, procesando… La factura se actualizará en unos segundos.",
