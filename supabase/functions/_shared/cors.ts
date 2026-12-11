@@ -1,10 +1,11 @@
-// CORS con allowlist dinámico multi-tenant, FAIL-OPEN (SEC-2, auditoría 2026-12-06).
+// CORS con allowlist dinámico multi-tenant, FAIL-CLOSED (SEC-2, auditoría 2026-12-06; Gap 5, 2026-12-11).
 // Reemplaza el `Access-Control-Allow-Origin: "*"` de las edge functions por un eco del Origin SOLO cuando es
 // legítimo: un host de plataforma, o `app.{primary_domain}` / `{primary_domain}` de un tenant real. El panel
-// autenticado (que llama estas funciones) siempre corre en `app.{primary_domain}`, así que el tráfico legítimo
-// SIEMPRE resuelve → nunca se rompe un tenant. Ante CUALQUIER duda (sin Origin, Origin no parseable, o error de
-// DB) hace fail-open (eco del Origin) para que el peor caso sea "igual que hoy", nunca peor. Solo un origen
-// foráneo con la DB sana se queda SIN header → el navegador bloquea la lectura cross-origin (la mejora real).
+// autenticado (que llama estas funciones) siempre corre en `app.{primary_domain}`; los hosts de PLATAFORMA se
+// resuelven ANTES del lookup de DB (set estático), así que el panel nunca se rompe por un outage de DB.
+// FAIL-CLOSED (fail-safe por defecto): ante error/excepción de DB u Origin no parseable NO se eco-a el Origin →
+// sin Allow-Origin, el navegador bloquea la lectura cross-origin. Un tenant con dominio PROPIO que choque con un
+// outage de DB pierde cross-origin hasta que la DB vuelva (el resto de la función tampoco opera sin DB).
 // La autenticación sigue siendo por JWT en el header, así que esto es defensa-en-profundidad, no el único control.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -25,8 +26,8 @@ export async function corsHeaders(req: Request, methods = "POST, OPTIONS"): Prom
   try {
     const svc = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     const { data, error } = await svc.from("tenants").select("id").in("primary_domain", [bare, host]).limit(1);
-    if (error) { base["Access-Control-Allow-Origin"] = origin; return base; } // fail-open ante error de DB
+    if (error) return base; // fail-closed ante error de DB: SIN Allow-Origin.
     if (data && data.length > 0) base["Access-Control-Allow-Origin"] = origin; // tenant real → permitido
-    return base; // origen foráneo con DB sana: SIN Allow-Origin → el navegador bloquea.
-  } catch { base["Access-Control-Allow-Origin"] = origin; return base; } // fail-open ante excepción
+    return base; // origen foráneo (o sin match): SIN Allow-Origin → el navegador bloquea.
+  } catch { return base; } // fail-closed ante excepción: SIN Allow-Origin.
 }
