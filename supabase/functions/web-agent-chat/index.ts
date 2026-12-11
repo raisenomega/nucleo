@@ -98,7 +98,7 @@ const clip = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001
 // Cuarentena de SALIDA (capa 6): antes de tocar la DB se valida en el Edge (defensa en profundidad
 // sobre la validación de _public_create_lead). Reusa la puerta pública → rate-limit, idempotencia y
 // notificación al CEO (trigger trg_notify_lead_web). lead_source='web-landing'; marca [Agente Web] en notas.
-async function createLead(sb: ReturnType<typeof createClient>, host: string, ip: string, input: Record<string, unknown> | undefined): Promise<{ ok: boolean; msg: string }> {
+async function createLead(sb: ReturnType<typeof createClient>, host: string, ip: string, input: Record<string, unknown> | undefined): Promise<{ ok: boolean; msg: string; leadId?: string }> {
   const nombre = clip(input?.nombre, 120);
   const direccion = clip(input?.direccion, 240);
   const telefono = clip(input?.telefono, 40);
@@ -113,14 +113,14 @@ async function createLead(sb: ReturnType<typeof createClient>, host: string, ip:
   // Interés y nota van a las notas del lead, etiquetados; la dirección aterriza en su propio campo (migr ...050).
   const message = `[Agente Web]${interes ? ` Interés: ${interes}.` : ""}${nota ? ` Nota: ${nota}` : ""}`.trim();
   const payload = { form_type: "contact", customer_name: nombre, customer_email: email, customer_phone: telefono, address: direccion, message };
-  const r = (await sb.rpc("_public_create_lead", { _hostname: host, _payload: payload, _client_ip: ip })).data as { status?: string; message?: string } | null;
+  const r = (await sb.rpc("_public_create_lead", { _hostname: host, _payload: payload, _client_ip: ip })).data as { status?: string; message?: string; lead_id?: string } | null;
   if (!r || r.status !== "ok") return { ok: false, msg: r?.message || "No se pudo registrar ahora mismo." };
-  return { ok: true, msg: "Cliente registrado; el equipo lo contactará pronto." };
+  return { ok: true, msg: "Cliente registrado; el equipo lo contactará pronto.", leadId: r.lead_id };
 }
 
 // Cuarentena de salida (capa 6) para la COTIZACIÓN: valida datos del cliente e ítems en el Edge antes
 // de tocar la DB. Los precios/totales los resuelve _public_create_quote desde el catálogo (no el modelo).
-async function createQuote(sb: ReturnType<typeof createClient>, tenantId: string, input: Record<string, unknown> | undefined): Promise<{ ok: boolean; msg: string; quote?: EdgeQuote }> {
+async function createQuote(sb: ReturnType<typeof createClient>, tenantId: string, host: string, ip: string, input: Record<string, unknown> | undefined, leadId: string | undefined): Promise<{ ok: boolean; msg: string; quote?: EdgeQuote; leadId?: string }> {
   const nombre = clip(input?.nombre, 120);
   const email = clip(input?.email, 160).toLowerCase();
   const telefono = clip(input?.telefono, 40);
@@ -135,12 +135,21 @@ async function createQuote(sb: ReturnType<typeof createClient>, tenantId: string
     const o = (x ?? {}) as Record<string, unknown>;
     return { id: clip(o.id, 40), kind: clip(o.kind, 16), cantidad: Number(o.cantidad) || 0 };
   });
-  const payload = { client_name: nombre, client_email: email, client_phone: telefono, client_address: direccion, note: nota, items };
+  // Gap 6 — LEAD-FIRST: toda cotización del agente nace ligada a un lead. Si no hay lead de esta
+  // conversación, se crea/reutiliza ahora desde los MISMOS datos del cliente (idempotente 60s en la
+  // puerta pública). Si falta algún dato del lead (dirección/teléfono), la cotización no procede.
+  let lid = leadId;
+  if (!lid) {
+    const lr = await createLead(sb, host, ip, input);
+    if (!lr.ok) return { ok: false, msg: lr.msg };
+    lid = lr.leadId;
+  }
+  const payload = { client_name: nombre, client_email: email, client_phone: telefono, client_address: direccion, note: nota, lead_id: lid ?? null, items };
   const r = (await sb.rpc("_public_create_quote", { _tenant_id: tenantId, _payload: payload })).data as { status?: string; message?: string; total?: number; quote_id?: string } | null;
   if (!r || r.status !== "ok") return { ok: false, msg: r?.message || "No se pudo armar la cotización ahora mismo." };
   // Releemos el borrador (service role) para devolver al widget los datos del PDF réplica exacta (Fase E.2).
   const row = r.quote_id ? (await sb.from("quotes").select("id, quote_number, client_name, client_phone, client_email, client_address, items, subtotal, tax_total, total, status, valid_until, notes, terms, created_at").eq("id", r.quote_id).maybeSingle()).data as Record<string, unknown> | null : null;
-  return { ok: true, msg: `Cotización borrador creada (total ${r.total}); el equipo la revisa y te la envía.`, quote: row ? mapQuote(row) : undefined };
+  return { ok: true, msg: `Cotización borrador creada (total ${r.total}); el equipo la revisa y te la envía.`, quote: row ? mapQuote(row) : undefined, leadId: lid };
 }
 
 function knowledgeText(rows: Row[]): string {
@@ -220,6 +229,7 @@ Deno.serve(async (req) => {
     const messages: { role: string; content: unknown }[] = [...history, { role: "user", content: userContent }];
     let reply = "", leadDone = false, quoteDone = false, tin = 0, tout = 0, cread = 0;
     let quoteData: EdgeQuote | undefined;
+    let leadId: string | undefined; // Gap 6: id del lead captado (lead-first para ligar la cotización).
     // Bucle tool-use ACOTADO (máx 4 rondas). Una ronda final SIN tools fuerza la respuesta al cliente.
     // Un lead y una cotización por request: tras usarse, la tool se retira y toda llamada extra se rechaza.
     for (let i = 0; i < 4; i++) {
@@ -239,12 +249,12 @@ Deno.serve(async (req) => {
       const results: { type: string; tool_use_id?: string; content: string }[] = [];
       for (const b of data.content ?? []) {
         if (b.type !== "tool_use") continue;
-        let out: { ok: boolean; msg: string; quote?: EdgeQuote };
+        let out: { ok: boolean; msg: string; quote?: EdgeQuote; leadId?: string };
         if (b.name === "crear_lead") out = leadDone ? { ok: false, msg: "El cliente ya quedó registrado; no hace falta de nuevo." } : await createLead(sb, host, ip, b.input);
-        else if (b.name === "crear_cotizacion") out = quoteDone ? { ok: false, msg: "La cotización ya se creó; no la repitas." } : await createQuote(sb, tenantId, b.input);
+        else if (b.name === "crear_cotizacion") out = quoteDone ? { ok: false, msg: "La cotización ya se creó; no la repitas." } : await createQuote(sb, tenantId, host, ip, b.input, leadId);
         else out = { ok: false, msg: "Acción no disponible." };
-        if (out.ok && b.name === "crear_lead") leadDone = true;
-        if (out.ok && b.name === "crear_cotizacion") { quoteDone = true; quoteData = out.quote; }
+        if (out.ok && b.name === "crear_lead") { leadDone = true; leadId = out.leadId; }
+        if (out.ok && b.name === "crear_cotizacion") { quoteDone = true; quoteData = out.quote; leadId = out.leadId ?? leadId; if (leadId) leadDone = true; }
         // El modelo solo necesita el ok/msg (los datos del PDF no van al LLM → menos tokens y nada que filtrar).
         results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify({ ok: out.ok, msg: out.msg }) });
       }
