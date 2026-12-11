@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { BookOpen, GraduationCap, Globe, ShieldCheck, Sparkles, UserCircle } from "lucide-react";
+import { BookOpen, GraduationCap, Globe, Sparkles, UserCircle } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
@@ -13,13 +13,12 @@ import { AgentSkillsTab } from "@web-agent/presentation/AgentSkillsTab";
 
 export const Route = createFileRoute("/_authenticated/web-agent")({ component: WebAgentPage });
 
-type Tab = "identity" | "knowledge" | "training" | "skills" | "security";
+type Tab = "identity" | "knowledge" | "training" | "skills";
 const TABS: { id: Tab; icon: typeof Globe; key: TranslationKey }[] = [
   { id: "identity", icon: UserCircle, key: "supAgentIdentity" },
   { id: "knowledge", icon: BookOpen, key: "supAgentKnowledge" },
   { id: "training", icon: GraduationCap, key: "supAgentTraining" },
   { id: "skills", icon: Sparkles, key: "supAgentSkills" },
-  { id: "security", icon: ShieldCheck, key: "supAgentSecurity" },
 ];
 
 function WebAgentPage() {
@@ -52,14 +51,6 @@ function WebAgentPage() {
       {tab === "knowledge" && <AgentKnowledgeTab tenantId={tenantId} />}
       {tab === "training" && <AgentTonesSection />}
       {tab === "skills" && <AgentSkillsTab />}
-      {tab === "security" && (
-        <div className="max-w-xl rounded-xl border border-border bg-card p-5">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-bold text-foreground">{t("supAgentSecurity")}</span>
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-muted-foreground">{t("supAgentSoon")}</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
