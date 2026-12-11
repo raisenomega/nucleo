@@ -184,6 +184,17 @@ section "15. Dependencias vigiladas (supply-chain):"
 DEPS_OUT="$(bash scripts/check-deps-watchlist.sh 2>&1)"
 if [ $? -ne 0 ]; then fail_block "$DEPS_OUT"; else ok_line; fi
 
+# 16. WHITE-LABEL — rutas publicas de token deben emitir head del TENANT, no noindexHead pelado.
+# Una ruta publica por token (*.$token.tsx) se comparte por WhatsApp y la rastrea Google. Con noindexHead
+# pelado (solo robots) el preview cae al title "Nucleo" + favicon "N" del root -> fuga de marca del nucleo
+# al cliente final (viola white-label). Deben usar tenantTokenHead (noindex + marca del tenant). Sello I.1e.
+section "16. White-label — rutas publicas de token (head del tenant):"
+WL_TOKEN=$(grep -rlE "head:[^,}]*noindexHead" "$SRC_DIR/routes" --include='*.$token.tsx' 2>/dev/null)
+if [ -n "$WL_TOKEN" ]; then
+  fail_block "Ruta publica de token con noindexHead pelado (filtra favicon/nombre Nucleo en WhatsApp/Google). Usar tenantTokenHead de @shared/seo/tenant-token-head:
+$WL_TOKEN"
+else ok_line; fi
+
 # RESULTADO
 echo ""
 echo "======================================="
