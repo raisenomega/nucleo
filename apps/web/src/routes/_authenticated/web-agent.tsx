@@ -9,6 +9,7 @@ import { AgentIdentityCard } from "@web-agent/presentation/AgentIdentityCard";
 import { AgentKnowledgeTab } from "@web-agent/presentation/AgentKnowledgeTab";
 import { AgentTonesSection } from "@web-agent/presentation/AgentTonesSection";
 import { AgentAutonomySwitch } from "@web-agent/presentation/AgentAutonomySwitch";
+import { AgentSkillsTab } from "@web-agent/presentation/AgentSkillsTab";
 
 export const Route = createFileRoute("/_authenticated/web-agent")({ component: WebAgentPage });
 
@@ -50,10 +51,11 @@ function WebAgentPage() {
       {tab === "identity" && <AgentIdentityCard tenantId={tenantId} />}
       {tab === "knowledge" && <AgentKnowledgeTab tenantId={tenantId} />}
       {tab === "training" && <AgentTonesSection />}
-      {(tab === "skills" || tab === "security") && (
+      {tab === "skills" && <AgentSkillsTab />}
+      {tab === "security" && (
         <div className="max-w-xl rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-bold text-foreground">{t(tab === "skills" ? "supAgentSkills" : "supAgentSecurity")}</span>
+            <span className="text-sm font-bold text-foreground">{t("supAgentSecurity")}</span>
             <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-muted-foreground">{t("supAgentSoon")}</span>
           </div>
         </div>

@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
     const sb = createClient(SUPABASE_URL, SERVICE);
     const tenantId = String((await sb.rpc("_landing_resolve_tenant", { _hostname: host })).data ?? "");
     if (!tenantId) return json({ enabled: false });
-    const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path, enabled, autonomy_mode, autonomy_channels").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string; enabled?: boolean; autonomy_mode?: string; autonomy_channels?: string[] } | null;
+    const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path, enabled, autonomy_mode, autonomy_channels, vision_enabled, quote_enabled").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string; enabled?: boolean; autonomy_mode?: string; autonomy_channels?: string[]; vision_enabled?: boolean; quote_enabled?: boolean } | null;
     const name = (cfg?.display_name ?? "").trim();
     if (!name || cfg?.enabled === false) return json({ enabled: false }); // switch super-admin apagado → agente off
     let avatarUrl: string | null = null;
@@ -183,7 +183,8 @@ Deno.serve(async (req) => {
     const text = (body?.text ?? "").slice(0, 2000).trim();
     // Visión (Fase D): el cliente adjunta UNA foto. Va EN BASE64 directo a Anthropic y se descarta —
     // NO se almacena (no abre upload público, no necesita AV scanner). Validación estricta de tipo/tamaño.
-    const img = body?.image;
+    // Habilidad Visión (WEBAG-SKILLS-1): si el tenant la apagó, se ignora la foto (ahorra tokens BYOK).
+    const img = cfg?.vision_enabled === false ? undefined : body?.image;
     let imgBlock: Record<string, unknown> | null = null;
     if (img && typeof img.data === "string" && img.data.length > 0) {
       const mt = String(img.media_type ?? "");
@@ -223,7 +224,8 @@ Deno.serve(async (req) => {
     // Un lead y una cotización por request: tras usarse, la tool se retira y toda llamada extra se rechaza.
     for (let i = 0; i < 4; i++) {
       const payload: Record<string, unknown> = { model, max_tokens: MAX_TOKENS, system, messages };
-      const tools = [...(leadDone ? [] : [LEAD_TOOL]), ...(quoteDone ? [] : [QUOTE_TOOL])];
+      // Habilidad Crear cotización (WEBAG-SKILLS-1): si el tenant la apagó, se retira la tool → solo capta leads.
+      const tools = [...(leadDone ? [] : [LEAD_TOOL]), ...((quoteDone || cfg?.quote_enabled === false) ? [] : [QUOTE_TOOL])];
       if (tools.length && i < 3) payload.tools = tools;
       const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify(payload) });
       if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
