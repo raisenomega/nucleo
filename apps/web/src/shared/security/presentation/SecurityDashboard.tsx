@@ -9,12 +9,13 @@ import { SecurityEventsTab } from "./SecurityEventsTab";
 import { SecurityWatchlistTab } from "./SecurityWatchlistTab";
 import { SecuritySentinelTab } from "./SecuritySentinelTab";
 import { SecurityHermesTab } from "./SecurityHermesTab";
+import { SecurityAntivirusTab } from "./SecurityAntivirusTab";
 import { SecurityPaymentsTab } from "./SecurityPaymentsTab";
 
 const TABS: { id: string; k: TranslationKey }[] = [
   { id: "panel", k: "secTabPanel" }, { id: "audit", k: "secTabAudit" }, { id: "events", k: "secTabEvents" },
   { id: "watch", k: "secTabWatchlist" }, { id: "sentinel", k: "secTabSentinel" }, { id: "hermes", k: "secTabHermes" },
-  { id: "payments", k: "secTabPayments" },
+  { id: "antivirus", k: "secTabAntivirus" }, { id: "payments", k: "secTabPayments" },
 ];
 
 export function SecurityDashboard() {
@@ -39,6 +40,7 @@ export function SecurityDashboard() {
       {tab === "watch" && <SecurityWatchlistTab items={data?.activeWatchlist ?? []} repo={repo} onChange={refresh} />}
       {tab === "sentinel" && <SecuritySentinelTab scans={scans} repo={repo} onChange={refresh} />}
       {tab === "hermes" && <SecurityHermesTab repo={repo} />}
+      {tab === "antivirus" && <SecurityAntivirusTab repo={repo} />}
       {tab === "payments" && <SecurityPaymentsTab />}
     </div>
   );
