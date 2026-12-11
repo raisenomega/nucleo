@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CreditCard } from "lucide-react";
+import { CheckCircle, CreditCard } from "lucide-react";
 import { supabase } from "@shared/lib/supabase";
 import { useI18n } from "@shared/i18n";
 import { payView, type PayOpts } from "@billing/presentation/pay-return-state";
@@ -33,7 +33,7 @@ export function InvoicePayButton({ token }: { token: string }) {
     if (returned && gaveUp) window.history.replaceState(null, "", window.location.pathname);
   }, [view, opts, returned, gaveUp]);
 
-  if (view === "received") return <div role="status" className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-center text-sm font-bold text-green-700">✅ {t("payReceived")}</div>;
+  if (view === "received") return <div role="status" className="flex items-center justify-center gap-2 rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-center text-sm font-bold text-green-700"><CheckCircle className="h-4 w-4" /> {t("payReceived")}</div>;
   if (view === "confirming") return <div role="status" className="rounded-lg border border-border p-3 text-center text-sm text-muted-foreground">{t("payConfirming")}</div>;
   if (view === "hidden") return null;
 
