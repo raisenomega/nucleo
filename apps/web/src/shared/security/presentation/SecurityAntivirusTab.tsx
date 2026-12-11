@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import type { AvDashboard, ISecurityRepository } from "@shared/security/domain/security.types";
+import type { AvDashboard, AvEvent } from "@shared/security/domain/security.types";
+import { supabaseAvRepository as avRepo } from "@shared/security/infrastructure/supabase-av.repository";
+import { AvEventModal } from "./AvEventModal";
 import { SeverityBadge } from "./SeverityBadge";
 import { fmtDate } from "./security.fmt";
 
@@ -14,10 +16,12 @@ function Tile({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function SecurityAntivirusTab({ repo }: { repo: ISecurityRepository }) {
+export function SecurityAntivirusTab() {
   const { t } = useI18n();
   const [d, setD] = useState<AvDashboard | null>(null);
-  useEffect(() => { void repo.getAvEvents().then(setD); }, [repo]);
+  const [sel, setSel] = useState<AvEvent | null>(null);
+  const load = useCallback(() => { void avRepo.getAvEvents().then(setD); }, []);
+  useEffect(() => { load(); }, [load]);
   const rows = d?.events ?? [];
   return (
     <div className="space-y-4">
@@ -42,7 +46,7 @@ export function SecurityAntivirusTab({ repo }: { repo: ISecurityRepository }) {
           </thead>
           <tbody>
             {rows.map((e) => (
-              <tr key={e.id} className="border-t border-border hover:bg-secondary">
+              <tr key={e.id} onClick={() => setSel(e)} className="cursor-pointer border-t border-border hover:bg-secondary">
                 <td className="whitespace-nowrap p-2 text-xs">{fmtDate(e.createdAt)}</td>
                 <td className="p-2"><SeverityBadge level={e.severity} /></td>
                 <td className="p-2">{e.reason ?? "—"}</td>
@@ -55,6 +59,7 @@ export function SecurityAntivirusTab({ repo }: { repo: ISecurityRepository }) {
           </tbody>
         </table>
       </div>
+      {sel && <AvEventModal e={sel} repo={avRepo} onClose={() => setSel(null)} onChange={load} />}
     </div>
   );
 }

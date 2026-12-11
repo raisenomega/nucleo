@@ -63,18 +63,20 @@ Deno.serve(async (req) => {
 
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE);
   const tenant = tenantOf(name);
-  const logEvent = (severity: string, reason: string, extra: Record<string, unknown> = {}) =>
-    sb.from("guardian_events").insert({
-      tenant_id: tenant, user_id: null, event_type: "suspicious_activity", severity,
-      metadata: { summary: `AV: ${reason}`, bucket, path: name, reason, provider: "cloudmersive", ...extra },
-    }).then(() => undefined, () => undefined);
+  // Atribución: quién subió (owner) — se lee ANTES de cualquier cuarentena, porque remove() borra la fila.
+  const own = await sb.schema("storage").from("objects").select("owner_id, owner").eq("bucket_id", bucket).eq("name", name).maybeSingle();
+  const uploader = ((own.data?.owner_id ?? own.data?.owner) as string | null) ?? null;
+  // Enruta por el RPC log_av_event: inserta el evento y, si es critical, NOTIFICA a los super-admin.
+  const logEvent = (severity: string, reason: string) =>
+    sb.rpc("log_av_event", { _bucket: bucket, _path: name, _severity: severity, _reason: reason, _tenant: tenant, _uploader: uploader })
+      .then(() => undefined, () => undefined);
 
   const hinted = Number(body?.size ?? 0);
-  if (hinted > MAX_SCAN_BYTES) { await logEvent("info", "no escaneado (grande)", { bytes: hinted }); return json({ ok: true, skipped: "oversize" }); }
+  if (hinted > MAX_SCAN_BYTES) { await logEvent("info", "no escaneado (grande)"); return json({ ok: true, skipped: "oversize" }); }
 
   const dl = await sb.storage.from(bucket).download(name);
   if (dl.error || !dl.data) return json({ error: "download_failed" }, 502);
-  if (dl.data.size > MAX_SCAN_BYTES) { await logEvent("info", "no escaneado (grande)", { bytes: dl.data.size }); return json({ ok: true, skipped: "oversize" }); }
+  if (dl.data.size > MAX_SCAN_BYTES) { await logEvent("info", "no escaneado (grande)"); return json({ ok: true, skipped: "oversize" }); }
 
   const att: Att = { filename: name.split("/").pop() ?? "archivo", type: dl.data.type ?? "", b64: toB64(await dl.data.arrayBuffer()) };
   const scan = await scanAttachments([att]);
@@ -87,6 +89,6 @@ Deno.serve(async (req) => {
     return json({ ok: false, quarantined: true, reason });
   }
   // Transitorio (scanner caído / timeout): NO borrar un archivo que podría ser legítimo.
-  await logEvent("warning", "scan diferido", { detail: reason });
+  await logEvent("warning", `scan diferido (${reason})`);
   return json({ ok: false, deferred: true, reason });
 });

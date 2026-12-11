@@ -10,4 +10,8 @@ export const enAvsec = {
   secAvBucket: "Bucket",
   secAvFile: "File",
   secAvNoEvents: "No antivirus events",
+  secAvDetail: "Event detail",
+  secAvUploader: "Uploaded by",
+  secAvSuspend: "Suspend uploader",
+  secAvSuspendConfirm: "Confirm suspension",
 } satisfies Partial<Record<TranslationKey, string>>;
