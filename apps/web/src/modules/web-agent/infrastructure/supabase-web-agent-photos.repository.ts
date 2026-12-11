@@ -34,10 +34,20 @@ export const supabaseWebAgentPhotosRepository: IWebAgentPhotosRepository = {
     const path = `${tenantId}/agent-kb/${crypto.randomUUID()}.${ext}`;
     const up = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type });
     if (up.error) throw new Error(up.error.message);
-    const { error } = await supabase
+    const ins = await supabase
       .from(TBL)
-      .insert({ kind: "photo", content: instruction, file_path: path, mime: file.type, size_bytes: file.size });
-    if (error) throw new Error(error.message);
+      .insert({ kind: "photo", content: instruction, file_path: path, mime: file.type, size_bytes: file.size })
+      .select("id")
+      .single();
+    if (ins.error) throw new Error(ins.error.message);
+    // WEBAG-AV-1: screening server-side autoritativo (igual que docs). Fail-safe: ante no-ok limpiamos.
+    const scr = await supabase.functions.invoke("web-agent-kb-screen", { body: { id: (ins.data as { id: string }).id } });
+    const sres = scr.data as { ok?: boolean; reason?: string } | null;
+    if (!sres?.ok) {
+      await supabase.storage.from(BUCKET).remove([path]).catch(() => undefined);
+      await supabase.from(TBL).delete().eq("id", (ins.data as { id: string }).id);
+      throw new Error(sres?.reason ? `Archivo bloqueado: ${sres.reason}` : "No se pudo verificar el archivo. Intenta de nuevo.");
+    }
   },
   async updateInstruction(id: string, instruction: string): Promise<void> {
     const { error } = await supabase.from(TBL).update({ content: instruction }).eq("id", id);
