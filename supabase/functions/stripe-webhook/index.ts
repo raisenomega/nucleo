@@ -2,9 +2,9 @@
 // del tenant (desde Vault vía RPC service_role), guarda el evento (idempotente por stripe_event_id)
 // y delega el procesamiento a las RPCs process_*.
 //
-// Deploy manual (Jojo):  supabase functions deploy stripe-webhook --no-verify-jwt
+// Deploy (Jojo):  supabase functions deploy stripe-webhook   (verify_jwt=false fijado en config.toml R2; NO usar --no-verify-jwt)
 // Endpoint por tenant:   https://ultwflbebsdhkphntjkw.supabase.co/functions/v1/stripe-webhook?tenant_id=<TENANT_UUID>
-// Eventos a suscribir en Stripe: checkout.session.completed, charge.refunded,
+// Eventos a suscribir en Stripe: checkout.session.completed, checkout.session.expired, charge.refunded,
 //   customer.subscription.created/updated/deleted, invoice.payment_succeeded, invoice.payment_failed
 //
 // SIDE-5 (auditoría E2E 2026-08-01, hallazgos §12 #2/#3/#4). Tres defectos en el mismo camino del dinero:
@@ -40,6 +40,7 @@ async function process(sb: Sb, tenantId: string, event: Stripe.Event): Promise<s
 
   if (event.type === "checkout.session.completed")
     res = await call(obj.mode === "subscription" ? "process_subscription_checkout" : "process_checkout_completed", { p_session: obj });
+  else if (event.type === "checkout.session.expired") res = await call("process_checkout_expired", { p_session: obj });
   else if (event.type === "charge.refunded") res = await call("process_refund", { p_charge: obj });
   else if (event.type.startsWith("customer.subscription.")) res = await call("process_subscription_event", { p_sub: obj });
   else if (event.type === "invoice.payment_succeeded") res = await call("process_recurring_payment", { p_invoice: obj });
