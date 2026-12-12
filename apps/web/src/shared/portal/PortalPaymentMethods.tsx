@@ -37,9 +37,14 @@ export function PortalPaymentMethods() {
     <PortalCollapsible title={t("pPayMethods")} open={open} onToggle={() => setOpen((v) => !v)}>
       <div className="space-y-3">
         <SavedCardsList reloadToken={saved} />
-        {st === "idle" || st === "done" ? <button type="button" onClick={() => void start(false)} className={btn}>{t("pAddCard")}</button> : null}
+        {st === "idle" || st === "done" ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => void start(false)} className={btn}>{t("pAddCard")}</button>
+            <button type="button" onClick={() => void start(true)} className={link}>{t("pNewMethod")}</button>
+          </div>
+        ) : null}
         {st === "loading" ? <p className="text-sm text-muted-foreground">{t("pAddCard")}…</p> : null}
-        {st === "form" && pk && cs ? (<><AddCardForm publishableKey={pk} clientSecret={cs} onDone={done} /><button type="button" onClick={() => void start(true)} className={link}>{t("pNewMethod")}</button></>) : null}
+        {st === "form" && pk && cs ? <AddCardForm publishableKey={pk} clientSecret={cs} onDone={done} /> : null}
         {st === "apm" && pk && cs ? <AddMethodForm publishableKey={pk} clientSecret={cs} onDone={done} /> : null}
         {st === "done" ? <p className="text-sm text-green-600">{t("pCardSaved")}</p> : null}
         {st === "err" ? <p className="text-sm text-destructive">{t("pPayUnavailable")}</p> : null}
