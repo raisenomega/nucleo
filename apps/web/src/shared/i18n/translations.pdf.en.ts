@@ -20,6 +20,6 @@ export const enPdf = {
   docCustomer: "CUSTOMER REPORT", docClientList: "CUSTOMER LIST", docOrder: "ORDER RECEIPT",
   docOrderList: "ORDER LIST", docMarketingLeads: "COMMERCIAL LEADS", docService: "SERVICE RECEIPT",
   exportClientsPdf: "Export PDF", sendWhatsapp: "Send via WhatsApp", sendEmailPdf: "Send via email",
-  photosBefore: "Before", photosAfter: "After", attachPhotos: "Attach evidence photos", sendServiceWa: "Send summary to customer via WhatsApp",
+  photosBefore: "Before", photosAfter: "After", attachPhotos: "Attach evidence photos", sendServiceWa: "Send receipt to customer via WhatsApp", waSeeDetails: "To see your service details, sign in to your account here",
   totalClients: "Total customers", totalDebt: "Total debt", statement: "Statement", activity: "Recent activity", viewInvoice: "View invoice", viewOrder: "View order", viewStatement: "View statement",
 } satisfies Partial<Record<TranslationKey, string>>;
