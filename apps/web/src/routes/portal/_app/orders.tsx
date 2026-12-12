@@ -7,14 +7,12 @@ import { useCustomerCommerce } from "@shared/portal/useCustomerCommerce.hook";
 import { PortalTabs } from "@shared/portal/PortalTabs";
 import { OrdersPanel } from "@shared/portal/OrdersPanel";
 import { InvoicesPanel } from "@shared/portal/InvoicesPanel";
-import { PaymentsPanel } from "@shared/portal/PaymentsPanel";
 
 export const Route = createFileRoute("/portal/_app/orders")({ component: PortalOrders });
 
 const TABS: { key: string; label: TranslationKey }[] = [
   { key: "orders", label: "navOrders" },
   { key: "invoices", label: "navInvoices" },
-  { key: "payments", label: "navPayments" },
 ];
 
 // Dominio comercial fusionado: órdenes + facturas + pagos en pestañas (solo capa visual; lógica intacta).
@@ -29,7 +27,6 @@ function PortalOrders() {
       <PortalTabs tabs={TABS} active={tab} onChange={setTab} />
       {tab === "orders" && <OrdersPanel c={c} />}
       {tab === "invoices" && <InvoicesPanel c={c} />}
-      {tab === "payments" && <PaymentsPanel c={c} />}
     </div>
   );
 }
