@@ -1,4 +1,4 @@
-import { Home, ShoppingCart, User, ClipboardList, Calendar, Star, LifeBuoy, Settings, Send } from "lucide-react";
+import { Home, ShoppingCart, User, ClipboardList, Calendar, CreditCard, Star, LifeBuoy, Settings, Send } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { TranslationKey } from "@shared/i18n";
 
@@ -13,13 +13,15 @@ export const FOOTER_LINKS: PortalNavItem[] = [
 ];
 
 // Tiles del modal Menú (patrón "Más" de HUB): el resto de secciones alcanzables.
-// Órdenes vive aquí y fusiona facturas+pagos en pestañas internas. Notificaciones = solo campana del header.
+// Órdenes fusiona facturas en pestañas. Pagos vive aquí. Notificaciones = solo campana del header.
+// LEY: Configuración (navSettings) SIEMPRE el último tile por defecto.
 export const MENU_TILES: PortalNavItem[] = [
   { key: "navOrders", icon: ShoppingCart, to: "/portal/orders" },
+  { key: "navPayments", icon: CreditCard, to: "/portal/payments" },
   { key: "navServices", icon: ClipboardList, to: "/portal/services" },
   { key: "navAppointments", icon: Calendar, to: "/portal/appointments" },
   { key: "navReviews", icon: Star, to: "/portal/reviews" },
   { key: "navSupport", icon: LifeBuoy, to: "/portal/support" },
-  { key: "navSettings", icon: Settings, to: "/portal/settings" },
   { key: "navRequest", icon: Send, href: "/catalog" },
+  { key: "navSettings", icon: Settings, to: "/portal/settings" },
 ];
