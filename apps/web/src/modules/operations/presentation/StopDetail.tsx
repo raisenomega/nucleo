@@ -9,6 +9,7 @@ import { StopClientSection } from "@operations/presentation/StopClientSection";
 import { StopActionsGrid } from "@operations/presentation/StopActionsGrid";
 import { StopPaymentForm } from "@operations/presentation/StopPaymentForm";
 import { StopSuppliesForm } from "@operations/presentation/StopSuppliesForm";
+import { StopSubscriptionCover } from "@operations/presentation/StopSubscriptionCover";
 import type { RouteStop, CompletePayload } from "@operations/domain/route.types";
 
 export function StopDetail({ stop, tenantId, onClose, onPay, onNotAttended, onEvidence, onMarkDone }: {
@@ -55,6 +56,7 @@ export function StopDetail({ stop, tenantId, onClose, onPay, onNotAttended, onEv
         {done ? <div className="rounded-lg bg-green-50 dark:bg-green-500/15 p-3 text-center font-bold text-green-700 dark:text-green-300">{t("stopCompleted")}: {formatCurrency(stop.actualAmount ?? stop.estimatedAmount)}</div>
           : debt ? <div className="rounded-lg bg-yellow-50 dark:bg-yellow-500/15 p-3 text-center font-bold text-yellow-700 dark:text-yellow-300">{t("pendingDebt")}: {formatCurrency(stop.estimatedAmount)}</div>
           : <div className="space-y-2">
+              <StopSubscriptionCover stop={stop} disabled={!canComplete} onDone={onMarkDone} />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={waWanted} onChange={(e) => setWaWanted(e.target.checked)} /> {t("sendServiceWa")}</label>
               <button type="button" disabled={!canComplete} onClick={doComplete} title={canComplete ? "" : t("evidenceRequired")} className="w-full rounded-lg bg-green-600 p-3 text-center font-bold text-white disabled:opacity-50">{t("completeStop")}</button>
               {!canComplete && <p className="text-center text-xs text-muted-foreground">{t("evidenceRequired")}</p>}

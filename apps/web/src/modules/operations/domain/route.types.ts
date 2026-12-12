@@ -20,7 +20,10 @@ export interface RouteStop {
   readonly changeAmount: number | null; readonly pendingCollection: boolean;
   readonly evidenceBefore: string[]; readonly evidenceAfter: string[];
   readonly lat: number | null; readonly lng: number | null;
+  readonly stripeSubscriptionId: string | null;
 }
+// Opción de suscripción activa del cliente de una parada (para marcar "cubierto por Stripe").
+export interface StopSubOption { readonly id: string; readonly itemName: string; }
 // status NO va en el form: el estado del día se DERIVA de los stops (B.3.c/120). Ver deriveDayStatus.
 export interface RouteFormData { routeDate: string; assignedTo: string; notes: string; assetId: string; }
 export interface StopFormData {

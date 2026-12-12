@@ -3,7 +3,7 @@ import type { TranslationKey } from "./translations.keys";
 // Diccionario suplementario (rutas de servicio). Se fusiona en translations.ts.
 export const esRoutes = {
   newRoute: "Nueva ruta", routeStops: "Paradas", addStop: "Agregar parada", schedulePendingOrder: "+ Orden pendiente", stopTimeRequired: "Indica la hora de cada parada antes de guardar.",
-  completeStop: "Completar", stopCompleted: "Cobrada", alreadyCompleted: "Ya completada", stopsCompleted: "completadas",
+  completeStop: "Completar", stopCoverSub: "Cubierto por suscripción (Stripe)", stopCompleted: "Cobrada", alreadyCompleted: "Ya completada", stopsCompleted: "completadas",
   openMap: "Mapa", collectPayment: "Cobrar", amountReceived: "Recibido", changeAmount: "Cambio",
   notAttended: "No cobrado", reason: "Razón", completeAndCollect: "Completar y cobrar", pendingDebt: "Deuda pendiente",
   accountsReceivable: "Cuentas por cobrar", stopDetail: "Detalle de parada", callClient: "Llamar", membershipClient: "Cliente con membresía",
