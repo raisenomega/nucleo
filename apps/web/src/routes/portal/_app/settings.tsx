@@ -25,12 +25,14 @@ function PortalSettings() {
   return (
     <div className="space-y-4">
       <h1 className="font-display text-2xl font-bold text-foreground">{t("navSettings")}</h1>
-      {sec(t("pChangePassword"), <PortalPasswordForm />)}
-      {sec(t("pLanguage"), <select value={customer.language} onChange={(e) => setLang(e.target.value)} className={sel}><option value="es">Español</option><option value="en">English</option></select>)}
-      {sec(t("pNotifPref"), <select value={customer.notificationPref} onChange={(e) => savePref({ notification_pref: e.target.value })} className={sel}>{Object.keys(NOTIF).map((k) => <option key={k} value={k}>{t(NOTIF[k]!)}</option>)}</select>)}
-      {sec(t("pTheme"), <PortalThemeToggle />)}
-      {sec(t("pMyData"), <button type="button" onClick={() => void doExport()} className="rounded-lg bg-secondary text-foreground px-4 py-2 text-sm font-bold">{t("pExportData")}</button>)}
-      {sec(t("pDangerZone"), <button type="button" onClick={() => void doDelete()} className="rounded-lg bg-destructive px-4 py-2 text-sm font-bold text-white">{t("pDeleteAccount")}</button>)}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {sec(t("pChangePassword"), <PortalPasswordForm />)}
+        {sec(t("pLanguage"), <select value={customer.language} onChange={(e) => setLang(e.target.value)} className={sel}><option value="es">Español</option><option value="en">English</option></select>)}
+        {sec(t("pNotifPref"), <select value={customer.notificationPref} onChange={(e) => savePref({ notification_pref: e.target.value })} className={sel}>{Object.keys(NOTIF).map((k) => <option key={k} value={k}>{t(NOTIF[k]!)}</option>)}</select>)}
+        {sec(t("pTheme"), <PortalThemeToggle />)}
+        {sec(t("pMyData"), <button type="button" onClick={() => void doExport()} className="rounded-lg bg-secondary text-foreground px-4 py-2 text-sm font-bold">{t("pExportData")}</button>)}
+        {sec(t("pDangerZone"), <button type="button" onClick={() => void doDelete()} className="rounded-lg bg-destructive px-4 py-2 text-sm font-bold text-white">{t("pDeleteAccount")}</button>)}
+      </div>
     </div>
   );
 }
