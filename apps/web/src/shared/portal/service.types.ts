@@ -1,7 +1,9 @@
 // Portal P3 — servicios (route_stops del cliente) y citas (appointments). Solo lectura + acciones de cita.
 export interface CustomerService {
   readonly id: string; readonly serviceType: string; readonly status: string; readonly completedAt: string | null;
-  readonly notes: string; readonly address: string; readonly evidenceCount: number;
+  readonly scheduledTime: string; readonly amount: number | null;
+  readonly notes: string; readonly address: string;
+  readonly evidenceBefore: readonly string[]; readonly evidenceAfter: readonly string[];
 }
 
 export interface CustomerAppointment {
