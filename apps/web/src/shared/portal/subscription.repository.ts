@@ -25,3 +25,7 @@ export async function listSubscriptionPayments(subId: string): Promise<Subscript
   const { data } = await supabase.rpc("customer_subscription_payments", { p_sub_id: subId });
   return ((data as Row[] | null) ?? []).map(toPayment);
 }
+export async function cancelSubscription(subId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("customer_cancel_subscription", { p_sub_id: subId });
+  return !error && (data as { ok?: boolean } | null)?.ok === true;
+}

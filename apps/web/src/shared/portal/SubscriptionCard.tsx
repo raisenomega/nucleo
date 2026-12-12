@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { Repeat, CalendarClock, History } from "lucide-react";
+import { Repeat, CalendarClock, History, XCircle } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { formatCurrency } from "@shared/lib/format";
 import { parseFreq, freqLabel } from "@landing/presentation/frequency.util";
 import { subBadge } from "@shared/portal/subscription-status";
 import { SubscriptionPayments } from "@shared/portal/SubscriptionPayments";
+import { SubscriptionCancelModal } from "@shared/portal/SubscriptionCancelModal";
 import type { CustomerSubscription } from "@shared/portal/subscription.types";
 
-// Card de suscripción: ítem + frecuencia + estado honesto + monto + próximo cobro + pagados/compromiso + historial.
-export function SubscriptionCard({ sub }: { sub: CustomerSubscription }) {
+// Card de suscripción: ítem + frecuencia + estado honesto + monto + próximo cobro + pagados/compromiso + historial + cancelar.
+export function SubscriptionCard({ sub, onChanged }: { sub: CustomerSubscription; onChanged: () => void }) {
   const { t, locale } = useI18n();
   const [history, setHistory] = useState(false);
+  const [cancel, setCancel] = useState(false);
+  const canCancel = sub.status === "active" && !sub.cancelAtPeriodEnd;
   const b = subBadge(sub.status, sub.cancelAtPeriodEnd);
   const f = parseFreq(sub.frequency);
   const date = (sub.currentPeriodEnd ?? "").slice(0, 10);
@@ -35,11 +38,20 @@ export function SubscriptionCard({ sub }: { sub: CustomerSubscription }) {
           ? `${t("subPaid")} ${sub.cyclesPaid} ${t("subOf")} ${commit}${sub.cyclesPaid < commit ? ` · ${commit - sub.cyclesPaid} ${t("subRemaining")}` : ""}`
           : `${t("subRecurring")} · ${sub.cyclesPaid} ${t("subChargesDone")}`}
       </p>
-      <button type="button" onClick={() => setHistory(true)}
-        className="mt-2 inline-flex items-center gap-1 rounded-lg border border-border bg-transparent px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-secondary">
-        <History className="h-3.5 w-3.5" />{t("subHistory")}
-      </button>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" onClick={() => setHistory(true)}
+          className="inline-flex items-center gap-1 rounded-lg border border-border bg-transparent px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-secondary">
+          <History className="h-3.5 w-3.5" />{t("subHistory")}
+        </button>
+        {canCancel && (
+          <button type="button" onClick={() => setCancel(true)}
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-transparent px-2.5 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-500/10">
+            <XCircle className="h-3.5 w-3.5" />{t("subCancel")}
+          </button>
+        )}
+      </div>
       {history && <SubscriptionPayments subId={sub.id} onClose={() => setHistory(false)} />}
+      {cancel && <SubscriptionCancelModal sub={sub} onClose={() => setCancel(false)} onDone={() => { setCancel(false); onChanged(); }} />}
     </div>
   );
 }
