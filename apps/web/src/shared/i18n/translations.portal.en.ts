@@ -4,7 +4,7 @@ import type { TranslationKey } from "./translations.keys";
 export const enPortal = {
   navHome: "Home", navProfile: "My profile", navServices: "My services", navOrders: "My orders",
   navInvoices: "My invoices", navPayments: "Payment methods", navAppointments: "My appointments", navRequest: "Request service",
-  navReviews: "My reviews", navSupport: "Support", supTeamTab: "Team", supChatTab: "Chat", supChatUnavailable: "The assistant isn't available right now.", navNotifications: "Notifications", navSettings: "Settings",
+  navReviews: "My reviews", navSupport: "Support", supChatTab: "Chat", supChatUnavailable: "The assistant isn't available right now.", navNotifications: "Notifications", navSettings: "Settings",
   navMenu: "Menu",
   pCatalog: "Catalog", pFeatured: "Featured", pPortalTagline: "Your whole business, in one place",
   pComingSoon: "Coming soon", pWelcome: "Hi", pMyProfile: "My profile", pPhoto: "Profile photo", signOut: "Sign out",
