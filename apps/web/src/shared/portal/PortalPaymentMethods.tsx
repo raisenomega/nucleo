@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { PortalCollapsible } from "@shared/portal/PortalCollapsible";
 import { AddCardForm } from "@shared/portal/AddCardForm";
+import { AddMethodForm } from "@shared/portal/AddMethodForm";
 import { SavedCardsList } from "@shared/portal/SavedCardsList";
-import { createSetupIntent, getPublishableKey } from "@shared/portal/payment-methods.repository";
+import { createSetupIntent, createSetupIntentApm, getPublishableKey } from "@shared/portal/payment-methods.repository";
 
-type St = "idle" | "loading" | "form" | "done" | "err";
+type St = "idle" | "loading" | "form" | "apm" | "done" | "err";
 
 // R-Pay1/R-Pay2: bloque retráctil "Método de pago" — lista tarjetas guardadas + agregar (Stripe Elements inline).
 export function PortalPaymentMethods() {
@@ -24,20 +25,22 @@ export function PortalPaymentMethods() {
     if (status === "succeeded") { setSt("done"); setSaved((n) => n + 1); } else setSt("err");
     window.history.replaceState({}, "", window.location.pathname);
   }, []);
-  const add = async () => {
+  const start = async (apm: boolean) => {
     setSt("loading");
-    const [p, c] = await Promise.all([getPublishableKey(), createSetupIntent()]);
-    if (p && c) { setPk(p); setCs(c); setSt("form"); } else setSt("err");
+    const [p, c] = await Promise.all([getPublishableKey(), apm ? createSetupIntentApm() : createSetupIntent()]);
+    if (p && c) { setPk(p); setCs(c); setSt(apm ? "apm" : "form"); } else setSt("err");
   };
   const btn = "rounded-lg bg-primary text-primary-foreground px-4 py-2 font-body font-bold disabled:opacity-50";
+  const link = "text-sm font-bold text-primary disabled:opacity-50";
   const done = () => { setSt("done"); setSaved((n) => n + 1); };
   return (
     <PortalCollapsible title={t("pPayMethods")} open={open} onToggle={() => setOpen((v) => !v)}>
       <div className="space-y-3">
         <SavedCardsList reloadToken={saved} />
-        {st === "idle" || st === "done" ? <button type="button" onClick={() => void add()} className={btn}>{t("pAddCard")}</button> : null}
+        {st === "idle" || st === "done" ? <button type="button" onClick={() => void start(false)} className={btn}>{t("pAddCard")}</button> : null}
         {st === "loading" ? <p className="text-sm text-muted-foreground">{t("pAddCard")}…</p> : null}
-        {st === "form" && pk && cs ? <AddCardForm publishableKey={pk} clientSecret={cs} onDone={done} /> : null}
+        {st === "form" && pk && cs ? (<><AddCardForm publishableKey={pk} clientSecret={cs} onDone={done} /><button type="button" onClick={() => void start(true)} className={link}>{t("pNewMethod")}</button></>) : null}
+        {st === "apm" && pk && cs ? <AddMethodForm publishableKey={pk} clientSecret={cs} onDone={done} /> : null}
         {st === "done" ? <p className="text-sm text-green-600">{t("pCardSaved")}</p> : null}
         {st === "err" ? <p className="text-sm text-destructive">{t("pPayUnavailable")}</p> : null}
       </div>

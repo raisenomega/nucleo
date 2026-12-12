@@ -36,5 +36,5 @@ export const enPortal = {
   pLoginSubtitle: "Access your account", pForgot: "Forgot your password?",
   sectionTienda: "Store", sectionServicios: "Services",
   pPayMethods: "Payment method", pAddCard: "Add card", pSaveCard: "Save card", pCardSaved: "Card saved", pPayUnavailable: "Payments unavailable right now. Contact the business.",
-  pNoCards: "You have no saved cards yet.", pCardDefault: "Default", pMakeDefault: "Make default", pRemoveCard: "Remove card", pCardExpires: "Exp.", pRemoveCardQ: "Remove this card?",
+  pNoCards: "You have no saved cards yet.", pCardDefault: "Default", pMakeDefault: "Make default", pRemoveCard: "Remove card", pCardExpires: "Exp.", pRemoveCardQ: "Remove this card?", pNewMethod: "New method",
 } satisfies Partial<Record<TranslationKey, string>>;
