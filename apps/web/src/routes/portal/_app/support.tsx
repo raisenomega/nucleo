@@ -5,29 +5,30 @@ import { usePortal } from "@shared/portal/portal-context";
 import { useCustomerTickets } from "@shared/portal/useCustomerTickets.hook";
 import { NewTicketForm } from "@shared/portal/NewTicketForm";
 import { TicketThread } from "@shared/portal/TicketThread";
-import { PortalTabs } from "@shared/portal/PortalTabs";
 import { SupportAgentChat } from "@shared/portal/SupportAgentChat";
 
 export const Route = createFileRoute("/portal/_app/support")({ component: PortalSupport });
 const STATUS: Record<string, TranslationKey> = { open: "tkOpen", in_progress: "tkInProgress", resolved: "tkResolved", closed: "tkClosed" };
-const TABS: { key: string; label: TranslationKey }[] = [{ key: "team", label: "supTeamTab" }, { key: "chat", label: "supChatTab" }];
+const BTN = "rounded-lg px-3 py-1.5 text-sm font-bold";
 
 function PortalSupport() {
   const { t } = useI18n();
   const { customer } = usePortal();
   const tk = useCustomerTickets(customer.tenantId);
-  const [tab, setTab] = useState("team");
+  const [chat, setChat] = useState(false);
   const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState(false);
   const sel = tk.tickets.find((x) => x.id === open);
   const create = (s: string, d: string, p: string) => void tk.create(s, d, p).then(() => setCreating(false));
   return (
     <div className="space-y-3">
-      <h1 className="font-display text-2xl font-bold text-foreground">{t("navSupport")}</h1>
-      <PortalTabs tabs={TABS} active={tab} onChange={setTab} />
-      {tab === "chat" ? <SupportAgentChat /> : <>
-        <div className="flex justify-end">
-          <button type="button" onClick={() => setCreating(true)} className="rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-bold">{t("pNewTicket")}</button>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="font-display text-2xl font-bold text-foreground">{t("navSupport")}</h1>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setChat((v) => !v)} className={`${BTN} ${chat ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground"}`}>{t("supChatTab")}</button>
+          <button type="button" onClick={() => { setChat(false); setCreating(true); }} className={`${BTN} bg-primary text-primary-foreground`}>{t("pNewTicket")}</button>
         </div>
+      </div>
+      {chat ? <SupportAgentChat /> : <>
         {creating && <NewTicketForm onSubmit={create} onCancel={() => setCreating(false)} />}
         {tk.tickets.length === 0 && !creating && <p className="text-sm text-muted-foreground">{t("pNoTickets")}</p>}
         {tk.tickets.map((x) => (
