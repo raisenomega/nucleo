@@ -6,7 +6,7 @@ export const enPortal = {
   navInvoices: "My invoices", navPayments: "Payment methods", navAppointments: "My appointments", navRequest: "Request service",
   navReviews: "My reviews", navSupport: "Support", navNotifications: "Notifications", navSettings: "Settings",
   navMenu: "Menu",
-  pCatalog: "Catalog", pFeatured: "Featured", pPortalTagline: "Your whole business, in one place", pNovedadesEmpty: "New items will show up here soon",
+  pCatalog: "Catalog", pFeatured: "Featured", pPortalTagline: "Your whole business, in one place",
   pComingSoon: "Coming soon", pWelcome: "Hi", pMyProfile: "My profile", signOut: "Sign out",
   pCompleteProfile: "Complete your profile", pCompleteHint: "Your details are reused when you request a service.",
   pFullName: "Full name", pPhone: "Phone", pPhoneLocked: "To change your phone, please contact the business.", pAddress: "Address", pCity: "City", pState: "State", pZip: "ZIP code",
