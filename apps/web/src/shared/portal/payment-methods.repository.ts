@@ -10,3 +10,24 @@ export async function getPublishableKey(): Promise<string | null> {
   const { data } = await supabase.rpc("_public_landing_pay_config", { _hostname: window.location.hostname });
   return (data as { publishableKey?: string } | null)?.publishableKey ?? null;
 }
+
+export type SavedCard = { id: string; brand: string; last4: string; expMonth: number; expYear: number; isDefault: boolean };
+
+export async function listPaymentMethods(): Promise<SavedCard[]> {
+  const { data } = await supabase.rpc("portal_list_payment_methods");
+  const rows = (data as Array<Record<string, unknown>> | null) ?? [];
+  return rows.map((r) => ({
+    id: String(r.id), brand: String(r.brand ?? ""), last4: String(r.last4 ?? ""),
+    expMonth: Number(r.exp_month ?? 0), expYear: Number(r.exp_year ?? 0), isDefault: Boolean(r.is_default),
+  }));
+}
+
+export async function detachPaymentMethod(pm: string): Promise<boolean> {
+  const { error } = await supabase.rpc("portal_detach_payment_method", { p_pm: pm });
+  return !error;
+}
+
+export async function setDefaultPaymentMethod(pm: string): Promise<boolean> {
+  const { error } = await supabase.rpc("portal_set_default_payment_method", { p_pm: pm });
+  return !error;
+}

@@ -36,4 +36,5 @@ export const esPortal = {
   pLoginSubtitle: "Accede a tu cuenta", pForgot: "¿Olvidaste tu contraseña?",
   sectionTienda: "Tienda", sectionServicios: "Servicios",
   pPayMethods: "Método de pago", pAddCard: "Agregar tarjeta", pSaveCard: "Guardar tarjeta", pCardSaved: "Tarjeta guardada", pPayUnavailable: "Pagos no disponibles ahora. Contacta al negocio.",
+  pNoCards: "Aún no tienes tarjetas guardadas.", pCardDefault: "Predeterminada", pMakeDefault: "Hacer predeterminada", pRemoveCard: "Eliminar tarjeta", pCardExpires: "Vence", pRemoveCardQ: "¿Eliminar esta tarjeta?",
 } satisfies Partial<Record<TranslationKey, string>>;
