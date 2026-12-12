@@ -14,7 +14,7 @@ export function ServiceCard({ service }: { service: CustomerService }) {
   const [open, setOpen] = useState(false);
   const [receipt, setReceipt] = useState(false);
   const st = serviceBadge(service.status);
-  const pay = payBadge(service.pendingCollection);
+  const pay = payBadge(service.pendingCollection, service.paidViaStripe);
   return (
     <div className="rounded-lg border border-border bg-card p-3">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full flex-col gap-0.5 text-left">
