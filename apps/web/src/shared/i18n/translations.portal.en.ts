@@ -20,7 +20,7 @@ export const enPortal = {
   pPdfUnavailable: "PDF not available yet", pPaymentHistory: "Payment history", pNoPayments: "No payments recorded", pTotalOwed: "Total owed",
   pService: "Service", pServicesNote: "Services linked to your phone number.", pNoServices: "No services recorded", pJoinCall: "Join the video call",
   svcScheduled: "Scheduled", svcAttended: "Served", svcNotServed: "Not served", svcCharged: "Charged",
-  svcPaid: "Paid", svcToCollect: "To collect",
+  svcPaid: "Paid", svcPaidStripe: "Paid (Stripe)", svcToCollect: "To collect",
   svcReceipt: "Receipt", svcViewReceipt: "View receipt", svcDate: "Date", svcMethod: "Method", svcAmount: "Amount", svcClose: "Close", svcDownloadPdf: "Download PDF",
   navSubscriptions: "Subscriptions", subIntro: "Your active subscriptions and their charge history.", subNone: "You have no subscriptions", subNextCharge: "Next charge", subEndsOn: "Ends on", subPaid: "Paid", subOf: "of", subRemaining: "left", subRecurring: "Recurring subscription", subChargesDone: "charges", subHistory: "Charge history", subNoPayments: "No charges yet", subRecurringNote: "You have recurring subscription charges — view them here",
   subActive: "Active", subPastDue: "Past due", subCanceled: "Canceled", subCancelsAt: "Cancels at period end", subTrialing: "Trial", subPaySucceeded: "Paid", subPayFailed: "Failed", subPayRefunded: "Refunded", subPayPending: "Pending",

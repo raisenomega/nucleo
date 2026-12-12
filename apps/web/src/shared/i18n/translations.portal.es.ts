@@ -20,7 +20,7 @@ export const esPortal = {
   pPdfUnavailable: "PDF no disponible aún", pPaymentHistory: "Historial de pagos", pNoPayments: "Sin pagos registrados", pTotalOwed: "Total adeudado",
   pService: "Servicio", pServicesNote: "Servicios asociados a tu teléfono.", pNoServices: "Sin servicios registrados", pJoinCall: "Unirse a la videollamada",
   svcScheduled: "Programado", svcAttended: "Atendido", svcNotServed: "No atendido", svcCharged: "Cobrado",
-  svcPaid: "Pagado", svcToCollect: "Por cobrar",
+  svcPaid: "Pagado", svcPaidStripe: "Pagado (Stripe)", svcToCollect: "Por cobrar",
   svcReceipt: "Recibo", svcViewReceipt: "Ver recibo", svcDate: "Fecha", svcMethod: "Método", svcAmount: "Monto", svcClose: "Cerrar", svcDownloadPdf: "Descargar PDF",
   navSubscriptions: "Suscripciones", subIntro: "Tus suscripciones activas y su historial de cobros.", subNone: "No tienes suscripciones", subNextCharge: "Próximo cobro", subEndsOn: "Se cancela el", subPaid: "Pagados", subOf: "de", subRemaining: "por pagar", subRecurring: "Suscripción recurrente", subChargesDone: "cobros", subHistory: "Historial de cobros", subNoPayments: "Aún no hay cobros", subRecurringNote: "Tienes cobros recurrentes de suscripción — míralos aquí",
   subActive: "Activa", subPastDue: "Atrasado", subCanceled: "Cancelada", subCancelsAt: "Se cancela al final", subTrialing: "En prueba", subPaySucceeded: "Pagado", subPayFailed: "Falló", subPayRefunded: "Reembolsado", subPayPending: "Pendiente",
