@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n, type TranslationKey } from "@shared/i18n";
 import { updateMyCustomer } from "@shared/portal/customer.repository";
+import { CustomerAvatarField } from "@shared/portal/CustomerAvatarField";
 import type { CustomerProfile, CustomerFormData } from "@shared/portal/customer.types";
 
 type StrKey = "fullName" | "address" | "city" | "state" | "zipCode";
@@ -16,6 +17,7 @@ export function PortalProfileForm({ profile, onSaved }: { profile: CustomerProfi
   const txt = (k: StrKey, key: TranslationKey) => (<label className="space-y-1"><span className={lbl}>{t(key)}</span><input value={f[k]} onChange={(e) => set({ [k]: e.target.value } as Partial<CustomerFormData>)} className={fld} /></label>);
   return (
     <form onSubmit={save} className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-card p-4 md:grid-cols-2">
+      <div className="space-y-1 md:col-span-2"><span className={lbl}>{t("pPhoto")}</span><CustomerAvatarField url={f.photoUrl} onChange={(u) => set({ photoUrl: u })} /></div>
       <label className="space-y-1 md:col-span-2"><span className={lbl}>{t("email")}</span><input value={profile.email} readOnly className={`${fld} opacity-70`} /></label>
       {txt("fullName", "pFullName")}
       {/* Teléfono de solo lectura: desde la migr 354 el backend lo ignora en update_my_customer (era la palanca
