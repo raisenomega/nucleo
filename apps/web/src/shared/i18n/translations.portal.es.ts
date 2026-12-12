@@ -5,6 +5,7 @@ export const esPortal = {
   navHome: "Inicio", navProfile: "Mi perfil", navServices: "Mis servicios", navOrders: "Mis órdenes",
   navInvoices: "Mis facturas", navPayments: "Métodos de pago", navAppointments: "Mis citas", navRequest: "Solicitar servicio",
   navReviews: "Mis evaluaciones", navSupport: "Soporte", navNotifications: "Notificaciones", navSettings: "Configuración",
+  navMenu: "Menú",
   pComingSoon: "Próximamente", pWelcome: "Hola", pMyProfile: "Mi perfil", signOut: "Cerrar sesión",
   pCompleteProfile: "Completa tu perfil", pCompleteHint: "Tus datos se reutilizan al solicitar un servicio.",
   pFullName: "Nombre completo", pPhone: "Teléfono", pPhoneLocked: "Para cambiar tu teléfono, contacta al negocio.", pAddress: "Dirección", pCity: "Ciudad", pState: "Estado", pZip: "Código postal",
