@@ -1,14 +1,17 @@
-import { Clock, Truck } from "lucide-react";
+import { useState } from "react";
+import { Clock, Truck, ReceiptText } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { formatCurrency } from "@shared/lib/format";
 import { serviceBadge, payBadge } from "@shared/portal/service-status";
 import { ServiceEvidence } from "@shared/portal/ServiceEvidence";
+import { ServiceReceipt } from "@shared/portal/ServiceReceipt";
 import type { CustomerService } from "@shared/portal/service.types";
 
 // Ticket del servicio de ruta: tipo + fecha/hora + estado honesto + cobro (Pagado/Por cobrar + método) +
-// dirección + vehículo + notas + evidencia (clic → pantalla completa).
+// dirección + vehículo + notas + evidencia (clic → pantalla completa) + recibo (si está pagado).
 export function ServiceCard({ service }: { service: CustomerService }) {
   const { t } = useI18n();
+  const [receipt, setReceipt] = useState(false);
   const st = serviceBadge(service.status);
   const pay = payBadge(service.pendingCollection);
   return (
@@ -30,6 +33,13 @@ export function ServiceCard({ service }: { service: CustomerService }) {
       </div>
       {service.notes && <p className="mt-1 text-sm text-foreground">{service.notes}</p>}
       <ServiceEvidence before={service.evidenceBefore} after={service.evidenceAfter} />
+      {!service.pendingCollection && (
+        <button type="button" onClick={() => setReceipt(true)}
+          className="mt-2 inline-flex items-center gap-1 rounded-lg border border-border bg-transparent px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-secondary">
+          <ReceiptText className="h-3.5 w-3.5" />{t("svcViewReceipt")}
+        </button>
+      )}
+      {receipt && <ServiceReceipt service={service} onClose={() => setReceipt(false)} />}
     </div>
   );
 }
