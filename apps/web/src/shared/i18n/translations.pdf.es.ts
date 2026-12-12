@@ -20,6 +20,6 @@ export const esPdf = {
   docCustomer: "REPORTE DE CLIENTE", docClientList: "LISTADO DE CLIENTES", docOrder: "COMPROBANTE DE ORDEN",
   docOrderList: "LISTADO DE ÓRDENES", docMarketingLeads: "LEADS COMERCIALES", docService: "COMPROBANTE DE SERVICIO",
   exportClientsPdf: "Exportar PDF", sendWhatsapp: "Enviar por WhatsApp", sendEmailPdf: "Enviar por email",
-  photosBefore: "Antes", photosAfter: "Después", attachPhotos: "Adjuntar fotos de evidencia", sendServiceWa: "Enviar resumen al cliente por WhatsApp",
+  photosBefore: "Antes", photosAfter: "Después", attachPhotos: "Adjuntar fotos de evidencia", sendServiceWa: "Enviar recibo al cliente por WhatsApp", waSeeDetails: "Para ver el detalle de tu servicio, entra a tu cuenta aquí",
   totalClients: "Total clientes", totalDebt: "Deuda total", statement: "Estado de cuenta", activity: "Actividad reciente", viewInvoice: "Ver factura", viewOrder: "Ver orden", viewStatement: "Ver estado de cuenta",
 } satisfies Partial<Record<TranslationKey, string>>;

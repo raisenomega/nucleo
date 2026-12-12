@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { usePdfShare } from "@shared/hooks/usePdfShare";
-import { usePdfBrand } from "@shared/hooks/usePdfBrand";
-import { serviceCompletionDoc } from "@operations/presentation/pdf/service-pdf";
 import { shareViaWhatsApp } from "@shared/lib/share-whatsapp";
 import { formatCurrency } from "@shared/lib/format";
 import { ScreenModal } from "@shared/components/ScreenModal";
@@ -14,23 +11,23 @@ import { StopPaymentForm } from "@operations/presentation/StopPaymentForm";
 import { StopSuppliesForm } from "@operations/presentation/StopSuppliesForm";
 import type { RouteStop, CompletePayload } from "@operations/domain/route.types";
 
-export function StopDetail({ stop, tenantId, completedBy, onClose, onPay, onNotAttended, onEvidence, onMarkDone }: {
-  stop: RouteStop; tenantId: string; completedBy: string; onClose: () => void; onMarkDone: () => void;
+export function StopDetail({ stop, tenantId, onClose, onPay, onNotAttended, onEvidence, onMarkDone }: {
+  stop: RouteStop; tenantId: string; onClose: () => void; onMarkDone: () => void;
   onPay: (p: CompletePayload) => void; onNotAttended: (r: string) => void; onEvidence: (phase: "before" | "after", paths: string[]) => void;
 }) {
   const { t } = useI18n();
-  const { sharing, sharePdf } = usePdfShare(); const brand = usePdfBrand();
   const canComplete = stop.evidenceBefore.length >= 1 && stop.evidenceAfter.length >= 1;
   const [mode, setMode] = useState<"" | "reason">("");
   const [reason, setReason] = useState("");
   const [paying, setPaying] = useState(false);
   const [supplies, setSupplies] = useState(false);
-  const [waWanted, setWaWanted] = useState(false); const [withPhotos, setWithPhotos] = useState(false);
-  // Al completar: si se pidió, genera el comprobante (con/sin fotos) → sube → WhatsApp branded al cliente.
-  async function doComplete() {
+  const [waWanted, setWaWanted] = useState(false);
+  // Al completar: si se pidió, WhatsApp HONESTO con link branded al login del portal del cliente (NO foto/URL
+  // cruda de storage). El recibo y las fotos ya viven en el portal: el cliente entra y los ve/descarga ahí.
+  function doComplete() {
     if (waWanted && stop.phone) {
-      const url = await sharePdf(() => serviceCompletionDoc(stop, completedBy, withPhotos, brand, t), `service/${stop.id}-${Date.now()}.pdf`);
-      shareViaWhatsApp(stop.phone, `${t("docService")}\n${stop.address}${url ? `\n\n${url}` : ""}`);
+      const portal = typeof window !== "undefined" ? `${window.location.origin}/portal/login` : "";
+      shareViaWhatsApp(stop.phone, `${t("docService")}\n${stop.serviceType} — ${stop.address}\n\n${t("waSeeDetails")}: ${portal}`);
     } else if (waWanted) window.alert(t("noPhone"));
     onMarkDone();
   }
@@ -59,8 +56,7 @@ export function StopDetail({ stop, tenantId, completedBy, onClose, onPay, onNotA
           : debt ? <div className="rounded-lg bg-yellow-50 dark:bg-yellow-500/15 p-3 text-center font-bold text-yellow-700 dark:text-yellow-300">{t("pendingDebt")}: {formatCurrency(stop.estimatedAmount)}</div>
           : <div className="space-y-2">
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={waWanted} onChange={(e) => setWaWanted(e.target.checked)} /> {t("sendServiceWa")}</label>
-              {waWanted && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={withPhotos} onChange={(e) => setWithPhotos(e.target.checked)} /> {t("attachPhotos")}</label>}
-              <button type="button" disabled={!canComplete || sharing} onClick={() => void doComplete()} title={canComplete ? "" : t("evidenceRequired")} className="w-full rounded-lg bg-green-600 p-3 text-center font-bold text-white disabled:opacity-50">{sharing ? t("generatingPdf") : t("completeStop")}</button>
+              <button type="button" disabled={!canComplete} onClick={doComplete} title={canComplete ? "" : t("evidenceRequired")} className="w-full rounded-lg bg-green-600 p-3 text-center font-bold text-white disabled:opacity-50">{t("completeStop")}</button>
               {!canComplete && <p className="text-center text-xs text-muted-foreground">{t("evidenceRequired")}</p>}
             </div>}
       </div>
