@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { PortalCollapsible } from "@shared/portal/PortalCollapsible";
 import { AddCardForm } from "@shared/portal/AddCardForm";
@@ -13,6 +13,15 @@ export function PortalPaymentMethods() {
   const [st, setSt] = useState<St>("idle");
   const [pk, setPk] = useState<string | null>(null);
   const [cs, setCs] = useState<string | null>(null);
+  // Regreso del redirect de Stripe (Link/wallets confirman fuera de la página): mostrar el resultado.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const status = p.get("redirect_status");
+    if (!p.get("setup_intent") && !status) return;
+    setOpen(true);
+    setSt(status === "succeeded" ? "done" : "err");
+    window.history.replaceState({}, "", window.location.pathname);
+  }, []);
   const add = async () => {
     setSt("loading");
     const [p, c] = await Promise.all([getPublishableKey(), createSetupIntent()]);
