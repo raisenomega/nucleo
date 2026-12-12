@@ -2,5 +2,13 @@
   "html2canvas-pro": {
     "version": "2.6.6",
     "integrity": "sha512-NW1h46+StCYjK/nw0NQknROR6SfYbOUOyK1DYODFeK6lHNZpIZp4bZYuVaBTEmG7nNcM7qmeixV4coFfrBjhMg=="
+  },
+  "@stripe/stripe-js": {
+    "version": "10.5.0",
+    "integrity": "sha512-gqWxMPhiu7YcrQKFYbHsZr8m0Ws0kgp8Xtts55lzfCpfksnJVy/vVjF/o7H0RI3y5b9ldPi3aRrZWK4j8mpaag=="
+  },
+  "@stripe/react-stripe-js": {
+    "version": "8.0.0",
+    "integrity": "sha512-8ygdInpm78TRcndxOtz1jCncXcqwrIDfS18G+WHDC2oIePVyrDqUlKqKe+1nC947E2j3C0mPI6Ilbsxd6UNHIA=="
   }
 }

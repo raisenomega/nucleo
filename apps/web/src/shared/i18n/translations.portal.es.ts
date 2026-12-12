@@ -35,4 +35,5 @@ export const esPortal = {
   pStaffTitle: "Sesión de negocio", pStaffMsg: "Estás con una cuenta de negocio (staff). Este es el portal de clientes.", pGoAdmin: "Ir al panel",
   pLoginSubtitle: "Accede a tu cuenta", pForgot: "¿Olvidaste tu contraseña?",
   sectionTienda: "Tienda", sectionServicios: "Servicios",
+  pPayMethods: "Método de pago", pAddCard: "Agregar tarjeta", pSaveCard: "Guardar tarjeta", pCardSaved: "Tarjeta guardada", pPayUnavailable: "Pagos no disponibles ahora. Contacta al negocio.",
 } satisfies Partial<Record<TranslationKey, string>>;
