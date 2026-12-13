@@ -1,11 +1,13 @@
 import type { TranslationKey } from "./translations.keys";
 
-// Namespace Optimizer Fiscal Forense (FF-1 — sidebar + honest teaser/upsell + commercial modal).
+// Namespace Optimizer Fiscal Forense (FF-1 teaser/modal + FF-2 forensic mode + consent).
 export const enForense: Record<Extract<TranslationKey,
   | "navForense" | "forenseTag" | "forenseHeadline" | "forenseLine" | "forenseWhat"
   | "forenseCta" | "forenseBarCta" | "forenseClose" | "forenseModalIntro" | "forenseModalWedge" | "forenseModalClose"
   | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6"
-  | "forenseActiveTitle" | "forenseActiveBody">, string> = {
+  | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave"
+  | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive"
+  | "forenseConsent1" | "forenseConsent2" | "forenseConsent3">, string> = {
   navForense: "Forensic Team",
   forenseTag: "Add-on",
   forenseHeadline: "Your forensic tax team, always ready",
@@ -23,6 +25,14 @@ export const enForense: Record<Extract<TranslationKey,
   forenseBen4: "Pre-audit defense assembled: statutory citations + supporting documentation.",
   forenseBen5: "Orchestrates your Auditor, Controller and Tax Officer: three specialists, one deliverable.",
   forenseBen6: "Due-date alerts (sales tax, returns) always visible and free, whether you pay or not.",
-  forenseActiveTitle: "Add-on active",
-  forenseActiveBody: "Your monthly Forensic Team sessions will appear here.",
+  forenseModeTitle: "Forensic mode",
+  forenseModeCurrent: "Current mode",
+  forenseModeConfigure: "Configure mode",
+  forenseModeSave: "Save mode",
+  forenseMode_off: "Off",
+  forenseMode_conservative: "Conservative",
+  forenseMode_aggressive: "Aggressive",
+  forenseConsent1: "I understand the Forensic Team prepares, analyzes and documents, but does NOT file or sign returns — my CPA or licensed professional does that.",
+  forenseConsent2: "I authorize the forensic analysis of my accounting books to detect missed deductions and overpayments.",
+  forenseConsent3: "I understand every recommendation requires professional review before execution and is not a substitute for tax advice.",
 };

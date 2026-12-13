@@ -1,11 +1,13 @@
 import type { TranslationKey } from "./translations.keys";
 
-// Namespace Optimizer Fiscal Forense (FF-1 — sidebar + teaser/upsell honesto + modal comercial).
+// Namespace Optimizer Fiscal Forense (FF-1 teaser/modal + FF-2 modo forense + consentimiento).
 export const esForense: Record<Extract<TranslationKey,
   | "navForense" | "forenseTag" | "forenseHeadline" | "forenseLine" | "forenseWhat"
   | "forenseCta" | "forenseBarCta" | "forenseClose" | "forenseModalIntro" | "forenseModalWedge" | "forenseModalClose"
   | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6"
-  | "forenseActiveTitle" | "forenseActiveBody">, string> = {
+  | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave"
+  | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive"
+  | "forenseConsent1" | "forenseConsent2" | "forenseConsent3">, string> = {
   navForense: "Equipo Forense",
   forenseTag: "Add-on",
   forenseHeadline: "Tu equipo forense fiscal, siempre listo",
@@ -23,6 +25,14 @@ export const esForense: Record<Extract<TranslationKey,
   forenseBen4: "Defensa pre-auditoría armada: citas estatutarias + respaldo documental.",
   forenseBen5: "Orquesta a tu Auditor, Contralor y Oficial de Rentas: tres especialistas, una entrega.",
   forenseBen6: "Aviso de vencimientos (IVU, planillas) siempre visible y gratis, pagues o no.",
-  forenseActiveTitle: "Add-on activo",
-  forenseActiveBody: "Tus sesiones mensuales del Equipo Forense aparecerán aquí.",
+  forenseModeTitle: "Modo forense",
+  forenseModeCurrent: "Modo actual",
+  forenseModeConfigure: "Configurar modo",
+  forenseModeSave: "Guardar modo",
+  forenseMode_off: "Apagado",
+  forenseMode_conservative: "Conservador",
+  forenseMode_aggressive: "Agresivo",
+  forenseConsent1: "Entiendo que el Equipo Forense prepara, analiza y documenta, pero NO radica ni firma declaraciones — eso lo hace mi CPA o profesional autorizado.",
+  forenseConsent2: "Autorizo el análisis forense de mis libros contables para detectar deducciones no tomadas y sobrepagos.",
+  forenseConsent3: "Entiendo que toda recomendación requiere revisión profesional antes de ejecutarse y no sustituye asesoría fiscal.",
 };
