@@ -4,7 +4,8 @@ import type { TranslationKey } from "./translations.keys";
 export const enForense: Record<Extract<TranslationKey,
   | "navForense" | "forenseTag" | "forenseHeadline" | "forenseLine" | "forenseWhat" | "forenseCta" | "forenseBarCta" | "forenseClose" | "forenseModalIntro" | "forenseModalWedge" | "forenseModalClose" | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6" | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave" | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive" | "forenseConsent1" | "forenseConsent2" | "forenseConsent3" | "forenseComplianceTag" | "forenseDue" | "forenseEstimate" | "forenseFormsTitle" | "forenseFormsHint" | "forenseLegalFirst"
   | "forenseTabResumen" | "forenseTabPaquetes" | "forenseTabModo" | "forenseTabFuentes" | "forenseTabDeducciones" | "forenseTabCompartir" | "forenseEstadoTitle" | "forenseEstadoBody" | "forenseSoon" | "forenseModoLocked"
-  | "forenseDedHint" | "forenseDedAll" | "forenseDedFederal" | "forenseDedPR" | "forenseDedCite" | "forenseDedCpa" | "forenseDedEmpty" | "forenseDedRisk_conservative" | "forenseDedRisk_moderate" | "forenseDedRisk_aggressive" | "forenseDedRisk_gray_zone" | "forenseDedCat_deduction" | "forenseDedCat_credit" | "forenseDedCat_exemption" | "forenseDedCat_deferral" | "forenseDedCat_restructuring" | "forenseDedCat_timing" | "forenseDedSavingsLabel" | "forenseDedUnlock" | "forenseDedUnlockMsg" | "forenseDedSavingsSoon">, string> = {
+  | "forenseDedHint" | "forenseDedAll" | "forenseDedFederal" | "forenseDedPR" | "forenseDedCite" | "forenseDedCpa" | "forenseDedEmpty" | "forenseDedRisk_conservative" | "forenseDedRisk_moderate" | "forenseDedRisk_aggressive" | "forenseDedRisk_gray_zone" | "forenseDedCat_deduction" | "forenseDedCat_credit" | "forenseDedCat_exemption" | "forenseDedCat_deferral" | "forenseDedCat_restructuring" | "forenseDedCat_timing" | "forenseDedSavingsLabel" | "forenseDedUnlock" | "forenseDedUnlockMsg" | "forenseDedSavingsSoon"
+  | "forensePkgHint" | "forensePkgHintInactive" | "forensePkgEmpty" | "forensePkgLocked" | "forensePkgUnlocked">, string> = {
   navForense: "Forensic Team",
   forenseTag: "Add-on",
   forenseHeadline: "Your forensic tax team, always ready",
@@ -69,4 +70,6 @@ export const enForense: Record<Extract<TranslationKey,
   forenseDedUnlock: "Unlock",
   forenseDedUnlockMsg: "Activate the Optimizer to compute the figure with your real books.",
   forenseDedSavingsSoon: "Computed with your books in your monthly package.",
+  forensePkgHint: "Each month your tax package is built from your books; unlock it by paying that month.", forensePkgHintInactive: "Activate the add-on to start generating your tax package each month.",
+  forensePkgEmpty: "No months with active accounting yet. Post journal entries to get started.", forensePkgLocked: "Locked", forensePkgUnlocked: "Unlocked",
 };
