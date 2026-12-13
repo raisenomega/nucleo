@@ -10,7 +10,6 @@ import { supabaseSupportRepository } from "@hr/infrastructure/supabase-support.r
 import { TicketForm } from "@hr/presentation/TicketForm";
 import { TicketTable } from "@hr/presentation/TicketTable";
 import { TicketDetail } from "@hr/presentation/TicketDetail";
-import { AllReviewsPanel } from "@shared/customers/AllReviewsPanel";
 import { TST_KEY } from "@hr/presentation/support-ui";
 import type { TicketDetail as TD, TicketStatus } from "@hr/domain/support.types";
 
@@ -26,7 +25,6 @@ function SupportPage() {
   const m = useSupport(supabaseSupportRepository);
   const [emps, setEmps] = useState<Emp[]>([]);
   const [creating, setCreating] = useState(false);
-  const [showReviews, setShowReviews] = useState(false);
   const [viewing, setViewing] = useState<TD | null>(null);
   useEffect(() => { void supabase.from("profiles").select("id, full_name").then(({ data }) => setEmps((data as Emp[] | null) ?? [])); }, []);
   const names = useMemo(() => Object.fromEntries(emps.map((e) => [e.id, e.full_name])), [emps]);
@@ -42,7 +40,7 @@ function SupportPage() {
         <div className="flex items-center justify-between gap-4">
           <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("support")}</h1>
           <div className="flex items-center gap-2">
-            {can("customers", "view") && <button type="button" onClick={() => setShowReviews((v) => !v)}
+            {can("customers", "view") && <button type="button" onClick={() => void navigate({ to: "/reviews" })}
               className="flex items-center gap-2 rounded-lg bg-secondary text-foreground px-3 py-2 text-sm font-body font-bold">
               <Star className="h-4 w-4" /> {t("supReviews")}</button>}
             {can("support", "edit") && <button type="button" onClick={() => void navigate({ to: "/web-agent" })}
@@ -59,7 +57,6 @@ function SupportPage() {
         <div key={k} className="rounded-xl border border-border bg-card p-3">
           <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(TST_KEY[k])}</span>
           <p className="text-2xl font-bold text-foreground">{m.summary[k]}</p></div>))}</div>
-      {showReviews && <AllReviewsPanel tenantId={session?.tenantId ?? ""} />}
       {creating && <TicketForm onSubmit={m.create} onCancel={() => setCreating(false)} />}
       <TicketTable rows={m.list} onView={view} />
       {viewing && <TicketDetail ticket={viewing} employees={emps} names={names} tenantId={session?.tenantId ?? ""}
