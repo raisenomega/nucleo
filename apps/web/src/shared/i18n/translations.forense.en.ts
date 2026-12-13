@@ -8,7 +8,9 @@ export const enForense: Record<Extract<TranslationKey,
   | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave"
   | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive"
   | "forenseConsent1" | "forenseConsent2" | "forenseConsent3"
-  | "forenseComplianceTag" | "forenseDue" | "forenseEstimate" | "forenseFormsTitle" | "forenseFormsHint" | "forenseLegalFirst">, string> = {
+  | "forenseComplianceTag" | "forenseDue" | "forenseEstimate" | "forenseFormsTitle" | "forenseFormsHint" | "forenseLegalFirst"
+  | "forenseTabResumen" | "forenseTabPaquetes" | "forenseTabModo" | "forenseTabFuentes" | "forenseTabDeducciones" | "forenseTabCompartir"
+  | "forenseEstadoTitle" | "forenseEstadoBody" | "forenseSoon" | "forenseModoLocked">, string> = {
   navForense: "Forensic Team",
   forenseTag: "Add-on",
   forenseHeadline: "Your forensic tax team, always ready",
@@ -42,4 +44,14 @@ export const enForense: Record<Extract<TranslationKey,
   forenseFormsTitle: "Forms that apply to your business",
   forenseFormsHint: "By your jurisdiction; refined by your connected sources.",
   forenseLegalFirst: "Legal-first",
+  forenseTabResumen: "Summary",
+  forenseTabPaquetes: "Packages",
+  forenseTabModo: "Mode",
+  forenseTabFuentes: "Sources",
+  forenseTabDeducciones: "Deductions",
+  forenseTabCompartir: "Share",
+  forenseEstadoTitle: "This month's status (informative, no access)",
+  forenseEstadoBody: "The Optimizer hasn't run this period yet. When it's active, you'll see here what package it generated, how many deductions it found and the next run — without revealing the package until you pay the month.",
+  forenseSoon: "Coming soon",
+  forenseModoLocked: "Available with the add-on active.",
 };
