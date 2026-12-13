@@ -8,9 +8,9 @@ import type { TicketDetail as TD, TicketStatus } from "@hr/domain/support.types"
 
 type Emp = { id: string; full_name: string };
 
-export function TicketDetail({ ticket, employees, names, tenantId, canManage, currentUserId, onStatus, onAssign, onComment, onClose }: {
+export function TicketDetail({ ticket, employees, names, tenantId, canManage, currentUserId, onStatus, onAssign, onClaim, onComment, onClose }: {
   ticket: TD; employees: Emp[]; names: Record<string, string>; tenantId: string; canManage: boolean; currentUserId: string;
-  onStatus: (s: TicketStatus) => void; onAssign: (to: string | null) => void; onComment: (content: string, evidence: string[]) => Promise<void>; onClose: () => void;
+  onStatus: (s: TicketStatus) => void; onAssign: (to: string | null) => void; onClaim: () => void; onComment: (content: string, evidence: string[]) => Promise<void>; onClose: () => void;
 }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
@@ -38,7 +38,9 @@ export function TicketDetail({ ticket, employees, names, tenantId, canManage, cu
               {STATUSES.map((s) => <option key={s} value={s}>{t(TST_KEY[s])}</option>)}</select>
             <select value={ticket.assignedTo ?? ""} onChange={(e) => onAssign(e.target.value || null)} className={fld}>
               <option value="">{t("unassigned")}</option>{employees.map((x) => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select>
-            <button type="button" onClick={() => onAssign(currentUserId)} className="rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground md:col-span-2">{t("takeTicket")}</button>
+            {ticket.assignedTo === currentUserId
+              ? <span className="rounded-lg border border-border bg-secondary px-3 py-2 text-center text-sm font-bold text-foreground md:col-span-2">{t("ticketMine")}</span>
+              : <button type="button" onClick={onClaim} className="rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground md:col-span-2">{t("takeTicket")}</button>}
           </div>)}
         <div className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t("comments")}</p>

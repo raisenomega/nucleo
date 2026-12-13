@@ -24,6 +24,7 @@ export interface ISupportRepository {
   create(t: TicketInput): Promise<SupResult>;
   setStatus(id: string, status: TicketStatus): Promise<SupResult>;
   assign(id: string, assignedTo: string | null): Promise<SupResult>;
+  claim(id: string): Promise<SupResult>;
   addComment(ticketId: string, content: string, evidence: string[]): Promise<SupResult>;
   summary(): Promise<SupportSummary>;
 }

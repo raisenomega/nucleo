@@ -45,6 +45,12 @@ export const supabaseSupportRepository: ISupportRepository = {
   async assign(id, assignedTo): Promise<SupResult> {
     return ok((await supabase.from("support_tickets").update({ assigned_to: assignedTo }).eq("id", id)).error);
   },
+  async claim(id): Promise<SupResult> {
+    const { data, error } = await supabase.rpc("claim_ticket", { p_ticket_id: id });
+    if (error) return { ok: false, error: error.message };
+    const r = (data as { ok: boolean; code?: string } | null) ?? { ok: false };
+    return r.ok ? { ok: true } : { ok: false, error: r.code ?? "error" };
+  },
   async addComment(ticketId, content, evidence): Promise<SupResult> {
     return ok((await supabase.from("support_comments").insert({ ticket_id: ticketId, content, evidence_urls: evidence })).error);
   },
