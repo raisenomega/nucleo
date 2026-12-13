@@ -37,6 +37,7 @@ export const ACCESS_MODULES: { key: string; label: string; crud: Perm[]; note: s
   { key: "settings", label: "Configuración", crud: ["view", "edit", "categories"], note: "categories = crear categorías" },
   { key: "accounting", label: "Contabilidad", crud: [...ALL, "cost"], note: "GL / plan de cuentas / libro mayor (ceo/coo)" },
   { key: "planes", label: "Planes", crud: ["view"], note: "planes y precios de la plataforma (ceo/coo por defecto)" },
+  { key: "forense", label: "Equipo Forense", crud: ["view"], note: "add-on Optimizer Fiscal Forense (ceo/coo por defecto)" },
   { key: "cv_destino", label: "Valores · Destino CEO", crud: ["view"], note: "sesión de Valores (CEO otorga)" },
   { key: "cv_pilares", label: "Valores · Pilares", crud: ["view"], note: "sesión de Valores (CEO otorga)" },
   { key: "cv_equipo", label: "Valores · Equipo", crud: ["view"], note: "sesión de Valores (CEO otorga)" },

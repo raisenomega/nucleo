@@ -42,6 +42,7 @@
       "@landing/*":   ["./apps/web/src/modules/landing/*"],
       "@landing-public/*": ["./apps/web/src/modules/landing-public/*"],
       "@admin/*":     ["./apps/web/src/modules/admin/*"],
+      "@forense/*":   ["./apps/web/src/modules/forense/*"],
       "@agenda/*":    ["./apps/web/src/modules/agenda/*"],
       "@orders/*":    ["./apps/web/src/modules/orders/*"],
       "@orders-public/*": ["./apps/web/src/modules/orders-public/*"],

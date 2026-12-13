@@ -62,8 +62,10 @@ import { esStripe } from "./translations.stripe.es";
 import { enStripe } from "./translations.stripe.en";
 import { esAvsec } from "./translations.avsec.es";
 import { enAvsec } from "./translations.avsec.en";
+import { esForense } from "./translations.forense.es";
+import { enForense } from "./translations.forense.en";
 
 export const translations: Record<Locale, Record<TranslationKey, string>> = {
-  es: { ...es, ...esRecon, ...esPayroll, ...esEmployee, ...esRoutes, ...esReports, ...esHr, ...esDocs, ...esBilling, ...esQuotes, ...esPdf, ...esBrand, ...esLanding, ...esAgenda, ...esOrders, ...esOrdersPublic, ...esOrderForms, ...esInventory, ...esAssets, ...esAccounting, ...esPortal, ...esCustomers, ...esRecruitment, ...esAttendance, ...esOnboarding, ...esSales, ...esSecurity, ...esMfa, ...esDemo, ...esStripe, ...esAvsec },
-  en: { ...en, ...enRecon, ...enPayroll, ...enEmployee, ...enRoutes, ...enReports, ...enHr, ...enDocs, ...enBilling, ...enQuotes, ...enPdf, ...enBrand, ...enLanding, ...enAgenda, ...enOrders, ...enOrdersPublic, ...enOrderForms, ...enInventory, ...enAssets, ...enAccounting, ...enPortal, ...enCustomers, ...enRecruitment, ...enAttendance, ...enOnboarding, ...enSales, ...enSecurity, ...enMfa, ...enDemo, ...enStripe, ...enAvsec },
+  es: { ...es, ...esRecon, ...esPayroll, ...esEmployee, ...esRoutes, ...esReports, ...esHr, ...esDocs, ...esBilling, ...esQuotes, ...esPdf, ...esBrand, ...esLanding, ...esAgenda, ...esOrders, ...esOrdersPublic, ...esOrderForms, ...esInventory, ...esAssets, ...esAccounting, ...esPortal, ...esCustomers, ...esRecruitment, ...esAttendance, ...esOnboarding, ...esSales, ...esSecurity, ...esMfa, ...esDemo, ...esStripe, ...esAvsec, ...esForense },
+  en: { ...en, ...enRecon, ...enPayroll, ...enEmployee, ...enRoutes, ...enReports, ...enHr, ...enDocs, ...enBilling, ...enQuotes, ...enPdf, ...enBrand, ...enLanding, ...enAgenda, ...enOrders, ...enOrdersPublic, ...enOrderForms, ...enInventory, ...enAssets, ...enAccounting, ...enPortal, ...enCustomers, ...enRecruitment, ...enAttendance, ...enOnboarding, ...enSales, ...enSecurity, ...enMfa, ...enDemo, ...enStripe, ...enAvsec, ...enForense },
 };
