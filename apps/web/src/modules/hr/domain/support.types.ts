@@ -8,8 +8,9 @@ export interface Ticket {
   readonly categoryId: string | null; readonly categoryLabel: string | null;
   readonly priority: Priority; readonly status: TicketStatus;
   readonly createdBy: string; readonly assignedTo: string | null; readonly assignedName: string | null; readonly createdAt: string;
+  readonly customerId: string | null; readonly customerName: string | null;
 }
-export interface TicketInput { subject: string; description: string; categoryId: string; priority: Priority; }
+export interface TicketInput { subject: string; description: string; categoryId: string; priority: Priority; customerId?: string; }
 export interface TicketComment {
   readonly id: string; readonly authorId: string; readonly content: string;
   readonly evidenceUrls: string[]; readonly createdAt: string;
