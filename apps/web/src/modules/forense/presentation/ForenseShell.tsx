@@ -9,7 +9,7 @@ export function ForenseShell() {
   const { t } = useI18n();
   const brand = useBrand();
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 p-4 md:p-8">
       <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground">
         <ShieldCheck className="h-6 w-6 text-primary" /> {t("navForense")}
       </h1>
