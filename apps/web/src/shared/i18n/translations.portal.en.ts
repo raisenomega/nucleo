@@ -37,4 +37,5 @@ export const enPortal = {
   sectionTienda: "Store", sectionServicios: "Services",
   pPayMethods: "Payment method", pAddCard: "Add card", pSaveCard: "Save card", pCardSaved: "Card saved", pPayUnavailable: "Payments unavailable right now. Contact the business.",
   pNoCards: "You have no saved cards yet.", pCardDefault: "Default", pMakeDefault: "Make default", pRemoveCard: "Remove card", pCardExpires: "Exp.", pRemoveCardQ: "Remove this card?", pNewMethod: "New method",
+  pPayWithCard: "Pay with saved card", pPayNoCard: "Add a card first", pPaySca: "Your bank requires authentication. Use Add card to confirm it.", pPayDeclined: "Payment declined. Try another card.", pPaySuccess: "Payment completed",
 } satisfies Partial<Record<TranslationKey, string>>;

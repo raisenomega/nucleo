@@ -1,15 +1,18 @@
 import { Download } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { formatCurrency } from "@shared/lib/format";
+import { InvoicePayButton } from "@shared/portal/InvoicePayButton";
 import type { CustomerInvoice } from "@shared/portal/order.types";
 
-// Fila de factura: número + vencimiento + total + estado (pagada/pendiente/vencida) + descargar PDF (si existe).
-export function InvoiceCard({ invoice }: { invoice: CustomerInvoice }) {
+// Fila de factura: número + vencimiento + total + estado (pagada/pendiente/vencida) + descargar PDF (si existe) + pagar.
+export function InvoiceCard({ invoice, onPaid }: { invoice: CustomerInvoice; onPaid: () => void }) {
   const { t } = useI18n();
   const today = new Date().toISOString().slice(0, 10);
   const overdue = invoice.status !== "paid" && !!invoice.dueDate && invoice.dueDate < today;
+  const payable = !["paid", "cancelled", "draft"].includes(invoice.status) && invoice.balance > 0;
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-card p-3">
+    <div className="rounded-lg border border-border bg-card p-3">
+    <div className="flex items-center justify-between">
       <span>
         <span className="font-bold text-foreground">{invoice.invoiceNumber || "—"}</span>
         <span className="block text-xs text-muted-foreground">{invoice.dueDate ? `${t("pDueDate")}: ${invoice.dueDate}` : ""}</span>
@@ -22,6 +25,8 @@ export function InvoiceCard({ invoice }: { invoice: CustomerInvoice }) {
         {invoice.pdfUrl ? <a href={invoice.pdfUrl} target="_blank" rel="noopener noreferrer" aria-label={t("downloadPdf")} className="text-primary"><Download className="h-4 w-4" /></a>
           : <span title={t("pPdfUnavailable")} className="text-muted-foreground opacity-40"><Download className="h-4 w-4" /></span>}
       </span>
+    </div>
+    {payable ? <div className="mt-2 flex justify-end"><InvoicePayButton invoiceId={invoice.id} onPaid={onPaid} /></div> : null}
     </div>
   );
 }

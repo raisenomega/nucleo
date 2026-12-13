@@ -37,4 +37,5 @@ export const esPortal = {
   sectionTienda: "Tienda", sectionServicios: "Servicios",
   pPayMethods: "Método de pago", pAddCard: "Agregar tarjeta", pSaveCard: "Guardar tarjeta", pCardSaved: "Tarjeta guardada", pPayUnavailable: "Pagos no disponibles ahora. Contacta al negocio.",
   pNoCards: "Aún no tienes tarjetas guardadas.", pCardDefault: "Predeterminada", pMakeDefault: "Hacer predeterminada", pRemoveCard: "Eliminar tarjeta", pCardExpires: "Vence", pRemoveCardQ: "¿Eliminar esta tarjeta?", pNewMethod: "Nuevo método",
+  pPayWithCard: "Pagar con tarjeta guardada", pPayNoCard: "Agrega una tarjeta primero", pPaySca: "Tu banco pide autenticación. Usa Agregar tarjeta para confirmarla.", pPayDeclined: "Pago rechazado. Intenta con otra tarjeta.", pPaySuccess: "Pago realizado",
 } satisfies Partial<Record<TranslationKey, string>>;
