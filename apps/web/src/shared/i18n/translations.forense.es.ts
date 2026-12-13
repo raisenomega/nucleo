@@ -7,7 +7,8 @@ export const esForense: Record<Extract<TranslationKey,
   | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6"
   | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave"
   | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive"
-  | "forenseConsent1" | "forenseConsent2" | "forenseConsent3">, string> = {
+  | "forenseConsent1" | "forenseConsent2" | "forenseConsent3"
+  | "forenseComplianceTag" | "forenseDue" | "forenseEstimate" | "forenseFormsTitle" | "forenseFormsHint" | "forenseLegalFirst">, string> = {
   navForense: "Equipo Forense",
   forenseTag: "Add-on",
   forenseHeadline: "Tu equipo forense fiscal, siempre listo",
@@ -35,4 +36,10 @@ export const esForense: Record<Extract<TranslationKey,
   forenseConsent1: "Entiendo que el Equipo Forense prepara, analiza y documenta, pero NO radica ni firma declaraciones — eso lo hace mi CPA o profesional autorizado.",
   forenseConsent2: "Autorizo el análisis forense de mis libros contables para detectar deducciones no tomadas y sobrepagos.",
   forenseConsent3: "Entiendo que toda recomendación requiere revisión profesional antes de ejecutarse y no sustituye asesoría fiscal.",
+  forenseComplianceTag: "Aviso de cumplimiento · Gratis",
+  forenseDue: "Vence",
+  forenseEstimate: "Estimado de obligaciones del mes",
+  forenseFormsTitle: "Planillas que aplican a tu negocio",
+  forenseFormsHint: "Según tu jurisdicción; se afinan con tus fuentes conectadas.",
+  forenseLegalFirst: "Legal-first",
 };

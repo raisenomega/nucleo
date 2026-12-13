@@ -7,7 +7,8 @@ export const enForense: Record<Extract<TranslationKey,
   | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6"
   | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave"
   | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive"
-  | "forenseConsent1" | "forenseConsent2" | "forenseConsent3">, string> = {
+  | "forenseConsent1" | "forenseConsent2" | "forenseConsent3"
+  | "forenseComplianceTag" | "forenseDue" | "forenseEstimate" | "forenseFormsTitle" | "forenseFormsHint" | "forenseLegalFirst">, string> = {
   navForense: "Forensic Team",
   forenseTag: "Add-on",
   forenseHeadline: "Your forensic tax team, always ready",
@@ -35,4 +36,10 @@ export const enForense: Record<Extract<TranslationKey,
   forenseConsent1: "I understand the Forensic Team prepares, analyzes and documents, but does NOT file or sign returns — my CPA or licensed professional does that.",
   forenseConsent2: "I authorize the forensic analysis of my accounting books to detect missed deductions and overpayments.",
   forenseConsent3: "I understand every recommendation requires professional review before execution and is not a substitute for tax advice.",
+  forenseComplianceTag: "Compliance alert · Free",
+  forenseDue: "Due",
+  forenseEstimate: "Estimated obligations this month",
+  forenseFormsTitle: "Forms that apply to your business",
+  forenseFormsHint: "By your jurisdiction; refined by your connected sources.",
+  forenseLegalFirst: "Legal-first",
 };
