@@ -33,6 +33,7 @@ function SupportPage() {
   const view = (id: string) => void m.detail(id).then((d) => { if (d) setViewing(d); });
   const onStatus = (s: TicketStatus) => { if (viewing) void m.setStatus(viewing.id, s).then(() => reload(viewing.id)); };
   const onAssign = (to: string | null) => { if (viewing) void m.assign(viewing.id, to).then(() => reload(viewing.id)); };
+  const onClaim = async () => { if (!viewing) return; const r = await m.claim(viewing.id); if (r.ok) reload(viewing.id); else window.alert(t(r.error === "taken" ? "ticketTaken" : "ticketClaimErr")); };
   const onComment = async (content: string, ev: string[]) => { if (viewing) { await m.addComment(viewing.id, content, ev); reload(viewing.id); } };
   return (
     <div className="space-y-6 p-4 md:p-8">
@@ -61,7 +62,7 @@ function SupportPage() {
       <TicketTable rows={m.list} onView={view} />
       {viewing && <TicketDetail ticket={viewing} employees={emps} names={names} tenantId={session?.tenantId ?? ""}
         canManage={can("support", "edit")} currentUserId={session?.userId ?? ""}
-        onStatus={onStatus} onAssign={onAssign} onComment={onComment} onClose={() => setViewing(null)} />}
+        onStatus={onStatus} onAssign={onAssign} onClaim={onClaim} onComment={onComment} onClose={() => setViewing(null)} />}
     </div>
   );
 }
