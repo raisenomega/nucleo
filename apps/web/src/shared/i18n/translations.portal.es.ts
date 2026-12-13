@@ -3,7 +3,7 @@ import type { TranslationKey } from "./translations.keys";
 // Portal del Cliente (PWA). Se fusiona en translations.ts.
 export const esPortal = {
   navHome: "Inicio", navProfile: "Mi perfil", navServices: "Mis servicios", navOrders: "Mis órdenes",
-  navInvoices: "Mis facturas", navPayments: "Métodos de pago", navAppointments: "Mis citas", navRequest: "Solicitar servicio",
+  navInvoices: "Mis facturas", navPayments: "Métodos de pago", navDirectory: "Directorio", navAppointments: "Mis citas", navRequest: "Solicitar servicio",
   navReviews: "Mis evaluaciones", navSupport: "Soporte", supChatTab: "Chat", supChatUnavailable: "El asistente no está disponible ahora.", navNotifications: "Notificaciones", navSettings: "Configuración",
   navMenu: "Menú",
   pCatalog: "Catálogo", pFeatured: "Destacado", pPortalTagline: "Todo tu negocio, en un solo lugar",
