@@ -2,10 +2,11 @@ import { Download } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { formatCurrency } from "@shared/lib/format";
 import { InvoicePayButton } from "@shared/portal/InvoicePayButton";
+import type { SavedCard } from "@shared/portal/payment-methods.repository";
 import type { CustomerInvoice } from "@shared/portal/order.types";
 
 // Fila de factura: número + vencimiento + total + estado (pagada/pendiente/vencida) + descargar PDF (si existe) + pagar.
-export function InvoiceCard({ invoice, onPaid }: { invoice: CustomerInvoice; onPaid: () => void }) {
+export function InvoiceCard({ invoice, card, onPaid }: { invoice: CustomerInvoice; card: SavedCard | null; onPaid: () => void }) {
   const { t } = useI18n();
   const today = new Date().toISOString().slice(0, 10);
   const overdue = invoice.status !== "paid" && !!invoice.dueDate && invoice.dueDate < today;
@@ -26,7 +27,7 @@ export function InvoiceCard({ invoice, onPaid }: { invoice: CustomerInvoice; onP
           : <span title={t("pPdfUnavailable")} className="text-muted-foreground opacity-40"><Download className="h-4 w-4" /></span>}
       </span>
     </div>
-    {payable ? <div className="mt-2 flex justify-end"><InvoicePayButton invoiceId={invoice.id} onPaid={onPaid} /></div> : null}
+    {payable ? <div className="mt-2 flex justify-end"><InvoicePayButton invoiceId={invoice.id} card={card} onPaid={onPaid} /></div> : null}
     </div>
   );
 }
