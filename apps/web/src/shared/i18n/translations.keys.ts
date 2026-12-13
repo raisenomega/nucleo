@@ -57,7 +57,7 @@ export type TranslationKey =
   | "categories" | "generalSettings" | "retentionPct" | "orderPrefix" | "fiscalCountry"
   | "joinTeam" | "invitedSubtitle" | "createPassword" | "confirmPassword" | "passwordMismatch"
   | "minPassword" | "alreadyRegistered" | "invitedLink" | "accountCreated" | "goToLogin"
-  | "businessOwner" | "trialFree" | "navForense" | "forenseTag" | "forenseHeadline" | "forenseLine" | "forenseCta" | "forenseBarCta" | "forenseActiveTitle" | "forenseActiveBody"
+  | "businessOwner" | "trialFree" | "navForense" | "forenseTag" | "forenseHeadline" | "forenseLine" | "forenseWhat" | "forenseCta" | "forenseBarCta" | "forenseClose" | "forenseModalIntro" | "forenseModalWedge" | "forenseModalClose" | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6" | "forenseActiveTitle" | "forenseActiveBody"
   | "personalTab" | "professionalTab" | "accessTab" | "benefitsTab" | "healthTab" | "documentsTab" | "module" | "resetDefaults" | "customAccess" | "roleDefaults"
   | "employeeProfile" | "personalInfo" | "roleAccess" | "assignPin" | "reactivate" | "lastAccess"
   | "modulesVisible" | "backToTeam" | "phone" | "position" | "approvedDate" | "registeredDate"
