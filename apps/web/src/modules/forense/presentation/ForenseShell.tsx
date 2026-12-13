@@ -2,10 +2,9 @@ import { ShieldCheck } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useBrand } from "@shared/providers/brand-context";
 import { ForenseTeaser } from "@forense/presentation/ForenseTeaser";
-import { ForenseModeCard } from "@forense/presentation/ForenseModeCard";
 
-// Shell de la sesión Equipo Forense (FF-1). Ramifica por el flag per-tenant del add-on:
-// inactivo -> teaser/upsell honesto; activo -> esqueleto (el feed mensual llega en FF-5).
+// Shell de Equipo Forense. La fila de cabecera (nota + botones) se muestra SIEMPRE;
+// con el add-on activo se añade "Configurar modo" a esa misma fila (FF-2).
 export function ForenseShell() {
   const { t } = useI18n();
   const brand = useBrand();
@@ -14,7 +13,7 @@ export function ForenseShell() {
       <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground">
         <ShieldCheck className="h-6 w-6 text-primary" /> {t("navForense")}
       </h1>
-      {brand.forenseAddonActive ? <ForenseModeCard /> : <ForenseTeaser />}
+      <ForenseTeaser active={brand.forenseAddonActive} />
     </div>
   );
 }
