@@ -4,10 +4,10 @@ import type { LucideIcon } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 
-// 3 accesos rápidos (DS R1): Catálogo (externo) · Mis servicios · Soporte.
-type QA = { key: TranslationKey; icon: LucideIcon; to?: "/portal/services" | "/portal/support"; href?: string };
+// 3 accesos rápidos (DS R1): Catálogo (dentro del portal) · Mis servicios · Soporte.
+type QA = { key: TranslationKey; icon: LucideIcon; to?: "/portal/catalog" | "/portal/services" | "/portal/support"; href?: string };
 const ACTIONS: QA[] = [
-  { key: "pCatalog", icon: ShoppingBag, href: "/catalog" },
+  { key: "pCatalog", icon: ShoppingBag, to: "/portal/catalog" },
   { key: "navServices", icon: ClipboardList, to: "/portal/services" },
   { key: "navSupport", icon: LifeBuoy, to: "/portal/support" },
 ];

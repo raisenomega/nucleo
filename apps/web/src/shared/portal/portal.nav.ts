@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { TranslationKey } from "@shared/i18n";
 
 // Navegación del portal (shell HUB). Rutas con `to`; links externos (catálogo) con `href`.
-export type PortalPath = "/portal" | "/portal/profile" | "/portal/orders" | "/portal/invoices" | "/portal/payments" | "/portal/directory" | "/portal/subscriptions" | "/portal/services" | "/portal/appointments" | "/portal/reviews" | "/portal/support" | "/portal/notifications" | "/portal/settings";
+export type PortalPath = "/portal" | "/portal/profile" | "/portal/orders" | "/portal/invoices" | "/portal/payments" | "/portal/directory" | "/portal/catalog" | "/portal/subscriptions" | "/portal/services" | "/portal/appointments" | "/portal/reviews" | "/portal/support" | "/portal/notifications" | "/portal/settings";
 export type PortalNavItem = { key: TranslationKey; icon: LucideIcon; to?: PortalPath; href?: string };
 
 // Footer móvil/tablet: Inicio (izq) + Perfil (centro). El 3er lugar es el botón Menú (lo arma el shell).
@@ -23,6 +23,6 @@ export const MENU_TILES: PortalNavItem[] = [
   { key: "navAppointments", icon: Calendar, to: "/portal/appointments" },
   { key: "navReviews", icon: Star, to: "/portal/reviews" },
   { key: "navSupport", icon: LifeBuoy, to: "/portal/support" },
-  { key: "navRequest", icon: Send, href: "/catalog" },
+  { key: "navRequest", icon: Send, to: "/portal/catalog" },
   { key: "navSettings", icon: Settings, to: "/portal/settings" },
 ];
