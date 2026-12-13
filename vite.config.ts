@@ -63,6 +63,7 @@ export default defineConfig({
       "@landing": r("apps/web/src/modules/landing"),
       "@landing-public": r("apps/web/src/modules/landing-public"),
       "@admin": r("apps/web/src/modules/admin"),
+      "@forense": r("apps/web/src/modules/forense"),
       "@agenda": r("apps/web/src/modules/agenda"),
       "@orders": r("apps/web/src/modules/orders"),
       "@orders-public": r("apps/web/src/modules/orders-public"),

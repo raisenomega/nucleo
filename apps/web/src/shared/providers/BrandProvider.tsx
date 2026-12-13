@@ -40,10 +40,12 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     if (!tenantId) { setBrand({ ...EMPTY_BRAND, isLoading: false }); return; }
     let alive = true;
     void (async () => {
-      const [ten, theme, files] = await Promise.all([
+      const [ten, theme, files, fa] = await Promise.all([
         supabase.from("tenants").select("legal_name,display_name,landing_enabled,gl_enabled,accounting_basis,business_type,gps_realtime_enabled,fulfillment_enabled,is_demo_tenant").limit(1),
         supabase.from("tenant_themes").select("*").limit(1),
         supabase.storage.from("brand").list(tenantId),
+        // Aislada: si la migración ..226 aún no se aplicó, la columna falta → error silencioso → false (no rompe el brand).
+        supabase.from("tenants").select("forense_addon_active").limit(1),
       ]);
       if (!alive) return;
       const row = (ten.data as { legal_name: string; display_name: string | null; landing_enabled?: boolean; gl_enabled?: boolean; accounting_basis?: string; business_type?: string; gps_realtime_enabled?: boolean; fulfillment_enabled?: boolean; is_demo_tenant?: boolean }[] | null)?.[0];
@@ -57,7 +59,8 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         logoUrl: url("logo"), faviconUrl: url("favicon"), theme: toTheme((theme.data as ThemeRow[] | null)?.[0]),
         isLoading: false, landingEnabled: row?.landing_enabled ?? false, glEnabled: row?.gl_enabled ?? false, accountingBasis: (row?.accounting_basis as "cash" | "accrual") ?? "cash", businessType: row?.business_type ?? null,
         gpsRealtimeEnabled: row?.gps_realtime_enabled ?? false, fulfillmentEnabled: row?.fulfillment_enabled ?? false,
-        isDemoTenant: row?.is_demo_tenant ?? false, reload,
+        isDemoTenant: row?.is_demo_tenant ?? false,
+        forenseAddonActive: (fa.data as { forense_addon_active?: boolean }[] | null)?.[0]?.forense_addon_active ?? false, reload,
       });
     })();
     return () => { alive = false; };

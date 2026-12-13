@@ -57,7 +57,7 @@ export type TranslationKey =
   | "categories" | "generalSettings" | "retentionPct" | "orderPrefix" | "fiscalCountry"
   | "joinTeam" | "invitedSubtitle" | "createPassword" | "confirmPassword" | "passwordMismatch"
   | "minPassword" | "alreadyRegistered" | "invitedLink" | "accountCreated" | "goToLogin"
-  | "businessOwner" | "trialFree"
+  | "businessOwner" | "trialFree" | "navForense" | "forenseTag" | "forenseHeadline" | "forenseIntro" | "forenseB1" | "forenseB2" | "forenseB3" | "forenseCta" | "forenseNote" | "forenseActiveTitle" | "forenseActiveBody"
   | "personalTab" | "professionalTab" | "accessTab" | "benefitsTab" | "healthTab" | "documentsTab" | "module" | "resetDefaults" | "customAccess" | "roleDefaults"
   | "employeeProfile" | "personalInfo" | "roleAccess" | "assignPin" | "reactivate" | "lastAccess"
   | "modulesVisible" | "backToTeam" | "phone" | "position" | "approvedDate" | "registeredDate"
