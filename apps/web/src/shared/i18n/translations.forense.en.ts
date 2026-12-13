@@ -2,15 +2,9 @@ import type { TranslationKey } from "./translations.keys";
 
 // Namespace Optimizer Fiscal Forense (FF-1 teaser/modal + FF-2 forensic mode + consent).
 export const enForense: Record<Extract<TranslationKey,
-  | "navForense" | "forenseTag" | "forenseHeadline" | "forenseLine" | "forenseWhat"
-  | "forenseCta" | "forenseBarCta" | "forenseClose" | "forenseModalIntro" | "forenseModalWedge" | "forenseModalClose"
-  | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6"
-  | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave"
-  | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive"
-  | "forenseConsent1" | "forenseConsent2" | "forenseConsent3"
-  | "forenseComplianceTag" | "forenseDue" | "forenseEstimate" | "forenseFormsTitle" | "forenseFormsHint" | "forenseLegalFirst"
-  | "forenseTabResumen" | "forenseTabPaquetes" | "forenseTabModo" | "forenseTabFuentes" | "forenseTabDeducciones" | "forenseTabCompartir"
-  | "forenseEstadoTitle" | "forenseEstadoBody" | "forenseSoon" | "forenseModoLocked">, string> = {
+  | "navForense" | "forenseTag" | "forenseHeadline" | "forenseLine" | "forenseWhat" | "forenseCta" | "forenseBarCta" | "forenseClose" | "forenseModalIntro" | "forenseModalWedge" | "forenseModalClose" | "forenseBen1" | "forenseBen2" | "forenseBen3" | "forenseBen4" | "forenseBen5" | "forenseBen6" | "forenseModeTitle" | "forenseModeCurrent" | "forenseModeConfigure" | "forenseModeSave" | "forenseMode_off" | "forenseMode_conservative" | "forenseMode_aggressive" | "forenseConsent1" | "forenseConsent2" | "forenseConsent3" | "forenseComplianceTag" | "forenseDue" | "forenseEstimate" | "forenseFormsTitle" | "forenseFormsHint" | "forenseLegalFirst"
+  | "forenseTabResumen" | "forenseTabPaquetes" | "forenseTabModo" | "forenseTabFuentes" | "forenseTabDeducciones" | "forenseTabCompartir" | "forenseEstadoTitle" | "forenseEstadoBody" | "forenseSoon" | "forenseModoLocked"
+  | "forenseDedHint" | "forenseDedAll" | "forenseDedFederal" | "forenseDedPR" | "forenseDedCite" | "forenseDedCpa" | "forenseDedEmpty" | "forenseDedRisk_conservative" | "forenseDedRisk_moderate" | "forenseDedRisk_aggressive" | "forenseDedRisk_gray_zone" | "forenseDedCat_deduction" | "forenseDedCat_credit" | "forenseDedCat_exemption" | "forenseDedCat_deferral" | "forenseDedCat_restructuring" | "forenseDedCat_timing">, string> = {
   navForense: "Forensic Team",
   forenseTag: "Add-on",
   forenseHeadline: "Your forensic tax team, always ready",
@@ -54,4 +48,21 @@ export const enForense: Record<Extract<TranslationKey,
   forenseEstadoBody: "The Optimizer hasn't run this period yet. When it's active, you'll see here what package it generated, how many deductions it found and the next run — without revealing the package until you pay the month.",
   forenseSoon: "Coming soon",
   forenseModoLocked: "Available with the add-on active.",
+  forenseDedHint: "Citable legal strategies the Forensic Team tracks. The analysis of which ones apply to your business and how much you save is part of the monthly package.",
+  forenseDedAll: "All",
+  forenseDedFederal: "Federal",
+  forenseDedPR: "Puerto Rico",
+  forenseDedCite: "Legal basis",
+  forenseDedCpa: "Requires CPA review",
+  forenseDedEmpty: "Catalog unavailable.",
+  forenseDedRisk_conservative: "Conservative",
+  forenseDedRisk_moderate: "Moderate",
+  forenseDedRisk_aggressive: "Aggressive",
+  forenseDedRisk_gray_zone: "Gray zone",
+  forenseDedCat_deduction: "Deduction",
+  forenseDedCat_credit: "Credit",
+  forenseDedCat_exemption: "Exemption",
+  forenseDedCat_deferral: "Deferral",
+  forenseDedCat_restructuring: "Restructuring",
+  forenseDedCat_timing: "Timing",
 };
