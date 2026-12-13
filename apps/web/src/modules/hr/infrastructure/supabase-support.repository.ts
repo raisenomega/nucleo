@@ -5,15 +5,17 @@ import type {
 
 interface Row {
   id: string; subject: string; description: string | null; category_id: string | null; priority: string; status: string;
-  created_by: string; assigned_to: string | null; created_at: string;
+  created_by: string; assigned_to: string | null; created_at: string; customer_id: string | null;
   categories: { label: string } | null; profiles: { full_name: string } | null;
+  customer: { full_name: string; display_name: string | null } | null;
 }
-const SEL = "id,subject,description,category_id,priority,status,created_by,assigned_to,created_at,categories:category_id(label),profiles:assigned_to(full_name)";
+const SEL = "id,subject,description,category_id,priority,status,created_by,assigned_to,created_at,customer_id,categories:category_id(label),profiles:assigned_to(full_name),customer:customer_id(full_name,display_name)";
 const ok = (e: { message: string } | null): SupResult => (e ? { ok: false, error: e.message } : { ok: true });
 const toTicket = (r: Row): Ticket => ({
   id: r.id, subject: r.subject, description: r.description, categoryId: r.category_id, categoryLabel: r.categories?.label ?? null,
   priority: r.priority as Priority, status: r.status as TicketStatus, createdBy: r.created_by,
   assignedTo: r.assigned_to, assignedName: r.profiles?.full_name ?? null, createdAt: r.created_at,
+  customerId: r.customer_id, customerName: r.customer?.display_name || r.customer?.full_name || null,
 });
 
 export const supabaseSupportRepository: ISupportRepository = {
@@ -32,6 +34,7 @@ export const supabaseSupportRepository: ISupportRepository = {
   async create(t: TicketInput): Promise<SupResult> {
     return ok((await supabase.from("support_tickets").insert({
       subject: t.subject, description: t.description || null, category_id: t.categoryId || null, priority: t.priority,
+      customer_id: t.customerId || null,
     })).error);
   },
   async setStatus(id, status: TicketStatus): Promise<SupResult> {

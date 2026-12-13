@@ -30,6 +30,7 @@ export function TicketDetail({ ticket, employees, names, tenantId, canManage, cu
           <span className={`rounded px-2 py-0.5 text-xs font-bold ${TST_COLOR[ticket.status]}`}>{t(TST_KEY[ticket.status])}</span>
           {ticket.categoryLabel && <span className="text-xs text-muted-foreground">{ticket.categoryLabel}</span>}
         </div>
+        {ticket.customerName && <p className="text-sm"><span className="font-bold text-foreground">{t("ticketCustomer")}: </span><span className="text-muted-foreground">{ticket.customerName}</span></p>}
         {ticket.description && <p className="text-sm text-muted-foreground">{ticket.description}</p>}
         {canManage && (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
