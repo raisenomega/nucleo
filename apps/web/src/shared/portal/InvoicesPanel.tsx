@@ -11,7 +11,7 @@ export function InvoicesPanel({ c }: { c: ReturnType<typeof useCustomerCommerce>
     <div className="space-y-3">
       {owed > 0 && <p className="text-sm font-bold text-destructive">{t("pTotalOwed")}: {formatCurrency(owed)}</p>}
       {c.invoices.length === 0 && <p className="text-sm text-muted-foreground">{t("pNoInvoices")}</p>}
-      {c.invoices.map((inv) => <InvoiceCard key={inv.id} invoice={inv} />)}
+      {c.invoices.map((inv) => <InvoiceCard key={inv.id} invoice={inv} onPaid={() => void c.refresh()} />)}
     </div>
   );
 }

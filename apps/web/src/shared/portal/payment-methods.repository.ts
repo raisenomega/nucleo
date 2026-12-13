@@ -37,3 +37,12 @@ export async function setDefaultPaymentMethod(pm: string): Promise<boolean> {
   const { error } = await supabase.rpc("portal_set_default_payment_method", { p_pm: pm });
   return !error;
 }
+
+// R-Pay3.3: pagar una factura con la tarjeta guardada (off_session). Devuelve el estado honesto del cobro.
+export type PayResult = { ok: boolean; status: string };
+export async function payInvoiceSavedPm(invoiceId: string): Promise<PayResult> {
+  const { data, error } = await supabase.rpc("portal_pay_invoice_saved_pm", { p_invoice_id: invoiceId });
+  if (error) return { ok: false, status: "failed" };
+  const r = data as { ok?: boolean; status?: string } | null;
+  return { ok: Boolean(r?.ok), status: String(r?.status ?? "failed") };
+}
