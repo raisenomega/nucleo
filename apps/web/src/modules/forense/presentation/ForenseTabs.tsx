@@ -3,11 +3,12 @@ import { useI18n } from "@shared/i18n";
 import { ForenseComplianceNotice } from "@forense/presentation/ForenseComplianceNotice";
 import { ForenseEstadoMes } from "@forense/presentation/ForenseEstadoMes";
 import { ForenseModeButton } from "@forense/presentation/ForenseModeButton";
+import { ForenseDeductions } from "@forense/presentation/ForenseDeductions";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
 
 type Tab = "resumen" | "paquetes" | "modo" | "fuentes" | "deducciones" | "compartir";
 const TABS: Tab[] = ["resumen", "paquetes", "modo", "fuentes", "deducciones", "compartir"];
-const PHASE: Record<string, string> = { paquetes: "FF-5", fuentes: "FF-8", deducciones: "FF-4", compartir: "FF-12" };
+const PHASE: Record<string, string> = { paquetes: "FF-5", fuentes: "FF-8", compartir: "FF-12" };
 
 // Chip-nav interno de /forense (como Agentes). Resumen = aviso gratis + planillas + estado del mes (FF-3).
 // Cada chip restante muestra su superficie cuando aterriza su fase; mientras, placeholder honesto marcado.
@@ -50,7 +51,8 @@ export function ForenseTabs({ active }: { active: boolean }) {
         ) : (
           <ForenseSoon label={t("forenseModoLocked")} />
         ))}
-      {tab !== "resumen" && tab !== "modo" && (
+      {tab === "deducciones" && <ForenseDeductions />}
+      {(tab === "paquetes" || tab === "fuentes" || tab === "compartir") && (
         <ForenseSoon label={`${t("forenseSoon")} · ${label[tab]} (${PHASE[tab]})`} />
       )}
     </div>
