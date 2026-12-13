@@ -12,10 +12,11 @@ export function PortalCatalogCard({ item }: { item: CatalogItem }) {
   return (
     <>
       <button type="button" onClick={() => setOrder(true)} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition active:scale-[0.98]">
-        <div className="flex aspect-square w-full items-center justify-center bg-secondary">
+        <div className="relative flex aspect-square w-full items-center justify-center bg-secondary">
           {item.primary_image_url
             ? <img src={item.primary_image_url} alt="" className="h-full w-full object-cover" />
             : <ShoppingBag className="h-8 w-8 text-muted-foreground" />}
+          {item.badge_label && <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">{item.badge_label}</span>}
         </div>
         <div className="p-3">
           <p className="line-clamp-2 text-sm font-bold text-foreground">{item.name}</p>
