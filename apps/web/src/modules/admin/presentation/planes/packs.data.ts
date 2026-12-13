@@ -12,9 +12,3 @@ export const AGENT_PACKS: Pack[] = [
     includes: "Professional + añade: Auditor Interno (fraude + fiscal forense) · Treasury & Cash · COO Virtual · Inventario · Safety OSHA/PROSHA · Legal Compliance PR · Aduanas e Importaciones · Geopolítica/Trade Risk · M&A Valuation.",
     price: "899" },
 ];
-
-export const SAVINGS: { pack: string; individual: string; packPrice: string; discount: string }[] = [
-  { pack: "Essentials · 5 agentes", individual: "$575 / mes", packPrice: "$149 / mes", discount: "74% de descuento" },
-  { pack: "Professional · 12 agentes", individual: "$1,358 / mes", packPrice: "$399 / mes", discount: "71% de descuento" },
-  { pack: "Enterprise Complete · 21 agentes", individual: "$2,389 / mes", packPrice: "$899 / mes", discount: "62% de descuento" },
-];
