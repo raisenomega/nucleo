@@ -3,6 +3,7 @@ import { ChevronDown, Lock } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
+import type { Eligibility } from "@forense/domain/forense-eligibility";
 
 export interface Deduction {
   code: string;
@@ -15,6 +16,7 @@ export interface Deduction {
   risk: string;
   formula: string | null;
   cpaReview: boolean;
+  eligibility?: Eligibility | null;
 }
 
 const RISK: Record<string, string> = {
