@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { usePortal } from "@shared/portal/portal-context";
 import { useLandingHome } from "@landing-public/presentation/useLandingHome.hook";
@@ -18,7 +19,7 @@ export function PortalPromoBanner() {
   const title = live ? offer?.title || "" : feat ? feat.name : customer.fullName || customer.email;
   const sub = live ? offer?.description || "" : feat?.price != null ? formatCurrency(feat.price) : t("pPortalTagline");
   return (
-    <a href="/catalog" className="relative block overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground">
+    <Link to="/portal/catalog" className="relative block overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground">
       <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/15 blur-2xl" />
       <p className="relative text-xs font-semibold uppercase tracking-wide opacity-80">{kicker}</p>
       <p className="relative mt-1 text-xl font-bold leading-tight">{title}</p>
@@ -27,6 +28,6 @@ export function PortalPromoBanner() {
         <p className="relative mt-2 text-lg font-bold">{formatCurrency(offer.promo_price)}
           {offer.regular_price != null && <span className="ml-2 text-sm font-normal line-through opacity-70">{formatCurrency(offer.regular_price)}</span>}</p>
       )}
-    </a>
+    </Link>
   );
 }
