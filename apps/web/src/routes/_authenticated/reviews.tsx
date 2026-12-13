@@ -4,9 +4,8 @@ import { Star } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useSession } from "@shared/providers/SessionProvider";
-import { fetchAllReviews } from "@shared/customers/all-reviews.repository";
+import { fetchAllReviews, type StaffReview } from "@shared/customers/all-reviews.repository";
 import { ReviewCard } from "@shared/customers/ReviewCard";
-import type { DossierReview } from "@shared/customers/customer-dossier";
 
 export const Route = createFileRoute("/_authenticated/reviews")({ component: ReviewsPage });
 
@@ -14,7 +13,7 @@ function ReviewsPage() {
   const { t } = useI18n();
   const { can } = useModuleAccess();
   const { session } = useSession();
-  const [reviews, setReviews] = useState<DossierReview[]>([]);
+  const [reviews, setReviews] = useState<StaffReview[]>([]);
   const tenantId = session?.tenantId ?? "";
   const load = () => { if (tenantId) void fetchAllReviews(tenantId).then(setReviews); };
   useEffect(load, [tenantId]);
