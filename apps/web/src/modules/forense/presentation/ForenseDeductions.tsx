@@ -7,7 +7,7 @@ type Filter = "all" | "federal" | "pr";
 
 // Chip Deducciones (FF-4): lista el catálogo como REFERENCIA citable. El análisis de cuáles aplican
 // a tu negocio y cuánto ahorras es parte del paquete mensual (motor FF-6/FF-10), no está aquí.
-export function ForenseDeductions() {
+export function ForenseDeductions({ active }: { active: boolean }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState<Filter>("all");
   const [rows, setRows] = useState<Deduction[]>([]);
@@ -51,7 +51,7 @@ export function ForenseDeductions() {
       ) : (
         <div className="space-y-3">
           {rows.map((d) => (
-            <ForenseDeductionRow key={d.code} d={d} />
+            <ForenseDeductionRow key={d.code} d={d} active={active} />
           ))}
         </div>
       )}

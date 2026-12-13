@@ -51,7 +51,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
         ) : (
           <ForenseSoon label={t("forenseModoLocked")} />
         ))}
-      {tab === "deducciones" && <ForenseDeductions />}
+      {tab === "deducciones" && <ForenseDeductions active={active} />}
       {(tab === "paquetes" || tab === "fuentes" || tab === "compartir") && (
         <ForenseSoon label={`${t("forenseSoon")} · ${label[tab]} (${PHASE[tab]})`} />
       )}

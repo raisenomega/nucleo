@@ -1,3 +1,5 @@
+import { Lock } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 
@@ -22,7 +24,8 @@ const RISK: Record<string, string> = {
 };
 
 // Tarjeta de una deducción del catálogo (referencia legal-first). La cita del estatuto ES la procedencia.
-export function ForenseDeductionRow({ d }: { d: Deduction }) {
+// El cliente ve QUÉ es (gratis); la cifra de ahorro en SU caso va candada tras el Optimizer (motor FF-6).
+export function ForenseDeductionRow({ d, active }: { d: Deduction; active: boolean }) {
   const { t } = useI18n();
   const riskKey = `forenseDedRisk_${d.risk}` as TranslationKey;
   const catKey = `forenseDedCat_${d.category}` as TranslationKey;
@@ -44,6 +47,18 @@ export function ForenseDeductionRow({ d }: { d: Deduction }) {
         {t("forenseDedCite")}: {d.citation}
         {d.subSection ? ` · ${d.subSection}` : ""}
       </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+        <Lock className="h-4 w-4 text-muted-foreground" />
+        <span className="text-xs font-bold text-foreground">{t("forenseDedSavingsLabel")}</span>
+        {active ? (
+          <span className="text-xs text-muted-foreground">{t("forenseDedSavingsSoon")}</span>
+        ) : (
+          <Link to="/planes" className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+            {t("forenseDedUnlock")}
+          </Link>
+        )}
+      </div>
+      {!active && <p className="mt-1 text-xs text-muted-foreground">{t("forenseDedUnlockMsg")}</p>}
     </div>
   );
 }
