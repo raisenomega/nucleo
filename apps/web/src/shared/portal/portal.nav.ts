@@ -1,4 +1,4 @@
-import { Home, ShoppingCart, User, ClipboardList, Calendar, BookUser, Star, LifeBuoy, Settings, Send, Repeat } from "lucide-react";
+import { Home, ShoppingCart, User, ClipboardList, Calendar, BookUser, Star, LifeBuoy, ShoppingBag, Repeat } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { TranslationKey } from "@shared/i18n";
 
@@ -14,15 +14,14 @@ export const FOOTER_LINKS: PortalNavItem[] = [
 
 // Tiles del modal Menú (patrón "Más" de HUB): el resto de secciones alcanzables.
 // Órdenes fusiona facturas en pestañas. Pagos vive aquí. Notificaciones = solo campana del header.
-// LEY: Configuración (navSettings) SIEMPRE el último tile por defecto.
+// Catálogo (mismo card de Home) ocupa el 2º lugar; Directorio baja al 8º. Configuración vive en Mi perfil (chip).
 export const MENU_TILES: PortalNavItem[] = [
   { key: "navOrders", icon: ShoppingCart, to: "/portal/orders" },
-  { key: "navDirectory", icon: BookUser, to: "/portal/directory" },
+  { key: "pCatalog", icon: ShoppingBag, to: "/portal/catalog" },
   { key: "navSubscriptions", icon: Repeat, to: "/portal/subscriptions" },
   { key: "navServices", icon: ClipboardList, to: "/portal/services" },
   { key: "navAppointments", icon: Calendar, to: "/portal/appointments" },
   { key: "navReviews", icon: Star, to: "/portal/reviews" },
   { key: "navSupport", icon: LifeBuoy, to: "/portal/support" },
-  { key: "navRequest", icon: Send, to: "/portal/catalog" },
-  { key: "navSettings", icon: Settings, to: "/portal/settings" },
+  { key: "navDirectory", icon: BookUser, to: "/portal/directory" },
 ];
