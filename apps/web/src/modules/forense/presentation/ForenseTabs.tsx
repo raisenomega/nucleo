@@ -10,6 +10,7 @@ import { ForenseDraftsCard } from "@forense/presentation/ForenseDraftsCard";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
 import { ForenseObservations } from "@forense/presentation/ForenseObservations";
 import { ForenseSources } from "@forense/presentation/ForenseSources";
+import { ForenseUploads } from "@forense/presentation/ForenseUploads";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
 
 type Tab = "resumen" | "paquetes" | "borradores" | "observaciones" | "modo" | "fuentes" | "deducciones" | "compartir";
@@ -29,16 +30,8 @@ export function ForenseTabs({ active }: { active: boolean }) {
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2 border-b border-border pb-3">
         {TABS.map((x) => (
-          <button
-            key={x}
-            type="button"
-            onClick={() => setTab(x)}
-            className={`rounded-full px-4 py-1.5 text-sm font-bold ${
-              tab === x
-                ? "bg-primary text-primary-foreground"
-                : "border border-border bg-transparent text-foreground"
-            }`}
-          >
+          <button key={x} type="button" onClick={() => setTab(x)}
+            className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === x ? "bg-primary text-primary-foreground" : "border border-border bg-transparent text-foreground"}`}>
             {label[x]}
           </button>
         ))}
@@ -63,7 +56,12 @@ export function ForenseTabs({ active }: { active: boolean }) {
       {tab === "borradores" && <ForenseDraftsCard />}
       {tab === "paquetes" && <ForenseMonthlyFeed active={active} />}
       {tab === "observaciones" && <ForenseObservations />}
-      {tab === "fuentes" && <ForenseSources />}
+      {tab === "fuentes" && (
+        <div className="space-y-5">
+          <ForenseSources />
+          <ForenseUploads active={active} />
+        </div>
+      )}
       {tab === "compartir" && (
         <ForenseSoon label={`${t("forenseSoon")} · ${label.compartir} (${PHASE.compartir})`} />
       )}
