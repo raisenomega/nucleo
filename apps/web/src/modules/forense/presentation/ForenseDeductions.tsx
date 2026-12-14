@@ -16,9 +16,13 @@ export function ForenseDeductions({ active }: { active: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [rows, setRows] = useState<Deduction[]>([]);
   const [profile, setProfile] = useState<BizProfile>({});
+  const [revenue, setRevenue] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   useEffect(() => {
     void supabase.rpc("get_business_profile").then(({ data }) => setProfile((data as unknown as BizProfile) ?? {}));
+    const n = new Date();
+    void supabase.rpc("get_income_statement", { p_year: n.getFullYear(), p_month_from: 1, p_month_to: n.getMonth() + 1 })
+      .then(({ data }) => setRevenue((data as { summary?: { totalRevenue?: number } } | null)?.summary?.totalRevenue ?? null));
   }, []);
   useEffect(() => {
     let alive = true;
@@ -34,7 +38,7 @@ export function ForenseDeductions({ active }: { active: boolean }) {
     };
   }, [filter]);
   const label: Record<Filter, string> = { all: t("forenseDedAll"), federal: t("forenseDedFederal"), pr: t("forenseDedPR"), mine: t("forenseDedMine") };
-  const matched = filter === "mine" ? rows.filter((d) => qualifies(d.eligibility, profile)) : rows;
+  const matched = filter === "mine" ? rows.filter((d) => qualifies(d.eligibility, profile, revenue)) : rows;
   const shown = matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const noEntity = filter === "mine" && !profile.entity_type;
   return (
