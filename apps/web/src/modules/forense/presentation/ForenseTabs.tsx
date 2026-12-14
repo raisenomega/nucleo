@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { ForenseComplianceNotice } from "@forense/presentation/ForenseComplianceNotice";
-import { ForenseEstadoMes } from "@forense/presentation/ForenseEstadoMes";
+import { ForenseCockpit } from "@forense/presentation/ForenseCockpit";
 import { ForenseModeButton } from "@forense/presentation/ForenseModeButton";
 import { ForenseDeductions } from "@forense/presentation/ForenseDeductions";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
@@ -42,7 +42,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
       {tab === "resumen" && (
         <div className="space-y-5">
           <ForenseComplianceNotice />
-          <ForenseEstadoMes />
+          <ForenseCockpit onOpenPaquetes={() => setTab("paquetes")} />
         </div>
       )}
       {tab === "modo" &&
