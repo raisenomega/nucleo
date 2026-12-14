@@ -12,10 +12,10 @@
 create extension if not exists pg_net;
 
 -- ── (0) Ampliar CHECKs (preservando la definición VIVA — última redefinición) ────────────────────────────────
--- scan_type: definición viva en ..311; event_type: definición viva en ..313 (demo_mode). Se re-crean completas + 1.
+-- scan_type: definición viva en ..114 (incluye 'app_audit'); event_type: viva en ..313 (demo_mode). Completas + 1.
 alter table public.sentinel_scans drop constraint if exists sentinel_scans_scan_type_check;
 alter table public.sentinel_scans add constraint sentinel_scans_scan_type_check
-  check (scan_type in ('rls_audit','gl_integrity','orphan_check','daily_summary','forense_runs'));
+  check (scan_type in ('rls_audit','gl_integrity','orphan_check','daily_summary','app_audit','forense_runs'));
 
 alter table public.guardian_events drop constraint if exists guardian_events_event_type_check;
 alter table public.guardian_events add constraint guardian_events_event_type_check check (
