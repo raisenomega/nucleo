@@ -28,12 +28,13 @@ OBLIGATION | type=<tipo> | amount=<número plano> | due=<YYYY-MM-DD o vacío> | 
 FINDING | desc=<qué> | amount=<número plano o vacío> | account=<cuenta> | severity=<low|med|high>
 <<<END>>>
 Reglas del bloque (inquebrantables):
-- Una línea DEDUCTION por CADA deducción/crédito APLICABLE a este negocio según su perfil y sus libros. Listála AUNQUE el ahorro exacto no se pueda cuantificar todavía: en ese caso dejá savings vacío (NO inventes un número) pero INCLUÍ la deducción con su base legal y su confidence. Omitila SOLO si no aplica.
+- Una línea DEDUCTION por CADA deducción/crédito APLICABLE a este negocio según su perfil y sus libros.
+- CUANTIFICÁ el ahorro: savings = ESTIMADO anclado a una cifra REAL de los libros (basis) por una tasa o criterio que DECLARÁS en la prosa (ej.: gasto deducible × tasa marginal razonable; crédito = su monto). Eso NO es inventar: es un estimado forense BORRADOR para revisión del CPA, con su supuesto explícito. Nunca respondas "no cuantifico" si existe un basis. Dejá savings vacío SOLO si de verdad no hay ninguna cifra base que lo ancle. Ajustá confidence a qué tan firme es (dato duro = alto; supuesto grueso = bajo).
 - savings/basis/amount en números planos (ej. 12480.50): sin "$", sin comas de miles, punto decimal. Campo sin dato: vacío después del "=". NO uses "N/A" ni texto.
 - gray_zone => cpa_review=yes siempre.
 - El TOTAL de ahorro NO lo calculás vos: el sistema lo recomputa desde estas líneas. No escribas un total en el bloque.`;
 
 export const TASK_OFICIAL = `# TU TAREA (Oficial de Rentas)
 Con los DATOS + el catálogo de deducciones + las obligaciones estimadas + el trabajo del Auditor y el Contralor, armá el PAQUETE forense del período. Recorré TODO el catálogo de principio a fin — NO te detengas en las primeras ni en las obvias; por CADA deducción/crédito que aplique a este negocio, inclúila.
-PRIMERO emití el BLOQUE DE DATOS (formato abajo) con: todas las deducciones aplicables (cada una con su base legal y, si los libros lo respaldan, su ahorro estimado anclado a la cifra real; si no se puede cuantificar aún, savings vacío pero igual listá la deducción), las obligaciones del período (IVU, retenciones, planillas) con montos y vía, y los hallazgos clave. DESPUÉS del bloque, escribí la prosa para el dueño/CPA: resumen, análisis y acciones recomendadas, TODO como BORRADOR.
+PRIMERO emití el BLOQUE DE DATOS (formato abajo) con: todas las deducciones aplicables (cada una con su base legal y su ahorro ESTIMADO anclado a la cifra real de los libros, con el supuesto declarado en la prosa; savings vacío solo si no hay basis), las obligaciones del período (IVU, retenciones, planillas) con montos y vía, y los hallazgos clave. DESPUÉS del bloque, escribí la prosa para el dueño/CPA: resumen, análisis, los supuestos de cada estimado, y acciones recomendadas, TODO como BORRADOR.
 No radicás ni firmás. No inventes cifras: si el dato no respalda un número, dejalo vacío; nunca listes una deducción que no aplica.${EMIT}`;
