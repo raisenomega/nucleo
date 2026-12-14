@@ -23,27 +23,13 @@ export function ForenseComplianceNotice() {
   const fmtDate = (s: string) => new Date(s + "T00:00:00").toLocaleDateString(locale === "en" ? "en-US" : "es-ES", { day: "numeric", month: "long" });
   const fmtUsd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
-        <div>
-          <div className="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-600">{t("forenseComplianceTag")}</div>
-          <div className="text-sm font-bold text-foreground">{t("forenseDue")} {next.name} · {fmtDate(next.next_due)}</div>
-          {total > 0 && <div className="mt-0.5 text-xs text-muted-foreground">{t("forenseEstimate")}: ~{fmtUsd(total)}</div>}
-        </div>
-        <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{t("forenseLegalFirst")}</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
+      <div>
+        <div className="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-600">{t("forenseComplianceTag")}</div>
+        <div className="text-sm font-bold text-foreground">{t("forenseDue")} {next.name} · {fmtDate(next.next_due)}</div>
+        {total > 0 && <div className="mt-0.5 text-xs text-muted-foreground">{t("forenseEstimate")}: ~{fmtUsd(total)}</div>}
       </div>
-      <div className="rounded-2xl border border-border bg-card p-5">
-        <div className="text-sm font-bold text-foreground">{t("forenseFormsTitle")}</div>
-        <p className="mb-3 text-xs text-muted-foreground">{t("forenseFormsHint")}</p>
-        <ul className="space-y-2">
-          {data.calendar.map((f, i) => (
-            <li key={i} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5">
-              <span className="text-sm font-bold text-foreground">{f.name}</span>
-              <span className="text-xs text-muted-foreground">{fmtDate(f.next_due)}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{t("forenseLegalFirst")}</span>
     </div>
   );
 }

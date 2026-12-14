@@ -40,7 +40,12 @@ export function ForenseCockpit({ onOpenPaquetes }: { onOpenPaquetes: () => void 
         <div className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("forenseCockpitEntregables")}</div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm font-bold text-foreground">{latest ? `${t("forenseCockpitPaqueteDe")} ${fmtMonth(latest.month)}` : t("forenseCockpitSinPaquete")}</span>
-          {latest && <button type="button" onClick={onOpenPaquetes} className="rounded-xl bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground">{t("forenseCockpitVer")}</button>}
+          {latest && (
+            <div className="flex gap-2">
+              <button type="button" onClick={onOpenPaquetes} className="rounded-xl border border-border bg-transparent px-4 py-1.5 text-sm font-bold text-foreground">{t("forenseCockpitVer")}</button>
+              <button type="button" onClick={onOpenPaquetes} className="rounded-xl bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground">{t("forenseCockpitPdf")}</button>
+            </div>
+          )}
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
           <span className="text-sm font-bold text-muted-foreground">{t("forenseCockpitFormularios")}</span>

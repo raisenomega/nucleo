@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { ForenseComplianceNotice } from "@forense/presentation/ForenseComplianceNotice";
 import { ForenseCockpit } from "@forense/presentation/ForenseCockpit";
+import { ForenseFormsCard } from "@forense/presentation/ForenseFormsCard";
 import { ForenseModeButton } from "@forense/presentation/ForenseModeButton";
 import { ForenseDeductions } from "@forense/presentation/ForenseDeductions";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
@@ -43,6 +44,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
         <div className="space-y-5">
           <ForenseComplianceNotice />
           <ForenseCockpit onOpenPaquetes={() => setTab("paquetes")} />
+          <ForenseFormsCard />
         </div>
       )}
       {tab === "modo" &&
