@@ -52,14 +52,14 @@ async function run(sb: SB, tenantId: string, period: string, runId: string | nul
     const year = Number(yr), month = Number(mo);
     // BYOK: key propia del tenant. Sin BYOK (ai_enabled=false o demo sin key) → falla honesto, NUNCA key global.
     const cfg = await sb.from("tenant_ai_config").select("model, ai_enabled").eq("tenant_id", tenantId).maybeSingle();
-    if ((cfg.data as { ai_enabled?: boolean } | null)?.ai_enabled !== true) return void await patch("failed", null, { reason: "ai_not_configured", period });
+    if ((cfg.data as { ai_enabled?: boolean } | null)?.ai_enabled !== true) return void await patch("failed", null, { tenant_id: tenantId, period_month: period, reason: "ai_not_configured" });
     const key = String((await sb.rpc("get_tenant_ai_key", { p_tenant_id: tenantId })).data ?? "");
-    if (!key) return void await patch("failed", null, { reason: "ai_key_missing", period });
+    if (!key) return void await patch("failed", null, { tenant_id: tenantId, period_month: period, reason: "ai_key_missing" });
     const mm = await sb.rpc("get_agent_model_map", { p_tenant_id: tenantId });
     const aic: AI = { key, model: String((cfg.data as { model?: string } | null)?.model ?? "") || "claude-sonnet-5-5", perAgent: (mm.data as Record<string, string> | null) ?? {} };
     // Guard FAIL-LOUD: sin asientos POSTED del período no hay nada que optimizar (nunca fabricar).
     if ((await sb.rpc("optimizer_has_gl_for", { p_tenant_id: tenantId, p_year: year, p_month: month })).data !== true)
-      return void await patch("failed", null, { reason: "sin_datos_contables_posteados", period });
+      return void await patch("failed", null, { tenant_id: tenantId, period_month: period, reason: "sin_datos_contables_posteados" });
     // Pre-carga de DATOS (tenant EXPLÍCITO, RPC _for_tenant de FF-6b).
     const m0 = period, m1 = month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, "0")}-01`;
     const income = (await sb.rpc("get_income_statement_for", { p_tenant_id: tenantId, p_year: year, p_month_from: month, p_month_to: month })).data;
@@ -89,7 +89,7 @@ async function run(sb: SB, tenantId: string, period: string, runId: string | nul
     const pkg = { period, mode: resolvedMode, country, sections: { auditor: auditor.text, contralor: contralor.text, oficial: oficial.text }, data_snapshot: { income, trial, taxObs, deductions_count: Array.isArray(dedus) ? dedus.length : 0, profile, people } };
     await patch("ready", pkg, prov);
   } catch (e) {
-    await patch("failed", null, { reason: "excepcion", message: e instanceof Error ? e.message : "error", period });
+    await patch("failed", null, { tenant_id: tenantId, period_month: period, reason: "excepcion", message: e instanceof Error ? e.message : "error" });
   }
 }
 
