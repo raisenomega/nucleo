@@ -8,6 +8,7 @@ import { useOfficialForms } from "@documents/application/useOfficialForms.hook";
 import { supabaseOfficialFormsRepository } from "@documents/infrastructure/supabase-official-forms.repository";
 import { OfficialFormsTable } from "@documents/presentation/OfficialFormsTable";
 import { OfficialFormEditor } from "@documents/presentation/OfficialFormEditor";
+import { FormLinesEditor } from "@documents/presentation/FormLinesEditor";
 import type { OfficialForm, OfficialFormInput } from "@documents/domain/official-form.types";
 
 export const Route = createFileRoute("/_authenticated/official-forms")({ component: OfficialFormsPage });
@@ -20,6 +21,7 @@ function OfficialFormsPage() {
   const [jur, setJur] = useState("");
   const [editing, setEditing] = useState<OfficialForm | null>(null);
   const [creating, setCreating] = useState(false);
+  const [struct, setStruct] = useState<OfficialForm | null>(null);
   const jurisdictions = useMemo(() => [...new Set(m.list.map((f) => f.jurisdiction))], [m.list]);
   if (!can("documents", "view")) return <Navigate to="/dashboard" />;
   const rows = jur ? m.list.filter((f) => f.jurisdiction === jur) : m.list;
@@ -42,8 +44,9 @@ function OfficialFormsPage() {
       </div>
       {m.loading
         ? <p className="text-sm text-muted-foreground">…</p>
-        : <OfficialFormsTable rows={rows} canManage={isSuperAdmin} onEdit={setEditing} onDelete={(id) => void m.remove(id)} />}
+        : <OfficialFormsTable rows={rows} canManage={isSuperAdmin} onEdit={setEditing} onDelete={(id) => void m.remove(id)} onStructure={setStruct} />}
       {(creating || editing) && <OfficialFormEditor initial={editing} onSave={onSave} onClose={() => { setEditing(null); setCreating(false); }} />}
+      {struct?.code && <FormLinesEditor formCode={struct.code} formName={struct.name} onClose={() => setStruct(null)} />}
     </div>
   );
 }
