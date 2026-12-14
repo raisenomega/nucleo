@@ -28,10 +28,10 @@ function Registro() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setError(null);
     // handle_new_user (migr 111) crea tenant+profile+role server-side desde estos metadatos.
-    const signUp = await supabase.auth.signUp({
-      email: form.email, password: form.password,
-      options: { data: { full_name: form.name, business_name: form.business_name, phone: form.phone } },
-    });
+    // emailRedirectTo al host actual → al confirmar vuelve a /login, nunca al Site URL de otro tenant (cruce).
+    const redir = typeof window !== "undefined" ? `${window.location.origin}/login` : undefined;
+    const signUp = await supabase.auth.signUp({ email: form.email, password: form.password,
+      options: { emailRedirectTo: redir, data: { full_name: form.name, business_name: form.business_name, phone: form.phone } } });
     if (signUp.data.session) await supabase.auth.signOut({ scope: "local" }); // autoconfirm: igual que /invite
     setBusy(false);
     const msg = signUp.error ? signUpErrorMessage(signUp.error) : null; // nunca el texto crudo

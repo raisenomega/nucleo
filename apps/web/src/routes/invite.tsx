@@ -19,7 +19,11 @@ function Invite() {
     if (f.password.length < 8) return void setError(t("minPassword"));
     if (f.password !== f.confirm) return void setError(t("passwordMismatch"));
     setBusy(true);
-    const { error: err } = await supabase.auth.signUp({ email: f.email, password: f.password });
+    // emailRedirectTo al MISMO host donde el empleado abrió /invite (el del tenant que lo invitó) → al confirmar
+    // vuelve a SU login, nunca al Site URL global (que cae en otro tenant). Debe estar en el allowlist de Auth
+    // (lo siembra sync-portal-redirects). Cruce de identidad = redirect global; esto lo ancla al tenant.
+    const emailRedirectTo = typeof window !== "undefined" ? `${window.location.origin}/login` : undefined;
+    const { error: err } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { emailRedirectTo } });
     setBusy(false);
     // G5-4: no revelar si el email ya existe (enumeración) → resultado neutro idéntico.
     if (!err || /already registered/i.test(err.message)) return void setDone("ok");
