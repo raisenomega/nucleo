@@ -15,12 +15,12 @@ export function SyncPortalRedirectsButton() {
     setBusy(false);
     const r = data as { ok?: boolean; total?: number; reason?: string } | null;
     if (error || !r?.ok) { toast.error(`No se pudo sincronizar${r?.reason ? ": " + r.reason : ""}`); return; }
-    toast.success(`Redirects de portal sincronizados (${r.total}).`);
+    toast.success(`Accesos sincronizados: portal + invitaciones (${r.total}).`);
   }
   return (
     <button type="button" disabled={busy} onClick={() => void run()}
       className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm font-bold text-foreground disabled:opacity-50">
-      <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} /> {busy ? "Sincronizando…" : "Sincronizar accesos de portal"}
+      <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} /> {busy ? "Sincronizando…" : "Sincronizar accesos (portal + invitaciones)"}
     </button>
   );
 }

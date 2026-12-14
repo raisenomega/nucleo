@@ -35,11 +35,17 @@ Deno.serve(async (req) => {
     // 2) dominios desde la BD (service role), NUNCA del input
     const sb = createClient(SB_URL, SERVICE);
     const { data: ts } = await sb.from("tenants").select("primary_domain").not("primary_domain", "is", null);
-    const want = new Set<string>([
-      "https://nucleo-blush.vercel.app/portal", "https://nucleoraisen.com/portal",
-      "https://app.nucleoraisen.com/portal", "http://localhost:3000/portal",
-    ]);
-    for (const t of (ts ?? [])) { const d = norm(t.primary_domain as string | null); if (d) want.add(`https://${d}/portal`); }
+    // Semilla canónica: /portal (cliente) + /login (invitación de empleado y alta de dueño). El confirm/magic link
+    // de signUp usa emailRedirectTo = <host>/login; si ese host no está aquí, Auth lo rechaza y cae al Site URL
+    // global (otro tenant) → cruce de identidad. Por eso /login debe estar por cada host de tenant + plataforma.
+    const CANON = ["nucleo-blush.vercel.app", "nucleoraisen.com", "app.nucleoraisen.com"];
+    const want = new Set<string>(["http://localhost:3000/portal", "http://localhost:3000/login"]);
+    for (const h of CANON) { want.add(`https://${h}/portal`); want.add(`https://${h}/login`); }
+    for (const t of (ts ?? [])) {
+      const bare = norm(t.primary_domain as string | null).replace(/^(app|www)\./, "");
+      if (!bare) continue;
+      for (const h of [bare, `app.${bare}`]) { want.add(`https://${h}/portal`); want.add(`https://${h}/login`); }
+    }
 
     // 3) Management API: GET actual → unión → PATCH (nunca borra lo existente)
     const ref = new URL(SB_URL).hostname.split(".")[0];
