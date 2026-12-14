@@ -1,4 +1,11 @@
+import { FileDown } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { usePdfExport } from "@shared/hooks/usePdfExport";
+import { usePdfBrand } from "@shared/hooks/usePdfBrand";
+import { useSession } from "@shared/providers/SessionProvider";
+import { supabaseAgentDocRepository } from "@documents/infrastructure/supabase-agent-doc.repository";
+import { AgentReportRender } from "@cognition/presentation/AgentReportRender";
+import { forensePackageMd } from "@forense/presentation/forense-package-md";
 
 export interface PkgSections {
   auditor: string;
@@ -10,38 +17,40 @@ export interface PkgProvenance {
 }
 export interface PkgFull {
   period: string;
-  package: { sections: PkgSections };
+  package: { sections: PkgSections; mode?: string; country?: string };
   provenance: PkgProvenance | null;
   generated_at: string;
 }
 
-// Render read-only del paquete DESBLOQUEADO: las 3 secciones + procedencia (LEY: badge de origen) + disclaimer UPL.
+// Render read-only del paquete DESBLOQUEADO: idéntico al informe de los agentes (AgentReportRender:
+// negrita/headings/tablas) + chip "Descargar PDF" con portada/logo/brand (AgentReportJuntaPdf), y registro
+// del PDF en Documentos. La procedencia y el disclaimer UPL van dentro del markdown consolidado.
 export function ForensePackageView({ data }: { data: PkgFull }) {
   const { t } = useI18n();
-  const s = data.package.sections;
-  const badges = data.provenance?.source_badges ?? [];
-  const blocks: Array<[string, string]> = [
-    [t("forensePkgSectionAuditor"), s.auditor],
-    [t("forensePkgSectionContralor"), s.contralor],
-    [t("forensePkgSectionOficial"), s.oficial],
-  ];
+  const { generating, exportPdf } = usePdfExport();
+  const brand = usePdfBrand();
+  const { session } = useSession();
+  const title = `${t("navForense")} — ${data.period}`;
+  const md = forensePackageMd(
+    data, title,
+    { auditor: t("forensePkgSectionAuditor"), contralor: t("forensePkgSectionContralor"), oficial: t("forensePkgSectionOficial") },
+    t("forensePkgProvenance"), t("forensePkgDisclaimer"),
+  );
+  const file = `${title}.pdf`.replace(/[\\/:*?"<>|]+/g, "");
+  const downloadPdf = () => void exportPdf(async () => {
+    const { AgentReportJuntaPdf } = await import("@cognition/presentation/AgentReportJuntaPdf");
+    return <AgentReportJuntaPdf title={title} md={md} brand={brand} />;
+  }, file, (blob) => {
+    if (session?.tenantId) void supabaseAgentDocRepository.save(session.tenantId, blob, { title, fileName: file, docType: "report", mesa: null, agentCode: null });
+  });
   return (
-    <div className="space-y-4 px-5 pb-5">
-      {badges.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-foreground">{t("forensePkgProvenance")}:</span>
-          {badges.map((b) => (
-            <span key={b} className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">{b}</span>
-          ))}
-        </div>
-      )}
-      {blocks.map(([title, body]) => (
-        <div key={title} className="space-y-1">
-          <div className="text-sm font-bold text-foreground">{title}</div>
-          <p className="whitespace-pre-wrap text-sm text-muted-foreground">{body}</p>
-        </div>
-      ))}
-      <p className="border-t border-border pt-3 text-xs font-bold text-foreground">{t("forensePkgDisclaimer")}</p>
+    <div className="space-y-3 px-5 pb-5">
+      <div className="flex items-center justify-end">
+        <button type="button" onClick={downloadPdf} disabled={generating} className="flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-bold text-foreground hover:bg-secondary disabled:opacity-50">
+          <FileDown className="h-3.5 w-3.5" /> {generating ? t("forensePkgGenerating") : t("forensePkgDownloadPdf")}
+        </button>
+      </div>
+      <AgentReportRender md={md} />
     </div>
   );
 }
