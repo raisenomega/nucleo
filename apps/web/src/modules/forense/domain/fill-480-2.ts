@@ -1,58 +1,62 @@
-import { FORM_480_2_LINES, type Line480 } from "@forense/domain/form-480-2";
+import { classify480_2, type Section } from "@forense/domain/form-480-2-map";
 
 export interface IncomeSummary {
   totalRevenue: number; totalCogs: number; grossProfit: number;
   totalOpex: number; totalNonOp: number; netIncome: number;
 }
 export interface IncomeAcct { code: string; name: string; amount: number }
-export interface IncomeStmt { opex?: IncomeAcct[]; summary: IncomeSummary }
+export interface IncomeStmt {
+  revenue?: IncomeAcct[]; cogs?: IncomeAcct[]; opex?: IncomeAcct[]; nonop?: IncomeAcct[]; summary: IncomeSummary;
+}
 export interface PkgDeduction { source_account?: string | null; statute_citation?: string | null }
-
-export interface FilledLine { id: string; label: string; amount: number | null; citation: string | null; note?: string }
-export interface DeductionRow { code: string; name: string; amount: number; citation: string | null }
+export interface OfficialLine {
+  parte: string; block: string | null; line_no: string; label: string; requires_aup: boolean; requires_informativa: boolean;
+}
+export interface CedulaLine extends OfficialLine { amount: number; accounts: string[]; citation: string | null }
 export interface Cedula480 {
-  form_code: "480.2"; fiscal_year: number;
-  lines: FilledLine[]; deduction_schedule: DeductionRow[]; basis: string; disclaimer: string;
+  form_code: "480.2"; fiscal_year: number; revision: string; lines: CedulaLine[];
+  totals: { ingresos: number; costo_ventas: number; deducciones: number; ingreso_neto: number };
+  basis: string; disclaimer: string; tax_note: string;
 }
 
-const amountByKind = (s: IncomeSummary): Record<string, number | null> => ({
-  revenue: s.totalRevenue, cogs: s.totalCogs, gross: s.grossProfit,
-  opex: s.totalOpex, nonop: s.totalNonOp, net: s.netIncome, tax: null,
-});
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const acctCode = (s?: string | null) => (s ?? "").match(/^\s*(\d+)/)?.[1] ?? null;
 
-// Extrae el código de cuenta (prefijo numérico) de "6600 Mantenimiento (nov-2026)".
-function acctCode(src: string | null | undefined): string | null {
-  const m = (src ?? "").match(/^\s*(\d+)/);
-  return m?.[1] ?? null;
+function citByAccount(ds: PkgDeduction[]): Record<string, string> {
+  const o: Record<string, string> = {};
+  for (const d of ds) { const c = acctCode(d.source_account); if (c && d.statute_citation && !o[c]) o[c] = d.statute_citation; }
+  return o;
 }
 
-// Mapa cuenta→cita de las deducciones del paquete (la cita es por estatuto: igual todo el año).
-function citationsByAccount(deductions: PkgDeduction[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const d of deductions) {
-    const c = acctCode(d.source_account);
-    if (c && d.statute_citation && !out[c]) out[c] = d.statute_citation;
-  }
-  return out;
-}
-
-// Llenador DETERMINISTA del 480.2 (cédula de traspaso). Sin IA: coloca las cifras ANUALES reales del GL
-// en las partes de la planilla y arma el anejo de deducciones (cada cuenta opex del año con su cita del
-// paquete). La tasa NO se calcula (en flujo) → línea "contribucion" sin monto, con nota al CPA. Todas las
-// cifras del año fiscal; procedencia = libros reales + paquete forense. El motor NO se re-abre.
-export function buildCedula480_2(income: IncomeStmt, deductions: PkgDeduction[], year: number): Cedula480 {
-  const amt = amountByKind(income.summary);
-  const cites = citationsByAccount(deductions);
-  const lines: FilledLine[] = FORM_480_2_LINES.map((l: Line480) => ({
-    id: l.id, label: l.label, amount: amt[l.kind] ?? null, citation: l.citation,
-    ...(l.kind === "tax" ? { note: "El CPA aplica la tasa vigente (normal + sobretax, Código 2011 según enmendado)." } : {}),
-  }));
-  const deduction_schedule: DeductionRow[] = (income.opex ?? []).map((a) => ({
-    code: a.code, name: a.name, amount: a.amount, citation: cites[a.code] ?? null,
-  }));
+// Llenador DETERMINISTA detallado: clasifica cada cuenta del GL a su línea del 480.2 (2025), suma por línea,
+// y la cruza con la estructura oficial de Gestión (etiqueta + flags AUP/informativa). Sin IA. La tasa la
+// aplica el CPA (Parte IV sin monto → tax_note). Procedencia = libros reales + paquete. El motor NO se re-abre.
+export function buildCedula480_2(
+  income: IncomeStmt, deductions: PkgDeduction[], official: OfficialLine[], year: number, revision: string,
+): Cedula480 {
+  const cites = citByAccount(deductions);
+  const byKey = new Map(official.map((l, i) => [`${l.parte}:${l.line_no}`, { l, i }]));
+  const acc = new Map<string, { amount: number; accounts: string[]; cite: string | null; ord: number }>();
+  const feed = (list: IncomeAcct[] | undefined, sec: Section) => (list ?? []).forEach((a) => {
+    const t = classify480_2(a.code, sec); const key = `${t.parte}:${t.line_no}`;
+    const e = acc.get(key) ?? { amount: 0, accounts: [] as string[], cite: null as string | null, ord: byKey.get(key)?.i ?? 999 };
+    e.amount += a.amount; e.accounts.push(`${a.code} ${a.name}`);
+    const cit = cites[a.code]; if (!e.cite && cit) e.cite = cit;
+    acc.set(key, e);
+  });
+  feed(income.revenue, "revenue"); feed(income.cogs, "cogs"); feed(income.opex, "opex"); feed(income.nonop, "nonop");
+  const lines: CedulaLine[] = [...acc.entries()].sort((a, b) => a[1].ord - b[1].ord).map(([key, e]) => {
+    const l = byKey.get(key)?.l; const [p, n] = key.split(":");
+    return { parte: l?.parte ?? p!, block: l?.block ?? null, line_no: l?.line_no ?? n!, label: l?.label ?? "(línea)",
+      amount: r2(e.amount), accounts: e.accounts, citation: e.cite,
+      requires_aup: l?.requires_aup ?? false, requires_informativa: l?.requires_informativa ?? false };
+  });
+  const s = income.summary;
   return {
-    form_code: "480.2", fiscal_year: year, lines, deduction_schedule,
-    basis: "Calculado de tus libros reales (GL contabilizado) y del paquete forense del año.",
+    form_code: "480.2", fiscal_year: year, revision, lines,
+    totals: { ingresos: r2(s.totalRevenue), costo_ventas: r2(s.totalCogs), deducciones: r2(s.totalOpex + s.totalNonOp), ingreso_neto: r2(s.netIncome) },
+    basis: "Calculado de tus libros reales (GL contabilizado) y del paquete forense del año, clasificado por línea del 480.2.",
     disclaimer: "BORRADOR — transcribir a la Planilla 480.2 y radicar con tu CPA certificado.",
+    tax_note: "La contribución (Parte IV) la aplica el CPA con la tasa vigente (normal + sobretax, Código 2011 según enmendado; tasas en flujo).",
   };
 }

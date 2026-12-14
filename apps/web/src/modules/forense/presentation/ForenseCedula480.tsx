@@ -22,7 +22,7 @@ export function ForenseCedula480({ years, onBack }: { years: number[]; onBack: (
   const title = `${t("forenseCedulaTitle")} — ${year}`;
   const md = draft ? forenseCedulaMd(draft, title, {
     line: t("forenseCedulaLine"), amount: t("forenseCedulaAmount"), cite: t("forenseCedulaCitation"),
-    schedule: t("forenseCedulaSchedule"), account: t("forenseCedulaAccount"),
+    accounts: t("forenseCedulaAccounts"), aup: t("forenseCedulaAup"), inf: t("forenseCedulaInf"), totals: t("forenseCedulaTotals"),
   }) : "";
   const file = `${title}.pdf`.replace(/[\\/:*?"<>|]+/g, "");
   const downloadPdf = () => void exportPdf(async () => {
