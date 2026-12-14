@@ -13,6 +13,7 @@ export const SUPERADMIN_SECTIONS: NavSection[] = [
     { key: "aiLedger", icon: DollarSign, to: "/ai-ledger" },
     { key: "saTenants", icon: Building2, to: "/tenants" },
     { key: "saPlanes", icon: Tag, to: "/planes" },
+    { key: "officialForms", icon: FileText, to: "/official-forms" },
     { key: "helpCenter", icon: LifeBuoy, to: "/centro-ayuda" },
   ] },
   { title: "saSiteWeb", icon: FileText, items: [
