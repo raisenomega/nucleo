@@ -5,10 +5,11 @@ import { ForenseEstadoMes } from "@forense/presentation/ForenseEstadoMes";
 import { ForenseModeButton } from "@forense/presentation/ForenseModeButton";
 import { ForenseDeductions } from "@forense/presentation/ForenseDeductions";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
+import { ForenseObservations } from "@forense/presentation/ForenseObservations";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
 
-type Tab = "resumen" | "paquetes" | "modo" | "fuentes" | "deducciones" | "compartir";
-const TABS: Tab[] = ["resumen", "paquetes", "modo", "fuentes", "deducciones", "compartir"];
+type Tab = "resumen" | "paquetes" | "observaciones" | "modo" | "fuentes" | "deducciones" | "compartir";
+const TABS: Tab[] = ["resumen", "paquetes", "observaciones", "modo", "fuentes", "deducciones", "compartir"];
 const PHASE: Record<string, string> = { fuentes: "FF-8", compartir: "FF-12" };
 
 // Chip-nav interno de /forense (como Agentes). Resumen = aviso gratis + planillas + estado del mes (FF-3).
@@ -17,8 +18,8 @@ export function ForenseTabs({ active }: { active: boolean }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("resumen");
   const label: Record<Tab, string> = {
-    resumen: t("forenseTabResumen"), paquetes: t("forenseTabPaquetes"), modo: t("forenseTabModo"),
-    fuentes: t("forenseTabFuentes"), deducciones: t("forenseTabDeducciones"), compartir: t("forenseTabCompartir"),
+    resumen: t("forenseTabResumen"), paquetes: t("forenseTabPaquetes"), observaciones: t("forenseTabObservaciones"),
+    modo: t("forenseTabModo"), fuentes: t("forenseTabFuentes"), deducciones: t("forenseTabDeducciones"), compartir: t("forenseTabCompartir"),
   };
   return (
     <div className="space-y-5">
@@ -54,6 +55,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
         ))}
       {tab === "deducciones" && <ForenseDeductions active={active} />}
       {tab === "paquetes" && <ForenseMonthlyFeed active={active} />}
+      {tab === "observaciones" && <ForenseObservations />}
       {(tab === "fuentes" || tab === "compartir") && (
         <ForenseSoon label={`${t("forenseSoon")} · ${label[tab]} (${PHASE[tab]})`} />
       )}

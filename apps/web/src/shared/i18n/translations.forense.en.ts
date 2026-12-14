@@ -6,7 +6,7 @@ export const enForense: Record<Extract<TranslationKey,
   | "forenseTabResumen" | "forenseTabPaquetes" | "forenseTabModo" | "forenseTabFuentes" | "forenseTabDeducciones" | "forenseTabCompartir" | "forenseEstadoTitle" | "forenseEstadoBody" | "forenseSoon" | "forenseModoLocked"
   | "forenseDedHint" | "forenseDedAll" | "forenseDedFederal" | "forenseDedPR" | "forenseDedCite" | "forenseDedCpa" | "forenseDedEmpty" | "forenseDedRisk_conservative" | "forenseDedRisk_moderate" | "forenseDedRisk_aggressive" | "forenseDedRisk_gray_zone" | "forenseDedCat_deduction" | "forenseDedCat_credit" | "forenseDedCat_exemption" | "forenseDedCat_deferral" | "forenseDedCat_restructuring" | "forenseDedCat_timing" | "forenseDedSavingsLabel" | "forenseDedUnlock" | "forenseDedUnlockMsg" | "forenseDedSavingsSoon"
   | "forensePkgHint" | "forensePkgHintInactive" | "forensePkgEmpty" | "forensePkgLocked" | "forensePkgUnlocked" | "forensePkgReady" | "forensePkgSections" | "forensePkgDeductionsAnalyzed" | "forensePkgUnlock" | "forensePkgUnlockMsg" | "forensePkgSectionAuditor" | "forensePkgSectionContralor" | "forensePkgSectionOficial" | "forensePkgProvenance" | "forensePkgDisclaimer" | "forensePkgLoading" | "forensePkgNone" | "forensePkgDownloadPdf" | "forensePkgGenerating"
-  | "forenseDedMine" | "forenseDedMineEmpty">, string> = {
+  | "forenseDedMine" | "forenseDedMineEmpty" | "forenseTabObservaciones" | "forenseObsHint" | "forenseObsEmpty" | "forenseObsLocked">, string> = {
   navForense: "Forensic Team",
   forenseTag: "Add-on",
   forenseHeadline: "Your forensic tax team, always ready",
@@ -71,4 +71,5 @@ export const enForense: Record<Extract<TranslationKey,
   forensePkgDisclaimer: "DRAFT — for review and filing with your CPA or authorized professional.",
   forenseDedMine: "Your Business",
   forenseDedMineEmpty: "Set your business entity type in Settings → My Business to see which ones apply.",
+  forenseTabObservaciones: "Team Observations", forenseObsHint: "Everything your Auditor, Controller and Revenue Officer observed, recommended and forecast, month by month. For you, your CPA and senior management.", forenseObsEmpty: "No observations yet. They are recorded when the team runs your monthly package.", forenseObsLocked: "The team analyzed this month. Unlock it to read their full observations.",
 };
