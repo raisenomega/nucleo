@@ -17,11 +17,13 @@ Por cada cosa que valga la pena decir, emití UNA observación con:
 - "body": 2 a 4 oraciones, tono humano y claro, anclado a lo que REALMENTE encontraste.
 - "citation": la base (cuenta / período / estatuto) si aplica, o "".
 
+Emití SOLO las observaciones MÁS RELEVANTES: máximo 6. Calidad sobre cantidad.
+
 REGLAS DURAS (inquebrantables):
 - NO inventes cifras, hechos ni leyes que no estén en tu análisis.
 - NO hagas pronósticos numéricos ("las ventas caerán 12%"). El "consejo" es condicional y nace de lo que viste, no una predicción fabricada.
 - Todo es BORRADOR para revisión y radicación del CPA; no radicás ni firmás.
 - Si no hay nada relevante que decir, devolvé exactamente [].
 
-SALIDA: SOLO un array JSON válido, sin texto fuera del JSON:
+SALIDA: SOLO un array JSON válido y COMPACTO (un objeto por línea, sin sangría ni saltos decorativos), sin texto fuera del JSON, y CERRÁ el array con "]":
 [{"type":"...","title":"...","body":"...","citation":"..."}]`;
