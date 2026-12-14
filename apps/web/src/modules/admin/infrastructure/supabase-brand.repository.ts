@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import { uploadBrandAsset } from "@shared/lib/upload-brand-asset";
+import { uploadBrandAsset, bustBrandUrl } from "@shared/lib/upload-brand-asset";
 import type { RepoResult } from "@admin/domain/admin.types";
 import type { IBrandRepository, TenantIdentity } from "@admin/domain/brand.types";
 
@@ -9,8 +9,9 @@ const ok = (e: { message: string } | null): RepoResult => (e ? { ok: false, erro
 // URL pública del asset {kind}.* del tenant (bucket público). Null si no existe. Soporta png/jpg/webp/svg.
 async function assetUrl(tenantId: string, kind: "logo" | "favicon"): Promise<string | null> {
   const { data: files } = await supabase.storage.from(BUCKET).list(tenantId);
-  const f = ((files as { name: string }[] | null) ?? []).find((x) => x.name.startsWith(`${kind}.`));
-  return f ? supabase.storage.from(BUCKET).getPublicUrl(`${tenantId}/${f.name}`).data.publicUrl : null;
+  const f = ((files as { name: string; updated_at?: string | null }[] | null) ?? []).find((x) => x.name.startsWith(`${kind}.`));
+  if (!f) return null;
+  return bustBrandUrl(supabase.storage.from(BUCKET).getPublicUrl(`${tenantId}/${f.name}`).data.publicUrl, f.updated_at);
 }
 
 export const supabaseBrandRepository: IBrandRepository = {
