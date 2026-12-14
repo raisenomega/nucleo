@@ -6,12 +6,13 @@ import { ForenseConnections } from "@forense/presentation/ForenseConnections";
 import { ForenseFormsCard } from "@forense/presentation/ForenseFormsCard";
 import { ForenseModeButton } from "@forense/presentation/ForenseModeButton";
 import { ForenseDeductions } from "@forense/presentation/ForenseDeductions";
+import { ForenseDraftsCard } from "@forense/presentation/ForenseDraftsCard";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
 import { ForenseObservations } from "@forense/presentation/ForenseObservations";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
 
-type Tab = "resumen" | "paquetes" | "observaciones" | "modo" | "fuentes" | "deducciones" | "compartir";
-const TABS: Tab[] = ["resumen", "paquetes", "observaciones", "modo", "fuentes", "deducciones", "compartir"];
+type Tab = "resumen" | "paquetes" | "borradores" | "observaciones" | "modo" | "fuentes" | "deducciones" | "compartir";
+const TABS: Tab[] = ["resumen", "paquetes", "borradores", "observaciones", "modo", "fuentes", "deducciones", "compartir"];
 const PHASE: Record<string, string> = { fuentes: "FF-8", compartir: "FF-12" };
 
 // Chip-nav interno de /forense (como Agentes). Resumen = aviso gratis + planillas + estado del mes (FF-3).
@@ -20,7 +21,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("resumen");
   const label: Record<Tab, string> = {
-    resumen: t("forenseTabResumen"), paquetes: t("forenseTabPaquetes"), observaciones: t("forenseTabObservaciones"),
+    resumen: t("forenseTabResumen"), paquetes: t("forenseTabPaquetes"), borradores: t("forenseTabBorradores"), observaciones: t("forenseTabObservaciones"),
     modo: t("forenseTabModo"), fuentes: t("forenseTabFuentes"), deducciones: t("forenseTabDeducciones"), compartir: t("forenseTabCompartir"),
   };
   return (
@@ -58,6 +59,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
           <ForenseSoon label={t("forenseModoLocked")} />
         ))}
       {tab === "deducciones" && <ForenseDeductions active={active} />}
+      {tab === "borradores" && <ForenseDraftsCard />}
       {tab === "paquetes" && <ForenseMonthlyFeed active={active} />}
       {tab === "observaciones" && <ForenseObservations />}
       {(tab === "fuentes" || tab === "compartir") && (
