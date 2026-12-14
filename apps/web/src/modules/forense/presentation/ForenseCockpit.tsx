@@ -3,13 +3,14 @@ import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n/translations.keys";
 import { supabase } from "@shared/lib/supabase";
 import { ForenseKpiTile } from "@forense/presentation/ForenseKpiTile";
+import { ForenseValueCard } from "@forense/presentation/ForenseValueCard";
 
 type Month = { month: string; hasRun: boolean; status: string; unlocked: boolean };
 type Mode = "off" | "conservative" | "aggressive";
 
 // FF-13a · Cockpit operativo del Resumen (bloques 2 y 4 de la maqueta). Datos YA disponibles, sin tocar
 // el motor: get_optimizer_months (último paquete + cobertura) + get_forensic_mode (modo) + próxima corrida
-// (día 2, cron FF-7). El $ (bloque 3) y el hub ecosistema (bloque 5) llegan en FF-13d / FF-13b.
+// (día 2, cron FF-7). El $ (bloque 3, ForenseValueCard · FF-13d) y el hub ecosistema (bloque 5 · FF-13b) ya intercalados.
 export function ForenseCockpit({ onOpenPaquetes }: { onOpenPaquetes: () => void }) {
   const { t, locale } = useI18n();
   const [months, setMonths] = useState<Month[]>([]);
@@ -36,6 +37,7 @@ export function ForenseCockpit({ onOpenPaquetes }: { onOpenPaquetes: () => void 
           <ForenseKpiTile label={t("forenseKpiModo")} value={modeLabel} />
         </div>
       </div>
+      <ForenseValueCard />
       <div className="rounded-2xl border border-border bg-card p-5">
         <div className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("forenseCockpitEntregables")}</div>
         <div className="flex flex-wrap items-center justify-between gap-3">
