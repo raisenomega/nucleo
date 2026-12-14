@@ -17,7 +17,7 @@ const ENTITY: Record<string, string> = {
 };
 const dash = (s?: string | null) => (s && s.trim() ? s.trim() : "—");
 
-export function buildHeader480(p: BizProfile, year: number): CedulaHeader {
+export function buildHeader480(p: BizProfile, year: number, periodLabel?: string): CedulaHeader {
   const addr = [p.fiscal_address, p.fiscal_city, p.fiscal_state, p.fiscal_zip]
     .map((x) => (x ?? "").trim()).filter(Boolean).join(", ");
   const st = (p.fiscal_state ?? "").toUpperCase();
@@ -27,6 +27,6 @@ export function buildHeader480(p: BizProfile, year: number): CedulaHeader {
     naturaleza: dash(p.business_type), tipo_entidad: ENTITY[p.entity_type ?? ""] ?? dash(p.entity_type),
     telefono: dash(p.contact_phone),
     lugar_incorporacion: st === "PR" ? "Doméstica (PR)" : (p.fiscal_state ? "Extranjera" : "—"),
-    periodo: `Año contributivo ${year}`,
+    periodo: periodLabel ?? `Año contributivo ${year}`,
   };
 }

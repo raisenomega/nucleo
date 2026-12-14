@@ -17,7 +17,7 @@ export function ForenseDraftRow({ f, onOpen }: { f: DraftForm; onOpen?: (code: s
       <span className="text-sm font-bold text-foreground">{f.name}</span>
       <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{f.jurisdiction} · {f.category}</span>
       <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{t(stKey)}</span>
-      {onOpen && f.code === "480.2" && (
+      {onOpen && (f.code === "480.2" || f.code === "SC 2915") && (
         <button type="button" onClick={() => onOpen(f.code)} className="flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-primary-foreground">
           <FilePen className="h-3 w-3" /> {t("forenseCedulaOpen")}
         </button>

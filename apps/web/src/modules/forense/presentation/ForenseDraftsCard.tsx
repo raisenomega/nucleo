@@ -6,6 +6,7 @@ import { supabase } from "@shared/lib/supabase";
 import { ForenseMonthSelect, fmtMonth, type MonthOpt } from "@forense/presentation/ForenseMonthSelect";
 import { ForenseDraftRow, type DraftForm } from "@forense/presentation/ForenseDraftRow";
 import { ForenseCedula480 } from "@forense/presentation/ForenseCedula480";
+import { ForenseCedulaIVU } from "@forense/presentation/ForenseCedulaIVU";
 
 type Data =
   | { state: "none" }
@@ -51,6 +52,8 @@ export function ForenseDraftsCard() {
           <span className="text-sm font-bold text-foreground">{t("forenseDraftsLocked")}</span>
           <Link to="/planes" className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">{t("forensePkgUnlock")}</Link>
         </div>
+      ) : openForm === "SC 2915" ? (
+        <ForenseCedulaIVU months={months} onBack={() => setOpenForm(null)} />
       ) : openForm ? (
         <ForenseCedula480 years={years} onBack={() => setOpenForm(null)} />
       ) : (
