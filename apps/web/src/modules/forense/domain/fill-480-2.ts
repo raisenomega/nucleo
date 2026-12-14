@@ -1,4 +1,5 @@
 import { classify480_2, type Section } from "@forense/domain/form-480-2-map";
+import { buildHeader480, type BizProfile, type CedulaHeader } from "@forense/domain/form-480-2-header";
 
 export interface IncomeSummary {
   totalRevenue: number; totalCogs: number; grossProfit: number;
@@ -14,7 +15,7 @@ export interface OfficialLine {
 }
 export interface CedulaLine extends OfficialLine { amount: number; accounts: string[]; citation: string | null }
 export interface Cedula480 {
-  form_code: "480.2"; fiscal_year: number; revision: string; lines: CedulaLine[];
+  form_code: "480.2"; fiscal_year: number; revision: string; header: CedulaHeader; lines: CedulaLine[];
   totals: { ingresos: number; costo_ventas: number; deducciones: number; ingreso_neto: number };
   basis: string; disclaimer: string; tax_note: string;
 }
@@ -32,7 +33,7 @@ function citByAccount(ds: PkgDeduction[]): Record<string, string> {
 // y la cruza con la estructura oficial de Gestión (etiqueta + flags AUP/informativa). Sin IA. La tasa la
 // aplica el CPA (Parte IV sin monto → tax_note). Procedencia = libros reales + paquete. El motor NO se re-abre.
 export function buildCedula480_2(
-  income: IncomeStmt, deductions: PkgDeduction[], official: OfficialLine[], year: number, revision: string,
+  income: IncomeStmt, deductions: PkgDeduction[], official: OfficialLine[], year: number, revision: string, profile: BizProfile = {},
 ): Cedula480 {
   const cites = citByAccount(deductions);
   const byKey = new Map(official.map((l, i) => [`${l.parte}:${l.line_no}`, { l, i }]));
@@ -53,7 +54,7 @@ export function buildCedula480_2(
   });
   const s = income.summary;
   return {
-    form_code: "480.2", fiscal_year: year, revision, lines,
+    form_code: "480.2", fiscal_year: year, revision, header: buildHeader480(profile, year), lines,
     totals: { ingresos: r2(s.totalRevenue), costo_ventas: r2(s.totalCogs), deducciones: r2(s.totalOpex + s.totalNonOp), ingreso_neto: r2(s.netIncome) },
     basis: "Calculado de tus libros reales (GL contabilizado) y del paquete forense del año, clasificado por línea del 480.2.",
     disclaimer: "BORRADOR — transcribir a la Planilla 480.2 y radicar con tu CPA certificado.",

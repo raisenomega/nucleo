@@ -7,6 +7,7 @@ import { useSession } from "@shared/providers/SessionProvider";
 import { supabaseAgentDocRepository } from "@documents/infrastructure/supabase-agent-doc.repository";
 import { AgentReportRender } from "@cognition/presentation/AgentReportRender";
 import { useCedula480 } from "@forense/presentation/forense-cedula";
+import { useCedulaLabels } from "@forense/presentation/forense-cedula-labels";
 import { forenseCedulaMd } from "@forense/presentation/forense-cedula-md";
 
 // Panel de la cédula 480.2 (chip Borradores). Selector de año + generar/regenerar → llenador determinista
@@ -19,11 +20,9 @@ export function ForenseCedula480({ years, onBack }: { years: number[]; onBack: (
   const { generating: pdfBusy, exportPdf } = usePdfExport();
   const brand = usePdfBrand();
   const { session } = useSession();
+  const labels = useCedulaLabels();
   const title = `${t("forenseCedulaTitle")} — ${year}`;
-  const md = draft ? forenseCedulaMd(draft, title, {
-    line: t("forenseCedulaLine"), amount: t("forenseCedulaAmount"), cite: t("forenseCedulaCitation"),
-    accounts: t("forenseCedulaAccounts"), aup: t("forenseCedulaAup"), inf: t("forenseCedulaInf"), totals: t("forenseCedulaTotals"),
-  }) : "";
+  const md = draft ? forenseCedulaMd(draft, title, labels) : "";
   const file = `${title}.pdf`.replace(/[\\/:*?"<>|]+/g, "");
   const downloadPdf = () => void exportPdf(async () => {
     const { AgentReportJuntaPdf } = await import("@cognition/presentation/AgentReportJuntaPdf");
