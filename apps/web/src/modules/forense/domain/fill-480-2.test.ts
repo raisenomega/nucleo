@@ -17,9 +17,10 @@ const income: IncomeStmt = {
   summary: { totalRevenue: 26045, totalCogs: 8684.64, grossProfit: 17360.36, totalOpex: 9283.12, totalNonOp: 888.14, netIncome: 7189.1 },
 };
 const deductions: PkgDeduction[] = [{ source_account: "6600 Mantenimiento (nov-2026)", statute_citation: "IRC §162(a) / Sec. 1033.01 CRIPR 2011" }];
+const profile = { legal_name: "Z Ramos Enterprise Corp.", ein: "66-1234567", entity_type: "corporation", fiscal_state: "PR", business_type: "servicios" };
 
 describe("buildCedula480_2 (detallada)", () => {
-  const c = buildCedula480_2(income, deductions, official, 2026, "Rev. 06.25");
+  const c = buildCedula480_2(income, deductions, official, 2026, "Rev. 06.25", profile);
   const at = (parte: string, line_no: string) => c.lines.find((l) => l.parte === parte && l.line_no === line_no);
   it("clasifica servicios a Parte I L11 y ventas a L1", () => {
     expect(at("I", "11")?.amount).toBe(20020);
@@ -40,5 +41,13 @@ describe("buildCedula480_2 (detallada)", () => {
     expect(c.totals.ingreso_neto).toBe(7189.1);
     expect(c.tax_note).toContain("CPA");
     expect(c.revision).toBe("Rev. 06.25");
+  });
+  it("encabezado de identidad desde el perfil (dash honesto en lo que falta)", () => {
+    expect(c.header.contribuyente).toBe("Z Ramos Enterprise Corp.");
+    expect(c.header.ein).toBe("66-1234567");
+    expect(c.header.tipo_entidad).toBe("Corporación");
+    expect(c.header.lugar_incorporacion).toBe("Doméstica (PR)");
+    expect(c.header.registro_comerciante).toBe("—");
+    expect(c.header.periodo).toContain("2026");
   });
 });
