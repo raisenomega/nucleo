@@ -9,6 +9,15 @@ const EXT: Record<string, string> = {
 export type BrandAssetResult = { ok: true; publicUrl: string; path: string } | { ok: false; error: string };
 type T = (k: "fileFormatUnsupported" | "fileTooLarge") => string;
 
+// Cache-busting: la URL del asset es estática por {tenant}/{kind}.{ext}, así que reemplazar un logo por
+// otro de la MISMA extensión da una URL idéntica y el navegador/CDN sirven la copia vieja. Añadir ?v=<stamp>
+// (del updated_at del objeto, o ahora al subir) cambia la URL en cada reemplazo sin romper el cacheo entre subidas.
+export const bustBrandUrl = (publicUrl: string, stamp?: string | null): string => {
+  const v = stamp ? new Date(stamp).getTime() : Date.now();
+  if (!Number.isFinite(v)) return publicUrl;
+  return `${publicUrl}${publicUrl.includes("?") ? "&" : "?"}v=${v}`;
+};
+
 // Sube logo/favicon/agent del tenant a brand/{tenant}/{kind}.{ext}. Valida MIME+tamaño (sin tocar Storage si falla)
 // y limpia huérfanos ({kind}.* previos) para que solo quede un asset por tipo. Devuelve la URL pública y el path.
 export async function uploadBrandAsset(tenantId: string, kind: "logo" | "favicon" | "agent", file: File, t?: T): Promise<BrandAssetResult> {
@@ -25,5 +34,5 @@ export async function uploadBrandAsset(tenantId: string, kind: "logo" | "favicon
   const path = `${tenantId}/${kind}.${ext}`;
   const { error } = await store.upload(path, file, { upsert: true, contentType: file.type });
   if (error) return { ok: false, error: error.message };
-  return { ok: true, publicUrl: store.getPublicUrl(path).data.publicUrl, path };
+  return { ok: true, publicUrl: bustBrandUrl(store.getPublicUrl(path).data.publicUrl), path };
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { supabase } from "@shared/lib/supabase";
+import { bustBrandUrl } from "@shared/lib/upload-brand-asset";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useHostBrand } from "@shared/providers/HostBrandProvider";
 import { useToast } from "@shared/providers/toast-context";
@@ -49,10 +50,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       ]);
       if (!alive) return;
       const row = (ten.data as { legal_name: string; display_name: string | null; landing_enabled?: boolean; gl_enabled?: boolean; accounting_basis?: string; business_type?: string; gps_realtime_enabled?: boolean; fulfillment_enabled?: boolean; is_demo_tenant?: boolean }[] | null)?.[0];
-      const names = ((files.data as { name: string }[] | null) ?? []).map((f) => f.name);
+      const objs = (files.data as { name: string; updated_at?: string | null }[] | null) ?? [];
       const url = (kind: string) => {
-        const f = names.find((n) => n.startsWith(`${kind}.`));
-        return f ? supabase.storage.from("brand").getPublicUrl(`${tenantId}/${f}`).data.publicUrl : null;
+        const f = objs.find((o) => o.name.startsWith(`${kind}.`));
+        return f ? bustBrandUrl(supabase.storage.from("brand").getPublicUrl(`${tenantId}/${f.name}`).data.publicUrl, f.updated_at) : null;
       };
       setBrand({
         tenantId, displayName: row?.display_name ?? "", legalName: row?.legal_name ?? "",
