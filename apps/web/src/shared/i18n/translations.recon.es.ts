@@ -24,7 +24,7 @@ export const esRecon = {
   movementHistory: "Historial de movimientos", stockIn: "Entrada", stockOut: "Salida",
   team: "Equipo", inviteEmployee: "Invitar empleado", approve: "Aprobar", reject: "Rechazar",
   emailInvalid: "Ingresa un email válido", nameRequired: "Ingresa un nombre",
-  inviteAlreadyExists: "Este email ya está invitado", inviteSent: "Invitación enviada",
+  inviteAlreadyExists: "Este email ya está invitado", inviteSent: "Invitación enviada", resendAccess: "Reenviar acceso", accessResent: "Acceso reenviado al correo", setNewPassword: "Fija tu nueva contraseña",
   pendingInvites: "Invitaciones pendientes", invited: "invitado",
   cancelInvite: "Cancelar invitación", inviteCanceled: "Invitación cancelada",
   changeRole: "Cambiar rol", deactivate: "Desactivar", categories: "Categorías",

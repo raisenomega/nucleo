@@ -12,8 +12,8 @@ const REQUIRED = ["i9", "w4", "contract", "background_check", "drug_test", "medi
 const notify = (p: Promise<RepoResult>) => void p.then((r) => window.alert(r.ok ? "Guardado exitoso" : r.error));
 
 // Lista de equipo: tabla en desktop, cards en mobile. Helpers compartidos entre ambos renders.
-export function TeamList({ team, onStatus, onRole }: {
-  team: readonly TeamMember[]; onStatus: (id: string, s: UserStatus) => Promise<RepoResult>; onRole: (uid: string, role: AppRole) => Promise<RepoResult>;
+export function TeamList({ team, onStatus, onRole, onResend }: {
+  team: readonly TeamMember[]; onStatus: (id: string, s: UserStatus) => Promise<RepoResult>; onRole: (uid: string, role: AppRole) => Promise<RepoResult>; onResend: (email: string) => Promise<RepoResult>;
 }) {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -29,9 +29,11 @@ export function TeamList({ team, onStatus, onRole }: {
   const docs = (id: string) => `${REQUIRED.filter((r) => docMap[id]?.has(r)).length}/${REQUIRED.length}`;
   const name = (m: TeamMember) => <button type="button" onClick={() => void navigate({ to: "/settings-team/$userId", params: { userId: m.id } })} className="font-semibold text-foreground hover:underline">{m.fullName}</button>;
   const roleSel = (m: TeamMember) => <select value={m.role ?? ""} onChange={(e) => void onRole(m.id, e.target.value as AppRole)} className={fld}>{ROLES.map((r) => <option key={r.v} value={r.v}>{r.l}</option>)}</select>;
+  const resend = (m: TeamMember) => void onResend(m.email).then((r) => window.alert(r.ok ? t("accessResent") : r.error));
   const acts = (m: TeamMember) => <div className="flex gap-4 text-xs font-bold">
     {m.status !== "approved" && <button type="button" onClick={() => notify(onStatus(m.id, "approved"))} className="text-green-600">{t("approve")}</button>}
-    {m.status !== "rejected" && <button type="button" onClick={() => notify(onStatus(m.id, "rejected"))} className="text-destructive">{t("deactivate")}</button>}</div>;
+    {m.status !== "rejected" && <button type="button" onClick={() => notify(onStatus(m.id, "rejected"))} className="text-destructive">{t("deactivate")}</button>}
+    <button type="button" onClick={() => resend(m)} className="text-foreground">{t("resendAccess")}</button></div>;
   return (
     <>
       <div className="hidden overflow-x-auto rounded-lg border border-border bg-card md:block">

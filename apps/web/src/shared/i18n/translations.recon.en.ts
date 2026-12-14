@@ -24,7 +24,7 @@ export const enRecon = {
   movementHistory: "Movement history", stockIn: "In", stockOut: "Out",
   team: "Team", inviteEmployee: "Invite employee", approve: "Approve", reject: "Reject",
   emailInvalid: "Enter a valid email", nameRequired: "Enter a name",
-  inviteAlreadyExists: "This email is already invited", inviteSent: "Invitation sent",
+  inviteAlreadyExists: "This email is already invited", inviteSent: "Invitation sent", resendAccess: "Resend access", accessResent: "Access resent to email", setNewPassword: "Set your new password",
   pendingInvites: "Pending invitations", invited: "invited",
   cancelInvite: "Cancel invitation", inviteCanceled: "Invitation canceled",
   changeRole: "Change role", deactivate: "Deactivate", categories: "Categories",

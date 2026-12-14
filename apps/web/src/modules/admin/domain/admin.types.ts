@@ -44,6 +44,7 @@ export interface IAdminRepository {
   setPin(userId: string, pin: string): Promise<RepoResult>;
   setStatus(id: string, status: UserStatus): Promise<RepoResult>;
   changeRole(userId: string, role: AppRole): Promise<RepoResult>;
+  resendAccess(email: string): Promise<RepoResult>;
   invite(d: InviteData): Promise<InviteResult>;
   listCategories(): Promise<readonly CategoryConfig[]>;
   saveCategory(id: string | null, kind: string, label: string, expenseClass: string | null): Promise<RepoResult>;
