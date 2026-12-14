@@ -3,6 +3,7 @@ import { X, Plus, Pencil, Trash2 } from "lucide-react";
 import { useFormLines } from "@documents/application/useFormLines.hook";
 import { supabaseFormLinesRepository } from "@documents/infrastructure/supabase-form-lines.repository";
 import { FormLineForm } from "@documents/presentation/FormLineForm";
+import { FormPdfImport } from "@documents/presentation/FormPdfImport";
 import type { FormLine } from "@documents/domain/official-form-line.types";
 
 type Props = { formCode: string; formName: string; onClose: () => void };
@@ -58,6 +59,7 @@ export function FormLinesEditor({ formCode, formName, onClose }: Props) {
         <details className="rounded-xl border border-border p-3">
           <summary className="cursor-pointer text-sm font-bold text-foreground">Cargar en bloque (JSON)</summary>
           <p className="mt-1 text-xs text-muted-foreground">Arreglo de {"{ parte, line_no, label, block?, kind?, sort?, requires_aup?, requires_informativa? }"} — usa la Revisión y el Año de arriba.</p>
+          <div className="mt-2"><FormPdfImport formCode={formCode} onLines={(ls) => { setBulk(JSON.stringify(ls, null, 2)); setMsg(`IA propuso ${ls.length} líneas — revisa y pulsa Cargar.`); }} /></div>
           <textarea className={`${fld} mt-2 w-full font-mono`} rows={5} placeholder='[{"parte":"1","line_no":"1(a)","label":"…","kind":"income","sort":101}]' value={bulk} onChange={(e) => setBulk(e.target.value)} />
           <div className="mt-2 flex items-center gap-3">
             <button type="button" onClick={() => void loadBulk()} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">Cargar en bloque</button>
