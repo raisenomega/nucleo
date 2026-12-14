@@ -12,7 +12,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { personaFor } from "../agent-chat/personas.ts";
 import { aiFetch, modelFor, textOf, cachedSystem, INJECTION_GUARD, type AI, type Resp } from "../_shared/ai-core.ts";
-import { forenseOverlay, isSentinel, TASK_AUDITOR, TASK_CONTRALOR, TASK_OFICIAL } from "./overlay.ts";
+import { forenseOverlay, isSentinel } from "./overlay.ts";
+import { TASK_AUDITOR, TASK_CONTRALOR, TASK_OFICIAL, forenseSeniority } from "./forense-tasks.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -35,13 +36,37 @@ function roleOf(bearer: string): string | null {
 
 // Corre UN agente forense: persona base + overlay aditivo + guardia anti-inyección, SIN tools (datos pre-cargados).
 async function runAgent(code: string, biz: string, mode: string, country: string, aic: AI, userContent: string) {
-  const system = personaFor(code, { name: code, description: "", persona: "" }, biz) + forenseOverlay(mode, country, biz) + INJECTION_GUARD;
+  const system = personaFor(code, { name: code, description: "", persona: "" }, biz) + forenseOverlay(mode, country, biz) + forenseSeniority() + INJECTION_GUARD;
   const model = modelFor(aic, code);
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
-  const ai = await aiFetch(headers, JSON.stringify({ model, max_tokens: 8000, system: cachedSystem(system, model), messages: [{ role: "user", content: userContent }] }));
+  const ai = await aiFetch(headers, JSON.stringify({ model, max_tokens: 16000, system: cachedSystem(system, model), messages: [{ role: "user", content: userContent }] }));
   if (!ai.ok) return { text: `(error IA ${ai.status})`, tin: 0, tout: 0, cread: 0, model };
   const d = await ai.json() as Resp;
   return { text: textOf(d.content) || "(sin contenido)", tin: d.usage?.input_tokens ?? 0, tout: d.usage?.output_tokens ?? 0, cread: d.usage?.cache_read_input_tokens ?? 0, model };
+}
+
+// Parser del bloque FORENSE-DATA (gramática estable, ver forense-tasks.ts) → estructuras del contrato v2.
+// SELLADO: es parte del ensamblaje del contrato. Defensivo: sin bloque → arrays vacíos + prosa completa
+// (fail-safe; nunca fabrica). Mientras la gramática no cambie, afinar los prompts NO toca este parser.
+function num(v: string): number | null { const n = Number((v ?? "").replace(/[^0-9.\-]/g, "")); return Number.isFinite(n) ? n : null; }
+function parseForenseData(text: string): { prose: string; deductions: Record<string, unknown>[]; obligations: Record<string, unknown>[]; findings: Record<string, unknown>[] } {
+  const deductions: Record<string, unknown>[] = [], obligations: Record<string, unknown>[] = [], findings: Record<string, unknown>[] = [];
+  const start = text.indexOf("<<<FORENSE-DATA>>>");
+  if (start < 0) return { prose: text.trim(), deductions, obligations, findings };
+  const end = text.indexOf("<<<END>>>", start);
+  const block = text.slice(start + 18, end < 0 ? undefined : end);
+  const prose = (text.slice(0, start) + "\n" + (end < 0 ? "" : text.slice(end + 9))).trim();
+  for (const raw of block.split("\n")) {
+    const line = raw.trim(); if (!line.includes("|")) continue;
+    const parts = line.split("|").map((s) => s.trim());
+    const kind = (parts[0] || "").toUpperCase();
+    const kv: Record<string, string> = {};
+    for (const p of parts.slice(1)) { const i = p.indexOf("="); if (i > 0) kv[p.slice(0, i).trim()] = p.slice(i + 1).trim(); }
+    if (kind.includes("DEDUCTION")) deductions.push({ code: kv.code ?? "", name: kv.name ?? "", category: kv.category ?? "", risk: kv.risk ?? "", statute_citation: kv.citation ?? "", savings_estimate: num(kv.savings), basis_amount: num(kv.basis), source_account: kv.account ?? "", confidence: num(kv.confidence), cpa_review_required: /^y/i.test(kv.cpa_review ?? "") || kv.risk === "gray_zone" });
+    else if (kind.includes("OBLIGATION")) obligations.push({ type: kv.type ?? "", amount: num(kv.amount), due_date: kv.due || null, method: kv.method ?? "", citation: kv.citation ?? "" });
+    else if (kind.includes("FINDING")) findings.push({ description: kv.desc ?? "", amount: num(kv.amount), account: kv.account ?? "", severity: kv.severity ?? "" });
+  }
+  return { prose, deductions, obligations, findings };
 }
 
 async function run(sb: SB, tenantId: string, period: string, runId: string | null): Promise<void> {
@@ -86,7 +111,21 @@ async function run(sb: SB, tenantId: string, period: string, runId: string | nul
     // Un centinela de error en CUALQUIER agente → failed (no se deposita un paquete vendible con un error adentro).
     const failed = [auditor, contralor, oficial].find((a) => isSentinel(a.text));
     if (failed) return void await patch("failed", null, { ...prov, reason: "agente_sin_salida" });
-    const pkg = { period, mode: resolvedMode, country, sections: { auditor: auditor.text, contralor: contralor.text, oficial: oficial.text }, data_snapshot: { income, trial, taxObs, deductions_count: Array.isArray(dedus) ? dedus.length : 0, profile, people } };
+    // Contrato de salida v2 (superset versionado). Los totales se RECOMPUTAN en código desde el bloque del
+    // Oficial — nunca se confía en un número del texto libre. Downstream SOLO lee este contrato; campos nuevos
+    // = aditivos. Capas 2/4/5 van RESERVADAS (se llenan sin reabrir el motor).
+    const fd = parseForenseData(oficial.text);
+    const savingsTotal = fd.deductions.reduce((s, d) => s + (typeof d.savings_estimate === "number" ? d.savings_estimate : 0), 0);
+    const confVals = fd.deductions.map((d) => d.confidence).filter((n): n is number => typeof n === "number");
+    const confidenceOverall = confVals.length ? Math.round(confVals.reduce((s, n) => s + n, 0) / confVals.length) : null;
+    const pkg = {
+      contract_version: "2", period, mode: resolvedMode, country,
+      summary: { savings_total: Math.round(savingsTotal * 100) / 100, savings_ytd: null, deductions_count: fd.deductions.length, confidence_overall: confidenceOverall },
+      deductions: fd.deductions, obligations: fd.obligations, findings: fd.findings,
+      restructuring: [], year_end_moves: [], defense: [],
+      sections: { auditor: auditor.text, contralor: contralor.text, oficial: fd.prose },
+      data_snapshot: { income, trial, taxObs, deductions_count: Array.isArray(dedus) ? dedus.length : 0, profile, people },
+    };
     await patch("ready", pkg, prov);
   } catch (e) {
     await patch("failed", null, { tenant_id: tenantId, period_month: period, reason: "excepcion", message: e instanceof Error ? e.message : "error" });

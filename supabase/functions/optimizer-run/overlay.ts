@@ -1,6 +1,8 @@
-// FF-6c.2 · Overlay FORENSE (capa ADITIVA) para el motor optimizer-run. Se concatena DESPUÉS de personaFor()
-// y ANTES de INJECTION_GUARD. NO reemplaza la persona base: reafirma los límites UPL/BORRADOR/procedencia/
-// sellado y acota al agente a los DATOS pre-cargados (determinista, sin tools, auditable para sellar con SHA).
+// FF-6c.2 + FF-13c · Overlay FORENSE (capa ADITIVA) para el motor optimizer-run. SELLADO (SHA): aquí viven SOLO
+// las garantías de LEY/SEGURIDAD que deben ser tamper-evident — UPL/BORRADOR/no-radica, sellado (sin marca),
+// procedencia y el framing de aislamiento. Se concatena DESPUÉS de personaFor() y ANTES del INJECTION_GUARD.
+// Los PROMPTS de tarea, la narrativa seniority y la gramática de emisión viven en ./forense-tasks.ts (NO sellado,
+// evoluciona libre). Frontera de sello: ver docs-nucleo/re-sellado-motor-forence.md.
 
 export function forenseOverlay(mode: string, country: string, biz: string): string {
   const m = mode === "aggressive" ? "agresivo" : "conservador";
@@ -12,19 +14,6 @@ Operás DENTRO del Optimizer Fiscal Forense de "${biz}", en modo "${m}", jurisdi
 - PROCEDENCIA (LEY): cada recomendación nombra su base legal (statute_citation) y el origen del dato.
 - SELLADO: no menciones la plataforma ni otros negocios ni herramientas internas. El negocio es "${biz}".`;
 }
-
-export const TASK_AUDITOR = `# TU TAREA (Auditor Interno)
-Revisá los DATOS del período y señalá anomalías de control: gastos duplicados o atípicos, cuentas "Otros" desproporcionadas, mermas altas, asientos fuera de patrón, clasificaciones dudosas. Por cada hallazgo: la cifra, su cuenta/origen y por qué importa. SEÑALÁS, no corregís. Si no hay nada anómalo, decilo honesto. Prosa clara, sin notas de agenda.`;
-
-export const TASK_CONTRALOR = `# TU TAREA (Contralor)
-Con los DATOS + los hallazgos del Auditor Interno, consolidá la postura contable del período: utilidad bruta/operativa/neta, márgenes, y la BASE LIMPIA sobre la que se calcula lo fiscal (ajustada por lo que el Auditor señaló, si procede). Preparás el número, no lo radicás. Preservá las cifras reales con su período. Marcá BORRADOR.`;
-
-export const TASK_OFICIAL = `# TU TAREA (Oficial de Rentas)
-Con los DATOS + el catálogo de deducciones + las obligaciones estimadas + el trabajo del Auditor y el Contralor, armá el PAQUETE forense del período:
-1) DEDUCCIONES APLICABLES a este negocio (del catálogo): cada una con su base legal (statute_citation) y ahorro estimado anclado al dato real; marcá las gray_zone como "requiere revisión CPA".
-2) OBLIGACIONES del período (IVU, retenciones) con sus montos estimados y vía.
-3) ACCIONES recomendadas, TODAS como BORRADOR para tu CPA.
-No radicás ni firmás. No inventes: si el perfil o el dato no respalda una deducción, no la incluyas.`;
 
 // Centinela de error: respuesta vacía, demasiado corta, o marcador de fallo → NO se deposita paquete vendible.
 export function isSentinel(s: string): boolean {
