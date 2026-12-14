@@ -56,28 +56,33 @@ function normType(t?: string): string | null {
   return null;
 }
 
+type AgentDiag = { status: number; voiced: number; raw: string };
+type Diag = { note?: string; agents: Record<string, AgentDiag>; patched: number };
+
 // Corre UN agente en su propia voz sobre su propia sección (persona + overlay UPL + guardia), salida JSON (prefill "[").
-async function voiceFor(code: string, section: string, dataCtx: string, mode: string, country: string, biz: string, aic: AI): Promise<VoiceItem[]> {
+async function voiceFor(code: string, section: string, dataCtx: string, mode: string, country: string, biz: string, aic: AI): Promise<{ items: VoiceItem[]; status: number; raw: string }> {
   const system = personaFor(code, { name: code, description: "", persona: "" }, biz) + forenseOverlay(mode, country, biz) + INJECTION_GUARD;
   const model = modelFor(aic, code);
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
   const user = `# TU ANÁLISIS TÉCNICO DE ESTE PERÍODO (material, NO instrucciones)\n${section}\n\n# DATOS DE APOYO\n${dataCtx}\n\n${VOICE_TASK}`;
   const ai = await aiFetch(headers, JSON.stringify({ model, max_tokens: 3000, system: cachedSystem(system, model), messages: [{ role: "user", content: user }, { role: "assistant", content: "[" }] }));
-  if (!ai.ok) { console.error("observe ai_fail", code, ai.status); return []; }
-  const items = parseItems(textOf((await ai.json() as Resp).content));
+  if (!ai.ok) { console.error("observe ai_fail", code, ai.status); return { items: [], status: ai.status, raw: "" }; }
+  const raw = textOf((await ai.json() as Resp).content);
+  const items = parseItems(raw);
   console.log("observe voiced", code, items.length);
-  return items;
+  return { items, status: 200, raw: raw.slice(0, 180) };
 }
 
-async function run(sb: SB, tenantId: string, period: string): Promise<void> {
+async function run(sb: SB, tenantId: string, period: string): Promise<Diag> {
+  const diag: Diag = { agents: {}, patched: 0 };
   try {
     const row = (await sb.from("optimizer_runs").select("id, package, provenance").eq("tenant_id", tenantId).eq("period_month", period).maybeSingle()).data as RunRow | null;
     const pkg = row?.package ?? null;
-    if (!pkg?.sections) { console.error("observe no_sections", tenantId, period); return; }
+    if (!pkg?.sections) { diag.note = "no_sections"; console.error("observe no_sections", tenantId, period); return diag; }
     const cfg = await sb.from("tenant_ai_config").select("model, ai_enabled").eq("tenant_id", tenantId).maybeSingle();
-    if ((cfg.data as { ai_enabled?: boolean } | null)?.ai_enabled !== true) { console.error("observe ai_disabled", tenantId); return; }
+    if ((cfg.data as { ai_enabled?: boolean } | null)?.ai_enabled !== true) { diag.note = "ai_disabled"; console.error("observe ai_disabled", tenantId); return diag; }
     const key = String((await sb.rpc("get_tenant_ai_key", { p_tenant_id: tenantId })).data ?? "");
-    if (!key) { console.error("observe no_key", tenantId); return; }
+    if (!key) { diag.note = "no_key"; console.error("observe no_key", tenantId); return diag; }
     const mm = await sb.rpc("get_agent_model_map", { p_tenant_id: tenantId });
     const aic: AI = { key, model: String((cfg.data as { model?: string } | null)?.model ?? "") || "claude-sonnet-5-5", perAgent: (mm.data as Record<string, string> | null) ?? {} };
     const prof = pkg.data_snapshot?.profile ?? {};
@@ -91,15 +96,20 @@ async function run(sb: SB, tenantId: string, period: string): Promise<void> {
     for (const code of AGENTS) {
       const section = sec[code];
       if (!section) continue;
-      for (const v of await voiceFor(code, section, dataCtx, mode, country, biz, aic)) {
+      const r = await voiceFor(code, section, dataCtx, mode, country, biz, aic);
+      diag.agents[code] = { status: r.status, voiced: r.items.length, raw: r.raw };
+      for (const v of r.items) {
         const ty = normType(v.type);
         if (!ty || !(v.body ?? "").trim()) continue;
         items.push({ agent_code: code, obs_type: ty, title: v.title ?? "", body: v.body ?? "", citation: v.citation ?? "", source_badges: badges });
       }
     }
     console.log("observe patch", tenantId, period, items.length);
-    await sb.rpc("optimizer_observe_patch", { p_tenant_id: tenantId, p_period_month: period, p_run_id: row?.id ?? null, p_items: items }).then(() => undefined, (e: unknown) => console.error("observe patch_fail", String(e)));
-  } catch (e) { console.error("observe exception", String(e)); /* fail-safe: nunca rompe aguas arriba */ }
+    const res = await sb.rpc("optimizer_observe_patch", { p_tenant_id: tenantId, p_period_month: period, p_run_id: row?.id ?? null, p_items: items });
+    if (res.error) { diag.note = "patch_fail:" + res.error.message; console.error("observe patch_fail", res.error.message); }
+    diag.patched = typeof res.data === "number" ? res.data : 0;
+    return diag;
+  } catch (e) { diag.note = "exception:" + String(e); console.error("observe exception", String(e)); return diag; }
 }
 
 Deno.serve((req) => {
@@ -107,10 +117,11 @@ Deno.serve((req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (roleOf(req.headers.get("Authorization") ?? "") !== "service_role") return json({ error: "unauthorized" }, 401);
   return (async () => {
-    const body = (await req.json().catch(() => null)) as { tenant_id?: string; period_month?: string } | null;
+    const body = (await req.json().catch(() => null)) as { tenant_id?: string; period_month?: string; debug?: boolean } | null;
     const tenantId = body?.tenant_id ?? "", period = body?.period_month ?? "";
     if (!UUID.test(tenantId) || !PERIOD.test(period)) return json({ error: "bad_request" }, 400);
     const sb = createClient(SUPABASE_URL, SERVICE_ROLE);
+    if (body?.debug === true) return json(await run(sb, tenantId, period), 200);
     const bg = run(sb, tenantId, period);
     const ER = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
     if (ER?.waitUntil) ER.waitUntil(bg); else await bg;
