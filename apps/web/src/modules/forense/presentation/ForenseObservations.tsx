@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "@shared/i18n";
 import { supabase } from "@shared/lib/supabase";
-import { ForenseObservationRow, type ObsEntry } from "@forense/presentation/ForenseObservationRow";
+import { ForenseObsMonthRow, type ObsMonth } from "@forense/presentation/ForenseObsMonthRow";
 
-// Chip Observaciones del Equipo (FF-6c.4): feed transversal DERIVADO de optimizer_runs (no toca el motor
-// sellado). Mismo candado que el paquete via get_optimizer_observations; ZRamos lo ve completo por la subsidia.
+// Chip Observaciones del Equipo (FF-6c.4b): bitácora conversacional — filas por mes (patrón Paquetes) que
+// despliegan las observaciones tipadas del equipo. Lee la tabla optimizer_observations vía RPC gateada.
 export function ForenseObservations() {
   const { t } = useI18n();
-  const [obs, setObs] = useState<ObsEntry[]>([]);
+  const [months, setMonths] = useState<ObsMonth[]>([]);
   useEffect(() => {
     let alive = true;
     void supabase.rpc("get_optimizer_observations").then(({ data }) => {
-      if (alive && Array.isArray(data)) setObs(data as unknown as ObsEntry[]);
+      if (alive && Array.isArray(data)) setMonths(data as unknown as ObsMonth[]);
     });
     return () => {
       alive = false;
@@ -23,12 +23,12 @@ export function ForenseObservations() {
         <div className="text-sm font-bold text-foreground">{t("forenseTabObservaciones")}</div>
         <p className="text-sm text-muted-foreground">{t("forenseObsHint")}</p>
       </div>
-      {obs.length === 0 ? (
+      {months.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("forenseObsEmpty")}</p>
       ) : (
-        <div className="space-y-3">
-          {obs.map((o) => (
-            <ForenseObservationRow key={o.month} o={o} />
+        <div className="space-y-2">
+          {months.map((m) => (
+            <ForenseObsMonthRow key={m.month} m={m} />
           ))}
         </div>
       )}
