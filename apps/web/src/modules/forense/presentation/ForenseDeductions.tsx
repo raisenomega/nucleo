@@ -4,6 +4,7 @@ import { supabase } from "@shared/lib/supabase";
 import { Pagination } from "@shared/components/Pagination";
 import { ForenseDeductionRow, type Deduction } from "@forense/presentation/ForenseDeductionRow";
 import { ForenseMineTotal } from "@forense/presentation/ForenseMineTotal";
+import { useForenseMineSavings } from "@forense/presentation/forense-mine-savings";
 import { qualifies, type BizProfile } from "@forense/domain/forense-eligibility";
 
 type Filter = "all" | "federal" | "pr" | "mine";
@@ -11,18 +12,19 @@ const PAGE_SIZE = 15;
 const CHIPS: Filter[] = ["all", "federal", "pr", "mine"];
 
 // Chip Deducciones (FF-4/FF-6a): catálogo citable paginado 15/pág + chip "Tu Negocio" (match determinista, sin IA).
-// FF-13d.1: cifras reales del paquete del mes por fila (savings por code) + total; downstream get_forense_deduction_savings.
+// FF-13d.1/2: cifras reales del paquete por fila (savings por code) + total + selector de mes (Tu Negocio);
+// downstream get_forense_deduction_savings + get_optimizer_months (vía useForenseMineSavings), sin tocar motor.
 export function ForenseDeductions({ active }: { active: boolean }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const loc = locale === "en" ? "en-US" : "es-ES";
   const [filter, setFilter] = useState<Filter>("all");
   const [rows, setRows] = useState<Deduction[]>([]);
   const [profile, setProfile] = useState<BizProfile>({});
   const [revenue, setRevenue] = useState<number | null>(null);
-  const [byCode, setByCode] = useState<Record<string, number>>({});
+  const { months, sel, setSel, byCode } = useForenseMineSavings(loc);
   const [page, setPage] = useState(1);
   useEffect(() => {
     void supabase.rpc("get_business_profile").then(({ data }) => setProfile((data as unknown as BizProfile) ?? {}));
-    void supabase.rpc("get_forense_deduction_savings").then(({ data }) => setByCode((data as { by_code?: Record<string, number> } | null)?.by_code ?? {}));
     const n = new Date();
     void supabase.rpc("get_income_statement", { p_year: n.getFullYear(), p_month_from: 1, p_month_to: n.getMonth() + 1 })
       .then(({ data }) => setRevenue((data as { summary?: { totalRevenue?: number } } | null)?.summary?.totalRevenue ?? null));
@@ -54,7 +56,7 @@ export function ForenseDeductions({ active }: { active: boolean }) {
           </button>
         ))}
       </div>
-      {filter === "mine" && <ForenseMineTotal total={mineTotal} />}
+      {filter === "mine" && <ForenseMineTotal total={mineTotal} months={months} value={sel} onChange={setSel} />}
       {noEntity ? (
         <p className="text-sm text-muted-foreground">{t("forenseDedMineEmpty")}</p>
       ) : matched.length === 0 ? (
@@ -62,9 +64,7 @@ export function ForenseDeductions({ active }: { active: boolean }) {
       ) : (
         <>
           <div className="space-y-3">
-            {shown.map((d) => (
-              <ForenseDeductionRow key={d.code} d={d} active={active} savings={byCode[d.code]} />
-            ))}
+            {shown.map((d) => <ForenseDeductionRow key={d.code} d={d} active={active} savings={byCode[d.code]} />)}
           </div>
           <Pagination total={matched.length} page={page} pageSize={PAGE_SIZE} onPageChange={setPage} />
         </>
