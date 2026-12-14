@@ -1,11 +1,11 @@
-import { ExternalLink, Pencil, Trash2, CheckCircle2 } from "lucide-react";
+import { ExternalLink, Pencil, Trash2, CheckCircle2, ListTree } from "lucide-react";
 import type { OfficialForm } from "@documents/domain/official-form.types";
 
 const FREQ: Record<string, string> = { monthly: "Mensual", quarterly: "Trimestral", annual: "Anual", event: "Evento" };
 
-type Props = { rows: OfficialForm[]; canManage: boolean; onEdit: (f: OfficialForm) => void; onDelete: (id: string) => void };
+type Props = { rows: OfficialForm[]; canManage: boolean; onEdit: (f: OfficialForm) => void; onDelete: (id: string) => void; onStructure: (f: OfficialForm) => void };
 
-export function OfficialFormsTable({ rows, canManage, onEdit, onDelete }: Props) {
+export function OfficialFormsTable({ rows, canManage, onEdit, onDelete, onStructure }: Props) {
   const cell = "px-3 py-2 align-top";
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
@@ -30,6 +30,7 @@ export function OfficialFormsTable({ rows, canManage, onEdit, onDelete }: Props)
                 ? <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary"><ExternalLink className="h-3.5 w-3.5" />Oficial</a>
                 : "—"}</td>
               {canManage && <td className={cell}><div className="flex gap-2">
+                {f.code && <button type="button" title="Estructura (líneas)" onClick={() => onStructure(f)} className="text-muted-foreground hover:text-foreground"><ListTree className="h-4 w-4" /></button>}
                 <button type="button" onClick={() => onEdit(f)} className="text-muted-foreground hover:text-foreground"><Pencil className="h-4 w-4" /></button>
                 <button type="button" onClick={() => onDelete(f.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
               </div></td>}
