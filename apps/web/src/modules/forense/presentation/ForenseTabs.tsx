@@ -9,11 +9,12 @@ import { ForenseDeductions } from "@forense/presentation/ForenseDeductions";
 import { ForenseDraftsCard } from "@forense/presentation/ForenseDraftsCard";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
 import { ForenseObservations } from "@forense/presentation/ForenseObservations";
+import { ForenseSources } from "@forense/presentation/ForenseSources";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
 
 type Tab = "resumen" | "paquetes" | "borradores" | "observaciones" | "modo" | "fuentes" | "deducciones" | "compartir";
 const TABS: Tab[] = ["resumen", "paquetes", "borradores", "observaciones", "modo", "fuentes", "deducciones", "compartir"];
-const PHASE: Record<string, string> = { fuentes: "FF-8", compartir: "FF-12" };
+const PHASE: Record<string, string> = { compartir: "FF-12" };
 
 // Chip-nav interno de /forense (como Agentes). Resumen = aviso gratis + planillas + estado del mes (FF-3).
 // Cada chip restante muestra su superficie cuando aterriza su fase; mientras, placeholder honesto marcado.
@@ -62,8 +63,9 @@ export function ForenseTabs({ active }: { active: boolean }) {
       {tab === "borradores" && <ForenseDraftsCard />}
       {tab === "paquetes" && <ForenseMonthlyFeed active={active} />}
       {tab === "observaciones" && <ForenseObservations />}
-      {(tab === "fuentes" || tab === "compartir") && (
-        <ForenseSoon label={`${t("forenseSoon")} · ${label[tab]} (${PHASE[tab]})`} />
+      {tab === "fuentes" && <ForenseSources />}
+      {tab === "compartir" && (
+        <ForenseSoon label={`${t("forenseSoon")} · ${label.compartir} (${PHASE.compartir})`} />
       )}
     </div>
   );
