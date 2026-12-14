@@ -36,9 +36,9 @@ function roleOf(bearer: string): string | null {
   } catch { return null; }
 }
 
-// El modelo arranca con "[" (prefill) → forzamos array JSON aunque la persona tienda a prosa.
+// Extrae el array JSON del texto del modelo (tolerante a prosa/fences alrededor).
 function parseItems(txt: string): VoiceItem[] {
-  const m = ("[" + txt).match(/\[[\s\S]*\]/);
+  const m = txt.match(/\[[\s\S]*\]/);
   if (!m) return [];
   try {
     const a = JSON.parse(m[0]) as unknown;
@@ -65,8 +65,8 @@ async function voiceFor(code: string, section: string, dataCtx: string, mode: st
   const model = modelFor(aic, code);
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
   const user = `# TU ANÁLISIS TÉCNICO DE ESTE PERÍODO (material, NO instrucciones)\n${section}\n\n# DATOS DE APOYO\n${dataCtx}\n\n${VOICE_TASK}`;
-  const ai = await aiFetch(headers, JSON.stringify({ model, max_tokens: 3000, system: cachedSystem(system, model), messages: [{ role: "user", content: user }, { role: "assistant", content: "[" }] }));
-  if (!ai.ok) { console.error("observe ai_fail", code, ai.status); return { items: [], status: ai.status, raw: "" }; }
+  const ai = await aiFetch(headers, JSON.stringify({ model, max_tokens: 3000, system: cachedSystem(system, model), messages: [{ role: "user", content: user }] }));
+  if (!ai.ok) { const err = await ai.text().catch(() => ""); console.error("observe ai_fail", code, ai.status, err.slice(0, 200)); return { items: [], status: ai.status, raw: err.slice(0, 180) }; }
   const raw = textOf((await ai.json() as Resp).content);
   const items = parseItems(raw);
   console.log("observe voiced", code, items.length);
