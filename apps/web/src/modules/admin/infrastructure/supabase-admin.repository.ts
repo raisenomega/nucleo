@@ -36,13 +36,15 @@ export const supabaseAdminRepository: IAdminRepository = {
   async changeRole(userId, role): Promise<RepoResult> {
     return ok((await supabase.rpc("change_user_role", { p_user_id: userId, p_role: role })).error);
   },
-  // upsert ON CONFLICT DO NOTHING + .select(): re-invitar el mismo email no rompe ni re-dispara el
-  // trigger (113); data.length===0 => ignorado por duplicado. PK = (tenant_id, email).
+  // Recuperación anclada al host del tenant (/login en allowlist). Aterriza en PASSWORD_RECOVERY; no muta sesión del admin.
+  async resendAccess(email): Promise<RepoResult> {
+    const to = typeof window !== "undefined" ? `${window.location.origin}/login` : undefined;
+    return ok((await supabase.auth.resetPasswordForEmail(email.toLowerCase().trim(), { redirectTo: to })).error);
+  },
+  // upsert ON CONFLICT DO NOTHING + .select(): re-invitar el mismo email es no-op (no re-dispara trigger 113).
   async invite(d): Promise<InviteResult> {
-    const { data, error } = await supabase.from("allowed_emails").upsert(
-      { email: d.email.toLowerCase().trim(), full_name: d.fullName.trim(), role: d.role },
-      { onConflict: "tenant_id,email", ignoreDuplicates: true },
-    ).select();
+    const row = { email: d.email.toLowerCase().trim(), full_name: d.fullName.trim(), role: d.role };
+    const { data, error } = await supabase.from("allowed_emails").upsert(row, { onConflict: "tenant_id,email", ignoreDuplicates: true }).select();
     if (error) return { ok: false, error: error.message };
     return { ok: true, duplicated: !data || data.length === 0 };
   },
@@ -53,9 +55,7 @@ export const supabaseAdminRepository: IAdminRepository = {
   },
   async saveCategory(id, kind, label, expenseClass): Promise<RepoResult> {
     const row = { label, expense_class: expenseClass };
-    return ok((id
-      ? await supabase.from("categories").update(row).eq("id", id)
-      : await supabase.from("categories").insert({ kind, sort: 99, ...row })).error);
+    return ok((id ? await supabase.from("categories").update(row).eq("id", id) : await supabase.from("categories").insert({ kind, sort: 99, ...row })).error);
   },
   async toggleCategory(id, active): Promise<RepoResult> {
     return ok((await supabase.from("categories").update({ active }).eq("id", id)).error);

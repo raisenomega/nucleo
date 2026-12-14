@@ -61,7 +61,7 @@ function SettingsPage() {
         ))}
       </div>
       {cstatus && <ConnectorResultBanner status={cstatus} connector={connector} reason={reason} />}
-      {tab === "team" && isCeo && <AdminTeamTab team={m.team} onInvite={m.invite} onStatus={m.setStatus} onRole={m.changeRole} />}
+      {tab === "team" && isCeo && <AdminTeamTab team={m.team} onInvite={m.invite} onStatus={m.setStatus} onRole={m.changeRole} onResend={m.resendAccess} />}
       {tab === "categories" && <AdminCategoriesTab categories={m.categories} onSave={m.saveCategory} onToggle={m.toggleCategory} onCount={m.countCategoryUsage} onDelete={m.deleteCategory} />}
       {tab === "general" && isCeo && <div className="columns-1 md:columns-2 xl:columns-3 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid"><MyBusinessCard /><AdminSettingsTab settings={m.settings} onSave={m.upsertSetting} /><GlToggleCard /><CostingMethodCard /><GpsRealtimeToggleCard /><FulfillmentToggleCard /></div>}
       {tab === "brand" && isCeo && <AdminBrandTab tenantId={session?.tenantId ?? ""} settings={m.settings} onSaveSetting={m.upsertSetting} />}

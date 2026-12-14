@@ -8,11 +8,12 @@ import type { TeamMember, AppRole, UserStatus, InviteData, RepoResult, InviteRes
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-export function AdminTeamTab({ team, onInvite, onStatus, onRole }: {
+export function AdminTeamTab({ team, onInvite, onStatus, onRole, onResend }: {
   team: readonly TeamMember[];
   onInvite: (d: InviteData) => Promise<InviteResult>;
   onStatus: (id: string, s: UserStatus) => Promise<RepoResult>;
   onRole: (uid: string, role: AppRole) => Promise<RepoResult>;
+  onResend: (email: string) => Promise<RepoResult>;
 }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -42,7 +43,7 @@ export function AdminTeamTab({ team, onInvite, onStatus, onRole }: {
       </div>
       <PinResetRequests />
       <PendingInvites refreshKey={invNonce} />
-      <TeamList team={team} onStatus={onStatus} onRole={onRole} />
+      <TeamList team={team} onStatus={onStatus} onRole={onRole} onResend={onResend} />
     </div>
   );
 }

@@ -16,7 +16,7 @@ function TeamPage() {
   return (
     <div className="space-y-6 p-4 md:p-8">
       <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("team")}</h1>
-      <AdminTeamTab team={m.team} onInvite={m.invite} onStatus={m.setStatus} onRole={m.changeRole} />
+      <AdminTeamTab team={m.team} onInvite={m.invite} onStatus={m.setStatus} onRole={m.changeRole} onResend={m.resendAccess} />
     </div>
   );
 }
