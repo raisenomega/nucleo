@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
-import { buildCedula480_2, type Cedula480, type IncomeStmt, type PkgDeduction } from "@forense/domain/fill-480-2";
+import { buildCedula480_2, type Cedula480, type IncomeStmt, type OfficialLine, type PkgDeduction } from "@forense/domain/fill-480-2";
 
 const anchor = (year: number) => `${year}-01-01`;
 
@@ -22,7 +22,8 @@ export function useCedula480(year: number) {
     setLoading(true);
     const { data } = await supabase.rpc("get_forense_draft", { p_period_month: anchor(year), p_form_code: "480.2" });
     const d = data as { state?: string; field_values?: Cedula480 } | null;
-    setDraft(d?.state === "ok" ? (d.field_values ?? null) : null);
+    const fv = d?.state === "ok" ? (d.field_values ?? null) : null;
+    setDraft(fv?.revision ? fv : null); // solo la cédula detallada (shape nuevo); borrador viejo = regenerar
     setLoading(false);
   }, [year]);
   useEffect(() => { void refetch(); }, [refetch]);
@@ -30,14 +31,16 @@ export function useCedula480(year: number) {
     setGenerating(true);
     try {
       const month = await latestReadyMonth(year);
-      const [incRes, pkgRes] = await Promise.all([
+      const [incRes, pkgRes, linesRes] = await Promise.all([
         supabase.rpc("get_income_statement", { p_year: year, p_month_from: 1, p_month_to: 12 }),
         month ? supabase.rpc("get_optimizer_package", { p_period_month: month }) : Promise.resolve({ data: null }),
+        supabase.rpc("get_official_form_lines", { p_form_code: "480.2", p_fiscal_year: year }),
       ]);
       const income = incRes.data as IncomeStmt | null;
       const pkg = pkgRes.data as { package?: { deductions?: PkgDeduction[] } } | null;
+      const fm = linesRes.data as { lines?: OfficialLine[]; revision?: string } | null;
       if (!income?.summary) return;
-      const cedula = buildCedula480_2(income, pkg?.package?.deductions ?? [], year);
+      const cedula = buildCedula480_2(income, pkg?.package?.deductions ?? [], fm?.lines ?? [], year, fm?.revision ?? "");
       await supabase.rpc("forense_save_draft", { p_period_month: anchor(year), p_form_code: "480.2", p_field_values: cedula, p_status: "ready" });
       await refetch();
     } finally { setGenerating(false); }
