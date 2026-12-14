@@ -7,8 +7,8 @@ set -euo pipefail
 # Archivos sellados: "ruta|SHA1_esperado|etiqueta". Un cambio no registrado en cualquiera => fallo.
 SEALED=(
   "apps/web/src/modules/tenant/domain/invariants.nucleo.ts|77b5c6bf3f157c4e57650fd7ceb7142478306f61|invariantes de tenant"
-  "supabase/functions/optimizer-run/index.ts|0753a12cc0a4caaa0369037cb626edffc5fd4dc7|motor forense (orquestacion/aislamiento)"
-  "supabase/functions/optimizer-run/overlay.ts|b1be7f3a87279e9d92feb712621c27fd37b51d88|motor forense (overlay UPL/sellado)"
+  "supabase/functions/optimizer-run/index.ts|c80d722babe9bbd361c3c9542dbdd7cf28d005c1|motor forense (orquestacion/aislamiento + contrato v2)"
+  "supabase/functions/optimizer-run/overlay.ts|0c063510f8b2e791162d67a8fba37684d64acf2e|motor forense (overlay UPL/sellado/ley)"
 )
 
 fail=0
