@@ -12,7 +12,7 @@ import { ConnectorActivityCard } from "./ConnectorActivityCard";
 import { AgentsPackBar } from "./AgentsPackBar";
 import { PlatformBanner } from "./PlatformBanner";
 import { AGENT_PACKS } from "./packs.data";
-import { PLANS } from "./planes.data";
+import { useBasePlans } from "./planes.base";
 
 // Mi suscripción = dashboard bento de ancho completo (identidad núcleo, fuente display). Panel informativo
 // para decidir con datos: plan + estado + pack + KPIs + interacciones + gráficas reales (serie diaria y por
@@ -25,7 +25,7 @@ export function PlanActualSection() {
   const mine = agents.filter((a) => active.has(a.code));
   const pack = sub?.packCode ? AGENT_PACKS.find((p) => p.sku === sub.packCode) : null;
   const platform = sub?.status === "platform";
-  const planName = PLANS.find((p) => p.sku === sub?.planBase)?.name ?? "—";
+  const planName = useBasePlans().find((p) => p.sku === sub?.planBase)?.name ?? "—";
   const shownStatus: MembershipStatus = platform ? "active" : (sub?.status ?? "active");
   const agentLabels = Object.fromEntries(agents.map((a) => [a.code, en ? a.nameEn : a.name]));
   return (
