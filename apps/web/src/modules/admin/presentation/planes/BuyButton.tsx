@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 
 // Botón de compra real (CTA). Navega al checkout stub con el SKU. Stripe se cablea en una rebanada posterior.
-export function BuyButton({ sku, label = "Activar plan" }: { sku: string; label?: string }) {
+export function BuyButton({ sku, label }: { sku: string; label: string }) {
   const navigate = useNavigate();
   return (
     <button type="button" onClick={() => void navigate({ to: "/planes/checkout", search: { sku } })}
