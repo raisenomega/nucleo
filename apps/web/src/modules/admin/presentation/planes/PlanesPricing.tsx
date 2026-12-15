@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { PlanBaseSection } from "./PlanBaseSection";
 import { AgentPacksSection } from "./AgentPacksSection";
+import { AddOnsSection } from "./AddOnsSection";
 import { CapsSection } from "./CapsSection";
 import { PLANES_COPY } from "./planes.copy";
 
@@ -14,6 +15,7 @@ export function PlanesPricing() {
     <div className="mx-auto max-w-5xl space-y-16">
       <PlanBaseSection />
       <AgentPacksSection />
+      <AddOnsSection />
       <CapsSection />
       <Link to="/equipo-de-agentes" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-neutral-900 px-6 py-5">
         <div>
