@@ -4,15 +4,15 @@ import { ACCESS_MODULES } from "@admin/domain/module-access";
 
 export type PlanBase = "plan_starter" | "plan_pro" | "plan_enterprise";
 
-// Starter "solo quiero mi web": Ventas/CRM + portal + reportes de ventas. Sin ops/finanzas/contabilidad/IA.
+// Starter = la card "solo quiero mi web": Ventas/CRM + Portal + Reportes + Soporte + Config + Planes.
 const STARTER: string[] = [
   "dashboard", "leads", "marketing", "quotes", "billing", "orders",
-  "customers", "accounts_receivable", "reports", "redes", "support",
-  "documents", "settings", "planes",
+  "customers", "reports", "support", "settings", "planes",
 ];
 
-// Pro suma operaciones + finanzas + contabilidad (GL) + RRHH + Forense (destrabado aparte por add-on).
+// Pro suma AR/Redes/Documentos + operaciones + finanzas + contabilidad (GL) + RRHH + Forense (add-on).
 const PRO_ADDS: string[] = [
+  "accounts_receivable", "redes", "documents",
   "routes", "income", "expenses", "payroll", "extraordinary", "inventory",
   "assets", "sales", "reconciliation", "recurring", "accounting",
   "evaluations", "observations", "training", "forense",

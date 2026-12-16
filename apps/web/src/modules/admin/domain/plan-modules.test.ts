@@ -16,21 +16,23 @@ describe("PLAN_MODULES (mapa plan -> módulos visibles)", () => {
     expect(pro.size).toBeGreaterThan(starter.size);
   });
 
-  it("Starter NO revela contabilidad, ops, forense ni gobernanza", () => {
-    for (const m of ["accounting", "routes", "payroll", "inventory", "forense", "cv_destino"]) {
+  it("Starter NO revela AR/Redes/Documentos, contabilidad, ops, forense ni gobernanza", () => {
+    for (const m of ["accounts_receivable", "redes", "documents", "accounting", "routes", "payroll", "inventory", "forense", "cv_destino"]) {
       expect(planRevela(m, "plan_starter")).toBe(false);
     }
   });
 
-  it("Starter SÍ revela su núcleo de ventas/CRM", () => {
-    for (const m of ["dashboard", "leads", "quotes", "billing", "orders", "customers", "planes"]) {
+  it("Starter SÍ revela solo su núcleo de la card (11 módulos)", () => {
+    expect(PLAN_MODULES.plan_starter).toHaveLength(11);
+    for (const m of ["dashboard", "leads", "marketing", "quotes", "billing", "orders", "customers", "reports", "support", "settings", "planes"]) {
       expect(planRevela(m, "plan_starter")).toBe(true);
     }
   });
 
-  it("Pro revela contabilidad y forense; no gobernanza", () => {
-    expect(planRevela("accounting", "plan_pro")).toBe(true);
-    expect(planRevela("forense", "plan_pro")).toBe(true);
+  it("Pro revela AR/Redes/Documentos + contabilidad + forense; no gobernanza", () => {
+    for (const m of ["accounts_receivable", "redes", "documents", "accounting", "forense"]) {
+      expect(planRevela(m, "plan_pro")).toBe(true);
+    }
     expect(planRevela("cv_destino", "plan_pro")).toBe(false);
   });
 
