@@ -1,5 +1,8 @@
 import { CheckSquare, Square } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { planRevelaNav } from "@admin/domain/plan-modules";
+import { PlanLockModal } from "@shared/components/PlanLockModal";
 import type { AppRole } from "@admin/domain/admin.types";
 import type { EmployeeDetailUpdate } from "@admin/domain/employee-detail.types";
 import { ACCESS_MODULES, defaultsFor, type ModuleAccess, type Perm } from "@admin/domain/module-access";
@@ -18,6 +21,8 @@ export function ProfileAccessTab({ role, onRole, onPin, form, set }: {
   form: EmployeeDetailUpdate; set: (k: "module_access", v: ModuleAccess | null) => void;
 }) {
   const { t } = useI18n();
+  const { plan } = useModuleAccess();
+  const locked = !planRevelaNav("accessConfig", plan); // Starter: matriz de accesos bloqueada (upsell).
   const custom = form.module_access != null;
   const eff: ModuleAccess = form.module_access ?? defaultsFor(role);
   function toggle(mk: string, p: Perm) {
@@ -28,6 +33,7 @@ export function ProfileAccessTab({ role, onRole, onPin, form, set }: {
   const fld = "rounded-lg border border-border bg-background p-2 text-sm";
   return (
     <div className="space-y-4">
+      {locked && <PlanLockModal bodyKey="planLockBodyAccess" />}
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-4">
         <label className="space-y-1"><span className="block text-xs font-bold text-muted-foreground">{t("role")}</span>
           <select value={role ?? ""} onChange={(e) => { onRole(e.target.value as AppRole); set("module_access", null); }} className={`block ${fld}`}>
