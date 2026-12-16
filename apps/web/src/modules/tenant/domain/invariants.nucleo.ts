@@ -19,10 +19,17 @@ export const INVARIANTS = Object.freeze({
     maxSecondaryProviders: 2,
     secondaryRequiresAuthorization: true,
   }),
+  economics: Object.freeze({
+    aiMarginFloorPct: 85,
+    aiBudgetPctOfNet: 15,
+    budgetMeasuredBy: "ledger.cost_usd",
+    onBudgetExceeded: "overage_or_byok",
+  }),
   forbidden: Object.freeze([
     "leer o escribir datos de otro tenant",
     "hardcodear hex, nombre, telefono o precio de cliente en src/",
     "activar un proveedor de IA secundario sin autorizacion",
+    "gastar IA por encima del 15% del neto del tenant sin overage ni BYOK",
   ]),
 } as const);
 
@@ -45,4 +52,11 @@ export function isAiProviderAllowed(
   if (provider === INVARIANTS.ai.defaultProvider) return true;
   if (!authorized && INVARIANTS.ai.secondaryRequiresAuthorization) return false;
   return activeSecondaryCount < INVARIANTS.ai.maxSecondaryProviders;
+}
+
+// Guard puro: el gasto de IA de un tenant no puede pasar el techo (15% del neto)
+// sin overage/BYOK. Margen 85% por construcción.
+export function isAiSpendWithinBudget(spentUsd: number, netUsd: number): boolean {
+  const cap = netUsd * (INVARIANTS.economics.aiBudgetPctOfNet / 100);
+  return spentUsd <= cap;
 }
