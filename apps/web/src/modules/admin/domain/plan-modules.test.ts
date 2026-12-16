@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ACCESS_MODULES } from "@admin/domain/module-access";
-import { PLAN_MODULES, planRevela, toPlanBase } from "@admin/domain/plan-modules";
+import { PLAN_MODULES, planRevela, planRevelaNav, toPlanBase } from "@admin/domain/plan-modules";
 
 describe("PLAN_MODULES (mapa plan -> módulos visibles)", () => {
   it("Enterprise revela TODA la matriz de accesos", () => {
@@ -44,6 +44,22 @@ describe("PLAN_MODULES (mapa plan -> módulos visibles)", () => {
 
   it("módulo fuera de la matriz = visible (claves futuras no mapeadas)", () => {
     expect(planRevela("modulo_inexistente", "plan_starter")).toBe(true);
+  });
+
+  it("planRevelaNav: Starter oculta ops/RRHH/contabilidad/redes/management/agentes", () => {
+    for (const k of ["operations", "hr", "accounting", "navRedes", "management", "agentes", "inventory", "finance"]) {
+      expect(planRevelaNav(k, "plan_starter")).toBe(false);
+    }
+    for (const k of ["salesCrm", "landing", "reports"]) {
+      expect(planRevelaNav(k, "plan_starter")).toBe(true);
+    }
+  });
+
+  it("planRevelaNav: Pro revela ops/RRHH/contabilidad/agentes; null = fail-open", () => {
+    for (const k of ["operations", "hr", "accounting", "agentes", "navRedes"]) {
+      expect(planRevelaNav(k, "plan_pro")).toBe(true);
+    }
+    expect(planRevelaNav("operations", null)).toBe(true);
   });
 
   it("toPlanBase hace narrow seguro", () => {

@@ -5,9 +5,11 @@ import { useI18n } from "@shared/i18n";
 import { useBrand } from "@shared/providers/BrandProvider";
 import { useSession } from "@shared/providers/SessionProvider";
 import { useSuperAdmin } from "@shared/hooks/useSuperAdmin";
-import { SECTIONS, REDES_SECTION, FULFILLMENT_NAV, ACCOUNTING_SECTION, HR_SECTION, LANDING_SECTION, CAMPAIGNS_SECTION, ANALYTICS_SECTION, REPORTS_SECTION, MANAGEMENT_SECTION, type NavSection } from "@shared/components/sidebar.nav";
-import { SidebarPinned } from "@shared/components/SidebarPinned";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { planRevelaNav } from "@admin/domain/plan-modules";
+import { tenantSectionsFor, activeSection } from "@shared/components/sidebar.sections";
 import { SUPERADMIN_SECTIONS } from "@shared/components/sidebar.superadmin.nav";
+import { SidebarPinned } from "@shared/components/SidebarPinned";
 import { SidebarSection } from "@shared/components/SidebarSection";
 import { SidebarUser } from "@shared/components/SidebarUser";
 import { useUnseenWebLeads } from "@shared/hooks/useUnseenWebLeads.hook";
@@ -17,24 +19,17 @@ import { useLowStockCount } from "@shared/hooks/useLowStockCount.hook";
 import { useAssetsDueCount } from "@shared/hooks/useAssetsDueCount.hook";
 import { useNotifCount } from "@shared/hooks/useNotifCount.hook";
 
-function activeSection(pathname: string, groups: NavSection[]): string {
-  const s = groups.find((sec) => sec.items.some((i) => i.to && pathname.startsWith(i.to)));
-  return s ? s.title : "";
-}
-
 export function Sidebar({ expanded, onClose, onToggle }: { expanded: boolean; onClose: () => void; onToggle: () => void }) {
   const { t } = useI18n();
   const brand = useBrand();
   const { session } = useSession();
   const { isSuperAdmin } = useSuperAdmin();
   const { pathname } = useLocation();
-  // Superadmin → grupos de PLATAFORMA (no tenant). Tenant → grupos de siempre (+ Landing si CEO/superadmin y activo).
+  const { plan } = useModuleAccess();
+  // Superadmin → grupos de PLATAFORMA. Tenant → grupos filtrados por plan (gatea la vista, nunca el dato).
   const isCeo = session?.role === "ceo" || session?.role === "superadmin";
-  const tenantSections = [REDES_SECTION, ...(brand.fulfillmentEnabled ? SECTIONS.map((s) => (s.title === "salesCrm" ? { ...s, items: [...s.items, ...FULFILLMENT_NAV] } : s)) : SECTIONS), // + Órdenes de venta si fulfillment
-    ...(brand.glEnabled ? [ACCOUNTING_SECTION] : []), HR_SECTION,
-    ...(brand.landingEnabled && isCeo ? [LANDING_SECTION, CAMPAIGNS_SECTION, ANALYTICS_SECTION] : []),
-    REPORTS_SECTION, MANAGEMENT_SECTION];
-  const sections = isSuperAdmin ? SUPERADMIN_SECTIONS : tenantSections;
+  const sections = isSuperAdmin ? SUPERADMIN_SECTIONS
+    : tenantSectionsFor({ fulfillment: brand.fulfillmentEnabled, glEnabled: brand.glEnabled, landing: brand.landingEnabled, isCeo, plan });
   const [openSection, setOpenSection] = useState<string>(() => activeSection(pathname, sections));
   useEffect(() => { const s = activeSection(pathname, sections); if (s) setOpenSection(s); }, [pathname]);
   const { count: unseenWeb } = useUnseenWebLeads(pathname);
@@ -57,7 +52,7 @@ export function Sidebar({ expanded, onClose, onToggle }: { expanded: boolean; on
           {expanded && <span className="font-display text-lg font-bold text-foreground">{brand.displayName || brand.legalName || "Mi Negocio"}</span>}
         </button>
         <nav className="no-scrollbar flex-1 space-y-1 overflow-y-auto p-2">
-          {!isSuperAdmin && <Link to="/dashboard" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${panelActive ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><LayoutDashboard className="h-5 w-5" />{expanded && <span>{t("panel")}</span>}{expanded && panelActive && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}{!isSuperAdmin && <Link to="/agentes" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${pathname.startsWith("/agentes") ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><Bot className="h-5 w-5" />{expanded && <span>{t("agentes")}</span>}{expanded && pathname.startsWith("/agentes") && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}
+          {!isSuperAdmin && <Link to="/dashboard" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${panelActive ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><LayoutDashboard className="h-5 w-5" />{expanded && <span>{t("panel")}</span>}{expanded && panelActive && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}{!isSuperAdmin && planRevelaNav("agentes", plan) && <Link to="/agentes" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${pathname.startsWith("/agentes") ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><Bot className="h-5 w-5" />{expanded && <span>{t("agentes")}</span>}{expanded && pathname.startsWith("/agentes") && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}
           {!isSuperAdmin && <SidebarPinned expanded={expanded} pathname={pathname} ordersBadge={unseenOrders} onNavigate={onNavigate} />}
           {!isSuperAdmin && <div className="my-1 border-b border-border" />}
           {sections.map((s) => (
