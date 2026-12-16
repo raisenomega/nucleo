@@ -46,3 +46,18 @@ export function planRevela(mod: string, plan: PlanBase | null): boolean {
 export function toPlanBase(raw: string | null | undefined): PlanBase | null {
   return raw === "plan_starter" || raw === "plan_pro" || raw === "plan_enterprise" ? raw : null;
 }
+
+// ── Navegación: qué SECCIONES del sidebar + enlaces sueltos ("agentes") revela cada plan.
+// Gate por sección (no por ítem): los ítems con mod:"settings" o sin mod se escapan de can().
+const STARTER_NAV = ["salesCrm", "landing", "landingCampaigns", "landingAnalytics", "reports"];
+const PRO_NAV = [...STARTER_NAV, "operations", "inventory", "finance", "accounting",
+  "hr", "management", "navRedes", "agentes"];
+
+export const PLAN_NAV: Record<PlanBase, string[]> = {
+  plan_starter: STARTER_NAV, plan_pro: PRO_NAV, plan_enterprise: PRO_NAV,
+};
+
+// ¿El plan revela esta clave de navegación (título de sección o enlace suelto)? null = fail-open.
+export function planRevelaNav(key: string, plan: PlanBase | null): boolean {
+  return plan === null ? true : PLAN_NAV[plan].includes(key);
+}
