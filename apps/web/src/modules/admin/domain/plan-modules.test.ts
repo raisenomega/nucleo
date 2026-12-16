@@ -47,7 +47,7 @@ describe("PLAN_MODULES (mapa plan -> módulos visibles)", () => {
   });
 
   it("planRevelaNav: Starter oculta ops/RRHH/contabilidad/redes/management/agentes", () => {
-    for (const k of ["operations", "hr", "accounting", "navRedes", "management", "agentes", "inventory", "finance"]) {
+    for (const k of ["operations", "hr", "accounting", "navRedes", "management", "agentes", "inventory", "finance", "sophia"]) {
       expect(planRevelaNav(k, "plan_starter")).toBe(false);
     }
     for (const k of ["salesCrm", "landing", "reports"]) {
