@@ -435,12 +435,13 @@ Deno.serve(async (req) => {
     if (aic.model === "") aic.model = "claude-sonnet-5-5";                                   // modelo por defecto si el tenant no eligió
     if (aic.key === "") return json({ error: "ai_not_configured_tenant" }, 200);            // tenant real sin key → la UI muestra el mensaje guía
     // Reportes: `ping` (validación BYOK) y la Mesa Colectiva (`board`/`plan`) son de TODOS los tenants.
-    // El resto (Informe de Junta / COO-Juez: agent/floor/judge/board_judge/intel/brief/mesa/close) = SOLO
-    // superadmin, igual que la ruta /agent-report — control server-side, no confiar en el gate del frontend.
+    // El resto (Informe de Junta / COO-Juez: agent/floor/judge/board_judge/intel/brief/mesa/close) = DUEÑO
+    // del tenant (ceo|superadmin), igual que la ruta /agent-report — control server-side, no confiar en el frontend.
+    // (ceo es el dueño de cada negocio; superadmin es la plataforma. Gatear a superadmin bloqueaba a TODO tenant.)
     if (body.report) {
       const OPEN_REPORTS = ["ping", "board", "plan", "migrate_map"];
       if (!OPEN_REPORTS.includes(body.report)) {
-        const su = await sb.rpc("is_superadmin");
+        const su = await sb.rpc("is_ceo_or_above");  // dueño del tenant (ceo|superadmin), no solo superadmin de plataforma
         if (su.data !== true) return json({ error: "forbidden" }, 403);
       }
       return json(await handleReport(sb, body, aic));
