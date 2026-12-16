@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { planRevelaNav } from "@admin/domain/plan-modules";
+import { PlanLockModal } from "@shared/components/PlanLockModal";
 import type { CategoryConfig, RepoResult } from "@admin/domain/admin.types";
 
 const KINDS = ["income", "expense", "extraordinary", "payment_method", "channel", "lead_source", "service_type", "tax_obligation", "asset_type", "asset_condition"];
@@ -14,6 +17,8 @@ export function AdminCategoriesTab({ categories, onSave, onToggle, onCount, onDe
   onDelete: (id: string) => Promise<RepoResult>;
 }) {
   const { t } = useI18n();
+  const { plan } = useModuleAccess();
+  const locked = !planRevelaNav("catConfig", plan); // Starter: config de categorías bloqueada (upsell).
   const [kind, setKind] = useState("income");
   const [label, setLabel] = useState("");
   const [cls, setCls] = useState("fixed");
@@ -32,6 +37,7 @@ export function AdminCategoriesTab({ categories, onSave, onToggle, onCount, onDe
   }
   return (
     <div className="space-y-4">
+      {locked && <PlanLockModal bodyKey="planLockBodyCategories" />}
       <div className="flex flex-wrap items-end gap-2 rounded-lg border border-border bg-card p-4">
         <select value={kind} onChange={(e) => setKind(e.target.value)} className={field}>{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
         <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("categoryName")} className={field} />
