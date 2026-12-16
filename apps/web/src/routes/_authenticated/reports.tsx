@@ -28,12 +28,15 @@ function ReportsPage() {
   const { generating, exportPdf: runPdf } = usePdfExport();
   const brand = usePdfBrand();
   if (!can("reports", "view")) return <Navigate to="/dashboard" />;
-  const fin = can("income", "view") || can("expenses", "view");
+  // Cada pilar gateado por su módulo real (can ya intersecta plan). Starter: Ventas (billing) + Marketing.
+  const finOk = can("income", "view") || can("expenses", "view");
+  const salesOk = finOk || can("billing", "view") || can("sales", "view");
+  const hrOk = can("evaluations", "view") || can("payroll", "view") || can("observations", "view") || can("training", "view");
   const tabs: { id: string; k: TranslationKey }[] = [
-    ...(fin ? [{ id: "sales", k: "pillarSales" as TranslationKey }] : []),
-    { id: "employees", k: "pillarEmployees" },
-    ...(fin ? [{ id: "financial", k: "pillarFinancial" as TranslationKey }] : []),
-    ...(fin && can("marketing", "view") ? [{ id: "marketing", k: "pillarMarketing" as TranslationKey }] : []),
+    ...(salesOk ? [{ id: "sales", k: "pillarSales" as TranslationKey }] : []),
+    ...(hrOk ? [{ id: "employees", k: "pillarEmployees" as TranslationKey }] : []),
+    ...(finOk ? [{ id: "financial", k: "pillarFinancial" as TranslationKey }] : []),
+    ...(can("marketing", "view") ? [{ id: "marketing", k: "pillarMarketing" as TranslationKey }] : []),
   ];
   const active = tabs.some((x) => x.id === tab) ? tab : (tabs[0]?.id ?? "employees");
   const s = m.series;
