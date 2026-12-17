@@ -4,7 +4,7 @@ export type ForenseAddon = { name: string; subtitleEs: string; subtitleEn: strin
 export type EmailPack = { name: string; nameEn: string; mailboxes: string; price: string; sku: string; recommended?: boolean };
 
 export const FORENSE_ADDON: ForenseAddon = {
-  name: "Equipo Forense", price: "149",
+  name: "Agente Fiscal y Contable IA", price: "99",
   subtitleEs: "AUDITORÍA FISCAL FORENSE", subtitleEn: "FORENSIC TAX AUDIT",
   descEs: "Auditoría fiscal forense continua: detecta deducciones perdidas y recupera sobrepagos (hasta 3 años atrás), arma tu paquete de defensa con base legal citable y te avisa de cada vencimiento. Trabaja sobre tus libros, sin contratar un CPA aparte.",
   descEn: "Continuous forensic tax audit: finds missed deductions and recovers overpayments (up to 3 years back), builds your defense package with citable legal basis and alerts you to every deadline. Works on your books, no separate CPA needed.",
