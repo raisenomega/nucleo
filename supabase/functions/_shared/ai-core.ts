@@ -19,7 +19,7 @@ export async function aiFetch(headers: Record<string, string>, body: string, tri
 }
 
 export type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> };
-export type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
+export type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number; server_tool_use?: { web_search_requests?: number } } };
 
 // BYOK: credenciales de IA del TENANT (su key + modelo). `perAgent` = override de modelo por-agente (vacío = todos usan `model`).
 // `tiers` = model_tier del catálogo por-agente (haiku|sonnet|opus); lo usa effectiveModel con TECHO (solo baja).
