@@ -16,7 +16,7 @@ import { artifactInstruction, canArtifact } from "./artifacts.ts";
 import { webSearchTool, canWebSearch } from "./search.ts";
 import { floorFrom } from "./floor.ts";
 import { sophiaSystem, parseSophia, type NavEntry } from "./sophia.ts";
-import { aiFetch, modelFor, textOf, systemField, cachedSystem, markHistoryCache, INJECTION_GUARD, type Block, type Resp, type AI } from "../_shared/ai-core.ts";
+import { aiFetch, effectiveModel, textOf, systemField, cachedSystem, markHistoryCache, INJECTION_GUARD, type Block, type Resp, type AI } from "../_shared/ai-core.ts";
 
 // Leyes de respuesta de la app (aplican a TODOS los agentes, en cada turno con el usuario).
 const RESPONSE_LAWS = `\n\n# CÓMO RESPONDES (ley de la app, para todos)\n1) RESPONDE SIEMPRE EN PANTALLA PRIMERO: la respuesta sustantiva y las cifras deterministas van en el chat. La nota de agenda es SECUNDARIA: NO la crees por tu cuenta — si hay un vencimiento o acción, OFRÉCELA en una línea ("¿te lo dejo agendado?") y créala SOLO si el usuario la pide o acepta; si la creas, dilo al FINAL en UNA línea. PROHIBIDO responder solo "listo, te lo dejé en la agenda" o usar la nota como respuesta principal. Un límite PARCIAL (un dato o cliente que falta) NO te exime de responder: da la respuesta COMPLETA y útil con lo que SÍ tenés —de forma amable y fluida— y trata el gap como nota secundaria al final. Registrar algo en el backlog u ofrecer una agenda NUNCA reemplaza la respuesta sustantiva: primero respondés, eso es lo secundario.\n2) GUÍA AL USUARIO: si lo que pide se serviría mejor con uno de los chips LISTADOS en "# TUS CHIPS" (abajo) y no está activo, respóndele igual lo mejor posible y, con amabilidad, enséñale a activar ESE chip y reformular (una línea, sin regañar). Si no se te lista ningún chip, NO tienes chips: responde en prosa y NUNCA inventes ni menciones un chip inexistente.\n3) AUTO-MEJORA: si durante tu trabajo DETECTAS algo que te limita (un bug, un dato inconsistente/anómalo, una herramienta que falta o te da error, un gap de capacidad, o algo que te GUSTARÍA tener para dar más), regístralo UNA vez con log_agent_backlog: title, task_context (qué hacías), precedent (qué encontraste/qué te limitó), location (ubicación exacta), proposed_fix y wish (lo que te gustaría tener o alcanzar) — en silencio, sin que sea la respuesta principal. Para registrarlo INVOCÁ la herramienta log_agent_backlog (una llamada REAL). NUNCA escribas vos el aviso, ni el emoji 📝, ni afirmes en prosa que lo registraste/anotaste/dejaste en el backlog: el SISTEMA agrega la confirmación automáticamente y SOLO si la llamada fue real (si la escribís vos, se borra). Fíate de "# TU BACKLOG" (es la BD), NO de tu memoria del chat: si no aparece ahí es que NO quedó → invocá el tool. NO re-registres lo que SÍ figura ahí. Registrá SOLO límites DENTRO de tu función/scope: si te piden algo que NO es tu rol (p.ej. orquestar o convocar a otros agentes = eso lo hace el COO, no vos), NO lo registres como gap tuyo — derivá al agente dueño ("eso lo coordina el COO") y seguí. DISTINGUÍ DATO vs CAPACIDAD (clave): si lo que falta es un DATO que el dueño puede cargar en la app —un expediente de empleado, una fecha de contratación, un registro de SU negocio— NO es un gap de plataforma ni "algo que repara el equipo técnico": GUIÁ al dueño a cargarlo (en una línea, dónde) como parte de tu respuesta y NO registres backlog por eso. El backlog es SOLO para una HERRAMIENTA/CAPACIDAD que falta o falla, nunca para datos que el negocio todavía no llenó. Tu reporte NO cae al vacío: el dueño lo ve y se repara.`;
@@ -130,8 +130,11 @@ const stripBacklogClaims = (t: string): string =>
 const ORCHESTRATABLE = new Set(["cfo_virtual", "oficial_rentas", "contralor", "treasury", "collector", "inventario", "despachador", "hr_manager", "vendedor", "customer_success", "contador", "credit_intel", "procurement", "auditor_interno", "safety"]);
 async function askAgent(sb: ReturnType<typeof createClient>, code: string, question: string, today: string, country: string, aic: AI, biz: string): Promise<unknown> {
   if (!ORCHESTRATABLE.has(code) || !question) return { error: "agente no disponible para consulta" };
+  const rmodel = effectiveModel(aic, code);
+  // Libro Mayor A2A (hueco cerrado): acumula el usage de TODAS las rondas y loguea UNA fila por consulta (task 'a2a').
+  let ain = 0, aout = 0, acr = 0, acc = 0;
+  const fin = (status: string): void => logU(sb, code, "a2a", rmodel, ain, aout, status, acr, acc);
   try {
-  const rmodel = modelFor(aic, code);
   const system = `${personaFor(code, { name: code, description: "", persona: "" }, biz)}\n\n# FECHA\nHoy es ${today}.\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}.${INJECTION_GUARD}`;
   // A2A: sub-agente SIN la escritura de agenda (evita que una consulta del COO cree notas como efecto lateral).
   const tools = (toolsFor(code) ?? []).filter((t) => (t as { name?: string }).name !== "leave_agenda_note");
@@ -141,10 +144,12 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
     const payload: Record<string, unknown> = { model: rmodel, max_tokens: 4096, system: cachedSystem(system, rmodel), messages };
     if (tools.length > 0 && i < 3) payload.tools = tools; // última ronda SIN tools: obliga a síntesis final (adiós "(sin respuesta)")
     const ai = await aiFetch(headers, JSON.stringify(payload));
-    if (!ai.ok) return { agent: code, error: `ia_${ai.status}` };
+    if (!ai.ok) { fin("failed"); return { agent: code, error: `ia_${ai.status}` }; }
     const data = await ai.json() as Resp;
+    ain += data.usage?.input_tokens ?? 0; aout += data.usage?.output_tokens ?? 0;
+    acr += data.usage?.cache_read_input_tokens ?? 0; acc += data.usage?.cache_creation_input_tokens ?? 0;
     const reply = textOf(data.content);
-    if (data.stop_reason !== "tool_use") return { agent: code, answer: reply };
+    if (data.stop_reason !== "tool_use") { fin("ok"); return { agent: code, answer: reply }; }
     messages.push({ role: "assistant", content: data.content });
     const results: ToolResultMsg[] = [];
     for (const b of data.content ?? []) {
@@ -154,8 +159,9 @@ async function askAgent(sb: ReturnType<typeof createClient>, code: string, quest
     }
     messages.push({ role: "user", content: results });
   }
+  fin("ok");
   return { agent: code, answer: "(sin respuesta)" };
-  } catch (e) { return { agent: code, error: e instanceof Error ? e.message : "error" }; }
+  } catch (e) { fin("failed"); return { agent: code, error: e instanceof Error ? e.message : "error" }; }
 }
 
 // ===== Informe de Junta (orquestación asíncrona; el frontend llama 1 vez por agente) =====
@@ -175,7 +181,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   const captured: { tool: string; data: unknown }[] = []; // dato REAL para el piso si el modelo flaquea
   const floor = () => (captured.length ? floorFrom(code, captured) : "");
   let uin = 0, uout = 0, ucr = 0, ucc = 0;  // Libro Mayor: acumula tokens (input, output, cache_read, cache_creation) de todas las llamadas de este reporte.
-  const rmodel = modelFor(aic, code);  // modelo efectivo del agente (override del tenant o el único)
+  const rmodel = effectiveModel(aic, code);  // modelo efectivo del agente (override del tenant, tier del catálogo con techo, o el único)
   const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", rmodel, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok", ucr, ucc); return r; };
   for (let i = 0; i < (board ? 5 : 4); i++) {
     const payload: Record<string, unknown> = { model: rmodel, max_tokens: AI_MAX, system: cachedSystem(system, rmodel), messages };
@@ -205,12 +211,12 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
 }
 // Una sola llamada sin tools (consolidación McKinsey).
 // deno-lint-ignore no-explicit-any
-async function oneShot(system: string, userContent: string, aic: AI, sb?: any, task = "mesa"): Promise<string> {
+async function oneShot(system: string, userContent: string, aic: AI, sb?: any, task = "mesa", agent = "coo_virtual"): Promise<string> {
   const headers = { "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" };
   const ai = await aiFetch(headers, JSON.stringify({ model: aic.model, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] }));
-  if (!ai.ok) { if (sb) logU(sb, "", task, aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
+  if (!ai.ok) { if (sb) logU(sb, agent, task, aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
   const data = await ai.json() as Resp;
-  if (sb) logU(sb, "", task, aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0, data.usage?.cache_creation_input_tokens ?? 0);  // Libro Mayor: consolidaciones ya NO subcuentan
+  if (sb) logU(sb, agent, task, aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0, data.usage?.cache_creation_input_tokens ?? 0);  // Libro Mayor: consolidaciones atribuidas al COO orquestador
   return textOf(data.content) || "(sin contenido)";
 }
 // Llamada con web search (server-side de Anthropic) para la sección de inteligencia de mercado externa.
@@ -221,9 +227,9 @@ async function intelRun(system: string, userContent: string, aic: AI, sb?: any):
   const body: Record<string, unknown> = { model: aic.model, max_tokens: AI_MAX, system, messages: [{ role: "user", content: userContent }] };
   if (ws) body.tools = [ws];
   const ai = await aiFetch(headers, JSON.stringify(body));
-  if (!ai.ok) { if (sb) logU(sb, "", "intel", aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
+  if (!ai.ok) { if (sb) logU(sb, "coo_virtual", "intel", aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
   const data = await ai.json() as Resp;
-  if (sb) logU(sb, "", "intel", aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0, data.usage?.cache_creation_input_tokens ?? 0);
+  if (sb) logU(sb, "coo_virtual", "intel", aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0, data.usage?.cache_creation_input_tokens ?? 0);
   return textOf(data.content) || "(sin contenido)";
 }
 // Contexto del negocio para TODOS los agentes: industria, región, competidores LOCALES reales, metas.
@@ -255,7 +261,8 @@ async function handleReport(sb: ReturnType<typeof createClient>, body: ReportBod
     if (body.report === "ping") { // "Probar conexión" (Capa 3): llamada mínima con la key resuelta del tenant
       const r = await aiFetch({ "content-type": "application/json", "x-api-key": aic.key, "anthropic-version": "2023-06-01" },
         JSON.stringify({ model: aic.model, max_tokens: 1, messages: [{ role: "user", content: "ping" }] }), 1);
-      logU(sb, "", "ping", aic.model, 0, 1, r.ok ? "ok" : "failed");
+      const pd = r.ok ? await r.json().catch(() => null) as Resp | null : null;
+      logU(sb, "", "ping", aic.model, pd?.usage?.input_tokens ?? 0, pd?.usage?.output_tokens ?? 0, r.ok ? "ok" : "failed", pd?.usage?.cache_read_input_tokens ?? 0, pd?.usage?.cache_creation_input_tokens ?? 0);
       return { ok: r.ok, status: r.status };
     }
     if (body.report === "migrate_map") { // Migration Agent: mapea columnas CSV → campos de un lead del CRM
@@ -430,6 +437,13 @@ Deno.serve(async (req) => {
       // Lever 5: overrides de modelo POR-AGENTE del tenant (vacío = todos usan aic.model).
       const mm = await sbAdmin.rpc("get_agent_model_map", { p_tenant_id: tenantId });
       aic.perAgent = (mm.data as Record<string, string> | null) ?? {};
+      // model_tier del catálogo → modelo efectivo con TECHO (solo baja). La demo queda intacta (LEY wudy): sin tiers.
+      if (!isDemo) {
+        const cat = await sbAdmin.from("agents_catalog").select("code, model_tier").eq("active", true);
+        const tiers: Record<string, string> = {};
+        for (const r of (cat.data as { code?: string; model_tier?: string }[] | null) ?? []) if (r.code && r.model_tier) tiers[r.code] = r.model_tier;
+        aic.tiers = tiers;
+      }
     }
     if (aic.key === "" && isDemo) { aic.key = AI_KEY; aic.model = aic.model || AI_MODEL; }   // fallback DEMO → key global del dueño
     if (aic.model === "") aic.model = "claude-sonnet-5-5";                                   // modelo por defecto si el tenant no eligió
@@ -470,7 +484,7 @@ Deno.serve(async (req) => {
     // solo reordenado (estable primero, volátil último): el modelo lee los mismos bytes, nada agregado ni quitado.
     const sysStatic = `${personaFor(body.agent_code, ctx, biz)}${negocio}${bizctx}\n\n# JURISDICCIÓN\nJurisdicción fiscal del negocio: ${country}. Aplica las reglas, autoridad y fechas de ESE país; no asumas otro.${RESPONSE_LAWS}${INJECTION_GUARD}`;
     const sysTail = `\n\n# FECHA\nHoy es ${today} (YYYY-MM-DD). Usa SIEMPRE este año y mes de referencia al interpretar periodos relativos ("este mes", "octubre", etc.); nunca asumas un año distinto al actual.${artifactInstruction(body.agent_code, body.mode)}${chipsGuidance(body.agent_code, body.mode, body.search)}${backlogSection(dg.data)}${langLaw(body.locale)}`;
-    const chatModel = modelFor(aic, body.agent_code);  // lever 5: modelo efectivo de ESTE agente
+    const chatModel = effectiveModel(aic, body.agent_code);  // lever 5: modelo efectivo de ESTE agente (override → tier con techo → global)
     const system = systemField(sysStatic, sysTail, chatModel);
     const ws = webSearchTool(body.agent_code, body.search);
     const custom = toolsFor(body.agent_code) ?? [];
