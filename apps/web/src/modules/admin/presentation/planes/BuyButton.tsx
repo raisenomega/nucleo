@@ -1,19 +1,31 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@shared/lib/supabase";
+import { useToast } from "@shared/providers/toast-context";
 
-// Botón de compra. Intenta un Checkout real de plataforma (modo test o live según la key del
-// conector); si el conector no está listo o el código no está en el catálogo, cae al stub.
+type Res = { checkout_url?: string; error?: string } | null;
+// Motivos por los que el checkout no abre (se muestran al usuario en vez de fallar mudo).
+const MSG: Record<string, string> = {
+  no_tenant: "Entra como usuario de un tenant (no como superadmin) para activar un plan.",
+  platform_stripe_not_enabled: "Falta conectar y validar Stripe de plataforma en Mis Ingresos.",
+  no_secret: "La clave de Stripe de plataforma no está disponible.",
+  unknown_code: "Este ítem todavía no está disponible para cobro.",
+  stripe_rejected: "Stripe rechazó la solicitud. Revisa la configuración.",
+  stripe_unreachable: "No se pudo contactar a Stripe. Intenta de nuevo.",
+};
+
+// Botón de compra. Lanza el Checkout real de plataforma (modo test o live según la key del conector);
+// si falla, muestra el motivo exacto en un aviso.
 export function BuyButton({ sku, label }: { sku: string; label: string }) {
-  const navigate = useNavigate();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);
-    const { data } = await supabase.rpc("platform_subscription_checkout", { p_code: sku, p_return_origin: window.location.origin });
+    const { data, error } = await supabase.rpc("platform_subscription_checkout", { p_code: sku, p_return_origin: window.location.origin });
     setBusy(false);
-    const url = (data as { checkout_url?: string } | null)?.checkout_url;
-    if (url) { window.location.href = url; return; }
-    void navigate({ to: "/planes/checkout", search: { sku } });
+    const res = data as Res;
+    if (res?.checkout_url) { window.location.href = res.checkout_url; return; }
+    const code = res?.error ?? (error ? "stripe_unreachable" : "unknown_code");
+    toast.error(MSG[code] ?? "No se pudo iniciar el checkout.");
   };
   return (
     <button type="button" disabled={busy} onClick={() => void go()}
