@@ -1,11 +1,30 @@
-import { DollarSign, Building2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { DollarSign } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { PlatformStripeConfigPanel } from "@admin/presentation/PlatformStripeConfigPanel";
+import { PlatformTenantChips, type MainChip, type SubChip } from "@admin/presentation/PlatformTenantChips";
+import { TenantBillingTable } from "@admin/presentation/TenantBillingTable";
+import { TenantBillingModal } from "@admin/presentation/TenantBillingModal";
+import { usePlatformTenants, type TenantBillingRow } from "@admin/application/usePlatformTenants.hook";
 
-// "Mis Ingresos" (R5.1a) — cockpit de ingresos de plataforma. En esta rebanada: el conector
-// de cobro. El detalle por tenant (ciclos/MRR/plan/add-ons) llega cuando Stripe cobre de verdad.
+const EMAIL_SUBS: SubChip[] = ["email_basico", "email_equipo", "email_negocio", "email_extra"];
+function filterRows(rows: readonly TenantBillingRow[], chip: MainChip, sub: SubChip): TenantBillingRow[] {
+  if (chip !== "addon") return rows.filter((r) => r.planBase === chip);
+  if (sub === "pack") return rows.filter((r) => r.packCode === "pack_enterprise");
+  if (sub === "forense") return rows.filter((r) => r.forense);
+  return []; // sub-chips de email: sin dato por-tenant aún (se cablea con el cobro)
+}
+
+// "Mis Ingresos" (superadmin): conector de cobro + cockpit por tenant (chips -> tabla -> modal).
 export function PlatformIncomePage() {
   const { t } = useI18n();
+  const { rows, loading, loadDetail } = usePlatformTenants();
+  const [chip, setChip] = useState<MainChip>("plan_starter");
+  const [sub, setSub] = useState<SubChip>("pack");
+  const [viewing, setViewing] = useState<string | null>(null);
+  const shown = useMemo(() => filterRows(rows, chip, sub), [rows, chip, sub]);
+  const emailEmpty = chip === "addon" && EMAIL_SUBS.includes(sub);
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
       <header className="space-y-1">
@@ -18,11 +37,14 @@ export function PlatformIncomePage() {
         <PlatformStripeConfigPanel />
       </section>
 
-      <section className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-center">
-        <Building2 className="mx-auto h-8 w-8 text-muted-foreground" />
-        <p className="mt-2 text-sm font-bold text-foreground">{t("platformIncomeTenantsSoon")}</p>
-        <p className="text-sm text-muted-foreground">{t("platformIncomeTenantsSoonHint")}</p>
+      <section className="space-y-3">
+        <PlatformTenantChips chip={chip} sub={sub} onChip={setChip} onSub={setSub} />
+        {loading ? <p className="text-sm text-muted-foreground">{t("bibliaLoading")}</p>
+          : emailEmpty ? <p className="rounded-lg border border-dashed border-border bg-card/50 p-6 text-center text-sm text-muted-foreground">{t("platformEmailAddonSoon")}</p>
+          : <TenantBillingTable rows={shown} onView={setViewing} />}
       </section>
+
+      {viewing && <TenantBillingModal tenantId={viewing} loadDetail={loadDetail} onClose={() => setViewing(null)} />}
     </div>
   );
 }
