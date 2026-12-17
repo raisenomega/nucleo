@@ -8,7 +8,7 @@ import { agentPhoto } from "@cognition/presentation/agent-photo";
 import { AgentHireAvatar } from "@cognition/presentation/AgentHireAvatar";
 import { JurisdictionFlags } from "@cognition/presentation/JurisdictionFlags";
 
-// Ficha comercial de un agente IA (estilo CV limpio): foto + persona + especialidad + control + jurisdicción + precio.
+// Ficha comercial de un agente IA (estilo CV limpio): foto + persona + especialidad + control + jurisdicción.
 export function AgentHireCard({ agent, active, onHire }: {
   agent: CatalogAgent; active: boolean; onHire: (a: CatalogAgent) => void;
 }) {
@@ -33,8 +33,7 @@ export function AgentHireCard({ agent, active, onHire }: {
         <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">{en ? ctl.en : ctl.es}</span>
         <JurisdictionFlags code={agent.code} />
       </div>
-      <div className="mt-4 flex items-center justify-between">
-        <p className="font-display text-lg font-bold text-foreground">${agent.pricingMonthly}<span className="text-xs font-normal text-muted-foreground">/{en ? "mo" : "mes"}</span></p>
+      <div className="mt-4 flex items-center justify-end">
         {active
           ? <Link to="/agentes" className="flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold text-foreground"><Check className="h-3.5 w-3.5 text-accent" /> {en ? "Active" : "Activo"}</Link>
           : <button type="button" onClick={() => onHire(agent)} className="rounded-lg bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground">{en ? "Hire" : "Contratar"}</button>}

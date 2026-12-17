@@ -29,7 +29,6 @@ export function AgentHireModal({ agent, onClose }: { agent: CatalogAgent; onClos
           <span className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">{en ? ctl.en : ctl.es}</span>
           <JurisdictionFlags code={agent.code} />
         </div>
-        <p className="mt-4 font-display text-2xl font-bold text-foreground">${agent.pricingMonthly}<span className="text-sm font-normal text-muted-foreground">/{en ? "mo" : "mes"}</span></p>
         {done
           ? <p className="mt-4 flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm text-foreground"><Check className="h-4 w-4 text-accent" /> {en ? "Request sent — we'll activate it in your plan." : "Solicitud enviada — lo activaremos en tu plan."}</p>
           : <button type="button" onClick={() => setDone(true)} className="mt-4 w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">{en ? "Request activation" : "Solicitar activación"}</button>}
