@@ -83,14 +83,15 @@ if [ -n "$AUTH" ]; then fail_block "$AUTH"; else ok_line; fi
 # - support_platform_config: singleton global del "Modo autónomo (Sophia)" del Centro de Ayuda (superadmin-only, aplica a todos los tenants).
 # - platform_plans: catálogo de planes de plataforma (billing plataforma->tenant, superadmin-only, mismos 3 planes para todos; RLS default-deny).
 # - platform_stripe_config: conector Stripe de la cuenta de PLATAFORMA (1 fila, superadmin-only; cobra a los tenants; RLS default-deny).
+# - platform_addons: catálogo de add-ons de plataforma (pack/forense/email; superadmin-only, mismos para todos; RLS default-deny).
 # Exenciones legítimas a la regla tenant_id obligatorio:
-# 1. Tablas globales-por-diseño: tenants, categories, settings, tenant_order_counters, rate_limit_public, sentinel_scans, hermes_checkpoints, support_platform_config, platform_plans, platform_stripe_config.
+# 1. Tablas globales-por-diseño: tenants, categories, settings, tenant_order_counters, rate_limit_public, sentinel_scans, hermes_checkpoints, support_platform_config, platform_plans, platform_stripe_config, platform_addons.
 # 2. Sub-estructuras que heredan tenant_id del parent (partition of).
 section "8. Migraciones con tabla sin tenant_id:"
 NO_TENANT=""
 if [ -d "$MIG_DIR" ]; then
   while IFS= read -r f; do
-    if grep -qiE "create table[[:space:]]+(if not exists[[:space:]]+)?(public\.)?(tenants|categories|settings|tenant_order_counters|rate_limit_public|sentinel_scans|hermes_checkpoints|support_platform_config|platform_plans|platform_stripe_config|marketing_[a-z_]+)" "$f" || grep -qiE "partition of" "$f"; then
+    if grep -qiE "create table[[:space:]]+(if not exists[[:space:]]+)?(public\.)?(tenants|categories|settings|tenant_order_counters|rate_limit_public|sentinel_scans|hermes_checkpoints|support_platform_config|platform_plans|platform_stripe_config|platform_addons|marketing_[a-z_]+)" "$f" || grep -qiE "partition of" "$f"; then
       continue
     fi
     if grep -qiE "create table" "$f" && ! grep -qE "tenant_id[[:space:]]+uuid" "$f"; then
