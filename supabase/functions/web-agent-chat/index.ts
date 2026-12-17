@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
       ? [...(text ? [{ type: "text", text }] : [{ type: "text", text: "(foto adjunta)" }]), imgBlock]
       : text;
     const messages: { role: string; content: unknown }[] = [...history, { role: "user", content: userContent }];
-    let reply = "", leadDone = false, quoteDone = false, tin = 0, tout = 0, cread = 0;
+    let reply = "", leadDone = false, quoteDone = false, tin = 0, tout = 0, cread = 0, ccreate = 0;
     let quoteData: EdgeQuote | undefined;
     let leadId: string | undefined; // Gap 6: id del lead captado (lead-first para ligar la cotización).
     // Bucle tool-use ACOTADO (máx 4 rondas). Una ronda final SIN tools fuerza la respuesta al cliente.
@@ -240,9 +240,10 @@ Deno.serve(async (req) => {
       const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify(payload) });
       if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
       const data = await ai.json() as Resp;
-      tin += (data.usage?.input_tokens ?? 0) + (data.usage?.cache_creation_input_tokens ?? 0);
+      tin += data.usage?.input_tokens ?? 0;
       tout += data.usage?.output_tokens ?? 0;
       cread += data.usage?.cache_read_input_tokens ?? 0;
+      ccreate += data.usage?.cache_creation_input_tokens ?? 0;
       reply = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
       if (data.stop_reason !== "tool_use") break;
       messages.push({ role: "assistant", content: data.content });
@@ -269,7 +270,7 @@ Deno.serve(async (req) => {
       if (sr?.status === "ok") quoteApprovalUrl = sr.approval_url ?? null;
     }
     // Libro Mayor de IA (C.3): registra el consumo del agente web con tenant explícito (canal anónimo).
-    void sb.rpc("log_ai_usage_for", { p_tenant_id: tenantId, p_agent_code: "vendedor_web", p_task_type: "chat", p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: "ok", p_cache_read: cread }).then(() => {}, () => {});
+    void sb.rpc("log_ai_usage_for", { p_tenant_id: tenantId, p_agent_code: "vendedor_web", p_task_type: "chat", p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: "ok", p_cache_read: cread, p_cache_creation: ccreate }).then(() => {}, () => {});
     return json({ reply, name, avatarUrl, leadCreated: leadDone, quoteCreated: quoteDone, quote: quoteData, quoteApprovalUrl });
   } catch (e) {
     return new Response(JSON.stringify({ error: "exception", detail: String(e) }), { status: 500, headers: { "content-type": "application/json" } });
