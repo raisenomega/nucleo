@@ -22,10 +22,27 @@ export type Block = { type: string; text?: string; id?: string; name?: string; i
 export type Resp = { content?: Block[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
 
 // BYOK: credenciales de IA del TENANT (su key + modelo). `perAgent` = override de modelo por-agente (vacío = todos usan `model`).
-export type AI = { key: string; model: string; perAgent?: Record<string, string> };
+// `tiers` = model_tier del catálogo por-agente (haiku|sonnet|opus); lo usa effectiveModel con TECHO (solo baja).
+export type AI = { key: string; model: string; perAgent?: Record<string, string>; tiers?: Record<string, string> };
 
 // Modelo EFECTIVO de un agente: su override del tenant, o el modelo único del tenant.
 export const modelFor = (aic: AI, code: string): string => (code && aic.perAgent?.[code]) || aic.model;
+
+// model_tier del catálogo → modelo concreto (gen vigente). opus se mapea a su modelo real; el techo lo aplica effectiveModel.
+const TIER_MODEL: Record<string, string> = { haiku: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5", opus: "claude-opus-5-5" };
+// Rango de costo: haiku < sonnet < opus. Desconocido = sonnet (2), para no subir por error.
+const MODEL_RANK: Record<string, number> = { "claude-haiku-5-5": 1, "claude-haiku-4-5": 1, "claude-sonnet-5-5": 2, "claude-sonnet-5": 2, "claude-opus-5-5": 3, "claude-opus-5": 3, "claude-opus-4-8": 3 };
+const rankOf = (m: string): number => MODEL_RANK[m] ?? 2;
+// Modelo EFECTIVO con TECHO: override explícito del tenant gana; si no, el MÁS BARATO entre el tier del catálogo
+// y el modelo global del tenant (nunca sube por encima de lo que el tenant ya paga). Sin tier/global → global.
+export const effectiveModel = (aic: AI, code: string): string => {
+  const override = code ? aic.perAgent?.[code] : "";
+  if (override) return override;
+  const tier = code ? aic.tiers?.[code] : "";
+  const tm = tier ? TIER_MODEL[tier] : "";
+  if (!tm || !aic.model) return aic.model;
+  return rankOf(tm) <= rankOf(aic.model) ? tm : aic.model;
+};
 
 export const textOf = (content: Block[] | undefined): string =>
   (content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
