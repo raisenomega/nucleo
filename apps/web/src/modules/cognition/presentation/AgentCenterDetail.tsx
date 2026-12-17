@@ -33,7 +33,7 @@ export function AgentCenterDetail({ agent, active, sessionId, newNonce, onSessio
             <Lock className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />
             <p className="text-sm font-bold text-foreground">{t("agNotActive")}</p>
             <p className="mb-3 text-xs text-muted-foreground">{t("agNotActiveHint")}</p>
-            <span className="inline-block rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Activar · ${agent.pricingMonthly}/mes</span>
+            <span className="inline-block rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{en ? "Activate" : "Activar"}</span>
           </div>
         )}
     </div>
