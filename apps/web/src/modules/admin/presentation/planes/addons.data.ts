@@ -13,8 +13,8 @@ export const FORENSE_ADDON: ForenseAddon = {
 // Costo mayorista del buzón ~$1-3/mes → los packs dejan margen. Incluyen la bandeja de NÚCLEO.
 export const EMAIL_INCLUDES_ES = "Buzones @tudominio.com dentro de la bandeja de NÚCLEO · firma corporativa · los agentes IA trabajan sobre tu correo (con Agent Pack). Sin contratos de años.";
 export const EMAIL_INCLUDES_EN = "Mailboxes @yourdomain.com inside the NÚCLEO inbox · corporate signature · AI agents work on your email (with Agent Pack). No multi-year contracts.";
-export const EMAIL_EXTRA_ES = "¿Necesitas más? Buzón adicional $4/mes. Sobre volumen alto, pricing negociado.";
-export const EMAIL_EXTRA_EN = "Need more? Additional mailbox $4/mo. On high volume, negotiated pricing.";
+export const EMAIL_EXTRA_ES = "¿Necesitas más? Buzón adicional $9/mes. Sobre volumen alto, pricing negociado.";
+export const EMAIL_EXTRA_EN = "Need more? Additional mailbox $9/mo. On high volume, negotiated pricing.";
 
 export const EMAIL_PACKS: EmailPack[] = [
   { name: "Básico", nameEn: "Basic", mailboxes: "3", price: "19", sku: "email_basico" },
