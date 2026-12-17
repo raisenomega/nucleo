@@ -3,7 +3,6 @@ import { useI18n } from "@shared/i18n";
 import { PlanBaseSection } from "./PlanBaseSection";
 import { AgentPacksSection } from "./AgentPacksSection";
 import { AddOnsSection } from "./AddOnsSection";
-import { CapsSection } from "./CapsSection";
 import { PLANES_COPY } from "./planes.copy";
 
 // Vista por defecto de /planes: el pricing de la plataforma (3 secciones) + barra al catálogo + pie.
@@ -16,7 +15,6 @@ export function PlanesPricing() {
       <PlanBaseSection />
       <AgentPacksSection />
       <AddOnsSection />
-      <CapsSection />
       <Link to="/equipo-de-agentes" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-neutral-900 px-6 py-5">
         <div>
           <p className="text-base font-bold text-white">{c.ctaTitle}</p>
