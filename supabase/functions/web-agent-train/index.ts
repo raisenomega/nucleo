@@ -19,12 +19,12 @@ const AI_MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "";
 const API = "https://api.anthropic.com/v1/messages";
 
 type Turn = { from: "client" | "seller"; text: string };
-type Usage = { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number };
+type Usage = { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number };
 
 // Libro Mayor de IA (C.3): el entrenador corre con el JWT del dueño → log_ai_usage usa current_tenant().
 function logUsage(sb: ReturnType<typeof createClient>, task: string, model: string, u?: Usage): void {
   void sb.rpc("log_ai_usage", { p_agent_code: "vendedor_web", p_task_type: task, p_model: model,
-    p_tokens_in: u?.input_tokens ?? 0, p_tokens_out: u?.output_tokens ?? 0, p_status: "ok", p_cache_read: u?.cache_read_input_tokens ?? 0 }).then(() => {}, () => {});
+    p_tokens_in: u?.input_tokens ?? 0, p_tokens_out: u?.output_tokens ?? 0, p_status: "ok", p_cache_read: u?.cache_read_input_tokens ?? 0, p_cache_creation: u?.cache_creation_input_tokens ?? 0 }).then(() => {}, () => {});
 }
 
 async function aiKey(svc: ReturnType<typeof createClient>, tenantId: string): Promise<{ key: string; model: string }> {
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
       if (!transcript.trim()) return json({ error: "empty" });
       const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 1000, system: distillPersona(locale), messages: [{ role: "user", content: transcript }] }) });
       if (!ai.ok) return json({ error: "ai_unavailable" });
-      const data = await ai.json() as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number } };
+      const data = await ai.json() as { content?: { type: string; text?: string }[]; usage?: Usage };
       logUsage(userSb, "distill", "claude-haiku-5-5", data.usage);
       const adn = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
       const upd = await userSb.from("web_agent_tones").update({ adn }).eq("id", toneId);

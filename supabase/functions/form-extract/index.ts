@@ -52,6 +52,8 @@ Deno.serve(async (req) => {
     const r = await aiFetch(headers, payload);
     if (!r.ok) return reply({ error: "ai_error", status: r.status }, 200);
     const data = (await r.json()) as Resp;
+    // Libro Mayor: tooling de PLATAFORMA (task 'form_extract'); se registra para que NINGÚN costo de IA quede invisible.
+    void sb.rpc("log_ai_usage", { p_agent_code: "", p_task_type: "form_extract", p_model: AI_MODEL, p_tokens_in: data.usage?.input_tokens ?? 0, p_tokens_out: data.usage?.output_tokens ?? 0, p_status: "ok", p_cache_read: data.usage?.cache_read_input_tokens ?? 0, p_cache_creation: data.usage?.cache_creation_input_tokens ?? 0 }).then(() => {}, () => {});
     const raw = textOf(data.content).trim().replace(/^```(json)?/i, "").replace(/```$/, "").trim();
     let lines: unknown;
     try { lines = JSON.parse(raw); } catch { return reply({ error: "parse_failed", raw }, 200); }
