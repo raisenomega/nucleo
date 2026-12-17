@@ -47,7 +47,7 @@ describe("PLAN_MODULES (mapa plan -> módulos visibles)", () => {
   });
 
   it("planRevelaNav: Starter oculta ops/RRHH/contabilidad/redes/management/agentes", () => {
-    for (const k of ["operations", "hr", "accounting", "navRedes", "management", "agentes", "inventory", "finance", "sophia", "catConfig", "accessConfig"]) {
+    for (const k of ["operations", "hr", "accounting", "navRedes", "management", "agentes", "inventory", "finance", "sophia", "catConfig", "accessConfig", "landingCampaigns", "landingAnalytics"]) {
       expect(planRevelaNav(k, "plan_starter")).toBe(false);
     }
     for (const k of ["salesCrm", "landing", "reports"]) {
@@ -56,7 +56,7 @@ describe("PLAN_MODULES (mapa plan -> módulos visibles)", () => {
   });
 
   it("planRevelaNav: Pro revela ops/RRHH/contabilidad/agentes; null = fail-open", () => {
-    for (const k of ["operations", "hr", "accounting", "agentes", "navRedes"]) {
+    for (const k of ["operations", "hr", "accounting", "agentes", "navRedes", "landingCampaigns", "landingAnalytics"]) {
       expect(planRevelaNav(k, "plan_pro")).toBe(true);
     }
     expect(planRevelaNav("operations", null)).toBe(true);
