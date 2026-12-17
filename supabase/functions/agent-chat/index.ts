@@ -65,8 +65,8 @@ const AI_MAX = Number(Deno.env.get("ANTHROPIC_MAX_TOKENS") ?? "15000") || 15000;
 
 // Libro Mayor: registra UNA llamada LLM (fire-and-forget; NUNCA rompe la respuesta del agente). migr 139.
 // deno-lint-ignore no-explicit-any
-function logU(sb: any, agent: string, task: string, model: string, tin: number, tout: number, status: string, cacheRead = 0, cacheCreate = 0): void {
-  try { void sb.rpc("log_ai_usage", { p_agent_code: agent || "", p_task_type: task, p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: status, p_cache_read: cacheRead, p_cache_creation: cacheCreate }).then(() => {}, () => {}); } catch { /* nunca romper */ }
+function logU(sb: any, agent: string, task: string, model: string, tin: number, tout: number, status: string, cacheRead = 0, cacheCreate = 0, webSearch = 0): void {
+  try { void sb.rpc("log_ai_usage", { p_agent_code: agent || "", p_task_type: task, p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: status, p_cache_read: cacheRead, p_cache_creation: cacheCreate, p_web_search: webSearch }).then(() => {}, () => {}); } catch { /* nunca romper */ }
 }
 
 type Ctx = { session_id: string; name: string; description: string; persona: string; history: { role: string; content: unknown }[] };
@@ -180,16 +180,16 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   const messages: { role: string; content: unknown }[] = [{ role: "user", content: firstPrompt }];
   const captured: { tool: string; data: unknown }[] = []; // dato REAL para el piso si el modelo flaquea
   const floor = () => (captured.length ? floorFrom(code, captured) : "");
-  let uin = 0, uout = 0, ucr = 0, ucc = 0;  // Libro Mayor: acumula tokens (input, output, cache_read, cache_creation) de todas las llamadas de este reporte.
+  let uin = 0, uout = 0, ucr = 0, ucc = 0, uws = 0;  // Libro Mayor: acumula tokens (input, output, cache_read, cache_creation) + búsquedas web de todas las llamadas de este reporte.
   const rmodel = effectiveModel(aic, code);  // modelo efectivo del agente (override del tenant, tier del catálogo con techo, o el único)
-  const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", rmodel, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok", ucr, ucc); return r; };
+  const fin = (r: string): string => { logU(sb, code, board ? "mesa" : "informe", rmodel, uin, uout, /\(sin contenido\)|\(error IA|\(sin respuesta\)/.test(r) ? "failed" : "ok", ucr, ucc, uws); return r; };
   for (let i = 0; i < (board ? 5 : 4); i++) {
     const payload: Record<string, unknown> = { model: rmodel, max_tokens: AI_MAX, system: cachedSystem(system, rmodel), messages };
     if (tools.length > 0) payload.tools = tools;
     const ai = await aiFetch(headers, JSON.stringify(payload));
     if (!ai.ok) return fin(board ? "(sin contenido)" : (floor() || `(error IA ${ai.status})`));
     const data = await ai.json() as Resp;
-    uin += data.usage?.input_tokens ?? 0; uout += data.usage?.output_tokens ?? 0; ucr += data.usage?.cache_read_input_tokens ?? 0; ucc += data.usage?.cache_creation_input_tokens ?? 0;
+    uin += data.usage?.input_tokens ?? 0; uout += data.usage?.output_tokens ?? 0; ucr += data.usage?.cache_read_input_tokens ?? 0; ucc += data.usage?.cache_creation_input_tokens ?? 0; uws += data.usage?.server_tool_use?.web_search_requests ?? 0;
     const reply = textOf(data.content);
     if (data.stop_reason !== "tool_use") return fin(board ? (reply || "(sin contenido)") : (isThin(reply) ? ([reply, floor()].filter(Boolean).join("\n\n") || "(sin contenido)") : reply));
     messages.push({ role: "assistant", content: data.content });
@@ -204,7 +204,7 @@ async function reportAgentRun(sb: ReturnType<typeof createClient>, code: string,
   }
   if (board) { // cierre FORZADO sin tools: con todo el dato ya en messages, el modelo debe escribir el JSON del aporte
     const ai = await aiFetch(headers, JSON.stringify({ model: rmodel, max_tokens: AI_MAX, system: cachedSystem(system, rmodel), messages }));
-    if (ai.ok) { const d2 = await ai.json() as Resp; uin += d2.usage?.input_tokens ?? 0; uout += d2.usage?.output_tokens ?? 0; ucr += d2.usage?.cache_read_input_tokens ?? 0; ucc += d2.usage?.cache_creation_input_tokens ?? 0; return fin(textOf(d2.content) || "(sin contenido)"); }
+    if (ai.ok) { const d2 = await ai.json() as Resp; uin += d2.usage?.input_tokens ?? 0; uout += d2.usage?.output_tokens ?? 0; ucr += d2.usage?.cache_read_input_tokens ?? 0; ucc += d2.usage?.cache_creation_input_tokens ?? 0; uws += d2.usage?.server_tool_use?.web_search_requests ?? 0; return fin(textOf(d2.content) || "(sin contenido)"); }
     return fin("(sin contenido)");
   }
   return fin(floor() || "(sin respuesta)");
@@ -229,7 +229,7 @@ async function intelRun(system: string, userContent: string, aic: AI, sb?: any):
   const ai = await aiFetch(headers, JSON.stringify(body));
   if (!ai.ok) { if (sb) logU(sb, "coo_virtual", "intel", aic.model, 0, 0, "failed"); return `(error IA ${ai.status})`; }
   const data = await ai.json() as Resp;
-  if (sb) logU(sb, "coo_virtual", "intel", aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0, data.usage?.cache_creation_input_tokens ?? 0);
+  if (sb) logU(sb, "coo_virtual", "intel", aic.model, data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0, "ok", data.usage?.cache_read_input_tokens ?? 0, data.usage?.cache_creation_input_tokens ?? 0, data.usage?.server_tool_use?.web_search_requests ?? 0);
   return textOf(data.content) || "(sin contenido)";
 }
 // Contexto del negocio para TODOS los agentes: industria, región, competidores LOCALES reales, metas.
@@ -499,7 +499,7 @@ Deno.serve(async (req) => {
       ] };
     }
     markHistoryCache(messages, chatModel);   // Lever 2B: cachea el historial (breakpoint en el último bloque).
-    let reply = "", tin = 0, tout = 0, cread = 0, ccreate = 0, loggedBacklog = false, a2aUsed = 0, forced = 0;
+    let reply = "", tin = 0, tout = 0, cread = 0, ccreate = 0, wsreq = 0, loggedBacklog = false, a2aUsed = 0, forced = 0;
 
     for (let i = 0; i < MAX_ITERS + 3; i++) {
       const payload: Record<string, unknown> = { model: chatModel, max_tokens: AI_MAX, system, messages };
@@ -509,7 +509,7 @@ Deno.serve(async (req) => {
         // Devolvemos el detalle real de Anthropic (p. ej. "prompt is too long") con HTTP 200
         // para que supabase-js NO lo envuelva en un mensaje genérico y el usuario lo vea.
         const detail = (await ai.text().catch(() => "")).slice(0, 500);
-        if (tin > 0 || tout > 0) logU(sb, body.agent_code, "chat", chatModel, tin, tout, "failed", cread, ccreate);  // no perder los tokens ya gastados en rondas previas del turno
+        if (tin > 0 || tout > 0) logU(sb, body.agent_code, "chat", chatModel, tin, tout, "failed", cread, ccreate, wsreq);  // no perder los tokens ya gastados en rondas previas del turno
         return json({ error: `El motor de IA devolvió ${ai.status}. ${detail}`, session_id: ctx.session_id }, 200);
       }
       const data = await ai.json() as Resp;
@@ -517,6 +517,7 @@ Deno.serve(async (req) => {
       tout += data.usage?.output_tokens ?? 0;
       cread += data.usage?.cache_read_input_tokens ?? 0;
       ccreate += data.usage?.cache_creation_input_tokens ?? 0;
+      wsreq += data.usage?.server_tool_use?.web_search_requests ?? 0;
       reply = textOf(data.content);
       // Candado Ley A: NUNCA cerramos un turno sin respuesta sustantiva en pantalla. Si el modelo
       // terminó sin texto (p.ej. solo registró un backlog/nota), lo obligamos a contestar AMABLE y
@@ -573,7 +574,7 @@ Deno.serve(async (req) => {
 
     const rec = await sb.rpc("agent_record_reply", { p_session_id: ctx.session_id, p_text: reply, p_model: chatModel, p_tokens_in: tin, p_tokens_out: tout, p_cost: 0 });
     if (rec.error) return json({ error: rec.error.message, session_id: ctx.session_id }, 500);
-    logU(sb, body.agent_code, "chat", chatModel, tin, tout, substanceOf(reply).length ? "ok" : "partial", cread, ccreate);
+    logU(sb, body.agent_code, "chat", chatModel, tin, tout, substanceOf(reply).length ? "ok" : "partial", cread, ccreate, wsreq);
     return json({ session_id: ctx.session_id, reply, message_id: rec.data });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "error" }, 500);
