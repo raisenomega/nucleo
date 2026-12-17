@@ -47,10 +47,11 @@ describe("PLAN_MODULES (mapa plan -> módulos visibles)", () => {
   });
 
   it("planRevelaNav: Starter oculta ops/RRHH/contabilidad/redes/management/agentes", () => {
-    for (const k of ["operations", "hr", "accounting", "navRedes", "management", "agentes", "inventory", "finance", "sophia", "catConfig", "accessConfig", "landingCampaigns", "landingAnalytics"]) {
+    for (const k of ["operations", "hr", "accounting", "navRedes", "management", "agentes", "inventory", "finance", "sophia", "catConfig", "accessConfig"]) {
       expect(planRevelaNav(k, "plan_starter")).toBe(false);
     }
-    for (const k of ["salesCrm", "landing", "reports"]) {
+    // Starter incluye medición del landing: Campañas + Analytics (herramientas reales de su web).
+    for (const k of ["salesCrm", "landing", "landingCampaigns", "landingAnalytics", "reports"]) {
       expect(planRevelaNav(k, "plan_starter")).toBe(true);
     }
   });
