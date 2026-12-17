@@ -238,7 +238,10 @@ Deno.serve(async (req) => {
       const tools = [...(leadDone ? [] : [LEAD_TOOL]), ...((quoteDone || cfg?.quote_enabled === false) ? [] : [QUOTE_TOOL])];
       if (tools.length && i < 3) payload.tools = tools;
       const ai = await fetch(API, { method: "POST", headers: h, body: JSON.stringify(payload) });
-      if (!ai.ok) return json({ error: "ai_unavailable" }, 200);
+      if (!ai.ok) {
+        if (tin > 0 || tout > 0) void sb.rpc("log_ai_usage_for", { p_tenant_id: tenantId, p_agent_code: "vendedor_web", p_task_type: "chat", p_model: model, p_tokens_in: tin, p_tokens_out: tout, p_status: "failed", p_cache_read: cread, p_cache_creation: ccreate }).then(() => {}, () => {});  // no perder los tokens ya gastados en rondas previas
+        return json({ error: "ai_unavailable" }, 200);
+      }
       const data = await ai.json() as Resp;
       tin += data.usage?.input_tokens ?? 0;
       tout += data.usage?.output_tokens ?? 0;

@@ -509,6 +509,7 @@ Deno.serve(async (req) => {
         // Devolvemos el detalle real de Anthropic (p. ej. "prompt is too long") con HTTP 200
         // para que supabase-js NO lo envuelva en un mensaje genérico y el usuario lo vea.
         const detail = (await ai.text().catch(() => "")).slice(0, 500);
+        if (tin > 0 || tout > 0) logU(sb, body.agent_code, "chat", chatModel, tin, tout, "failed", cread, ccreate);  // no perder los tokens ya gastados en rondas previas del turno
         return json({ error: `El motor de IA devolvió ${ai.status}. ${detail}`, session_id: ctx.session_id }, 200);
       }
       const data = await ai.json() as Resp;
