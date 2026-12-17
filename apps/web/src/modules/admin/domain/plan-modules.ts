@@ -49,9 +49,10 @@ export function toPlanBase(raw: string | null | undefined): PlanBase | null {
 
 // ── Navegación: qué SECCIONES del sidebar + enlaces sueltos ("agentes") revela cada plan.
 // Gate por sección (no por ítem): los ítems con mod:"settings" o sin mod se escapan de can().
-const STARTER_NAV = ["salesCrm", "landing", "reports"];
-const PRO_NAV = [...STARTER_NAV, "landingCampaigns", "landingAnalytics", "operations", "inventory",
-  "finance", "accounting", "hr", "management", "navRedes", "agentes", "sophia", "catConfig", "accessConfig"];
+// Starter incluye medición real del landing: Campañas + Analytics (monitorea y promociona su web).
+const STARTER_NAV = ["salesCrm", "landing", "landingCampaigns", "landingAnalytics", "reports"];
+const PRO_NAV = [...STARTER_NAV, "operations", "inventory", "finance", "accounting",
+  "hr", "management", "navRedes", "agentes", "sophia", "catConfig", "accessConfig"];
 
 export const PLAN_NAV: Record<PlanBase, string[]> = {
   plan_starter: STARTER_NAV, plan_pro: PRO_NAV, plan_enterprise: PRO_NAV,
