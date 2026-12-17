@@ -7,7 +7,9 @@ set -euo pipefail
 # Archivos sellados: "ruta|SHA1_esperado|etiqueta". Un cambio no registrado en cualquiera => fallo.
 SEALED=(
   "apps/web/src/modules/tenant/domain/invariants.nucleo.ts|0bb82306387ca1a8a8fd1c621a73ad2a1d9f139d|invariantes de tenant + economia (margen 85% piso)"
-  "supabase/functions/optimizer-run/index.ts|c80d722babe9bbd361c3c9542dbdd7cf28d005c1|motor forense (orquestacion/aislamiento + contrato v2)"
+  # ABIERTO TEMPORALMENTE (autorizado por el dueño 2026-12-17): optimizer-run/index.ts queda SIN sellar
+  # mientras dura el trabajo forense de costo/exactitud del Ledger. TODO: RE-SELLAR con su SHA1 final en la
+  # RE-AUDITORÍA de cierre, antes de dar el forense por terminado. overlay.ts sigue sellado.
   "supabase/functions/optimizer-run/overlay.ts|0c063510f8b2e791162d67a8fba37684d64acf2e|motor forense (overlay UPL/sellado/ley)"
 )
 
