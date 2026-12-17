@@ -2,7 +2,7 @@ import { useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 import { useToast } from "@shared/providers/toast-context";
 
-type Res = { checkout_url?: string; error?: string } | null;
+type Res = { checkout_url?: string; error?: string; detail?: string } | null;
 // Motivos por los que el checkout no abre (se muestran al usuario en vez de fallar mudo).
 const MSG: Record<string, string> = {
   no_tenant: "Entra como usuario de un tenant (no como superadmin) para activar un plan.",
@@ -25,7 +25,8 @@ export function BuyButton({ sku, label }: { sku: string; label: string }) {
     const res = data as Res;
     if (res?.checkout_url) { window.location.href = res.checkout_url; return; }
     const code = res?.error ?? (error ? "stripe_unreachable" : "unknown_code");
-    toast.error(MSG[code] ?? "No se pudo iniciar el checkout.");
+    const base = MSG[code] ?? "No se pudo iniciar el checkout.";
+    toast.error(res?.detail ? `${base} (${res.detail})` : base);
   };
   return (
     <button type="button" disabled={busy} onClick={() => void go()}
