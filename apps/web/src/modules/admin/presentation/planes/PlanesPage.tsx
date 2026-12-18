@@ -16,7 +16,9 @@ export function PlanesPage() {
   const c = PLANES_COPY[locale];
   const [menuOpen, setMenuOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [section, setSection] = useState<PlanesSectionKey>("planes");
+  // Al volver del redirect de Stripe (Otro método), restaura la sección "pago" (el estado React se perdería).
+  const [section, setSection] = useState<PlanesSectionKey>(() =>
+    new URLSearchParams(window.location.search).get("setup_intent") ? "pago" : "planes");
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-white text-neutral-900">
       <PlanesMenu open={menuOpen} active={section} onPick={setSection} />
