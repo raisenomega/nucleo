@@ -31,6 +31,7 @@ export function ForenseAudit({ active }: { active: boolean }) {
       {doc === "concil" && <ForenseReconciliation active={active} />}
       {doc === "cierre" && <ForenseCloseChecklist active={active} />}
       {doc === "pbc" && <ForensePbcList active={active} />}
+      {doc === "seg" && <ForenseSegregation active={active} />}
     </div>
   );
 }
