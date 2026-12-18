@@ -2,29 +2,20 @@ import { useEffect, useState } from "react";
 import { supabase } from "@shared/lib/supabase";
 import { useToast } from "@shared/providers/toast-context";
 
-type MonthRow = { month: string; hasRun: boolean; unlocked: boolean };
-// Primer día del mes corriente en 'YYYY-MM-01' (el mes corriente lo cubre la suscripción, no el catch-up).
-const curMonth = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
-};
+export type MonthRow = { month: string; hasRun: boolean; unlocked: boolean };
 
-// Hook del modal [Activar]: lista los meses ANTERIORES comprables (regla dura §1-bis: solo con paquete
-// generado y aún bloqueados) y dispara el Checkout mixto/one-time de plataforma.
+// Hook del modal [Activar]: trae TODOS los meses del GL (get_optimizer_months) para pintar el
+// calendario por año, y dispara el Checkout mixto/one-time de plataforma con los meses elegidos.
 export function useForenseActivate(errMsg: string) {
   const toast = useToast();
-  const [months, setMonths] = useState<string[]>([]);
+  const [rows, setRows] = useState<MonthRow[]>([]);
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let alive = true;
     void (async () => {
       const { data } = await supabase.rpc("get_optimizer_months");
-      const cur = curMonth();
-      const avail = (Array.isArray(data) ? (data as MonthRow[]) : [])
-        .filter((m) => m.hasRun && !m.unlocked && m.month < cur)
-        .map((m) => m.month);
-      if (alive) setMonths(avail);
+      if (alive && Array.isArray(data)) setRows(data as MonthRow[]);
     })();
     return () => { alive = false; };
   }, []);
@@ -41,7 +32,8 @@ export function useForenseActivate(errMsg: string) {
     setBusy(false);
     const res = data as { checkout_url?: string; detail?: string } | null;
     if (res?.checkout_url) { window.location.href = res.checkout_url; return; }
-    toast.error(res?.detail ?? (error ? errMsg : errMsg));
+    toast.error(res?.detail ?? errMsg);
+    void error;
   };
-  return { months, sel, toggle, busy, pay };
+  return { rows, sel, toggle, busy, pay };
 }
