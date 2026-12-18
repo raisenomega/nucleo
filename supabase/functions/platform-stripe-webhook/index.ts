@@ -71,8 +71,11 @@ Deno.serve(async (req) => {
     return new Response("OK", { status: 200 });
   }
 
+  // C2: el id de stripe_webhook_events se namespacea ('plat_') porque la tabla es COMPARTIDA con el webhook
+  // BYOK; dos cuentas Stripe distintas podrían (en teoría) emitir el mismo event.id y colisionar la PK.
+  // stripe_event_id conserva el id crudo para el rastro de auditoría.
   const reply = await handleOnce(supabase,
-    { id: event.id, tenant_id: tenantId, stripe_event_id: event.id, event_type: event.type, payload: event },
+    { id: `plat_${event.id}`, tenant_id: tenantId, stripe_event_id: event.id, event_type: event.type, payload: event },
     () => process(supabase, tenantId, event),
     (what, detail) => audit(supabase, tenantId, `platform_webhook_${what}`,
       { stripe_event_id: event.id, event_type: event.type, ...detail }, what === "in_flight" ? "medium" : "critical"));
