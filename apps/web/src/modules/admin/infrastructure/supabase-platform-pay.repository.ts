@@ -7,19 +7,22 @@ import type { SavedCard } from "@shared/portal/payment-methods.repository";
 export type PlatformSetup = { clientSecret: string; publishableKey: string };
 export type SetupResult = { setup: PlatformSetup | null; error: string | null };
 
-export async function platformCreateSetupIntent(): Promise<SetupResult> {
-  const { data, error } = await supabase.rpc("platform_create_setup_intent");
+async function runSetup(rpc: "platform_create_setup_intent" | "platform_create_setup_intent_apm"): Promise<SetupResult> {
+  const { data, error } = await supabase.rpc(rpc);
   if (error) return { setup: null, error: error.message };
   const r = data as { client_secret?: string; publishableKey?: string } | null;
   if (!r?.client_secret || !r?.publishableKey) return { setup: null, error: "Respuesta incompleta del servidor." };
   return { setup: { clientSecret: r.client_secret, publishableKey: r.publishableKey }, error: null };
 }
 
+export const platformCreateSetupIntent = () => runSetup("platform_create_setup_intent");
+export const platformCreateSetupIntentApm = () => runSetup("platform_create_setup_intent_apm");
+
 export async function platformListPaymentMethods(): Promise<SavedCard[]> {
   const { data } = await supabase.rpc("platform_list_payment_methods");
   const rows = (data as Array<Record<string, unknown>> | null) ?? [];
   return rows.map((r) => ({
-    id: String(r.id), type: "card", brand: String(r.brand ?? ""), last4: String(r.last4 ?? ""),
+    id: String(r.id), type: String(r.type ?? "card"), brand: String(r.brand ?? ""), last4: String(r.last4 ?? ""),
     expMonth: Number(r.exp_month ?? 0), expYear: Number(r.exp_year ?? 0), isDefault: Boolean(r.is_default),
   }));
 }
