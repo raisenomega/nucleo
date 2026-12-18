@@ -1,0 +1,62 @@
+// FF-11b.2 · Plantilla canonica del documento #3 (Lista de Cierre de Mes): 10 fases, 46 tareas impresas del
+// spec v1.1 A.2.3. Es CONTENIDO del documento (dato bilingue), no chrome de UI. El estado por tarea vive en
+// close_checklist_status (..190). `auto` marca las tareas que NUCLEO corre al corte (informativo, PDF-first).
+export type CloseTask = { code: string; phase: number; es: string; en: string; auto: boolean };
+export type ClosePhase = { n: number; es: string; en: string };
+
+export const CLOSE_PHASES: ClosePhase[] = [
+  { n: 1, es: "Corte de ingresos", en: "Revenue cutoff" }, { n: 2, es: "Corte de gastos", en: "Expense cutoff" },
+  { n: 3, es: "Conciliaciones bancarias", en: "Bank reconciliations" }, { n: 4, es: "Nómina", en: "Payroll" },
+  { n: 5, es: "Cuentas por cobrar", en: "Accounts receivable" }, { n: 6, es: "Cuentas por pagar", en: "Accounts payable" },
+  { n: 7, es: "Inventario", en: "Inventory" }, { n: 8, es: "Activos fijos y depreciación", en: "Fixed assets & depreciation" },
+  { n: 9, es: "Impuestos", en: "Taxes" }, { n: 10, es: "Cierre y reportes", en: "Close & reports" },
+];
+
+export const CLOSE_TASKS: CloseTask[] = [
+  { code: "1.1", phase: 1, es: "Revisión de facturas emitidas vs POS", en: "Review issued invoices vs POS", auto: true },
+  { code: "1.2", phase: 1, es: "Confirmación de ingresos pendientes de facturar", en: "Confirm revenue pending billing", auto: false },
+  { code: "1.3", phase: 1, es: "Cutoff review (últimos 5 días del mes)", en: "Cutoff review (last 5 days of month)", auto: false },
+  { code: "1.4", phase: 1, es: "Devoluciones y notas crédito registradas", en: "Returns and credit notes recorded", auto: true },
+  { code: "1.5", phase: 1, es: "Reconciliación ingresos vs depósitos bancarios", en: "Reconcile revenue vs bank deposits", auto: false },
+  { code: "2.1", phase: 2, es: "Facturas de proveedores recibidas vs registradas", en: "Vendor invoices received vs recorded", auto: true },
+  { code: "2.2", phase: 2, es: "Gastos acumulados (accrued expenses)", en: "Accrued expenses", auto: false },
+  { code: "2.3", phase: 2, es: "Cutoff de gastos cercanos al cierre", en: "Expense cutoff near close", auto: false },
+  { code: "2.4", phase: 2, es: "Prepagos (prepaid expenses) ajustados", en: "Prepaid expenses adjusted", auto: false },
+  { code: "3.1", phase: 3, es: "Pull de estados bancarios del mes", en: "Pull bank statements for the month", auto: false },
+  { code: "3.2", phase: 3, es: "Conciliación cuenta operativa", en: "Reconcile operating account", auto: true },
+  { code: "3.3", phase: 3, es: "Conciliación cuenta payroll", en: "Reconcile payroll account", auto: true },
+  { code: "3.4", phase: 3, es: "Conciliación cuenta reserva/ahorro", en: "Reconcile reserve/savings account", auto: true },
+  { code: "3.5", phase: 3, es: "Identificación de partidas pendientes", en: "Identify open reconciling items", auto: false },
+  { code: "4.1", phase: 4, es: "Payroll registers del mes conciliados", en: "Monthly payroll registers reconciled", auto: true },
+  { code: "4.2", phase: 4, es: "Provisión de vacaciones acumuladas", en: "Accrued vacation provision", auto: false },
+  { code: "4.3", phase: 4, es: "Provisión de bonos pendientes", en: "Pending bonus provision", auto: false },
+  { code: "4.4", phase: 4, es: "Gastos de beneficios (salud, retiro)", en: "Benefits expense (health, retirement)", auto: false },
+  { code: "4.5", phase: 4, es: "Reconciliación 941 vs GL", en: "Reconcile 941 vs GL", auto: false },
+  { code: "5.1", phase: 5, es: "Aging report generado", en: "Aging report generated", auto: true },
+  { code: "5.2", phase: 5, es: "Provisión de incobrables ajustada", en: "Allowance for doubtful accounts adjusted", auto: false },
+  { code: "5.3", phase: 5, es: "Write-offs aprobados ejecutados", en: "Approved write-offs executed", auto: false },
+  { code: "5.4", phase: 5, es: "Sales returns reserve", en: "Sales returns reserve", auto: false },
+  { code: "6.1", phase: 6, es: "Aging AP generado", en: "AP aging generated", auto: true },
+  { code: "6.2", phase: 6, es: "Facturas no registradas (unrecorded liabilities)", en: "Unrecorded liabilities search", auto: false },
+  { code: "6.3", phase: 6, es: "Accruals de servicios recibidos sin factura", en: "Accruals for services received without invoice", auto: false },
+  { code: "7.1", phase: 7, es: "Count físico si es cierre de quarter", en: "Physical count if quarter close", auto: false },
+  { code: "7.2", phase: 7, es: "Valuación aplicada", en: "Valuation applied", auto: false },
+  { code: "7.3", phase: 7, es: "Obsoletos / dañados ajustados", en: "Obsolete / damaged adjusted", auto: false },
+  { code: "7.4", phase: 7, es: "Cost of Goods Sold calculado", en: "Cost of Goods Sold computed", auto: false },
+  { code: "8.1", phase: 8, es: "Adiciones del mes capitalizadas", en: "Month additions capitalized", auto: false },
+  { code: "8.2", phase: 8, es: "Bajas del mes dadas de baja", en: "Month disposals retired", auto: false },
+  { code: "8.3", phase: 8, es: "Depreciación mensual registrada", en: "Monthly depreciation recorded", auto: true },
+  { code: "8.4", phase: 8, es: "Mantenimiento vs mejoras clasificado", en: "Maintenance vs improvements classified", auto: false },
+  { code: "9.1", phase: 9, es: "IVU PR calculado + provisión", en: "PR sales tax computed + provision", auto: false },
+  { code: "9.2", phase: 9, es: "Income tax provisional estimado", en: "Provisional income tax estimated", auto: false },
+  { code: "9.3", phase: 9, es: "Payroll taxes registrados", en: "Payroll taxes recorded", auto: true },
+  { code: "9.4", phase: 9, es: "Reconciliación con planillas radicadas", en: "Reconcile with filed returns", auto: false },
+  { code: "10.1", phase: 10, es: "Trial balance final", en: "Final trial balance", auto: true },
+  { code: "10.2", phase: 10, es: "P&L generado", en: "P&L generated", auto: true },
+  { code: "10.3", phase: 10, es: "Balance sheet generado", en: "Balance sheet generated", auto: true },
+  { code: "10.4", phase: 10, es: "Cash flow statement", en: "Cash flow statement", auto: true },
+  { code: "10.5", phase: 10, es: "Variance analysis vs mes anterior", en: "Variance analysis vs prior month", auto: true },
+  { code: "10.6", phase: 10, es: "Review gerencial + sign-off", en: "Management review + sign-off", auto: false },
+  { code: "10.7", phase: 10, es: "Lock del período en el GL", en: "Lock the period in the GL", auto: false },
+  { code: "10.8", phase: 10, es: "Backup firmado del cierre", en: "Signed close backup", auto: false },
+];
