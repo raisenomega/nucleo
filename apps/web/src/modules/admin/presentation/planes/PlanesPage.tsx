@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PanelLeft, PanelRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { CheckoutSuccessBanner } from "./CheckoutSuccessBanner";
 import { PlanesMenu } from "./PlanesMenu";
 import { PlanesContent } from "./PlanesContent";
 import { PlanesDrawer } from "./PlanesDrawer";
@@ -26,6 +27,7 @@ export function PlanesPage() {
           <button type="button" onClick={() => setPanelOpen((v) => !v)} title={c.panel} className="rounded p-1 text-neutral-500 hover:bg-neutral-100"><PanelRight className="h-5 w-5" /></button>
         </header>
         <div className="px-5 py-8 md:px-10">
+          <CheckoutSuccessBanner />
           <PlanesContent section={section} />
         </div>
       </div>
