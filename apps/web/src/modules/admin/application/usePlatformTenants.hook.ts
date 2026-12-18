@@ -10,7 +10,7 @@ export interface TenantBillingRow {
 export interface TenantAddon { code: string; name: string; amount: number; active: boolean }
 export interface TenantBillingDetail {
   id: string; legalName: string; slug: string; isDemo: boolean; createdAt: string | null; usersCount: number;
-  plan: { planBase: string | null; status: string | null; amount: number | null; currentPeriodEnd: string | null; stripeCustomerId: string | null; stripeSubscriptionId: string | null };
+  plan: { planBase: string | null; status: string | null; amount: number | null; currentPeriodEnd: string | null; graceUntil: string | null; stripeCustomerId: string | null; stripeSubscriptionId: string | null };
   agents: string[]; addons: TenantAddon[];
 }
 
@@ -31,5 +31,10 @@ export function usePlatformTenants() {
     return (data ?? null) as TenantBillingDetail | null;
   }, []);
 
-  return { rows, loading, refresh, loadDetail };
+  const setLifecycle = useCallback(async (id: string, action: "reactivate" | "extend_grace" | "suspend") => {
+    await supabase.rpc("admin_set_billing_lifecycle", { p_tenant_id: id, p_action: action });
+    await refresh();
+  }, [refresh]);
+
+  return { rows, loading, refresh, loadDetail, setLifecycle };
 }

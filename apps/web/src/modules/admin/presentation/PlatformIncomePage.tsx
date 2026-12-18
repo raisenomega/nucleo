@@ -18,7 +18,7 @@ function filterRows(rows: readonly TenantBillingRow[], chip: MainChip, sub: SubC
 // "Mis Ingresos" (superadmin): conector de cobro + cockpit por tenant (chips -> tabla -> modal).
 export function PlatformIncomePage() {
   const { t } = useI18n();
-  const { rows, loading, loadDetail } = usePlatformTenants();
+  const { rows, loading, loadDetail, setLifecycle } = usePlatformTenants();
   const [chip, setChip] = useState<MainChip>("plan_starter");
   const [sub, setSub] = useState<SubChip>("pack");
   const [viewing, setViewing] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export function PlatformIncomePage() {
           : <TenantBillingTable rows={shown} onView={setViewing} />}
       </section>
 
-      {viewing && <TenantBillingModal tenantId={viewing} loadDetail={loadDetail} onClose={() => setViewing(null)} />}
+      {viewing && <TenantBillingModal tenantId={viewing} loadDetail={loadDetail} setLifecycle={setLifecycle} onClose={() => setViewing(null)} />}
     </div>
   );
 }
