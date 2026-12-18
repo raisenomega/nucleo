@@ -5,6 +5,7 @@ import { BrandProvider } from "@shared/providers/BrandProvider";
 import { DemoOwnerProvider } from "@shared/providers/DemoOwnerProvider";
 import { ToastProvider } from "@shared/providers/ToastProvider";
 import { AppLayout } from "@shared/components/AppLayout";
+import { BillingGate } from "@shared/components/BillingGate";
 import { MfaGate } from "@shared/components/MfaGate";
 import { GpsProvider } from "@shared/gps/GpsProvider";
 
@@ -40,7 +41,9 @@ function Guard() {
           <ModuleAccessProvider>
             <GpsProvider>
               <MfaGate>
-                <AppLayout />
+                <BillingGate>
+                  <AppLayout />
+                </BillingGate>
               </MfaGate>
             </GpsProvider>
           </ModuleAccessProvider>
