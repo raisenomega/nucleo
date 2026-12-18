@@ -30,9 +30,35 @@ for entry in "${SEALED[@]}"; do
   fi
 done
 
+# Invariantes money-critical de los webhooks Stripe (SELLO por PATRÓN, no por SHA: el webhook EVOLUCIONA
+# —nuevos eventos, B1 current_period_end— pero estas protecciones NUNCA pueden desaparecer). Edítalos
+# libremente; solo falla si se borra una protección. Formato: "ruta|patrón-fijo|etiqueta".
+WEBHOOK_INV=(
+  "supabase/functions/platform-stripe-webhook/index.ts|constructEventAsync|plataforma: verifica firma del webhook"
+  "supabase/functions/platform-stripe-webhook/index.ts|stripe-signature|plataforma: lee header de firma"
+  "supabase/functions/platform-stripe-webhook/index.ts|SERVICE_ROLE_KEY|plataforma: cliente service_role"
+  "supabase/functions/platform-stripe-webhook/index.ts|handleOnce|plataforma: idempotencia"
+  "supabase/functions/stripe-webhook/index.ts|constructEventAsync|BYOK: verifica firma del webhook"
+  "supabase/functions/stripe-webhook/index.ts|handleOnce|BYOK: idempotencia"
+  "supabase/functions/stripe-webhook/event-claim.ts|handleOnce|idempotencia: primitiva handleOnce"
+  "supabase/functions/stripe-webhook/event-claim.ts|23505|idempotencia: colision de clave duplicada"
+)
+for entry in "${WEBHOOK_INV[@]}"; do
+  IFS='|' read -r file pat label <<< "$entry"
+  if [ ! -f "$file" ]; then
+    echo "ERROR: no existe archivo de webhook: $file ($label)"; fail=1; continue
+  fi
+  if grep -qF -- "$pat" "$file"; then
+    echo "OK: invariante webhook presente ($label)"
+  else
+    echo "ERROR: invariante money-critical AUSENTE en $file: falta '$pat' ($label)"; fail=1
+  fi
+done
+
 if [ "$fail" -ne 0 ]; then
-  echo "Protocolo: test rojo -> cambio aprobado por el dueño -> actualizar el SHA1 en SEALED -> test verde."
+  echo "Protocolo SHA: test rojo -> cambio aprobado por el dueño -> actualizar el SHA1 en SEALED -> test verde."
+  echo "Protocolo webhook: un invariante money-critical no puede desaparecer; si el cambio es legítimo, revisar WEBHOOK_INV con el dueño."
   exit 1
 fi
 
-echo "OK: invariantes intactos (${#SEALED[@]} archivos sellados: tenant + motor forense)"
+echo "OK: invariantes intactos (${#SEALED[@]} sellados por SHA + ${#WEBHOOK_INV[@]} invariantes de webhook por patrón)"
