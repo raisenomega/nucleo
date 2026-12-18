@@ -10,7 +10,7 @@ import { ForenseDraftsCard } from "@forense/presentation/ForenseDraftsCard";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
 import { ForenseObservations } from "@forense/presentation/ForenseObservations";
 import { ForenseActions } from "@forense/presentation/ForenseActions";
-import { ForenseReconciliation } from "@forense/presentation/ForenseReconciliation";
+import { ForenseAudit } from "@forense/presentation/ForenseAudit";
 import { ForenseSources } from "@forense/presentation/ForenseSources";
 import { ForenseUploads } from "@forense/presentation/ForenseUploads";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
@@ -59,7 +59,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
       {tab === "paquetes" && <ForenseMonthlyFeed active={active} />}
       {tab === "observaciones" && <ForenseObservations />}
       {tab === "acciones" && <ForenseActions active={active} />}
-      {tab === "auditoria" && <ForenseReconciliation active={active} />}
+      {tab === "auditoria" && <ForenseAudit active={active} />}
       {tab === "fuentes" && (
         <div className="space-y-5">
           <ForenseSources />
