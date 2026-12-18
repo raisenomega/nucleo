@@ -36,3 +36,24 @@ export async function platformSetDefaultPaymentMethod(pm: string): Promise<boole
   const { error } = await supabase.rpc("platform_set_default_payment_method", { p_pm: pm });
   return !error;
 }
+
+// A1.4/R5.4b: facturas del plan (Stripe Invoices de la suscripción) + pago off_session.
+export type PlatformInvoice = { id: string; number: string; created: number; total: number; amountPaid: number; amountDue: number; status: string; pdfUrl: string; hostedUrl: string };
+
+export async function platformListInvoices(): Promise<PlatformInvoice[]> {
+  const { data } = await supabase.rpc("platform_list_invoices");
+  const rows = (data as Array<Record<string, unknown>> | null) ?? [];
+  return rows.map((r) => ({
+    id: String(r.id), number: String(r.number ?? ""), created: Number(r.created ?? 0),
+    total: Number(r.total ?? 0) / 100, amountPaid: Number(r.amount_paid ?? 0) / 100, amountDue: Number(r.amount_due ?? 0) / 100,
+    status: String(r.status ?? ""), pdfUrl: String(r.pdf_url ?? ""), hostedUrl: String(r.hosted_url ?? ""),
+  }));
+}
+
+export type PayResult = { ok: boolean; status: string };
+export async function platformPayInvoice(id: string): Promise<PayResult> {
+  const { data, error } = await supabase.rpc("platform_pay_invoice", { p_invoice_id: id });
+  if (error) return { ok: false, status: "failed" };
+  const r = data as { ok?: boolean; status?: string } | null;
+  return { ok: Boolean(r?.ok), status: String(r?.status ?? "failed") };
+}
