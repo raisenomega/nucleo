@@ -28,12 +28,22 @@ async function audit(sb: Sb, tenantId: string | null, action: string, values: Re
 // checkout.session.completed enciende; subscription.deleted/updated refleja el estado real (cancelar/impago
 // bajan status + abren ventana de gracia). El resto (suscrito o no) no tiene handler y no es un fallo.
 // Comprueba `error` de forma explicita porque supabase-js no lanza excepciones.
-async function process(sb: Sb, tenantId: string, event: Stripe.Event): Promise<string | null> {
+async function process(sb: Sb, stripe: Stripe, tenantId: string, event: Stripe.Event): Promise<string | null> {
   const t = event.type;
   let res: { error: { message?: string } | null } | null = null;
-  if (t === "checkout.session.completed")
-    res = await sb.rpc("process_platform_checkout", { p_tenant_id: tenantId, p_session: event.data.object });
-  else if (t === "customer.subscription.deleted" || t === "customer.subscription.updated")
+  if (t === "checkout.session.completed") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    let payload = session as unknown as Record<string, unknown>;
+    // B1: la sesión NO trae current_period_end (vive en la suscripción). Se recupera e inyecta
+    // para que el RPC lo persista al activar (determinista, sin depender del orden de eventos).
+    if (session.subscription) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(session.subscription as string);
+        payload = { ...payload, current_period_end: sub.current_period_end };
+      } catch { /* best-effort: sin fecha ahora, la llena luego customer.subscription.updated */ }
+    }
+    res = await sb.rpc("process_platform_checkout", { p_tenant_id: tenantId, p_session: payload });
+  } else if (t === "customer.subscription.deleted" || t === "customer.subscription.updated")
     res = await sb.rpc("process_platform_subscription_event", { p_tenant_id: tenantId, p_sub: event.data.object });
   else return null;
   return res?.error ? (res.error.message ?? "error desconocido de RPC") : null;
@@ -76,7 +86,7 @@ Deno.serve(async (req) => {
   // stripe_event_id conserva el id crudo para el rastro de auditoría.
   const reply = await handleOnce(supabase,
     { id: `plat_${event.id}`, tenant_id: tenantId, stripe_event_id: event.id, event_type: event.type, payload: event },
-    () => process(supabase, tenantId, event),
+    () => process(supabase, stripe, tenantId, event),
     (what, detail) => audit(supabase, tenantId, `platform_webhook_${what}`,
       { stripe_event_id: event.id, event_type: event.type, ...detail }, what === "in_flight" ? "medium" : "critical"));
   return new Response(reply.body, { status: reply.status });
