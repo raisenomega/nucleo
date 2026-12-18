@@ -10,12 +10,13 @@ import { ForenseDraftsCard } from "@forense/presentation/ForenseDraftsCard";
 import { ForenseMonthlyFeed } from "@forense/presentation/ForenseMonthlyFeed";
 import { ForenseObservations } from "@forense/presentation/ForenseObservations";
 import { ForenseActions } from "@forense/presentation/ForenseActions";
+import { ForenseReconciliation } from "@forense/presentation/ForenseReconciliation";
 import { ForenseSources } from "@forense/presentation/ForenseSources";
 import { ForenseUploads } from "@forense/presentation/ForenseUploads";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
 
-type Tab = "resumen" | "paquetes" | "borradores" | "observaciones" | "acciones" | "modo" | "fuentes" | "deducciones" | "compartir";
-const TABS: Tab[] = ["resumen", "paquetes", "borradores", "observaciones", "acciones", "modo", "fuentes", "deducciones", "compartir"];
+type Tab = "resumen" | "paquetes" | "borradores" | "observaciones" | "acciones" | "auditoria" | "modo" | "fuentes" | "deducciones" | "compartir";
+const TABS: Tab[] = ["resumen", "paquetes", "borradores", "observaciones", "acciones", "auditoria", "modo", "fuentes", "deducciones", "compartir"];
 const PHASE: Record<string, string> = { compartir: "FF-12" };
 
 // Chip-nav interno de /forense (como Agentes). Resumen = aviso gratis + planillas + estado del mes (FF-3).
@@ -25,7 +26,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
   const [tab, setTab] = useState<Tab>("resumen");
   const label: Record<Tab, string> = {
     resumen: t("forenseTabResumen"), paquetes: t("forenseTabPaquetes"), borradores: t("forenseTabBorradores"), observaciones: t("forenseTabObservaciones"),
-    acciones: t("forenseTabAcciones"), modo: t("forenseTabModo"), fuentes: t("forenseTabFuentes"), deducciones: t("forenseTabDeducciones"), compartir: t("forenseTabCompartir"),
+    acciones: t("forenseTabAcciones"), auditoria: t("forenseTabAuditoria"), modo: t("forenseTabModo"), fuentes: t("forenseTabFuentes"), deducciones: t("forenseTabDeducciones"), compartir: t("forenseTabCompartir"),
   };
   return (
     <div className="space-y-5">
@@ -58,6 +59,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
       {tab === "paquetes" && <ForenseMonthlyFeed active={active} />}
       {tab === "observaciones" && <ForenseObservations />}
       {tab === "acciones" && <ForenseActions active={active} />}
+      {tab === "auditoria" && <ForenseReconciliation active={active} />}
       {tab === "fuentes" && (
         <div className="space-y-5">
           <ForenseSources />
