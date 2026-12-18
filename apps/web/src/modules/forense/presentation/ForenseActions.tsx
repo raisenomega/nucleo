@@ -5,6 +5,7 @@ import { ForenseMonthSelect } from "@forense/presentation/ForenseMonthSelect";
 import { ForenseActionRow } from "@forense/presentation/ForenseActionRow";
 import { ForenseDefense } from "@forense/presentation/ForenseDefense";
 import { ForenseAmendments } from "@forense/presentation/ForenseAmendments";
+import { ForenseRecovery } from "@forense/presentation/ForenseRecovery";
 
 // FF-10a.2 · Chip "Acciones": recomendaciones ejecutables del mes derivadas del paquete sellado. Gated por
 // el candado del paquete. CEO/COO aprueban/rechazan/ejecutan; riesgo o modo agresivo exigen consentimiento CPA.
@@ -34,6 +35,7 @@ export function ForenseActions({ active }: { active: boolean }) {
         : items.map((it) => (<ForenseActionRow key={it.id} it={it} mode={data.mode ?? "off"} canAct={!!data.can_act} busy={busy} onAct={act} />))}
       <ForenseDefense month={sel} canAct={!!data.can_act} />
       <ForenseAmendments month={sel} canAct={!!data.can_act} />
+      <ForenseRecovery />
     </div>
   );
 }
