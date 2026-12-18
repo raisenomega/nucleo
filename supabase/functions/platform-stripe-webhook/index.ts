@@ -25,11 +25,17 @@ async function audit(sb: Sb, tenantId: string | null, action: string, values: Re
   } catch { /* la traza nunca debe tumbar el manejo del evento */ }
 }
 
-// Solo checkout.session.completed activa; el resto (suscrito o no) no tiene handler y no es un fallo.
+// checkout.session.completed enciende; subscription.deleted/updated refleja el estado real (cancelar/impago
+// bajan status + abren ventana de gracia). El resto (suscrito o no) no tiene handler y no es un fallo.
 // Comprueba `error` de forma explicita porque supabase-js no lanza excepciones.
 async function process(sb: Sb, tenantId: string, event: Stripe.Event): Promise<string | null> {
-  if (event.type !== "checkout.session.completed") return null;
-  const res = await sb.rpc("process_platform_checkout", { p_tenant_id: tenantId, p_session: event.data.object });
+  const t = event.type;
+  let res: { error: { message?: string } | null } | null = null;
+  if (t === "checkout.session.completed")
+    res = await sb.rpc("process_platform_checkout", { p_tenant_id: tenantId, p_session: event.data.object });
+  else if (t === "customer.subscription.deleted" || t === "customer.subscription.updated")
+    res = await sb.rpc("process_platform_subscription_event", { p_tenant_id: tenantId, p_sub: event.data.object });
+  else return null;
   return res?.error ? (res.error.message ?? "error desconocido de RPC") : null;
 }
 
