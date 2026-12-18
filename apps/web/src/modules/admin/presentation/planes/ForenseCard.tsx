@@ -2,10 +2,10 @@ import { ShieldCheck } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { PLANES_COPY } from "./planes.copy";
 import { FORENSE_ADDON } from "./addons.data";
-import { BuyButton } from "./BuyButton";
+import { ForenseActivateButton } from "./ForenseActivateButton";
 
-// Add-on Forense como tarjeta (estilo Agent Pack), independiente. CTA "Activar" → Checkout de Stripe
-// (sku 'forense'). Bilingüe. Visual alineado a AgentPackRow.
+// Add-on Forense como tarjeta (estilo Agent Pack), independiente. CTA "Activar" → modal [Activar]
+// (mes corriente + meses anteriores, regla dura IGUALA). Bilingüe. Visual alineado a AgentPackRow.
 export function ForenseCard() {
   const { locale } = useI18n();
   const c = PLANES_COPY[locale];
@@ -21,7 +21,7 @@ export function ForenseCard() {
       <div className="md:w-40 md:text-right">
         <p className="text-3xl font-bold text-neutral-900"><span className="text-amber-500">+</span>${a.price}</p>
         <p className="text-[11px] font-bold tracking-wider text-neutral-400">{c.perMonthUpper}</p>
-        <BuyButton sku="forense" label={c.forenseCta} />
+        <ForenseActivateButton label={c.forenseCta} />
       </div>
     </div>
   );
