@@ -3,11 +3,12 @@ import { useI18n } from "@shared/i18n";
 import { ForenseReconciliation } from "@forense/presentation/ForenseReconciliation";
 import { ForenseCloseChecklist } from "@forense/presentation/ForenseCloseChecklist";
 import { ForensePbcList } from "@forense/presentation/ForensePbcList";
+import { ForenseSegregation } from "@forense/presentation/ForenseSegregation";
 
-type Doc = "concil" | "cierre" | "pbc";
+type Doc = "concil" | "cierre" | "pbc" | "seg";
 
-// FF-11b.2 · Host del chip "Auditoría" (Capa 6). Sub-nav entre los documentos de preparación de auditoría
-// que van aterrizando: #6 Conciliación BS (FF-11a) y #3 Cierre de mes (FF-11b). Escala al resto (#2/#5/#4/#1).
+// FF-11d.2 · Host del chip "Auditoría" (Capa 6). Sub-nav entre los documentos de preparación de auditoría que
+// van aterrizando: #6 Conciliación BS · #3 Cierre de mes · #2 Lista PBC · #5 Segregación. Escala a #4/#1.
 export function ForenseAudit({ active }: { active: boolean }) {
   const { t } = useI18n();
   const [doc, setDoc] = useState<Doc>("concil");
@@ -15,6 +16,7 @@ export function ForenseAudit({ active }: { active: boolean }) {
     { k: "concil", label: t("forenseAuditConcil") },
     { k: "cierre", label: t("forenseAuditCierre") },
     { k: "pbc", label: t("forenseAuditPbc") },
+    { k: "seg", label: t("forenseAuditSeg") },
   ];
   return (
     <div className="space-y-4">
