@@ -26,8 +26,10 @@ export function ModuleAccessProvider({ children }: { children: ReactNode }) {
     const access = { ...defaultsFor((session?.role as AppRole | null) ?? null), ...(override ?? {}) };
     // Gate de UI: rol ∩ plan. planRevela SOLO oculta la vista (LEY "gatea la vista, nunca el dato");
     // plan nulo = fail-open (no endurece hasta que el plan es real, R5/Stripe).
+    // Gestión (ceo/coo/superadmin) ve TODO por rol: el plan NO le oculta módulos ni sesiones.
     const plan = toPlanBase(sub?.planBase);
-    return { access, plan, can: (mod, perm = "view") => access[mod]?.[perm] === true && planRevela(mod, plan) };
+    const isMgmt = ["ceo", "coo", "superadmin"].includes((session?.role as string) ?? "");
+    return { access, plan, can: (mod, perm = "view") => access[mod]?.[perm] === true && (isMgmt || planRevela(mod, plan)) };
   }, [override, session?.role, sub?.planBase]);
   if (!ready || subLoading) return <div className="grid min-h-screen place-items-center bg-background font-body text-sm text-muted-foreground">…</div>;
   return <ModuleAccessContext.Provider value={value}>{children}</ModuleAccessContext.Provider>;
