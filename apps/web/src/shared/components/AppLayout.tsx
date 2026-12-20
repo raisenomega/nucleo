@@ -14,6 +14,7 @@ import { useSupportStatus } from "@shared/support/useSupportStatus";
 import { VideoPanelProvider } from "@shared/providers/VideoPanelProvider";
 import { BibliaModal } from "@shared/biblia/BibliaModal";
 import { MensajeDelDiaBanner } from "@shared/biblia/MensajeDelDiaBanner";
+import { TrialBanner } from "@shared/components/TrialBanner";
 import { useI18n } from "@shared/i18n";
 
 // Semaforo del boton de soporte por PUNTO (bg-*): verde parpadea = respuesta sin ver · rojo = esperando · apagado = nada.
@@ -56,7 +57,7 @@ export function AppLayout() {
           </div>
           <NotificationBell />
         </header>
-        <main className="min-w-0 flex-1 bg-card pb-20 md:pb-0"><Outlet /></main>
+        <main className="min-w-0 flex-1 bg-card pb-20 md:pb-0"><TrialBanner /><Outlet /></main>
       </div>
       <MobileNav />
       {support && <SupportDrawer onClose={() => { setSupport(false); supRefresh(); }} />}
