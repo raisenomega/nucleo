@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PanelLeft, PanelRight } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { CheckoutSuccessBanner } from "./CheckoutSuccessBanner";
+import { useCheckoutActivation } from "./useCheckoutActivation.hook";
 import { PlanesMenu } from "./PlanesMenu";
 import { PlanesContent } from "./PlanesContent";
 import { PlanesDrawer } from "./PlanesDrawer";
@@ -14,6 +15,7 @@ import type { PlanesSectionKey } from "./planes-menu.data";
 export function PlanesPage() {
   const { locale } = useI18n();
   const c = PLANES_COPY[locale];
+  useCheckoutActivation();
   const [menuOpen, setMenuOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
   // Al volver del redirect de Stripe (Otro método), restaura la sección "pago" (el estado React se perdería).
