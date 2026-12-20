@@ -1,20 +1,20 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { Check, ArrowUp } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useBasePlans } from "./planes.base";
+import { usePlatformCheckout } from "./use-platform-checkout";
 import { PLANES_COPY } from "./planes.copy";
 import { PlanDetailModal, type PlanRelation } from "./PlanDetailModal";
 
 // Secuencia de planes base (Starter→Pro→Enterprise) desde la fuente única (useBasePlans). Marca el activo;
-// cada card abre un popup con detalle + acción honesta (upgrade/downgrade/actual). Sin Stripe: abre checkout.
+// cada card abre un popup con detalle + acción honesta (upgrade/downgrade/actual). Lanza el Checkout real.
 export function PlanLadder({ planBase }: { planBase: string | null }) {
-  const navigate = useNavigate();
   const { locale } = useI18n();
+  const { start } = usePlatformCheckout();
   const c = PLANES_COPY[locale];
   const PLANS = useBasePlans();
   const idx = PLANS.findIndex((p) => p.sku === planBase);
-  const go = (sku: string) => void navigate({ to: "/planes/checkout", search: { sku } });
+  const go = (sku: string) => void start(sku);
   const next = idx >= 0 && idx < PLANS.length - 1 ? PLANS[idx + 1] : null;
   const prev = idx > 0 ? PLANS[idx - 1] : null;
   const [sel, setSel] = useState<number | null>(null);
