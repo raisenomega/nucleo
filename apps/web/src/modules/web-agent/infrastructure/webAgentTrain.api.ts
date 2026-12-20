@@ -5,6 +5,7 @@ import type { IWebAgentTrainer, TrainerReply, Turn } from "@web-agent/domain/web
 // Mapea los códigos del Edge a un mensaje LEGIBLE para que la UI nunca quede muda (fin del "no veo respuesta").
 const REASON: Record<string, string> = {
   ai_not_configured: "La IA no está configurada para este negocio (activá tu clave en Identidad o pedí el modo demo).",
+  quota_reached: "Alcanzaste el tope de IA de tu plan este mes. Subí de plan o conectá tu propia clave en Identidad para seguir entrenando.",
   ai_unavailable: "La IA no respondió ahora mismo. Probá de nuevo en un momento.",
   forbidden: "No tenés permiso sobre este tono.",
   save_failed: "No se pudo guardar el ADN.",

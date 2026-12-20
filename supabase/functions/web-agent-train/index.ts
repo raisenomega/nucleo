@@ -27,12 +27,19 @@ function logUsage(sb: ReturnType<typeof createClient>, task: string, model: stri
     p_tokens_in: u?.input_tokens ?? 0, p_tokens_out: u?.output_tokens ?? 0, p_status: "ok", p_cache_read: u?.cache_read_input_tokens ?? 0, p_cache_creation: u?.cache_creation_input_tokens ?? 0 }).then(() => {}, () => {});
 }
 
-async function aiKey(svc: ReturnType<typeof createClient>, tenantId: string): Promise<{ key: string; model: string }> {
+async function aiKey(svc: ReturnType<typeof createClient>, tenantId: string): Promise<{ key: string; model: string; reason?: string }> {
   const ten = (await svc.from("tenants").select("is_demo_tenant").eq("id", tenantId).maybeSingle()).data as { is_demo_tenant?: boolean } | null;
   const aiCfg = (await svc.from("tenant_ai_config").select("model, ai_enabled").eq("tenant_id", tenantId).maybeSingle()).data as { model?: string; ai_enabled?: boolean } | null;
   let key = "", model = aiCfg?.model || AI_MODEL || "claude-sonnet-5-5";
   if (aiCfg?.ai_enabled === true) key = String((await svc.rpc("get_tenant_ai_key", { p_tenant_id: tenantId })).data ?? "");
   if (!key && ten?.is_demo_tenant === true) key = AI_KEY;
+  // Platform+cuota (CERT #12/#15): tenant real sin BYOK → entrena con la key de plataforma, gateado por la
+  // MISMA cuota dura del chat (msgs/mes del agente + techo $ de margen). Al cruzar → no gasta la key global.
+  if (!key && ten?.is_demo_tenant !== true && AI_KEY) {
+    const q = (await svc.rpc("_web_agent_quota_ok", { _tenant_id: tenantId })).data as { ok?: boolean } | null;
+    if (q?.ok === true) key = AI_KEY;
+    else return { key: "", model, reason: "quota_reached" };
+  }
   return { key, model };
 }
 
@@ -51,8 +58,8 @@ Deno.serve(async (req) => {
     if (!tone?.tenant_id) return json({ error: "forbidden" }, 403);
 
     const svc = createClient(SUPABASE_URL, SERVICE);
-    const { key, model } = await aiKey(svc, tone.tenant_id);
-    if (!key) return json({ error: "ai_not_configured" });
+    const { key, model, reason } = await aiKey(svc, tone.tenant_id);
+    if (!key) return json({ error: reason ?? "ai_not_configured" });
     const locale = body?.locale === "en" ? "en" : "es";
     const history = Array.isArray(body?.history) ? body!.history.slice(-20) : [];
     const h = { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" };
