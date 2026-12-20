@@ -13,11 +13,11 @@ const CARDS: StyleCard[] = [
   { id: "corporativo", nameKey: "lstCorporativoName", icon: Building2, ready: false },
 ];
 
-type Props = { value: LandingStyle; onSelect: (s: LandingStyle) => void; saving: boolean; publicHost: string };
+type Props = { value: LandingStyle; onSelect: (s: LandingStyle) => void; saving: boolean };
 
-export function LandingStylePicker({ value, onSelect, saving, publicHost }: Props) {
+export function LandingStylePicker({ value, onSelect, saving }: Props) {
   const { t } = useI18n();
-  const openPreview = () => { if (publicHost) window.open(`https://${publicHost}`, "_blank", "noopener,noreferrer"); };
+  const preview = (id: string) => window.open(`/landing-preview/${id}`, "_blank", "noopener,noreferrer");
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {CARDS.map((c) => {
@@ -32,9 +32,8 @@ export function LandingStylePicker({ value, onSelect, saving, publicHost }: Prop
               <span className="text-xs text-muted-foreground">{c.ready && c.descKey ? t(c.descKey) : t("lpComingSoon")}</span>
             </button>
             {c.ready && (
-              <button type="button" disabled={!publicHost} onClick={openPreview}
-                title={publicHost ? undefined : t("landingPreviewNoDomain")}
-                className="inline-flex w-fit items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground transition hover:border-primary/60 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" onClick={() => preview(c.id)}
+                className="inline-flex w-fit items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground transition hover:border-primary/60">
                 <Eye className="h-3 w-3" aria-hidden />{t("preview")}<ExternalLink className="h-3 w-3" aria-hidden />
               </button>
             )}
