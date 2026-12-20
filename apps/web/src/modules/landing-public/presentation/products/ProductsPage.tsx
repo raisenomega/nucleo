@@ -13,22 +13,22 @@ import { LoadMoreButton } from "@landing-public/presentation/catalog/LoadMoreBut
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { FloatingButton } from "@landing-public/primitives/FloatingButton";
 
-// Página pública "Planes y precios": productos del tenant en grid de 4 columnas (card de producto del Clásico).
-// Alcanzada desde la barra CTA del Moderno. Reusa el catálogo (solo type=product) + el shell público con SEO.
-export function PlansPage() {
+// Página pública "Productos": TODOS los productos del tenant en grid de 4 columnas (card del Clásico),
+// SIN tope (paginación load-more). Alcanzada desde la barra CTA del Moderno. Reusa catálogo type=product.
+export function ProductsPage() {
   const { t } = useI18n();
   const s = usePublicBrand();
   const { state, items, hasMore, loadMore, retry } = useLandingCatalog(null, "product");
-  useDetailSeo(s.status === "ready" ? `${t("lpPlansTitle")} | ${s.brand.displayName}` : undefined);
+  useDetailSeo(s.status === "ready" ? `${t("lpProductsPageTitle")} | ${s.brand.displayName}` : undefined);
   if (s.status !== "ready") return <div className="min-h-screen bg-background" />;
   return (
     <DetailShell brand={s.brand}>
       <header className="mx-auto max-w-7xl px-6 pt-8">
         <nav aria-label="breadcrumb" className="text-sm text-[color:hsl(var(--lp-muted))]">
-          <Link to="/" className="hover:underline">{t("lpDetailBreadcrumbHome")}</Link><span className="mx-2" aria-hidden>›</span><span className="text-[color:hsl(var(--lp-fg))]">{t("lpPlansTitle")}</span>
+          <Link to="/" className="hover:underline">{t("lpDetailBreadcrumbHome")}</Link><span className="mx-2" aria-hidden>›</span><span className="text-[color:hsl(var(--lp-fg))]">{t("lpProductsPageTitle")}</span>
         </nav>
-        <h1 style={{ fontSize: "var(--text-h1)" }} className="mt-3 font-bold">{t("lpPlansTitle")}</h1>
-        <p className="mt-1 text-base text-[color:hsl(var(--lp-muted))]">{t("lpPlansSubtitle")}</p>
+        <h1 style={{ fontSize: "var(--text-h1)" }} className="mt-3 font-bold">{t("lpProductsPageTitle")}</h1>
+        <p className="mt-1 text-base text-[color:hsl(var(--lp-muted))]">{t("lpProductsPageSubtitle")}</p>
       </header>
       <div className="mx-auto max-w-7xl px-6 py-8">
         {isLoading(state) && items.length === 0 ? <CatalogGridSkeleton />
