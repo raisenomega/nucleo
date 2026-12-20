@@ -1,5 +1,6 @@
 import { ModernoNav } from "@landing-public/presentation/moderno/ModernoNav";
 import { ModernoHero } from "@landing-public/presentation/moderno/ModernoHero";
+import { ModernoAbout } from "@landing-public/presentation/moderno/ModernoAbout";
 import { ModernoCarousel } from "@landing-public/presentation/moderno/ModernoCarousel";
 import { ModernoTestimonials } from "@landing-public/presentation/moderno/ModernoTestimonials";
 import { ModernoFaq } from "@landing-public/presentation/moderno/ModernoFaq";
@@ -22,6 +23,7 @@ export function ModernoLanding({ home, brand }: { home: LandingHome | null; bran
     <div className="lp-root lp-style-moderno min-h-screen">
       <ModernoNav displayName={brand.displayName} />
       <ModernoHero hero={hero} displayName={brand.displayName} panels={panels} />
+      <ModernoAbout home={home} />
       <ModernoCarousel home={home} />
       <ModernoTestimonials testimonials={home?.testimonials ?? []} />
       <ModernoFaq faqs={home?.faqs_preview ?? []} />
