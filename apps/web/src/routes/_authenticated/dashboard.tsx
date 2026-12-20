@@ -2,7 +2,6 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useSuperAdmin } from "@shared/hooks/useSuperAdmin";
 import { PlatformDashboard } from "@admin/presentation/PlatformDashboard";
-import { TrialBanner } from "@shared/components/TrialBanner";
 import { useI18n } from "@shared/i18n";
 import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useSession } from "@shared/providers/SessionProvider";
@@ -51,7 +50,6 @@ function Dashboard() {
   const tenantName = !rawName || rawName === "Mi Negocio" ? t("yourBusiness") : rawName;
   return (
     <div className="space-y-6 p-4 md:p-8">
-      <TrialBanner />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <DashWelcome tenantName={tenantName} />
         <DashMarket locale={locale} />
