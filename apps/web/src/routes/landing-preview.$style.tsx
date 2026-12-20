@@ -9,6 +9,7 @@ import { PublicNav } from "@landing-public/presentation/nav/PublicNav";
 import { HomeSections } from "@landing-public/presentation/HomeSections";
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
+import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
 import { CLASICO_SAMPLE, SAMPLE_BRAND, SAMPLE_NAME } from "@landing/presentation/clasico-sample";
 import "@landing-public/styles/landing.css";
 
@@ -25,6 +26,9 @@ const VARS = { "--tenant-primary-hsl": "243 75% 59%", "--tenant-accent-hsl": "18
 function Page() {
   const { t } = useI18n();
   const { style } = Route.useParams();
+  if (style === "moderno") return (
+    <MotionProvider><div style={VARS}><ModernoLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
+  );
   if (style !== "clasico") return <div className="flex min-h-screen items-center justify-center bg-background text-foreground">{t("lpComingSoon")}</div>;
   return (
     <MotionProvider>
