@@ -9,6 +9,7 @@ export function ModernoNav({ displayName }: { displayName: string }) {
       style={{ background: "var(--glass-bg)", backdropFilter: "blur(var(--glass-blur))", WebkitBackdropFilter: "blur(var(--glass-blur))" }}>
       <span className="text-lg font-extrabold tracking-tight text-[color:hsl(var(--lp-fg))]">{displayName}</span>
       <div className="flex items-center gap-2">
+        <a href="#quienes-somos" className="hidden rounded-full px-3 py-2 text-sm font-bold text-[color:hsl(var(--lp-fg))] transition-colors hover:bg-black/5 sm:inline-flex">{t("lpAboutNav")}</a>
         <button type="button" onClick={() => setLocale(locale === "es" ? "en" : "es")}
           className="inline-flex items-center gap-1 rounded-full p-2 text-sm font-bold text-[color:hsl(var(--lp-fg))] transition-colors hover:bg-black/5" aria-label="idioma">
           <Languages className="h-4 w-4" aria-hidden />{locale.toUpperCase()}
