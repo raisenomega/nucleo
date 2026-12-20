@@ -180,8 +180,11 @@ Deno.serve(async (req) => {
     const tenantId = String((await sb.rpc("_landing_resolve_tenant", { _hostname: host })).data ?? "");
     if (!tenantId) return json({ enabled: false });
     const cfg = (await sb.from("web_agent_config").select("display_name, avatar_path, enabled, autonomy_mode, autonomy_channels, vision_enabled, quote_enabled").eq("tenant_id", tenantId).maybeSingle()).data as { display_name?: string; avatar_path?: string; enabled?: boolean; autonomy_mode?: string; autonomy_channels?: string[]; vision_enabled?: boolean; quote_enabled?: boolean } | null;
-    const name = (cfg?.display_name ?? "").trim();
-    if (!name || cfg?.enabled === false) return json({ enabled: false }); // switch super-admin apagado → agente off
+    const ten = (await sb.from("tenants").select("is_demo_tenant, display_name, legal_name").eq("id", tenantId).maybeSingle()).data as { is_demo_tenant?: boolean; display_name?: string; legal_name?: string } | null;
+    if (cfg?.enabled === false) return json({ enabled: false }); // switch super-admin apagado → agente off
+    // Nace LISTO sin config (Starter $199 lo promete): si el tenant aun no le puso nombre propio al agente,
+    // usa el del negocio (display_name -> legal_name -> "Asistente"). El widget ya NO se oculta por falta de nombre.
+    const name = (cfg?.display_name ?? "").trim() || (ten?.display_name ?? "").trim() || (ten?.legal_name ?? "").trim() || "Asistente";
     let avatarUrl: string | null = null;
     if (cfg?.avatar_path) avatarUrl = sb.storage.from("brand").getPublicUrl(cfg.avatar_path).data.publicUrl ?? null;
     if (body?.probe) return json({ enabled: true, name, avatarUrl });
@@ -204,7 +207,7 @@ Deno.serve(async (req) => {
     if (!text && !imgBlock) return json({ error: "bad_request" }, 400);
 
     // Clave de IA: BYOK del tenant; demo → key de plataforma; tenant real sin BYOK → platform-pay con CUOTA.
-    const ten = (await sb.from("tenants").select("is_demo_tenant").eq("id", tenantId).maybeSingle()).data as { is_demo_tenant?: boolean } | null;
+    // (ten ya resuelto arriba: is_demo + nombre del negocio para el fallback del nombre del agente.)
     const aiCfg = (await sb.from("tenant_ai_config").select("model, ai_enabled").eq("tenant_id", tenantId).maybeSingle()).data as { model?: string; ai_enabled?: boolean } | null;
     let key = "", model = aiCfg?.model || AI_MODEL || "claude-sonnet-5-5";
     if (aiCfg?.ai_enabled === true) key = String((await sb.rpc("get_tenant_ai_key", { p_tenant_id: tenantId })).data ?? "");
