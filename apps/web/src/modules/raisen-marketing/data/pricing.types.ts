@@ -6,6 +6,7 @@ export interface PricingTierRow {
   featuresEs: string[]; featuresEn: string[];
   ctaLabelEs: string; ctaLabelEn: string; ctaHref: string;
   isRecommended: boolean; isActive: boolean; displayOrder: number;
+  planBase?: string | null; // plan_base explícito (plan_starter|plan_pro|plan_enterprise) para mapear el SKU de checkout sin depender del orden.
 }
 // `disclaimer*` = nota bajo los tiers (hoy: setup de implementación). Editable en /web/precios.
 export interface PricingConfig {
