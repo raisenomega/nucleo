@@ -4,6 +4,8 @@ import { Lock } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useMySubscription } from "@admin/application/useMySubscription.hook";
 import { billingState } from "@admin/domain/billing-state";
+import { useTrialInfo } from "@shared/hooks/useTrialInfo.hook";
+import { PlanLockModal } from "@shared/components/PlanLockModal";
 
 // Gate de facturación app-wide (A2·2): durante la gracia muestra un banner con cuenta regresiva
 // (acceso completo); vencida/cancelada muestra un overlay de bloqueo duro que solo deja pasar a
@@ -13,6 +15,10 @@ export function BillingGate({ children }: { children: ReactNode }) {
   const { sub } = useMySubscription();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { state, daysLeft } = billingState(sub?.status, sub?.graceUntil ?? null, Date.now());
+  const { expired: trialExpired } = useTrialInfo();
+
+  // Trial vencido = bloqueo duro app-wide, reusa PlanLockModal no-cerrable; única salida /planes (F-4).
+  if (trialExpired && path !== "/planes") return <PlanLockModal bodyKey="planLockBodyTrial" dismissible={false} />;
 
   if (state === "blocked" && path !== "/planes") {
     return (
