@@ -28,9 +28,8 @@ export function Sidebar({ expanded, onClose, onToggle }: { expanded: boolean; on
   const { plan } = useModuleAccess();
   // Superadmin → grupos de PLATAFORMA. Tenant → grupos filtrados por plan (gatea la vista, nunca el dato).
   const isCeo = session?.role === "ceo" || session?.role === "superadmin";
-  const isMgmt = isCeo || session?.role === "coo";
   const sections = isSuperAdmin ? SUPERADMIN_SECTIONS
-    : tenantSectionsFor({ fulfillment: brand.fulfillmentEnabled, glEnabled: brand.glEnabled, landing: brand.landingEnabled, isCeo, isMgmt, plan });
+    : tenantSectionsFor({ fulfillment: brand.fulfillmentEnabled, glEnabled: brand.glEnabled, landing: brand.landingEnabled, isCeo, plan });
   const [openSection, setOpenSection] = useState<string>(() => activeSection(pathname, sections));
   useEffect(() => { const s = activeSection(pathname, sections); if (s) setOpenSection(s); }, [pathname]);
   const { count: unseenWeb } = useUnseenWebLeads(pathname);
@@ -53,7 +52,7 @@ export function Sidebar({ expanded, onClose, onToggle }: { expanded: boolean; on
           {expanded && <span className="font-display text-lg font-bold text-foreground">{brand.displayName || brand.legalName || "Mi Negocio"}</span>}
         </button>
         <nav className="no-scrollbar flex-1 space-y-1 overflow-y-auto p-2">
-          {!isSuperAdmin && <Link to="/dashboard" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${panelActive ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><LayoutDashboard className="h-5 w-5" />{expanded && <span>{t("panel")}</span>}{expanded && panelActive && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}{!isSuperAdmin && (isMgmt || planRevelaNav("agentes", plan)) && <Link to="/agentes" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${pathname.startsWith("/agentes") ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><Bot className="h-5 w-5" />{expanded && <span>{t("agentes")}</span>}{expanded && pathname.startsWith("/agentes") && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}
+          {!isSuperAdmin && <Link to="/dashboard" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${panelActive ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><LayoutDashboard className="h-5 w-5" />{expanded && <span>{t("panel")}</span>}{expanded && panelActive && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}{!isSuperAdmin && planRevelaNav("agentes", plan) && <Link to="/agentes" onClick={onNavigate} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-body ${pathname.startsWith("/agentes") ? "font-medium" : "hover:bg-secondary"} ${expanded ? "" : "justify-center"}`}><Bot className="h-5 w-5" />{expanded && <span>{t("agentes")}</span>}{expanded && pathname.startsWith("/agentes") && <Check className="ml-auto h-4 w-4 text-accent" />}</Link>}
           {!isSuperAdmin && <SidebarPinned expanded={expanded} pathname={pathname} ordersBadge={unseenOrders} onNavigate={onNavigate} />}
           {!isSuperAdmin && <div className="my-1 border-b border-border" />}
           {sections.map((s) => (
