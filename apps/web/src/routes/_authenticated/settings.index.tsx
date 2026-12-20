@@ -31,12 +31,13 @@ type Tab = "team" | "categories" | "general" | "brand" | "themes" | "audit" | "s
 
 function SettingsPage() {
   const { t, locale } = useI18n();
-  const { can } = useModuleAccess();
+  const { can, plan } = useModuleAccess();
   const m = useAdmin(supabaseAdminRepository);
   const { session } = useSession();
   const { tab: urlTab, connector, cstatus, reason } = Route.useSearch();
-  const isCeo = can("settings", "edit");
-  const okTab = (u?: string) => !!u && ["team", "categories", "general", "brand", "themes", "audit", "security", "connectors"].includes(u) && (isCeo || !["team", "general", "brand", "themes", "audit", "connectors"].includes(u));
+  // Gate de PLAN (CERT #14): Bitácora=accounting (Pro); Conectores=integraciones Pro, ocultas para Starter. plan null=fail-open.
+  const isCeo = can("settings", "edit"), seesAudit = can("accounting", "view"), connOk = plan !== "plan_starter";
+  const okTab = (u?: string) => !!u && ["team", "categories", "general", "brand", "themes", "audit", "security", "connectors"].includes(u) && (isCeo || !["team", "general", "brand", "themes", "audit", "connectors"].includes(u)) && (u !== "audit" || seesAudit) && (u !== "connectors" || connOk);
   const [tab, setTab] = useState<Tab>(okTab(urlTab) ? (urlTab as Tab) : (isCeo ? "team" : "categories"));
 
   if (!can("settings", "view")) return <Navigate to="/dashboard" />;
@@ -47,9 +48,9 @@ function SettingsPage() {
     { id: "general", label: t("generalSettings"), show: isCeo },
     { id: "brand", label: t("templatesTab"), show: isCeo },
     { id: "themes", label: t("themesTab"), show: isCeo },
-    { id: "audit", label: "Bitácora", show: isCeo },
+    { id: "audit", label: "Bitácora", show: isCeo && seesAudit },
     { id: "security", label: t("mfaTitle"), show: true },
-    { id: "connectors", label: locale === "es" ? "Conectores" : "Connectors", show: isCeo },
+    { id: "connectors", label: locale === "es" ? "Conectores" : "Connectors", show: isCeo && connOk },
   ];
   return (
     <div className="space-y-6 p-4 md:p-8">
@@ -66,9 +67,9 @@ function SettingsPage() {
       {tab === "general" && isCeo && <div className="columns-1 md:columns-2 xl:columns-3 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid"><MyBusinessCard /><AdminSettingsTab settings={m.settings} onSave={m.upsertSetting} /><GlToggleCard /><CostingMethodCard /><GpsRealtimeToggleCard /><FulfillmentToggleCard /></div>}
       {tab === "brand" && isCeo && <AdminBrandTab tenantId={session?.tenantId ?? ""} settings={m.settings} onSaveSetting={m.upsertSetting} />}
       {tab === "themes" && isCeo && <AdminThemesTab tenantId={session?.tenantId ?? ""} />}
-      {tab === "audit" && isCeo && <AccountingAuditTab />}
+      {tab === "audit" && isCeo && seesAudit && <AccountingAuditTab />}
       {tab === "security" && <MfaEnrollment />}
-      {tab === "connectors" && isCeo && <ConnectorsSection />}
+      {tab === "connectors" && isCeo && connOk && <ConnectorsSection />}
     </div>
   );
 }
