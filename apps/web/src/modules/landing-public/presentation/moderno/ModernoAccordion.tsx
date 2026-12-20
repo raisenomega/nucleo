@@ -9,12 +9,12 @@ export function ModernoAccordion({ items }: { items: AccordionPanel[] }) {
   const [active, setActive] = useState(panels.length - 1);
   if (panels.length === 0) return null;
   return (
-    <div className="flex flex-row items-center justify-center gap-3 overflow-hidden">
+    <div className="flex h-full flex-row items-stretch justify-center gap-3 overflow-hidden">
       {panels.map((p, i) => {
         const on = i === active;
         return (
           <div key={p.id} onMouseEnter={() => setActive(i)}
-            className={`relative h-[360px] cursor-pointer overflow-hidden rounded-2xl transition-all duration-700 ease-in-out ${on ? "w-[260px]" : "w-[52px]"}`}>
+            className={`relative h-full cursor-pointer overflow-hidden rounded-2xl transition-all duration-700 ease-in-out ${on ? "w-[280px]" : "w-[56px]"}`}>
             {p.imageUrl
               ? <img src={p.imageUrl} alt={p.title} className="absolute inset-0 h-full w-full object-cover" />
               : <div className="absolute inset-0" style={{ background: "linear-gradient(145deg, hsl(var(--tenant-primary-hsl)), hsl(var(--tenant-accent-hsl)))" }} aria-hidden />}
