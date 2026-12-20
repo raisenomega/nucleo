@@ -1,7 +1,7 @@
 export type Locale = "es" | "en";
 export type TranslationKey =
   | "landingLegal" | "legalIntro" | "legalTerms" | "legalPrivacy" | "legalData" | "legalRefund" | "legalEs" | "legalEn" | "legalLoadTemplate" | "legalHint" | "lpFooterData" | "lpFooterRefund" | "lpDataTitle" | "lpRefundTitle" | "lpLegalEmpty" | "legalTitleEs" | "legalTitleEn" | "legalCustomTitle" | "legalCustomHint" | "legalAdd" | "legalDelete" | "legalCancel" | "legalActive" | "calcFromAttendance" | "applyGross" | "newCycle" | "evalCycle" | "evalCycles" | "activateCycle" | "ct_monthly" | "ct_quarterly" | "ct_semi_annual" | "ct_annual" | "ct_custom" | "cs_draft" | "cs_active" | "cs_closed" | "cs_cancelled" | "periodStart" | "periodEnd" | "evalStart" | "evaluator" | "evalType" | "title" | "tagline" | "toggleTheme" | "switchLang" | "welcome" | "yourBusiness" | "role" | "logout"
-  | "trialBanner" | "trialEnded" | "trialEndedDesc" | "scheduleConsultation"
+  | "trialBanner" | "trialEnded" | "trialEndedDesc" | "scheduleConsultation" | "trialActivateCta"
   | "income" | "incomeList" | "newIncome" | "amount" | "category" | "description" | "date"
   | "paymentMethod" | "save" | "cancel" | "edit" | "delete" | "noRecords" | "createdBy"
   | "actions" | "total" | "dashboard" | "balance" | "expenses" | "monthSummary"

@@ -45,8 +45,12 @@ export function TrialBanner() {
   }
 
   return (
-    <div className="rounded-lg bg-secondary text-foreground px-4 py-2 font-body text-sm text-center">
-      {t("trialBanner", { days: daysLeft })}
+    <div className="flex flex-wrap items-center justify-center gap-3 rounded-lg bg-secondary text-foreground px-4 py-2 font-body text-sm">
+      <span>{t("trialBanner", { days: daysLeft })}</span>
+      <button type="button" onClick={() => void navigate({ to: "/planes" })}
+        className="rounded-md bg-primary text-primary-foreground px-3 py-1 font-semibold">
+        {t("trialActivateCta")}
+      </button>
     </div>
   );
 }

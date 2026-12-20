@@ -5,7 +5,7 @@ export const es = {
   toggleTheme: "Cambiar tema", switchLang: "Cambiar idioma", showPassword: "Mostrar contraseña", hidePassword: "Ocultar contraseña",
   welcome: "Bienvenido a", yourBusiness: "tu negocio", role: "Rol", logout: "Cerrar sesión", wrongTenantDomain: "Este dominio pertenece a otro negocio.",
   trialBanner: "Te quedan {days} días de prueba", trialEnded: "Tu prueba terminó",
-  trialEndedDesc: "Tu período de prueba terminó. Para seguir usando la plataforma, contáctanos.", scheduleConsultation: "Agendar consulta",
+  trialEndedDesc: "Tu período de prueba terminó. Para seguir usando la plataforma, contáctanos.", scheduleConsultation: "Agendar consulta", trialActivateCta: "Activar plan",
   income: "Ingresos", incomeList: "Lista de ingresos", newIncome: "Nuevo ingreso",
   amount: "Monto", category: "Categoría", description: "Descripción", date: "Fecha",
   paymentMethod: "Método de pago", save: "Guardar", cancel: "Cancelar",
