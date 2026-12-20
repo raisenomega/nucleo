@@ -6,14 +6,17 @@ import { AILedgerKpis } from "@admin/presentation/AILedgerKpis";
 import { AILedgerBilling } from "@admin/presentation/AILedgerBilling";
 import { AILedgerModelBar } from "@admin/presentation/AILedgerModelBar";
 import { AILedgerBreakdown } from "@admin/presentation/AILedgerBreakdown";
+import { QuotaBlock } from "@admin/presentation/AILedgerQuota";
 import { AgentTasksModal } from "@admin/presentation/AgentTasksModal";
 import type { useAILedger, LedgerRow, LedgerDetail, LedgerAgentRow, ModelBoard, AgentModelRow } from "@admin/application/useAILedger.hook";
+import type { QuotaRow } from "@admin/application/useAIQuota.hook";
 
 // Modal widescreen del Libro Mayor por tenant: KPIs + pronóstico + facturación + modelo por-agente (lever 5) + drill-down.
-export function AILedgerModal({ row, days, ledger, onClose }: {
+export function AILedgerModal({ row, days, ledger, quota, onClose }: {
   row: LedgerRow;
   days: number;
   ledger: ReturnType<typeof useAILedger>;
+  quota: QuotaRow | null;
   onClose: () => void;
 }) {
   const id = row.tenant_id;
@@ -39,6 +42,7 @@ export function AILedgerModal({ row, days, ledger, onClose }: {
         </div>
         {!d ? <p className="text-sm text-muted-foreground">…</p> : <>
           <AILedgerKpis d={d} />
+          {quota && <QuotaBlock q={quota} />}
           <div className="rounded-lg border border-border p-3 text-sm">
             <div className="mb-1 font-bold text-foreground">Pronóstico (ritmo 30d: {formatCurrency(d.rate_per_day)}/día)</div>
             <div className="flex flex-wrap gap-4 text-muted-foreground"><span>30d: <b className="text-foreground">{formatCurrency(d.proj30)}</b></span><span>60d: <b className="text-foreground">{formatCurrency(d.proj60)}</b></span><span>90d: <b className="text-foreground">{formatCurrency(d.proj90)}</b></span></div>
