@@ -3,9 +3,13 @@ import type { PricingTierRow } from "@raisen-marketing/data/pricing.types";
 import type { Lang } from "@raisen-marketing/data/copy";
 
 import { periodLabel } from "@raisen-marketing/data/billing-period";
-// CTA uniforme "Activar Plan" → /planes (checkout real, auth-guarded). Destino interino: el funnel
-// público signup→pago se define aparte. NO usa tier.ctaHref/ctaLabel (evita el enlace muerto a /demo).
-const activar = () => window.location.assign("/planes");
+// CTA "Activar Plan" → /registro?plan=<plan_base> (funnel trial-led R1: el alta crea el tenant trial con el
+// techo del plan elegido; el cobro va luego desde /planes). Plan inválido/ausente → /registro (default Starter).
+const PLANS = new Set(["plan_starter", "plan_pro", "plan_enterprise"]);
+const activar = (planBase?: string | null) => {
+  const q = planBase && PLANS.has(planBase) ? `?plan=${planBase}` : "";
+  window.location.assign(`/registro${q}`);
+};
 
 // Réplica del PricingTierCard de OMEGA: badge Recomendado, nombre, tagline, precio dorado + moneda/período,
 // features con Check. CTA (label+href editables) → scroll al ancla. Dorado = token primary (tema .rm-root).
@@ -25,7 +29,7 @@ export function PricingTierCard({ tier, lang, recommendedLabel }: { tier: Pricin
       <ul className="mt-6 flex-1 space-y-3">
         {features.map((f) => <li key={f} className="flex items-start gap-2 text-sm text-foreground"><Check size={16} className="mt-0.5 shrink-0 text-primary" />{f}</li>)}
       </ul>
-      <button type="button" onClick={activar} className="mt-6 w-full rounded-lg bg-primary py-3 text-center text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]">{es ? "Activar Plan" : "Activate Plan"}</button>
+      <button type="button" onClick={() => activar(tier.planBase)} className="mt-6 w-full rounded-lg bg-primary py-3 text-center text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]">{es ? "Activar Plan" : "Activate Plan"}</button>
     </div>
   );
 }
