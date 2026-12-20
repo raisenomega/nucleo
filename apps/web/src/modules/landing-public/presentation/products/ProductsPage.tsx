@@ -14,11 +14,12 @@ import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { FloatingButton } from "@landing-public/primitives/FloatingButton";
 
 // Página pública "Productos": TODOS los productos del tenant en grid de 4 columnas (card del Clásico),
-// SIN tope (paginación load-more). Alcanzada desde la barra CTA del Moderno. Reusa catálogo type=product.
+// SIN tope (paginación load-more). Alcanzada desde la barra CTA del Moderno. Reusa catálogo type=products
+// (plural — el RPC filtra _type in ('all','products'); 'product' singular no matchea y da vacío).
 export function ProductsPage() {
   const { t } = useI18n();
   const s = usePublicBrand();
-  const { state, items, hasMore, loadMore, retry } = useLandingCatalog(null, "product");
+  const { state, items, hasMore, loadMore, retry } = useLandingCatalog(null, "products");
   useDetailSeo(s.status === "ready" ? `${t("lpProductsPageTitle")} | ${s.brand.displayName}` : undefined);
   if (s.status !== "ready") return <div className="min-h-screen bg-background" />;
   return (
