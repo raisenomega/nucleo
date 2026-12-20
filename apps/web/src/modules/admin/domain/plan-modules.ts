@@ -1,6 +1,6 @@
 // BC admin — mapa plan -> módulos visibles (dimensión de PLAN del gate de UI). Puro.
 // LEY "gatea la vista, nunca el dato": SOLO decide qué módulos se VEN; no gatea datos ni ejecución IA.
-import { ACCESS_MODULES } from "@admin/domain/module-access";
+import { ACCESS_MODULES, type ModuleAccess, type Perm } from "@admin/domain/module-access";
 
 export type PlanBase = "plan_starter" | "plan_pro" | "plan_enterprise";
 
@@ -40,6 +40,12 @@ export function planRevela(mod: string, plan: PlanBase | null): boolean {
   if (plan === null) return true;
   if (!MANAGED.has(mod)) return true;
   return PLAN_MODULES[plan].includes(mod);
+}
+
+// Gate de UI por módulo = rol ∩ plan. El plan es TECHO DURO para TODOS los roles (incl. ceo/coo/superadmin):
+// gestión ya NO saltea el plan. Reemplaza el viejo `isMgmt || planRevela`. plan nulo => fail-open vía planRevela.
+export function gateCan(access: ModuleAccess, mod: string, perm: Perm, plan: PlanBase | null): boolean {
+  return access[mod]?.[perm] === true && planRevela(mod, plan);
 }
 
 // Narrow seguro del plan_base crudo (RPC get_my_subscription) a PlanBase | null.
