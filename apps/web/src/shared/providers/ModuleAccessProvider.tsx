@@ -25,11 +25,10 @@ export function ModuleAccessProvider({ children }: { children: ReactNode }) {
     // Merge per-modulo (espejo de can_access_module en RLS): base = defaults del rol; override reemplaza por modulo.
     const access = { ...defaultsFor((session?.role as AppRole | null) ?? null), ...(override ?? {}) };
     // Gate de UI: rol ∩ plan (TECHO DURO). El plan oculta la vista a TODOS los roles, incluido ceo/coo
-    // (LEY "gatea la vista, nunca el dato": solo UI, nunca el dato).
-    // FAIL-SAFE (CERT #2): plan resuelto sin valor válido => piso 'plan_starter' (ya no fail-open: un tenant
-    // sin plan real no ve Pro/Enterprise gratis). EXCEPCIÓN superadmin (plataforma): plan=null => revela todo.
-    // Demo/grandfathered (Zramos/nutriprep) se exentan por DATO (plan_enterprise en tenant_subscription), no por marca.
-    const plan = session?.role === "superadmin" ? null : (toPlanBase(sub?.planBase) ?? "plan_starter");
+    // (LEY "gatea la vista, nunca el dato": solo UI, nunca el dato). plan nulo = fail-open vía planRevela.
+    // NOTA: el fail-safe de CERT #2 entró por error al mergear #10 y se revierte aquí; vuelve por PR #962
+    // SOLO cuando el dueño aplique el grandfather (demo/Zramos/nutriprep → plan_enterprise), para no pisar el demo.
+    const plan = toPlanBase(sub?.planBase);
     return { access, plan, can: (mod, perm = "view") => gateCan(access, mod, perm, plan) };
   }, [override, session?.role, sub?.planBase]);
   if (!ready || subLoading) return <div className="grid min-h-screen place-items-center bg-background font-body text-sm text-muted-foreground">…</div>;
