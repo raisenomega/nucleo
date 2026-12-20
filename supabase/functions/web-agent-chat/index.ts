@@ -203,12 +203,23 @@ Deno.serve(async (req) => {
     }
     if (!text && !imgBlock) return json({ error: "bad_request" }, 400);
 
-    // Clave de IA: BYOK del tenant; demo → key de plataforma. Sin clave → agente apagado.
+    // Clave de IA: BYOK del tenant; demo → key de plataforma; tenant real sin BYOK → platform-pay con CUOTA.
     const ten = (await sb.from("tenants").select("is_demo_tenant").eq("id", tenantId).maybeSingle()).data as { is_demo_tenant?: boolean } | null;
     const aiCfg = (await sb.from("tenant_ai_config").select("model, ai_enabled").eq("tenant_id", tenantId).maybeSingle()).data as { model?: string; ai_enabled?: boolean } | null;
     let key = "", model = aiCfg?.model || AI_MODEL || "claude-sonnet-5-5";
     if (aiCfg?.ai_enabled === true) key = String((await sb.rpc("get_tenant_ai_key", { p_tenant_id: tenantId })).data ?? "");
     if (!key && ten?.is_demo_tenant === true) { key = AI_KEY; model = model || AI_MODEL; }
+    // Platform+cuota (CERT #12/#15): tenant real sin BYOK → paga la plataforma, gateado por cuota dura
+    // (msgs/mes del agente + techo $ de margen). Al cruzar cualquiera NO se gasta la key global: el chat
+    // degrada con un cierre amable que invita a dejar datos por el formulario de contacto del sitio.
+    if (!key && ten?.is_demo_tenant !== true && AI_KEY) {
+      const q = (await sb.rpc("_web_agent_quota_ok", { _tenant_id: tenantId })).data as { ok?: boolean } | null;
+      if (q?.ok === true) { key = AI_KEY; model = model || AI_MODEL; }
+      else return json({ reply: body?.locale === "en"
+          ? "Thanks for reaching out! I can't chat right now, but please leave your name, phone and email in the site's contact form and the team will get back to you shortly."
+          : "¡Gracias por escribir! En este momento no puedo atenderte por chat, pero dejá tu nombre, teléfono y email en el formulario de contacto del sitio y el equipo te responde enseguida.",
+        name, avatarUrl, leadCreated: false, quoteCreated: false });
+    }
     if (!key) return json({ error: "ai_not_configured" });
 
     const locale = body?.locale === "en" ? "en" : "es";
