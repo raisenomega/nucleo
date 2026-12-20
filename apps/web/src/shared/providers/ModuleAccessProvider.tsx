@@ -4,6 +4,7 @@ import { supabase } from "@shared/lib/supabase";
 import { useSession } from "@shared/providers/SessionProvider";
 import { defaultsFor, type ModuleAccess, type Perm } from "@admin/domain/module-access";
 import { gateCan, toPlanBase, type PlanBase } from "@admin/domain/plan-modules";
+import { billingState } from "@admin/domain/billing-state";
 import { useMySubscription } from "@admin/application/useMySubscription.hook";
 import type { AppRole } from "@admin/domain/admin.types";
 
@@ -29,9 +30,13 @@ export function ModuleAccessProvider({ children }: { children: ReactNode }) {
     // FAIL-SAFE (CERT #2): plan resuelto sin valor válido => piso 'plan_starter' (ya no fail-open: un tenant
     // sin plan real no ve Pro/Enterprise gratis). EXCEPCIÓN superadmin (plataforma): plan=null => revela todo.
     // Demo/grandfathered (NutriPrep/dev-test) se exentan por DATO (plan_enterprise en tenant_subscription), no por marca.
-    const plan = session?.role === "superadmin" ? null : (toPlanBase(sub?.planBase) ?? "plan_starter");
+    // DEFENSA EN PROFUNDIDAD (CERT #2b): billing bloqueado (impago vencido/cancelado) => piso 'plan_starter' aunque
+    // el plan_base diga Pro/Enterprise. Es la 2da capa, independiente del BillingGate app-wide: si ese overlay se
+    // quitara o hubiera una ruta fuera de su árbol, el gate de módulos NO revela Pro igual. superadmin exento.
+    const blocked = billingState(sub?.status, sub?.graceUntil ?? null, Date.now()).state === "blocked";
+    const plan = session?.role === "superadmin" ? null : (blocked ? "plan_starter" : (toPlanBase(sub?.planBase) ?? "plan_starter"));
     return { access, plan, can: (mod, perm = "view") => gateCan(access, mod, perm, plan) };
-  }, [override, session?.role, sub?.planBase]);
+  }, [override, session?.role, sub?.planBase, sub?.status, sub?.graceUntil]);
   if (!ready || subLoading) return <div className="grid min-h-screen place-items-center bg-background font-body text-sm text-muted-foreground">…</div>;
   return <ModuleAccessContext.Provider value={value}>{children}</ModuleAccessContext.Provider>;
 }
