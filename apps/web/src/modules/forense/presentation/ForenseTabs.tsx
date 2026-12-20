@@ -14,10 +14,10 @@ import { ForenseAudit } from "@forense/presentation/ForenseAudit";
 import { ForenseSources } from "@forense/presentation/ForenseSources";
 import { ForenseUploads } from "@forense/presentation/ForenseUploads";
 import { ForenseSoon } from "@forense/presentation/ForenseSoon";
+import { ForenseShare } from "@forense/presentation/ForenseShare";
 
 type Tab = "resumen" | "paquetes" | "borradores" | "observaciones" | "acciones" | "auditoria" | "modo" | "fuentes" | "deducciones" | "compartir";
 const TABS: Tab[] = ["resumen", "paquetes", "borradores", "observaciones", "acciones", "auditoria", "modo", "fuentes", "deducciones", "compartir"];
-const PHASE: Record<string, string> = { compartir: "FF-12" };
 
 // Chip-nav interno de /forense (como Agentes). Resumen = aviso gratis + planillas + estado del mes (FF-3).
 // Cada chip restante muestra su superficie cuando aterriza su fase; mientras, placeholder honesto marcado.
@@ -66,9 +66,7 @@ export function ForenseTabs({ active }: { active: boolean }) {
           <ForenseUploads active={active} />
         </div>
       )}
-      {tab === "compartir" && (
-        <ForenseSoon label={`${t("forenseSoon")} · ${label.compartir} (${PHASE.compartir})`} />
-      )}
+      {tab === "compartir" && <ForenseShare active={active} />}
     </div>
   );
 }
