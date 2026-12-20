@@ -406,6 +406,10 @@ Deno.serve(async (req) => {
     // BYOK: no depende de que el tenant tenga key propia. Loguea en el Libro Mayor como agent_code "sophia".
     if (body.report === "sophia_nav") {
       if (AI_KEY === "") return json({ error: "sophia_unavailable" });
+      // Rate-limit por (tenant,usuario) ANTES de gastar la key de plataforma. Sophia corre antes del BYOK y usa
+      // AI_KEY global → sin este tope cualquier usuario autenticado podía quemar Sonnet sin límite. Fail-open si el RPC no existe.
+      const srl = await sb.rpc("_agent_rate_hit", { p_limit: 30, p_window_secs: 60 });
+      if (!srl.error && srl.data !== true) return json({ error: "rate_limited" }, 429);
       const nav = Array.isArray((body as { nav?: NavEntry[] }).nav) ? (body as { nav?: NavEntry[] }).nav ?? [] : [];
       const sModel = "claude-sonnet-5-5"; // IA-primero: Sophia conversa con calidad (ya no clasificador barato)
       const sRole = String((body as { role?: string }).role ?? "");
