@@ -35,9 +35,12 @@ export function PublicLandingRoot() {
     );
   }
   const hero = home?.hero ?? null;
+  // Estilo de landing elegido por el tenant (viaja en el blob `hero` del RPC). Rebanada 1: solo
+  // 'clasico' renderiza; la clase raíz lleva el valor al DOM (prueba la tubería). Fail-safe a clásico.
+  const style = (hero?.landing_style as string) ?? "clasico";
   return (
     <MotionProvider>
-      <div className="lp-root min-h-screen">
+      <div className={`lp-root lp-style-${style} min-h-screen`}>
         <PublicNav displayName={s.brand.displayName} logoUrl={s.brand.logoUrl} />
         <HeroContainer mediaSlot={<HeroMedia videoUrl={(hero?.hero_video_url as string) ?? null} imageUrl={(hero?.hero_image_url as string) ?? null} />}>
           <HeroFlat hero={hero} displayName={s.brand.displayName} isDemo={!!home?.is_demo} />
