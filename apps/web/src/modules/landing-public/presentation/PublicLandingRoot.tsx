@@ -15,6 +15,7 @@ import type { ContactConfig } from "@landing-public/domain/contact-config.types"
 import { OfferChip } from "@landing-public/presentation/promo/OfferChip";
 import { WebAgentWidget } from "@web-agent/public/WebAgentWidget";
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
+import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
 
 // Home pública (3.E.3): hero data-driven full-screen (config real vía _public_get_landing_home).
 export function PublicLandingRoot() {
@@ -38,6 +39,13 @@ export function PublicLandingRoot() {
   // Estilo de landing elegido por el tenant (viaja en el blob `hero` del RPC). Rebanada 1: solo
   // 'clasico' renderiza; la clase raíz lleva el valor al DOM (prueba la tubería). Fail-safe a clásico.
   const style = (hero?.landing_style as string) ?? "clasico";
+  if (style === "moderno") return (
+    <MotionProvider>
+      <ModernoLanding home={home} brand={s.brand} />
+      <OfferChip />
+      <WebAgentWidget />
+    </MotionProvider>
+  );
   return (
     <MotionProvider>
       <div className={`lp-root lp-style-${style} min-h-screen`}>
