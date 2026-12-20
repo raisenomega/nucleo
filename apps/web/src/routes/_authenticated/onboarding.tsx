@@ -1,5 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { planRevelaNav } from "@admin/domain/plan-modules";
 import { OnboardingPage } from "@hr/presentation/OnboardingPage";
 
-// Onboarding: staff gestiona los checklists + templates; el empleado ve/completa el suyo.
-export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
+export const Route = createFileRoute("/_authenticated/onboarding")({ component: Page });
+
+// Onboarding (RRHH, Pro). TECHO DURO: oculto por URL a planes sin RRHH (ej. Starter).
+function Page() {
+  const { plan } = useModuleAccess();
+  if (!planRevelaNav("hr", plan)) return <Navigate to="/dashboard" />;
+  return <OnboardingPage />;
+}

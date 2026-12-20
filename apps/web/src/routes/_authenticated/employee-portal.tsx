@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useI18n, type TranslationKey } from "@shared/i18n";
 import { useSession } from "@shared/providers/SessionProvider";
+import { useModuleAccess } from "@shared/hooks/useModuleAccess";
+import { planRevelaNav } from "@admin/domain/plan-modules";
 import { usePortal } from "@hr/application/usePortal.hook";
 import { supabasePortalRepository } from "@hr/infrastructure/supabase-portal.repository";
 import { PortalSummary } from "@hr/presentation/PortalSummary";
@@ -22,9 +24,12 @@ const TABS: { k: string; label: TranslationKey }[] = [
 function EmployeePortal() {
   const { t } = useI18n();
   const { session } = useSession();
+  const { plan } = useModuleAccess();
   const m = usePortal(supabasePortalRepository);
   const [tab, setTab] = useState("overview");
   const userId = session?.userId ?? ""; const tenantId = session?.tenantId ?? "";
+  // Portal del empleado = autoservicio RRHH (Pro). TECHO DURO: oculto por URL a planes sin RRHH (ej. Starter).
+  if (!planRevelaNav("hr", plan)) return <Navigate to="/dashboard" />;
   const tabs = m.summary?.pendingOnboarding ? [...TABS, { k: "onboarding", label: "myOnboarding" as TranslationKey }] : TABS;
   const tc = (x: string) => `whitespace-nowrap px-3 py-2 text-sm font-bold ${tab === x ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground"}`;
   return (
