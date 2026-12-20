@@ -27,7 +27,9 @@ export async function savePricingConfig(c: PricingConfig): Promise<string | null
   return error ? error.message : null;
 }
 export async function savePricingTier(t: PricingTierDraft): Promise<string | null> {
-  const p = { name_es: t.nameEs, name_en: t.nameEn, price: t.price, currency: t.currency, billing_period: t.billingPeriod, tagline_es: t.taglineEs, tagline_en: t.taglineEn, features_es: t.featuresEs.map((f) => f.trim()).filter(Boolean), features_en: t.featuresEn.map((f) => f.trim()).filter(Boolean), cta_label_es: t.ctaLabelEs, cta_label_en: t.ctaLabelEn, cta_href: t.ctaHref, is_recommended: t.isRecommended, is_active: t.isActive, display_order: t.displayOrder };
+  // CERT #8: persistir plan_base — sin esto, al editar/crear un tier se perdía el mapeo al SKU de checkout
+  // y la card recreada caía a Starter por defecto. null explícito si el draft no lo trae.
+  const p = { name_es: t.nameEs, name_en: t.nameEn, price: t.price, currency: t.currency, billing_period: t.billingPeriod, tagline_es: t.taglineEs, tagline_en: t.taglineEn, features_es: t.featuresEs.map((f) => f.trim()).filter(Boolean), features_en: t.featuresEn.map((f) => f.trim()).filter(Boolean), cta_label_es: t.ctaLabelEs, cta_label_en: t.ctaLabelEn, cta_href: t.ctaHref, is_recommended: t.isRecommended, is_active: t.isActive, display_order: t.displayOrder, plan_base: t.planBase ?? null };
   const res = t.id ? await supabase.from("marketing_pricing_tiers").update(p).eq("id", t.id).select("id").maybeSingle() : await supabase.from("marketing_pricing_tiers").insert(p).select("id").single();
   if (res.error) return res.error.message;
   return t.isRecommended ? clearOtherRecommended((res.data as { id: string }).id) : null;
