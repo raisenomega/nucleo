@@ -13,10 +13,15 @@ import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 // landing_style en PublicLandingRoot y reutilizado por el preview libre. Patrones Magic UI/React Bits inline.
 export function ModernoLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
   const hero = home?.hero ?? null;
+  const panels = [
+    ...(home?.featured_products ?? []).map((p) => ({ id: `p-${p.id}`, title: p.name, imageUrl: p.primary_image_url })),
+    ...(home?.featured_services ?? []).map((s) => ({ id: `s-${s.id}`, title: s.name, imageUrl: s.primary_image_url })),
+    ...(home?.categories ?? []).map((c) => ({ id: `c-${c.id}`, title: c.name, imageUrl: c.image_url })),
+  ].slice(0, 5);
   return (
     <div className="lp-root lp-style-moderno min-h-screen">
       <ModernoNav displayName={brand.displayName} />
-      <ModernoHero hero={hero} displayName={brand.displayName} categories={home?.categories ?? []} />
+      <ModernoHero hero={hero} displayName={brand.displayName} panels={panels} />
       <ModernoShowcase home={home} />
       <ModernoTestimonials testimonials={home?.testimonials ?? []} />
       <ModernoFaq faqs={home?.faqs_preview ?? []} />
