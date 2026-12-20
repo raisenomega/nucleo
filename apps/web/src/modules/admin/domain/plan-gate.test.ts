@@ -7,25 +7,22 @@ describe("gateCan (techo duro de plan por módulo)", () => {
   const ceo = defaultsFor("ceo"); // acceso total por rol
 
   it("ceo en Starter NO ve módulos Pro/Enterprise (el plan es techo, no el rol)", () => {
-    for (const m of ["accounting", "forense", "redes", "documents", "payroll", "inventory", "cv_destino"]) {
+    for (const m of ["accounting", "forense", "redes", "documents", "payroll", "inventory"]) {
       expect(gateCan(ceo, m, "view", "plan_starter")).toBe(false);
     }
   });
 
-  it("ceo en Starter SÍ ve el núcleo Starter", () => {
-    for (const m of ["dashboard", "leads", "quotes", "billing", "orders", "customers", "reports", "support", "settings", "planes"]) {
+  it("ceo en Starter SÍ ve el núcleo Starter + Valores (cv_*, libre para todo plan)", () => {
+    for (const m of ["dashboard", "leads", "quotes", "billing", "orders", "customers", "reports", "support", "settings", "planes", "cv_destino"]) {
       expect(gateCan(ceo, m, "view", "plan_starter")).toBe(true);
     }
   });
 
-  it("ceo en Pro ve contabilidad/forense pero NO gobernanza cv_*", () => {
+  it("Valores (cv_*) es libre para cualquier plan: Starter/Pro/Enterprise lo revelan", () => {
+    for (const p of ["plan_starter", "plan_pro", "plan_enterprise"] as const) {
+      expect(gateCan(ceo, "cv_destino", "view", p)).toBe(true);
+    }
     expect(gateCan(ceo, "accounting", "view", "plan_pro")).toBe(true);
-    expect(gateCan(ceo, "forense", "view", "plan_pro")).toBe(true);
-    expect(gateCan(ceo, "cv_destino", "view", "plan_pro")).toBe(false);
-  });
-
-  it("ceo en Enterprise SÍ ve gobernanza cv_*", () => {
-    expect(gateCan(ceo, "cv_destino", "view", "plan_enterprise")).toBe(true);
   });
 
   it("plan nulo = fail-open (no endurece hasta que el plan es real)", () => {

@@ -18,11 +18,14 @@ const PRO_ADDS: string[] = [
   "evaluations", "observations", "training", "forense",
 ];
 
-// Enterprise suma gobernanza (sesiones de Valores). El resto de gobernanza vive en otras piezas.
-const ENTERPRISE_ADDS: string[] = ["cv_destino", "cv_pilares", "cv_equipo", "cv_proceso", "cv_dominio"];
+// Valores de la empresa (OPSP): LIBRE para cualquier plan (decisión dueño 2026-12-20) — lo gatea el
+// rol/otorgamiento (can), NUNCA el plan. Sigue en el mapa de Enterprise para la matriz completa.
+const VALORES: string[] = ["cv_destino", "cv_pilares", "cv_equipo", "cv_proceso", "cv_dominio"];
+// Exentos del techo de plan: planRevela() los revela en todo plan (la visibilidad real la decide can()).
+const PLAN_FREE = new Set(VALORES);
 
 const PRO = [...STARTER, ...PRO_ADDS];
-const ENTERPRISE = [...PRO, ...ENTERPRISE_ADDS];
+const ENTERPRISE = [...PRO, ...VALORES];
 
 export const PLAN_MODULES: Record<PlanBase, string[]> = {
   plan_starter: STARTER,
@@ -38,6 +41,7 @@ const MANAGED = new Set(ACCESS_MODULES.map((m) => m.key));
 // módulo fuera de la matriz => true (seguridad para claves futuras aún no mapeadas).
 export function planRevela(mod: string, plan: PlanBase | null): boolean {
   if (plan === null) return true;
+  if (PLAN_FREE.has(mod)) return true; // Valores (cv_*): libre para cualquier plan.
   if (!MANAGED.has(mod)) return true;
   return PLAN_MODULES[plan].includes(mod);
 }
