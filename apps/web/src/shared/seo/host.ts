@@ -21,6 +21,14 @@ export function isRaisenSeoHost(): boolean {
   return RAISEN_HOSTS.has(norm());
 }
 
+// Origen canónico de la PLATAFORMA (NÚCLEO). platformUrl() mantiene un link dentro de la plataforma y nunca en
+// el host de un tenant: si ya estás en un host NÚCLEO (incl. localhost/vercel) queda relativo; si no, absoluto a
+// www.nucleoraisen.com. Útil para links neutros (ej. preview de estilos) que no deben citar el dominio del tenant.
+export const PLATFORM_ORIGIN = "https://www.nucleoraisen.com";
+export function platformUrl(path: string): string {
+  return isRaisenSeoHost() ? path : `${PLATFORM_ORIGIN}${path}`;
+}
+
 // Qué debe servir la ruta "/" según el host. Se resuelve en el LOADER para que servidor y primer render de
 // cliente coincidan: así la landing comercial puede renderizarse en SSR sin provocar hydration mismatch.
 //   raisen → landing comercial de NÚCLEO · panel → app.{tenant} (redirige a /login) · tenant → landing white-label

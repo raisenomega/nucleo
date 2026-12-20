@@ -1,5 +1,6 @@
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
+import { platformUrl } from "@shared/seo/host";
 import type { LucideIcon } from "lucide-react";
 import { Check, Eye, ExternalLink, LayoutTemplate, Sparkles, AlignLeft, Gem, Building2 } from "lucide-react";
 import type { LandingStyle } from "@landing/domain/landing-style.types";
@@ -17,7 +18,7 @@ type Props = { value: LandingStyle; onSelect: (s: LandingStyle) => void; saving:
 
 export function LandingStylePicker({ value, onSelect, saving }: Props) {
   const { t } = useI18n();
-  const preview = (id: string) => window.open(`/landing-preview/${id}`, "_blank", "noopener,noreferrer");
+  const preview = (id: string) => window.open(platformUrl(`/landing-preview/${id}`), "_blank", "noopener,noreferrer");
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {CARDS.map((c) => {
