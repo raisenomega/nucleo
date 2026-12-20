@@ -55,10 +55,30 @@ for entry in "${WEBHOOK_INV[@]}"; do
   fi
 done
 
+# Gate de PLAN — techo duro de UI (SELLO por PATRÓN: el mapa de módulos EVOLUCIONA, pero el enforcement
+# NUNCA puede desaparecer ni volver a fail-open, o un tenant sin plan vería features que no paga). CERT-STARTER #16.
+PLAN_GATE_INV=(
+  "apps/web/src/modules/admin/domain/plan-modules.ts|planRevela(mod, plan)|gate: gateCan aplica el techo por plan (rol ∩ plan)"
+  "apps/web/src/modules/admin/domain/plan-modules.ts|PLAN_MODULES[plan].includes(mod)|gate: planRevela consulta el mapa real del plan"
+  "apps/web/src/shared/providers/ModuleAccessProvider.tsx|?? \"plan_starter\"|gate: fail-safe (plan nulo resuelto cae a Starter, no fail-open)"
+  "apps/web/src/shared/providers/ModuleAccessProvider.tsx|gateCan(access, mod, perm, plan)|gate: el provider aplica gateCan con el plan resuelto"
+)
+for entry in "${PLAN_GATE_INV[@]}"; do
+  IFS='|' read -r file pat label <<< "$entry"
+  if [ ! -f "$file" ]; then
+    echo "ERROR: no existe archivo del gate de plan: $file ($label)"; fail=1; continue
+  fi
+  if grep -qF -- "$pat" "$file"; then
+    echo "OK: invariante gate presente ($label)"
+  else
+    echo "ERROR: invariante del gate de plan AUSENTE en $file: falta '$pat' ($label)"; fail=1
+  fi
+done
+
 if [ "$fail" -ne 0 ]; then
   echo "Protocolo SHA: test rojo -> cambio aprobado por el dueño -> actualizar el SHA1 en SEALED -> test verde."
   echo "Protocolo webhook: un invariante money-critical no puede desaparecer; si el cambio es legítimo, revisar WEBHOOK_INV con el dueño."
   exit 1
 fi
 
-echo "OK: invariantes intactos (${#SEALED[@]} sellados por SHA + ${#WEBHOOK_INV[@]} invariantes de webhook por patrón)"
+echo "OK: invariantes intactos (${#SEALED[@]} sellados por SHA + ${#WEBHOOK_INV[@]} de webhook + ${#PLAN_GATE_INV[@]} del gate de plan, por patrón)"
