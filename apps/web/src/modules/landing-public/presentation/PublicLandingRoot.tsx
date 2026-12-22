@@ -16,6 +16,7 @@ import { OfferChip } from "@landing-public/presentation/promo/OfferChip";
 import { WebAgentWidget } from "@web-agent/public/WebAgentWidget";
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
+import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
 
 // Home pública (3.E.3): hero data-driven full-screen (config real vía _public_get_landing_home).
 export function PublicLandingRoot() {
@@ -42,6 +43,13 @@ export function PublicLandingRoot() {
   if (style === "moderno") return (
     <MotionProvider>
       <ModernoLanding home={home} brand={s.brand} />
+      <OfferChip />
+      <WebAgentWidget />
+    </MotionProvider>
+  );
+  if (style === "minimal") return (
+    <MotionProvider>
+      <MinimalLanding home={home} brand={s.brand} />
       <OfferChip />
       <WebAgentWidget />
     </MotionProvider>

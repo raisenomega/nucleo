@@ -10,6 +10,7 @@ import { HomeSections } from "@landing-public/presentation/HomeSections";
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
+import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
 import { CLASICO_SAMPLE, SAMPLE_BRAND, SAMPLE_NAME } from "@landing/presentation/clasico-sample";
 import "@landing-public/styles/landing.css";
 
@@ -28,6 +29,9 @@ function Page() {
   const { style } = Route.useParams();
   if (style === "moderno") return (
     <MotionProvider><div style={VARS}><ModernoLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
+  );
+  if (style === "minimal") return (
+    <MotionProvider><div style={VARS}><MinimalLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
   );
   if (style !== "clasico") return <div className="flex min-h-screen items-center justify-center bg-background text-foreground">{t("lpComingSoon")}</div>;
   return (
