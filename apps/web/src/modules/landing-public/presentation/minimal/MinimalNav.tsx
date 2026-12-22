@@ -13,7 +13,7 @@ export function MinimalNav({ displayName }: { displayName: string }) {
       <a href="#top" className="text-sm font-bold uppercase tracking-[0.22em] text-[color:hsl(var(--lp-fg))]">{displayName}</a>
       <div className="flex items-center gap-5 sm:gap-7">
         <a href="#about" className={`hidden sm:inline ${link}`}>{t("lpAboutNav")}</a>
-        <a href="#contact" className={link}>{t("lpFooterContactHeader")}</a>
+        <a href="#site-footer" className={link}>{t("lpFooterContactHeader")}</a>
         <button type="button" onClick={() => setLocale(locale === "es" ? "en" : "es")}
           className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-[0.1em] text-[color:hsl(var(--lp-fg))] transition-colors hover:text-[color:hsl(var(--tenant-primary-hsl))]"
           aria-label="idioma">

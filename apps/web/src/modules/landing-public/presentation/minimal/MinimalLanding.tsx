@@ -1,35 +1,33 @@
-import { useI18n } from "@shared/i18n";
 import { MinimalNav } from "@landing-public/presentation/minimal/MinimalNav";
 import { MinimalHero } from "@landing-public/presentation/minimal/MinimalHero";
 import { MinimalStatement } from "@landing-public/presentation/minimal/MinimalStatement";
-import { MinimalGallery } from "@landing-public/presentation/minimal/MinimalGallery";
+import { MinimalPanel } from "@landing-public/presentation/minimal/MinimalPanel";
+import type { MinimalItem } from "@landing-public/presentation/minimal/MinimalPanel";
 import { MinimalFooter } from "@landing-public/presentation/minimal/MinimalFooter";
-import type { MinimalItem } from "@landing-public/presentation/minimal/MinimalGalleryItem";
-import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
 import { formatPrice } from "@landing-public/utils/format-price";
-import type { ContactConfig } from "@landing-public/domain/contact-config.types";
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 
 const sub = (price: number | null | undefined, currency: string | undefined, fallback: string | null | undefined) =>
   formatPrice(price, currency) || (fallback ?? "").trim();
 
-// Estilo "Minimal" (ADN olsonkundig): editorial monocromo + acento de marca. Árbol propio alimentado por el
-// MISMO LandingHome/brand que los demás estilos. Conmutado por landing_style en PublicLandingRoot + preview.
+// Estilo "Minimal" (ADN olsonkundig): hero + secuencia de paneles a PANTALLA COMPLETA que van pasando, sin
+// headings genéricos ni sección de contacto; el contacto vive en el footer sticky que se revela al final. El
+// contenido va en z-10 opaco por encima del footer (z-0) para el efecto de revelado. Mismo LandingHome/brand.
 export function MinimalLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
-  const { t } = useI18n();
   const hero = home?.hero ?? null;
   const items: MinimalItem[] = [
     ...(home?.featured_products ?? []).map((p) => ({ id: `p-${p.id}`, href: `/product/${p.slug}`, name: p.name, sub: sub(p.price, p.currency, p.short_description), imageUrl: p.primary_image_url })),
     ...(home?.featured_services ?? []).map((s) => ({ id: `s-${s.id}`, href: `/service/${s.slug}`, name: s.name, sub: sub(s.price, undefined, s.short_description), imageUrl: s.primary_image_url })),
   ];
   return (
-    <div className="lp-root lp-style-minimal min-h-screen">
+    <div className="lp-root lp-style-minimal">
       <MinimalNav displayName={brand.displayName} />
-      <MinimalHero hero={hero} displayName={brand.displayName} />
-      <MinimalStatement home={home} />
-      <MinimalGallery items={items} heading={t("lpSectionProducts")} />
-      <ContactSection contactConfig={(hero?.contact_config ?? null) as ContactConfig | null} />
+      <div className="relative z-10" style={{ background: "hsl(var(--lp-surface))" }}>
+        <MinimalHero hero={hero} displayName={brand.displayName} />
+        <MinimalStatement home={home} />
+        {items.map((it) => <MinimalPanel key={it.id} item={it} />)}
+      </div>
       <MinimalFooter brand={brand} tagline={(hero?.meta_description as string) ?? ""} />
     </div>
   );
