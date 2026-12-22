@@ -4,8 +4,8 @@ import type { LandingHome } from "@landing-public/domain/landing-home.types";
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-// Bloque "statement" del Minimal (ADN olsonkundig): declaración editorial full-width con el "Quiénes somos"
-// REAL del tenant (pick ES/EN en el front; fallback al ejemplo i18n). Mucho aire, hairline superior, dos columnas.
+// Statement Minimal (ADN olsonkundig): panel a pantalla completa con el "Quiénes somos" REAL del tenant como
+// declaración editorial (pick ES/EN en el front; fallback i18n). Sin heading genérico. Monocromo, mucho aire.
 export function MinimalStatement({ home }: { home: LandingHome | null }) {
   const { t, locale } = useI18n();
   const hero = home?.hero;
@@ -13,16 +13,12 @@ export function MinimalStatement({ home }: { home: LandingHome | null }) {
   const title = pick(hero?.about_title, hero?.about_title_en) || t("lpAboutTitle");
   const body = pick(hero?.about_text, hero?.about_text_en) || t("lpAboutBody");
   return (
-    <section id="about" className="scroll-mt-24 py-24" style={{ borderTop: "1px solid hsl(var(--lp-fg) / 0.12)" }}>
-      <div className="mx-auto grid max-w-7xl gap-8 px-6 sm:px-10 md:grid-cols-[1fr_1.6fr] md:gap-16">
-        <FadeInUp>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[color:hsl(var(--lp-muted))]">{t("lpAboutNav")}</p>
-        </FadeInUp>
-        <FadeInUp>
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[color:hsl(var(--lp-fg))] md:text-5xl">{title}</h2>
-          <p className="mt-8 max-w-2xl whitespace-pre-line text-lg leading-relaxed text-[color:hsl(var(--lp-muted))]">{body}</p>
-        </FadeInUp>
-      </div>
+    <section id="about" className="mx-auto flex min-h-[100dvh] max-w-7xl flex-col justify-center px-6 py-24 sm:px-10"
+      style={{ borderTop: "1px solid hsl(var(--lp-fg) / 0.12)" }}>
+      <FadeInUp>
+        <h2 className="max-w-4xl text-3xl font-bold leading-tight tracking-tight text-[color:hsl(var(--lp-fg))] md:text-6xl">{title}</h2>
+        <p className="mt-10 max-w-2xl whitespace-pre-line text-xl leading-relaxed text-[color:hsl(var(--lp-muted))]">{body}</p>
+      </FadeInUp>
     </section>
   );
 }
