@@ -9,7 +9,7 @@ const esc = (s: string) =>
 
 // Copia por tipo de acción de Auth. Fallback a confirmación si el tipo es desconocido.
 const COPY: Record<string, { subject: string; lead: string; cta: string }> = {
-  signup: { subject: "Confirma tu cuenta", lead: "Confirma tu correo para activar tu cuenta.", cta: "Confirmar mi cuenta" },
+  signup: { subject: "Activa tu cuenta", lead: "Activa tu cuenta y comienza a disfrutar de las funciones y beneficios de la plataforma para tu negocio.", cta: "Activar mi cuenta" },
   invite: { subject: "Confirma tu cuenta", lead: "Confirma tu correo para activar tu cuenta.", cta: "Confirmar mi cuenta" },
   magiclink: { subject: "Tu enlace de acceso", lead: "Usa este enlace para iniciar sesión.", cta: "Iniciar sesión" },
   recovery: { subject: "Recupera tu contraseña", lead: "Pediste restablecer tu contraseña.", cta: "Cambiar contraseña" },
