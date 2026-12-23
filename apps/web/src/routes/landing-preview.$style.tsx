@@ -15,6 +15,7 @@ import { BoutiqueLanding } from "@landing-public/presentation/boutique/BoutiqueL
 import { CorporativoLanding } from "@landing-public/presentation/corporativo/CorporativoLanding";
 import { CLASICO_SAMPLE, SAMPLE_BRAND, SAMPLE_NAME } from "@landing/presentation/clasico-sample";
 import { CORPORATIVO_SAMPLE } from "@landing/presentation/corporativo-sample";
+import { AURORA_SAMPLE } from "@landing/presentation/aurora-sample";
 import "@landing-public/styles/landing.css";
 
 // Preview LIBRE del estilo (no apunta a ningún tenant ni demo): monta los componentes públicos reales del
@@ -31,7 +32,7 @@ function Page() {
   const { t } = useI18n();
   const { style } = Route.useParams();
   if (style === "moderno") return (
-    <MotionProvider><div style={VARS}><ModernoLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
+    <MotionProvider><div style={VARS}><ModernoLanding home={AURORA_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
   );
   if (style === "minimal") return (
     <MotionProvider><div style={VARS}><MinimalLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
