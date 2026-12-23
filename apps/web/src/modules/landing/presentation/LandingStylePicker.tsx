@@ -10,7 +10,7 @@ const CARDS: StyleCard[] = [
   { id: "clasico", nameKey: "lstClasicoName", descKey: "lstClasicoDesc", icon: LayoutTemplate, ready: true },
   { id: "moderno", nameKey: "lstModernoName", descKey: "lstModernoDesc", icon: Sparkles, ready: true },
   { id: "minimal", nameKey: "lstMinimalName", descKey: "lstMinimalDesc", icon: AlignLeft, ready: true },
-  { id: "boutique", nameKey: "lstBoutiqueName", icon: Gem, ready: false },
+  { id: "boutique", nameKey: "lstBoutiqueName", descKey: "lstBoutiqueDesc", icon: Gem, ready: true },
   { id: "corporativo", nameKey: "lstCorporativoName", icon: Building2, ready: false },
 ];
 

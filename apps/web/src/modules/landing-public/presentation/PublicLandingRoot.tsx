@@ -17,6 +17,7 @@ import { WebAgentWidget } from "@web-agent/public/WebAgentWidget";
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
 import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
+import { BoutiqueLanding } from "@landing-public/presentation/boutique/BoutiqueLanding";
 
 // Home pública (3.E.3): hero data-driven full-screen (config real vía _public_get_landing_home).
 export function PublicLandingRoot() {
@@ -40,16 +41,12 @@ export function PublicLandingRoot() {
   // Estilo de landing elegido por el tenant (viaja en el blob `hero` del RPC). Rebanada 1: solo
   // 'clasico' renderiza; la clase raíz lleva el valor al DOM (prueba la tubería). Fail-safe a clásico.
   const style = (hero?.landing_style as string) ?? "clasico";
-  if (style === "moderno") return (
+  // Estilos con árbol propio (mismo LandingHome/brand). Clásico cae al render por defecto de abajo.
+  const STYLED = { moderno: ModernoLanding, minimal: MinimalLanding, boutique: BoutiqueLanding } as const;
+  const Styled = STYLED[style as keyof typeof STYLED];
+  if (Styled) return (
     <MotionProvider>
-      <ModernoLanding home={home} brand={s.brand} />
-      <OfferChip />
-      <WebAgentWidget />
-    </MotionProvider>
-  );
-  if (style === "minimal") return (
-    <MotionProvider>
-      <MinimalLanding home={home} brand={s.brand} />
+      <Styled home={home} brand={s.brand} />
       <OfferChip />
       <WebAgentWidget />
     </MotionProvider>
