@@ -1,0 +1,36 @@
+// Capa visual resuelta de un estilo: hero mergeado (el override pisa a la global SOLO si no-vacío). El override
+// viaja en el blob `hero` del RPC (to_jsonb → hero.style_overrides), así que el merge se hace en el FRONT y NO
+// se toca `_public_get_landing_home`. Fallback total: overrides vacío => salida idéntica a hoy. Puro (sin infra).
+// Secciones y fondo se resuelven en rebanadas posteriores (R-C1/R-C2); ver docs-nucleo/ajustes_web.md.
+import type { LandingHome } from "@landing-public/domain/landing-home.types";
+
+type Hero = Record<string, unknown>;
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+// clave del override (camelCase, ver StyleHeroOverride) -> clave en el blob hero global (snake_case).
+const HERO_KEYS: Record<string, string> = {
+  title: "hero_title", subtitle: "hero_subtitle", ctaLabel: "hero_cta_label", ctaType: "hero_cta_type",
+  ctaHref: "hero_cta_href", imageUrl: "hero_image_url", videoUrl: "hero_video_url",
+  titleEn: "hero_title_en", subtitleEn: "hero_subtitle_en", ctaLabelEn: "hero_cta_label_en",
+};
+
+function overrideFor(hero: Hero | null, style: string): Record<string, unknown> {
+  const all = (hero?.style_overrides ?? null) as Record<string, unknown> | null;
+  const o = all && typeof all === "object" ? all[style] : null;
+  return o && typeof o === "object" ? (o as Record<string, unknown>) : {};
+}
+
+export function resolveStyleHero(hero: Hero | null, style: string): Hero {
+  const oHero = (overrideFor(hero, style).hero ?? {}) as Record<string, unknown>;
+  const merged: Hero = { ...(hero ?? {}) };
+  for (const [k, blobKey] of Object.entries(HERO_KEYS)) {
+    const v = str(oHero[k]).trim();
+    if (v) merged[blobKey] = v;
+  }
+  return merged;
+}
+
+export function resolveStyleHome(home: LandingHome | null, style: string): LandingHome | null {
+  if (!home) return home;
+  return { ...home, hero: resolveStyleHero(home.hero as Hero | null, style) };
+}

@@ -19,6 +19,7 @@ import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLand
 import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
 import { BoutiqueLanding } from "@landing-public/presentation/boutique/BoutiqueLanding";
 import { CorporativoLanding } from "@landing-public/presentation/corporativo/CorporativoLanding";
+import { resolveStyleHome } from "@landing-public/domain/resolve-style-layer";
 
 // Home pública (3.E.3): hero data-driven full-screen (config real vía _public_get_landing_home).
 export function PublicLandingRoot() {
@@ -38,16 +39,17 @@ export function PublicLandingRoot() {
       </main>
     );
   }
-  const hero = home?.hero ?? null;
-  // Estilo de landing elegido por el tenant (viaja en el blob `hero` del RPC). Rebanada 1: solo
-  // 'clasico' renderiza; la clase raíz lleva el valor al DOM (prueba la tubería). Fail-safe a clásico.
-  const style = (hero?.landing_style as string) ?? "clasico";
+  // Estilo elegido por el tenant (viaja en el blob `hero` del RPC). `home efectivo` = global mergeada con el
+  // override por-estilo (hero); overrides vacío => idéntico a hoy. Merge en el FRONT (no se toca el RPC).
+  const style = (home?.hero?.landing_style as string) ?? "clasico";
+  const eff = resolveStyleHome(home, style);
+  const hero = eff?.hero ?? null;
   // Estilos con árbol propio (mismo LandingHome/brand). Clásico cae al render por defecto de abajo.
   const STYLED = { moderno: ModernoLanding, minimal: MinimalLanding, boutique: BoutiqueLanding, corporativo: CorporativoLanding } as const;
   const Styled = STYLED[style as keyof typeof STYLED];
   if (Styled) return (
     <MotionProvider>
-      <Styled home={home} brand={s.brand} />
+      <Styled home={eff} brand={s.brand} />
       <OfferChip />
       <WebAgentWidget />
     </MotionProvider>
@@ -57,10 +59,10 @@ export function PublicLandingRoot() {
       <div className={`lp-root lp-style-${style} min-h-screen`}>
         <PublicNav displayName={s.brand.displayName} logoUrl={s.brand.logoUrl} />
         <HeroContainer mediaSlot={<HeroMedia videoUrl={(hero?.hero_video_url as string) ?? null} imageUrl={(hero?.hero_image_url as string) ?? null} />}>
-          <HeroFlat hero={hero} displayName={s.brand.displayName} isDemo={!!home?.is_demo} />
+          <HeroFlat hero={hero} displayName={s.brand.displayName} isDemo={!!eff?.is_demo} />
         </HeroContainer>
         <LandingHeroSections />
-        <HomeSections home={home} />
+        <HomeSections home={eff} />
         <ContactSection contactConfig={(hero?.contact_config ?? null) as ContactConfig | null} />
         <PublicFooter brand={s.brand} tagline={(hero?.meta_description as string) ?? ""} blogUrl={(hero?.blog_url as string) ?? null} />
         <OfferChip />
