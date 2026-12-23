@@ -11,6 +11,7 @@ import { ContactSection } from "@landing-public/presentation/sections/ContactSec
 import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
 import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
+import { BoutiqueLanding } from "@landing-public/presentation/boutique/BoutiqueLanding";
 import { CLASICO_SAMPLE, SAMPLE_BRAND, SAMPLE_NAME } from "@landing/presentation/clasico-sample";
 import "@landing-public/styles/landing.css";
 
@@ -32,6 +33,9 @@ function Page() {
   );
   if (style === "minimal") return (
     <MotionProvider><div style={VARS}><MinimalLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
+  );
+  if (style === "boutique") return (
+    <MotionProvider><div style={VARS}><BoutiqueLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
   );
   if (style !== "clasico") return <div className="flex min-h-screen items-center justify-center bg-background text-foreground">{t("lpComingSoon")}</div>;
   return (
