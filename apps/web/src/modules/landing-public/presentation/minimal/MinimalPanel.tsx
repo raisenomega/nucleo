@@ -5,12 +5,12 @@ export type MinimalItem = { id: string; href: string; name: string; sub: string;
 const GRAD = "linear-gradient(135deg, hsl(var(--lp-surface-elevated)), hsl(var(--tenant-primary-hsl) / 0.12))";
 const OVER = "linear-gradient(to top, hsl(0 0% 0% / 0.55), hsl(0 0% 0% / 0) 55%)";
 
-// Panel Minimal a pantalla completa (ADN olsonkundig: cada "proyecto" ocupa 100dvh y va pasando al hacer scroll).
-// Imagen full-bleed + texto editorial superpuesto abajo; SIN heading de sección. Sin foto → gradiente neutro.
+// Panel Minimal a pantalla completa (ADN olsonkundig): cada "proyecto" queda FIJO (sticky) y la siguiente sección
+// sube y se monta encima al hacer scroll. Imagen full-bleed + texto editorial abajo; SIN heading. Sin foto → gradiente.
 export function MinimalPanel({ item }: { item: MinimalItem }) {
   const img = item.imageUrl;
   return (
-    <a href={item.href} className="group relative flex min-h-[100dvh] items-end overflow-hidden">
+    <a href={item.href} className="group sticky top-0 flex min-h-[100dvh] items-end overflow-hidden">
       {img
         ? <img src={img} alt={item.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" />
         : <div className="absolute inset-0" style={{ background: GRAD }} aria-hidden />}
