@@ -2,7 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 
 export type MinimalItem = { id: string; href: string; name: string; sub: string; imageUrl: string | null };
 
-const GRAD = "linear-gradient(135deg, hsl(var(--lp-surface-elevated)), hsl(var(--tenant-primary-hsl) / 0.12))";
+// Base OPACA obligatoria: el panel sticky debe tapar al de atrás; el tinte va encima de lp-surface sólido.
+const GRAD = "linear-gradient(135deg, hsl(var(--lp-surface-elevated)), hsl(var(--tenant-primary-hsl) / 0.12)), hsl(var(--lp-surface))";
 const OVER = "linear-gradient(to top, hsl(0 0% 0% / 0.55), hsl(0 0% 0% / 0) 55%)";
 
 // Panel Minimal a pantalla completa (ADN olsonkundig): cada "proyecto" queda FIJO (sticky) y la siguiente sección
