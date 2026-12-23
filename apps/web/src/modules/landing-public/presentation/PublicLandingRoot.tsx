@@ -18,6 +18,7 @@ import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
 import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
 import { BoutiqueLanding } from "@landing-public/presentation/boutique/BoutiqueLanding";
+import { CorporativoLanding } from "@landing-public/presentation/corporativo/CorporativoLanding";
 
 // Home pública (3.E.3): hero data-driven full-screen (config real vía _public_get_landing_home).
 export function PublicLandingRoot() {
@@ -42,7 +43,7 @@ export function PublicLandingRoot() {
   // 'clasico' renderiza; la clase raíz lleva el valor al DOM (prueba la tubería). Fail-safe a clásico.
   const style = (hero?.landing_style as string) ?? "clasico";
   // Estilos con árbol propio (mismo LandingHome/brand). Clásico cae al render por defecto de abajo.
-  const STYLED = { moderno: ModernoLanding, minimal: MinimalLanding, boutique: BoutiqueLanding } as const;
+  const STYLED = { moderno: ModernoLanding, minimal: MinimalLanding, boutique: BoutiqueLanding, corporativo: CorporativoLanding } as const;
   const Styled = STYLED[style as keyof typeof STYLED];
   if (Styled) return (
     <MotionProvider>

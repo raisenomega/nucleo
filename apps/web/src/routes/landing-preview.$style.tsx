@@ -12,7 +12,9 @@ import { PublicFooter } from "@landing-public/presentation/footer/PublicFooter";
 import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLanding";
 import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
 import { BoutiqueLanding } from "@landing-public/presentation/boutique/BoutiqueLanding";
+import { CorporativoLanding } from "@landing-public/presentation/corporativo/CorporativoLanding";
 import { CLASICO_SAMPLE, SAMPLE_BRAND, SAMPLE_NAME } from "@landing/presentation/clasico-sample";
+import { CORPORATIVO_SAMPLE } from "@landing/presentation/corporativo-sample";
 import "@landing-public/styles/landing.css";
 
 // Preview LIBRE del estilo (no apunta a ningún tenant ni demo): monta los componentes públicos reales del
@@ -36,6 +38,9 @@ function Page() {
   );
   if (style === "boutique") return (
     <MotionProvider><div style={VARS}><BoutiqueLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
+  );
+  if (style === "corporativo") return (
+    <MotionProvider><div style={VARS}><CorporativoLanding home={CORPORATIVO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
   );
   if (style !== "clasico") return <div className="flex min-h-screen items-center justify-center bg-background text-foreground">{t("lpComingSoon")}</div>;
   return (

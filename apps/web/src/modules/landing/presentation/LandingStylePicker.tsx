@@ -11,7 +11,7 @@ const CARDS: StyleCard[] = [
   { id: "moderno", nameKey: "lstModernoName", descKey: "lstModernoDesc", icon: Sparkles, ready: true },
   { id: "minimal", nameKey: "lstMinimalName", descKey: "lstMinimalDesc", icon: AlignLeft, ready: true },
   { id: "boutique", nameKey: "lstBoutiqueName", descKey: "lstBoutiqueDesc", icon: Gem, ready: true },
-  { id: "corporativo", nameKey: "lstCorporativoName", icon: Building2, ready: false },
+  { id: "corporativo", nameKey: "lstCorporativoName", descKey: "lstCorporativoDesc", icon: Building2, ready: true },
 ];
 
 type Props = { value: LandingStyle; onSelect: (s: LandingStyle) => void; saving: boolean };
