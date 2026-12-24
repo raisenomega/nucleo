@@ -9,7 +9,7 @@ import { ModernoTestimonials } from "@landing-public/presentation/moderno/Modern
 import { ModernoFaq } from "@landing-public/presentation/moderno/ModernoFaq";
 import { ModernoFooter } from "@landing-public/presentation/moderno/ModernoFooter";
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
-import { resolveStyleSections } from "@landing-public/domain/resolve-style-layer";
+import { resolveStyleSections, resolveStyleHeroMedia } from "@landing-public/domain/resolve-style-layer";
 import type { ContactConfig } from "@landing-public/domain/contact-config.types";
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
@@ -19,11 +19,15 @@ import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 // byte-equivalente). `products` = carrusel (prod+serv+paq) + franja CTA. `categories` es nueva y nace OFF.
 export function ModernoLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
   const hero = home?.hero ?? null;
-  const panels = [
-    ...(home?.featured_products ?? []).map((p) => ({ id: `p-${p.id}`, title: p.name, imageUrl: p.primary_image_url })),
-    ...(home?.featured_services ?? []).map((s) => ({ id: `s-${s.id}`, title: s.name, imageUrl: s.primary_image_url })),
-    ...(home?.categories ?? []).map((c) => ({ id: `c-${c.id}`, title: c.name, imageUrl: c.image_url })),
-  ].slice(0, 5);
+  // Medios propios del hero (subidos por el tenant) ganan; si no hay, caen a los destacados del catálogo (lo de hoy).
+  const custom = resolveStyleHeroMedia(home, "moderno");
+  const panels = custom.length > 0
+    ? custom.map((m, i) => ({ id: `hm-${i}`, title: "", imageUrl: m.kind === "image" ? m.url : null, videoUrl: m.kind === "video" ? m.url : null }))
+    : [
+        ...(home?.featured_products ?? []).map((p) => ({ id: `p-${p.id}`, title: p.name, imageUrl: p.primary_image_url })),
+        ...(home?.featured_services ?? []).map((sv) => ({ id: `s-${sv.id}`, title: sv.name, imageUrl: sv.primary_image_url })),
+        ...(home?.categories ?? []).map((c) => ({ id: `c-${c.id}`, title: c.name, imageUrl: c.image_url })),
+      ].slice(0, 5);
   const render = (key: string): ReactNode => {
     switch (key) {
       case "about": return <ModernoAbout home={home} />;

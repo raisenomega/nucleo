@@ -3,7 +3,7 @@
 // se toca `_public_get_landing_home`. Fallback total: overrides vacío => salida idéntica a hoy. Puro (sin infra).
 // Secciones y fondo se resuelven en rebanadas posteriores (R-C1/R-C2); ver docs-nucleo/ajustes_web.md.
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
-import type { SectionToggle } from "@landing/domain/landing-style-overrides.types";
+import type { SectionToggle, HeroMediaItem } from "@landing/domain/landing-style-overrides.types";
 import { DEFAULT_SECTIONS } from "@landing/domain/landing-style-overrides.types";
 
 type Hero = Record<string, unknown>;
@@ -44,4 +44,12 @@ export function resolveStyleSections(home: LandingHome | null, style: string): S
   const raw = Array.isArray(o.sections) ? (o.sections as SectionToggle[]) : null;
   const ov = raw?.filter((x) => x && typeof x.key === "string" && typeof x.enabled === "boolean");
   return ov ?? DEFAULT_SECTIONS[style as keyof typeof DEFAULT_SECTIONS] ?? DEFAULT_SECTIONS.clasico ?? [];
+}
+
+// Medios propios del hero del estilo (foto/video), máx 5. Si el tenant no subió ninguno => [] y el estilo cae a su
+// fuente por defecto (p.ej. Moderno deriva del catálogo). Valida shape antes de confiar en el jsonb guardado.
+export function resolveStyleHeroMedia(home: LandingHome | null, style: string): HeroMediaItem[] {
+  const o = overrideFor(home?.hero as Hero | null, style);
+  const raw = Array.isArray(o.heroMedia) ? (o.heroMedia as HeroMediaItem[]) : [];
+  return raw.filter((m) => m && typeof m.url === "string" && m.url.trim() !== "" && (m.kind === "image" || m.kind === "video")).slice(0, 5);
 }

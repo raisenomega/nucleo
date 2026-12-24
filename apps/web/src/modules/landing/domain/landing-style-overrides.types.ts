@@ -16,10 +16,14 @@ export interface StyleHeroOverride {
   imageUrl?: string; videoUrl?: string; titleEn?: string; subtitleEn?: string; ctaLabelEn?: string;
 }
 
+// Medio del hero (foto o video). Lo usan los estilos cuyo hero muestra una secuencia (ej. Moderno: acordeón de 5).
+export interface HeroMediaItem { url: string; kind: "image" | "video" }
+
 export interface StyleOverride {
   hero?: StyleHeroOverride;
   backgroundImageUrl?: string | null;
   sections?: SectionToggle[];
+  heroMedia?: HeroMediaItem[];
 }
 
 export type StyleOverridesMap = Partial<Record<LandingStyle, StyleOverride>>;
