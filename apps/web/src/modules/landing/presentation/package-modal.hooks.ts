@@ -10,7 +10,7 @@ const DEFAULTS: PackageInput = {
   price: 0, compareAtPrice: null, currency: "USD",
   includedProducts: [], includedServices: [], featuresList: [],
   primaryImageUrl: null, galleryImages: [], highlights: [], isActive: true, isFeatured: false, displayOrder: 0,
-  badgeLabel: "", metaTitle: "", metaDescription: "", isPublished: false, ctaLabel: null,
+  badgeLabel: "", metaTitle: "", metaDescription: "", isPublished: true, ctaLabel: null,
   nameEn: "", shortDescriptionEn: "", longDescriptionEn: "", featuresListEn: [],
   badgeLabelEn: "", metaTitleEn: "", metaDescriptionEn: "",
 };
