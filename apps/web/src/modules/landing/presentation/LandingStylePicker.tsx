@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
-import { platformUrl } from "@shared/seo/host";
+import { useTenantPublicHost } from "@shared/hooks/useTenantPublicHost";
 import type { LucideIcon } from "lucide-react";
-import { Check, Eye, ExternalLink, SlidersHorizontal, LayoutTemplate, Sparkles, AlignLeft, Gem, Building2 } from "lucide-react";
+import { Check, Eye, ExternalLink, Globe, SlidersHorizontal, LayoutTemplate, Sparkles, AlignLeft, Gem, Building2 } from "lucide-react";
 import type { LandingStyle } from "@landing/domain/landing-style.types";
 
 type StyleCard = { id: string; nameKey: TranslationKey; descKey?: TranslationKey; icon: LucideIcon; ready: boolean };
@@ -19,7 +19,7 @@ type Props = { value: LandingStyle; onSelect: (s: LandingStyle) => void; saving:
 
 export function LandingStylePicker({ value, onSelect, saving }: Props) {
   const { t } = useI18n();
-  const preview = (id: string) => window.open(platformUrl(`/landing-preview/${id}`), "_blank", "noopener,noreferrer");
+  const host = useTenantPublicHost();
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {CARDS.map((c) => {
@@ -39,10 +39,16 @@ export function LandingStylePicker({ value, onSelect, saving }: Props) {
                   className="inline-flex w-fit items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground transition hover:border-primary/60">
                   <SlidersHorizontal className="h-3 w-3" aria-hidden />{t("edit")}
                 </Link>
-                <button type="button" onClick={() => preview(c.id)}
+                <Link to="/settings/landing/preview/$style" params={{ style: c.id }} target="_blank" rel="noopener noreferrer"
                   className="inline-flex w-fit items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground transition hover:border-primary/60">
                   <Eye className="h-3 w-3" aria-hidden />{t("preview")}<ExternalLink className="h-3 w-3" aria-hidden />
-                </button>
+                </Link>
+                {selected && host && (
+                  <a href={`https://${host}`} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex w-fit items-center gap-1 rounded-full border border-primary/40 px-2 py-0.5 text-xs font-bold text-primary transition hover:border-primary">
+                    <Globe className="h-3 w-3" aria-hidden />{t("swViewMySite")}
+                  </a>
+                )}
               </div>
             )}
             {selected && (
