@@ -10,7 +10,7 @@ const LABELS: Record<SectionKey, TranslationKey> = {
   services: "swSecServices", packages: "swSecPackages", testimonials: "swSecTestimonials", faqs: "swSecFaqs",
 };
 
-export function StyleSectionsField({ value, onChange }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void }) {
+export function StyleSectionsField({ value, onChange, onManage, manageable }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void; onManage?: (key: SectionKey) => void; manageable?: SectionKey[] }) {
   const { t } = useI18n();
   const toggle = (i: number) => onChange(value.map((s, j) => (j === i ? { ...s, enabled: !s.enabled } : s)));
   const move = (i: number, d: -1 | 1) => {
@@ -26,6 +26,10 @@ export function StyleSectionsField({ value, onChange }: { value: SectionToggle[]
         <li key={s.key} className="flex items-center justify-between gap-2 p-2">
           <span className={`text-sm ${s.enabled ? "font-medium text-foreground" : "text-muted-foreground"}`}>{t(LABELS[s.key])}</span>
           <div className="flex items-center gap-1">
+            {onManage && (!manageable || manageable.includes(s.key)) && (
+              <button type="button" onClick={() => onManage(s.key)}
+                className="rounded-md border border-border px-2 py-1 text-xs font-bold text-muted-foreground transition hover:text-foreground">{t("swManage")}</button>
+            )}
             <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("swMoveUp")}
               className="rounded-md border border-border p-1 text-muted-foreground transition hover:text-foreground disabled:opacity-30"><ChevronUp className="h-4 w-4" aria-hidden /></button>
             <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label={t("swMoveDown")}

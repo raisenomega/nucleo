@@ -1,0 +1,47 @@
+import { useState } from "react";
+import { X } from "lucide-react";
+import { useI18n } from "@shared/i18n";
+import { useToast } from "@shared/providers/toast-context";
+import { ScreenModal } from "@shared/components/ScreenModal";
+import { StyleSectionsField } from "@landing/presentation/StyleSectionsField";
+import { LandingAboutEditor } from "@landing/presentation/LandingAboutEditor";
+import { useLandingAbout } from "@landing/application/useLandingAbout.hook";
+import { supabaseLandingAboutRepository } from "@landing/infrastructure/supabase-landing-about.repository";
+import type { LandingAbout } from "@landing/domain/landing-about.types";
+import type { SectionKey, SectionToggle } from "@landing/domain/landing-style-overrides.types";
+
+// Secciones del estilo + "Gestionar" por sección: abre el editor de contenido en modal (Opción A), sin salir del
+// estilo. R-A1 cablea SOLO "Quiénes somos" (about); cada otra sección se cablea en su propia rebanada (R-A2..).
+const MANAGEABLE: SectionKey[] = ["about"];
+
+export function StyleSectionManager({ value, onChange }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void }) {
+  const [open, setOpen] = useState<SectionKey | null>(null);
+  const onManage = (key: SectionKey) => { if (MANAGEABLE.includes(key)) setOpen(key); };
+  return (
+    <>
+      <StyleSectionsField value={value} onChange={onChange} onManage={onManage} manageable={MANAGEABLE} />
+      {open === "about" && <AboutManageModal onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+function AboutManageModal({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const m = useLandingAbout(supabaseLandingAboutRepository);
+  async function save(a: LandingAbout) {
+    const r = await m.save(a);
+    if (r.ok) { toast.success(t("saved")); onClose(); } else toast.error(r.error);
+  }
+  return (
+    <ScreenModal onClose={onClose}>
+      <div className="flex items-center justify-between border-b border-border p-4">
+        <h2 className="font-display text-lg font-bold text-foreground">{t("swSecAbout")}</h2>
+        <button type="button" onClick={onClose} aria-label={t("cancel")}><X className="h-6 w-6" /></button>
+      </div>
+      <div className="p-4">
+        <LandingAboutEditor value={m.about} saving={m.saving} onSave={(a) => void save(a)} />
+      </div>
+    </ScreenModal>
+  );
+}

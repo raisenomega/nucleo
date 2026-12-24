@@ -3,7 +3,7 @@ import { useI18n } from "@shared/i18n";
 import { BilingualField } from "@shared/components/BilingualField";
 import { ImageUploadWithCrop } from "@shared/components/ImageUploadWithCrop";
 import { VideoUpload } from "@landing/presentation/VideoUpload";
-import { StyleSectionsField } from "@landing/presentation/StyleSectionsField";
+import { StyleSectionManager } from "@landing/presentation/StyleSectionManager";
 import { HeroMediaField } from "@landing/presentation/HeroMediaField";
 import type { StyleHeroOverride, StyleOverride, SectionToggle, HeroMediaItem } from "@landing/domain/landing-style-overrides.types";
 import { DEFAULT_SECTIONS } from "@landing/domain/landing-style-overrides.types";
@@ -50,7 +50,7 @@ export function StyleOverrideEditor({ style, value, saving, onSave }: { style: L
       {secs.length > 0 && <>
         <label className="text-xs font-bold text-muted-foreground">{t("swSections")}</label>
         <p className="text-xs text-muted-foreground">{t("swSectionsHint")}</p>
-        <StyleSectionsField value={secs} onChange={setSecs} />
+        <StyleSectionManager value={secs} onChange={setSecs} />
       </>}
       <button type="button" disabled={saving} onClick={() => onSave({ ...value, hero: h, sections: secs, heroMedia: media, backgroundImageUrl: bg || null })}
         className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{saving ? t("sending") : t("save")}</button>
