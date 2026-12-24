@@ -37,7 +37,7 @@ function Page() {
         <h1 className="font-display text-xl font-bold text-foreground md:text-3xl">{t("swLayerTitle")} · {t(NAMES[style])}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("swLayerSub")}</p>
       </div>
-      <StyleOverrideEditor value={over} saving={m.saving} onSave={(o) => void save(o)} />
+      <StyleOverrideEditor style={style as LandingStyle} value={over} saving={m.saving} onSave={(o) => void save(o)} />
     </div>
   );
 }

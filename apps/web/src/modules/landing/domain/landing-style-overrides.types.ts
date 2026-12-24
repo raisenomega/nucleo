@@ -25,6 +25,21 @@ export interface StyleOverride {
 export type StyleOverridesMap = Partial<Record<LandingStyle, StyleOverride>>;
 export const STYLE_OVERRIDES_EMPTY: StyleOverridesMap = {};
 
+// Composición por defecto por estilo = lo que renderiza HOY (byte-equivalente). `about` nace OFF (decisión
+// 2026-12-23): el tenant lo prende desde el editor por-estilo. Solo Clásico por ahora; cada otro estilo se
+// agrega en su propia rebanada (R-M/R-Mi/R-B/R-Co).
+export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = {
+  clasico: [
+    { key: "about", enabled: false },
+    { key: "categories", enabled: true },
+    { key: "products", enabled: true },
+    { key: "services", enabled: true },
+    { key: "packages", enabled: true },
+    { key: "testimonials", enabled: true },
+    { key: "faqs", enabled: true },
+  ],
+};
+
 // Repo admin (lo consume el editor por-estilo, R-C1): lee/escribe el jsonb completo por RLS de tenant.
 export interface ILandingStyleOverridesRepository {
   get(): Promise<StyleOverridesMap>;
