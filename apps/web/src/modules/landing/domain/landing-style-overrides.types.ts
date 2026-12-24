@@ -38,6 +38,14 @@ export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = 
     { key: "testimonials", enabled: true },
     { key: "faqs", enabled: true },
   ],
+  // Moderno: `products` = su carrusel (productos+servicios+paquetes) + franja CTA. `categories` nace OFF (nueva).
+  moderno: [
+    { key: "about", enabled: true },
+    { key: "products", enabled: true },
+    { key: "categories", enabled: false },
+    { key: "testimonials", enabled: true },
+    { key: "faqs", enabled: true },
+  ],
 };
 
 // Repo admin (lo consume el editor por-estilo, R-C1): lee/escribe el jsonb completo por RLS de tenant.
