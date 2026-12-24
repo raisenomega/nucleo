@@ -45,8 +45,11 @@ export function PackageModal({ initial, productsRepo, servicesRepo, onSave, onCl
         <HighlightsEditor value={f.form.highlights} onChange={(v) => f.set("highlights", v)} />
         <PackageMetaSection form={f.form} set={f.set} />
         <CtaLabelInput value={f.form.ctaLabel} onChange={(v) => f.set("ctaLabel", v)} placeholder={t("opOrderBtn")} />
-        <button type="button" disabled={busy || !f.canSave} onClick={() => void submit()}
-          className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{busy ? t("sending") : t("save")}</button>
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground"><input type="checkbox" checked={f.form.isPublished} onChange={(e) => f.set("isPublished", e.target.checked)} /> {t("publish")}</label>
+          <button type="button" disabled={busy || !f.canSave} onClick={() => void submit()}
+            className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{busy ? t("sending") : t("save")}</button>
+        </div>
       </div>
     </ScreenModal>
   );
