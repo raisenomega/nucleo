@@ -53,3 +53,9 @@ export function resolveStyleHeroMedia(home: LandingHome | null, style: string): 
   const raw = Array.isArray(o.heroMedia) ? (o.heroMedia as HeroMediaItem[]) : [];
   return raw.filter((m) => m && typeof m.url === "string" && m.url.trim() !== "" && (m.kind === "image" || m.kind === "video")).slice(0, 5);
 }
+
+// Imagen de fondo del estilo (para el parallax translúcido donde el diseño lo use). Vacío => null => sin fondo.
+export function resolveStyleBackground(home: LandingHome | null, style: string): string | null {
+  const v = overrideFor(home?.hero as Hero | null, style).backgroundImageUrl;
+  return typeof v === "string" && v.trim() !== "" ? v : null;
+}

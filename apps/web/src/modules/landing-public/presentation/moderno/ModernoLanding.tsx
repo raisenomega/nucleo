@@ -9,7 +9,7 @@ import { ModernoTestimonials } from "@landing-public/presentation/moderno/Modern
 import { ModernoFaq } from "@landing-public/presentation/moderno/ModernoFaq";
 import { ModernoFooter } from "@landing-public/presentation/moderno/ModernoFooter";
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
-import { resolveStyleSections, resolveStyleHeroMedia } from "@landing-public/domain/resolve-style-layer";
+import { resolveStyleSections, resolveStyleHeroMedia, resolveStyleBackground } from "@landing-public/domain/resolve-style-layer";
 import type { ContactConfig } from "@landing-public/domain/contact-config.types";
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
@@ -38,8 +38,17 @@ export function ModernoLanding({ home, brand }: { home: LandingHome | null; bran
       default: return null;
     }
   };
+  // Fondo parallax translúcido (opcional, por-estilo). Capa fija (se mantiene al hacer scroll = parallax, robusto en
+  // móvil) + scrim del color de superficie para legibilidad. Sin fondo => root opaco de siempre (byte-equivalente).
+  const bg = resolveStyleBackground(home, "moderno");
   return (
-    <div className="lp-root lp-style-moderno min-h-screen">
+    <div className="lp-root lp-style-moderno min-h-screen" style={bg ? { background: "transparent" } : undefined}>
+      {bg && (
+        <div aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${bg}")` }} />
+          <div className="absolute inset-0" style={{ background: "hsl(var(--lp-surface) / 0.72)" }} />
+        </div>
+      )}
       <ModernoNav displayName={brand.displayName} />
       <ModernoHero hero={hero} displayName={brand.displayName} panels={panels} />
       {resolveStyleSections(home, "moderno").filter((s) => s.enabled).map((s) => <Fragment key={s.key}>{render(s.key)}</Fragment>)}
