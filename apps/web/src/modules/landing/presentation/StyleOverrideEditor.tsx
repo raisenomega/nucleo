@@ -19,7 +19,8 @@ export function StyleOverrideEditor({ style, value, saving, onSave }: { style: L
   const [h, setH] = useState<StyleHeroOverride>({ ...EMPTY, ...value.hero });
   const [secs, setSecs] = useState<SectionToggle[]>(value.sections ?? DEFAULT_SECTIONS[style] ?? []);
   const [media, setMedia] = useState<HeroMediaItem[]>(value.heroMedia ?? []);
-  useEffect(() => { setH({ ...EMPTY, ...value.hero }); setSecs(value.sections ?? DEFAULT_SECTIONS[style] ?? []); setMedia(value.heroMedia ?? []); }, [value.hero, value.sections, value.heroMedia, style]);
+  const [bg, setBg] = useState<string>(value.backgroundImageUrl ?? "");
+  useEffect(() => { setH({ ...EMPTY, ...value.hero }); setSecs(value.sections ?? DEFAULT_SECTIONS[style] ?? []); setMedia(value.heroMedia ?? []); setBg(value.backgroundImageUrl ?? ""); }, [value.hero, value.sections, value.heroMedia, value.backgroundImageUrl, style]);
   const set = (p: Partial<StyleHeroOverride>) => setH((d) => ({ ...d, ...p }));
   const f = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   return (
@@ -42,13 +43,16 @@ export function StyleOverrideEditor({ style, value, saving, onSave }: { style: L
         <label className="text-xs font-bold text-muted-foreground">{t("swHeroMedia")}</label>
         <p className="text-xs text-muted-foreground">{t("swHeroMediaHint")}</p>
         <HeroMediaField value={media} onChange={setMedia} />
+        <label className="text-xs font-bold text-muted-foreground">{t("swBackground")}</label>
+        <p className="text-xs text-muted-foreground">{t("swBackgroundHint")}</p>
+        <ImageUploadWithCrop entityType="landing-bg" aspectRatio={16 / 9} value={bg || null} onUploaded={(u) => setBg(u ?? "")} />
       </>}
       {secs.length > 0 && <>
         <label className="text-xs font-bold text-muted-foreground">{t("swSections")}</label>
         <p className="text-xs text-muted-foreground">{t("swSectionsHint")}</p>
         <StyleSectionsField value={secs} onChange={setSecs} />
       </>}
-      <button type="button" disabled={saving} onClick={() => onSave({ ...value, hero: h, sections: secs, heroMedia: media })}
+      <button type="button" disabled={saving} onClick={() => onSave({ ...value, hero: h, sections: secs, heroMedia: media, backgroundImageUrl: bg || null })}
         className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{saving ? t("sending") : t("save")}</button>
     </div>
   );
