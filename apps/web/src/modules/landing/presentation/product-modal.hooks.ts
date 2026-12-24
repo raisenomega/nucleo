@@ -11,7 +11,7 @@ const DEFAULTS: ProductInput = {
   trackInventory: false, stockQuantity: null, lowStockThreshold: 5,
   primaryImageUrl: null, galleryImages: [], videoUrl: null, highlights: [],
   isActive: true, isFeatured: false, displayOrder: 0,
-  attributes: {}, metaTitle: "", metaDescription: "", isPublished: false, formId: null, ctaLabel: null,
+  attributes: {}, metaTitle: "", metaDescription: "", isPublished: true, formId: null, ctaLabel: null,
   nameEn: "", shortDescriptionEn: "", longDescriptionEn: "", metaTitleEn: "", metaDescriptionEn: "", badgeLabel: "", badgeLabelEn: "",
 };
 

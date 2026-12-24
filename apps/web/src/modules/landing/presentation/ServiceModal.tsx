@@ -50,8 +50,11 @@ export function ServiceModal({ initial, categories, onSave, onClose }: {
         <LandingHeroEditor value={form.landingHero} onChange={(v) => set("landingHero", v)} />
         <ServiceMetaSection form={form} set={set} />
         <CtaLabelInput value={form.ctaLabel} onChange={(v) => set("ctaLabel", v)} placeholder={`${t("opSubscribeBtn")} / ${t("opOrderBtn")}`} />
-        <button type="button" disabled={busy || !canSave} onClick={() => void submit()}
-          className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{busy ? t("sending") : t("save")}</button>
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground"><input type="checkbox" checked={form.isPublished} onChange={(e) => set("isPublished", e.target.checked)} /> {t("publish")}</label>
+          <button type="button" disabled={busy || !canSave} onClick={() => void submit()}
+            className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{busy ? t("sending") : t("save")}</button>
+        </div>
       </div>
     </ScreenModal>
   );
