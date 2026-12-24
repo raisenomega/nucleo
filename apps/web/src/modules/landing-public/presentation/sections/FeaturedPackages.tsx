@@ -11,7 +11,7 @@ export function FeaturedPackages({ packages, title, subtitle }: { packages: Home
   const heading = title || t("lpSectionPackages");
   return (
     <section id="packages" className="mx-auto max-w-7xl px-6 py-12">
-      <SectionHeading title={heading} subtitle={subtitle} />
+      <SectionHeading title={heading} subtitle={subtitle} center />
       <HorizontalCarousel items={packages} renderItem={(p) => <PackageCard pkg={p} />}
         visibleDesktop={4} visibleTablet={2} visibleMobile={1} autoplayMs={5000} ariaLabel={heading} />
     </section>
