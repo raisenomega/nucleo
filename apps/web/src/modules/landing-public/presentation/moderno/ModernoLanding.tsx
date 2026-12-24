@@ -1,18 +1,22 @@
+import { Fragment, type ReactNode } from "react";
 import { ModernoNav } from "@landing-public/presentation/moderno/ModernoNav";
 import { ModernoHero } from "@landing-public/presentation/moderno/ModernoHero";
 import { ModernoAbout } from "@landing-public/presentation/moderno/ModernoAbout";
 import { ModernoCarousel } from "@landing-public/presentation/moderno/ModernoCarousel";
+import { ModernoCategories } from "@landing-public/presentation/moderno/ModernoCategories";
 import { ModernoPricingBand } from "@landing-public/presentation/moderno/ModernoPricingBand";
 import { ModernoTestimonials } from "@landing-public/presentation/moderno/ModernoTestimonials";
 import { ModernoFaq } from "@landing-public/presentation/moderno/ModernoFaq";
 import { ModernoFooter } from "@landing-public/presentation/moderno/ModernoFooter";
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
+import { resolveStyleSections } from "@landing-public/domain/resolve-style-layer";
 import type { ContactConfig } from "@landing-public/domain/contact-config.types";
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 
-// Estilo "Moderno": árbol propio alimentado por el mismo LandingHome/brand que el Clásico. Conmutado por
-// landing_style en PublicLandingRoot y reutilizado por el preview libre. Patrones Magic UI/React Bits inline.
+// Estilo "Moderno": árbol propio sobre el mismo LandingHome/brand. Nav/Hero/Contacto/Footer fijos; el resto de
+// secciones las controla el tenant por-estilo (on/off + orden) vía resolveStyleSections (DEFAULT = esto de hoy →
+// byte-equivalente). `products` = carrusel (prod+serv+paq) + franja CTA. `categories` es nueva y nace OFF.
 export function ModernoLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
   const hero = home?.hero ?? null;
   const panels = [
@@ -20,15 +24,21 @@ export function ModernoLanding({ home, brand }: { home: LandingHome | null; bran
     ...(home?.featured_services ?? []).map((s) => ({ id: `s-${s.id}`, title: s.name, imageUrl: s.primary_image_url })),
     ...(home?.categories ?? []).map((c) => ({ id: `c-${c.id}`, title: c.name, imageUrl: c.image_url })),
   ].slice(0, 5);
+  const render = (key: string): ReactNode => {
+    switch (key) {
+      case "about": return <ModernoAbout home={home} />;
+      case "products": return <><ModernoCarousel home={home} /><ModernoPricingBand /></>;
+      case "categories": return <ModernoCategories categories={home?.categories ?? []} />;
+      case "testimonials": return <ModernoTestimonials testimonials={home?.testimonials ?? []} />;
+      case "faqs": return <ModernoFaq faqs={home?.faqs_preview ?? []} />;
+      default: return null;
+    }
+  };
   return (
     <div className="lp-root lp-style-moderno min-h-screen">
       <ModernoNav displayName={brand.displayName} />
       <ModernoHero hero={hero} displayName={brand.displayName} panels={panels} />
-      <ModernoAbout home={home} />
-      <ModernoCarousel home={home} />
-      <ModernoPricingBand />
-      <ModernoTestimonials testimonials={home?.testimonials ?? []} />
-      <ModernoFaq faqs={home?.faqs_preview ?? []} />
+      {resolveStyleSections(home, "moderno").filter((s) => s.enabled).map((s) => <Fragment key={s.key}>{render(s.key)}</Fragment>)}
       <ContactSection contactConfig={(hero?.contact_config ?? null) as ContactConfig | null} />
       <ModernoFooter brand={brand} tagline={(hero?.meta_description as string) ?? ""} />
     </div>
