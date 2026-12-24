@@ -1,8 +1,9 @@
+import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { platformUrl } from "@shared/seo/host";
 import type { LucideIcon } from "lucide-react";
-import { Check, Eye, ExternalLink, LayoutTemplate, Sparkles, AlignLeft, Gem, Building2 } from "lucide-react";
+import { Check, Eye, ExternalLink, SlidersHorizontal, LayoutTemplate, Sparkles, AlignLeft, Gem, Building2 } from "lucide-react";
 import type { LandingStyle } from "@landing/domain/landing-style.types";
 
 type StyleCard = { id: string; nameKey: TranslationKey; descKey?: TranslationKey; icon: LucideIcon; ready: boolean };
@@ -33,10 +34,16 @@ export function LandingStylePicker({ value, onSelect, saving }: Props) {
               <span className="text-xs text-muted-foreground">{c.ready && c.descKey ? t(c.descKey) : t("lpComingSoon")}</span>
             </button>
             {c.ready && (
-              <button type="button" onClick={() => preview(c.id)}
-                className="inline-flex w-fit items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground transition hover:border-primary/60">
-                <Eye className="h-3 w-3" aria-hidden />{t("preview")}<ExternalLink className="h-3 w-3" aria-hidden />
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to="/settings/landing/style/$style" params={{ style: c.id }}
+                  className="inline-flex w-fit items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground transition hover:border-primary/60">
+                  <SlidersHorizontal className="h-3 w-3" aria-hidden />{t("edit")}
+                </Link>
+                <button type="button" onClick={() => preview(c.id)}
+                  className="inline-flex w-fit items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-bold text-foreground transition hover:border-primary/60">
+                  <Eye className="h-3 w-3" aria-hidden />{t("preview")}<ExternalLink className="h-3 w-3" aria-hidden />
+                </button>
+              </div>
             )}
             {selected && (
               <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
