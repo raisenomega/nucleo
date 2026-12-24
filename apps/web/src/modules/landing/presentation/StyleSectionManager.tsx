@@ -5,14 +5,15 @@ import { useToast } from "@shared/providers/toast-context";
 import { ScreenModal } from "@shared/components/ScreenModal";
 import { StyleSectionsField } from "@landing/presentation/StyleSectionsField";
 import { LandingAboutEditor } from "@landing/presentation/LandingAboutEditor";
+import { ProductsManageModal } from "@landing/presentation/ProductsManageModal";
 import { useLandingAbout } from "@landing/application/useLandingAbout.hook";
 import { supabaseLandingAboutRepository } from "@landing/infrastructure/supabase-landing-about.repository";
 import type { LandingAbout } from "@landing/domain/landing-about.types";
 import type { SectionKey, SectionToggle } from "@landing/domain/landing-style-overrides.types";
 
 // Secciones del estilo + "Gestionar" por sección: abre el editor de contenido en modal (Opción A), sin salir del
-// estilo. R-A1 cablea SOLO "Quiénes somos" (about); cada otra sección se cablea en su propia rebanada (R-A2..).
-const MANAGEABLE: SectionKey[] = ["about"];
+// estilo. Cada sección se cablea en su propia rebanada: R-A1 "Quiénes somos", R-A2 "Productos", R-A3.. las demás.
+const MANAGEABLE: SectionKey[] = ["about", "products"];
 
 export function StyleSectionManager({ value, onChange }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void }) {
   const [open, setOpen] = useState<SectionKey | null>(null);
@@ -21,6 +22,7 @@ export function StyleSectionManager({ value, onChange }: { value: SectionToggle[
     <>
       <StyleSectionsField value={value} onChange={onChange} onManage={onManage} manageable={MANAGEABLE} />
       {open === "about" && <AboutManageModal onClose={() => setOpen(null)} />}
+      {open === "products" && <ProductsManageModal onClose={() => setOpen(null)} />}
     </>
   );
 }
