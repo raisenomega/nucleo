@@ -7,7 +7,7 @@ import { supabaseLandingStyleRepository } from "@landing/infrastructure/supabase
 import { LandingStylePicker } from "@landing/presentation/LandingStylePicker";
 import type { LandingStyle } from "@landing/domain/landing-style.types";
 
-export const Route = createFileRoute("/_authenticated/settings/landing/style")({ component: Page });
+export const Route = createFileRoute("/_authenticated/settings/landing/style/")({ component: Page });
 
 function Page() {
   const { t } = useI18n(); const { can } = useModuleAccess(); const toast = useToast();
