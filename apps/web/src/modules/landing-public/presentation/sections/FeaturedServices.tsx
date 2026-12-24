@@ -11,7 +11,7 @@ export function FeaturedServices({ services, title, subtitle }: { services: Home
   const heading = title || t("lpSectionServices");
   return (
     <section id="services" className="mx-auto max-w-7xl px-6 py-12">
-      <SectionHeading title={heading} subtitle={subtitle} />
+      <SectionHeading title={heading} subtitle={subtitle} center />
       <HorizontalCarousel items={services} renderItem={(s) => <ServiceCard service={s} />}
         visibleDesktop={4} visibleTablet={2} visibleMobile={1} autoplayMs={5000} ariaLabel={heading} />
     </section>
