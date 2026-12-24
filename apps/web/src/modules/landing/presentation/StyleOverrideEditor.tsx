@@ -3,17 +3,21 @@ import { useI18n } from "@shared/i18n";
 import { BilingualField } from "@shared/components/BilingualField";
 import { ImageUploadWithCrop } from "@shared/components/ImageUploadWithCrop";
 import { VideoUpload } from "@landing/presentation/VideoUpload";
-import type { StyleHeroOverride, StyleOverride } from "@landing/domain/landing-style-overrides.types";
+import { StyleSectionsField } from "@landing/presentation/StyleSectionsField";
+import type { StyleHeroOverride, StyleOverride, SectionToggle } from "@landing/domain/landing-style-overrides.types";
+import { DEFAULT_SECTIONS } from "@landing/domain/landing-style-overrides.types";
+import type { LandingStyle } from "@landing/domain/landing-style.types";
 
-// Editor de la CAPA VISUAL de UN estilo (R-C1 = hero). Cada campo vacío cae a "Ajustes del sitio" (global) vía el
-// resolver del front. Preserva backgroundImageUrl/sections del override (los cablean R-C2 por estilo).
+// Editor de la CAPA VISUAL de UN estilo: hero (campo vacío cae a "Ajustes del sitio" global vía el resolver) +
+// secciones (on/off + orden; DEFAULT = composición actual del estilo, byte-equivalente). Preserva backgroundImageUrl.
 const EMPTY: StyleHeroOverride = { title: "", subtitle: "", ctaLabel: "", ctaType: "", ctaHref: "", imageUrl: "", videoUrl: "", titleEn: "", subtitleEn: "", ctaLabelEn: "" };
 const s = (v?: string) => v ?? "";
 
-export function StyleOverrideEditor({ value, saving, onSave }: { value: StyleOverride; saving: boolean; onSave: (o: StyleOverride) => void }) {
+export function StyleOverrideEditor({ style, value, saving, onSave }: { style: LandingStyle; value: StyleOverride; saving: boolean; onSave: (o: StyleOverride) => void }) {
   const { t } = useI18n();
   const [h, setH] = useState<StyleHeroOverride>({ ...EMPTY, ...value.hero });
-  useEffect(() => { setH({ ...EMPTY, ...value.hero }); }, [value.hero]);
+  const [secs, setSecs] = useState<SectionToggle[]>(value.sections ?? DEFAULT_SECTIONS[style] ?? []);
+  useEffect(() => { setH({ ...EMPTY, ...value.hero }); setSecs(value.sections ?? DEFAULT_SECTIONS[style] ?? []); }, [value.hero, value.sections, style]);
   const set = (p: Partial<StyleHeroOverride>) => setH((d) => ({ ...d, ...p }));
   const f = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   return (
@@ -32,7 +36,12 @@ export function StyleOverrideEditor({ value, saving, onSave }: { value: StyleOve
       <ImageUploadWithCrop entityType="hero" aspectRatio={16 / 9} value={s(h.imageUrl) || null} onUploaded={(u) => set({ imageUrl: u ?? "" })} />
       <label className="text-xs font-bold text-muted-foreground">{t("heroVideoLabel")}</label>
       <VideoUpload value={s(h.videoUrl) || null} onChange={(u) => set({ videoUrl: u ?? "" })} />
-      <button type="button" disabled={saving} onClick={() => onSave({ ...value, hero: h })}
+      {secs.length > 0 && <>
+        <label className="text-xs font-bold text-muted-foreground">{t("swSections")}</label>
+        <p className="text-xs text-muted-foreground">{t("swSectionsHint")}</p>
+        <StyleSectionsField value={secs} onChange={setSecs} />
+      </>}
+      <button type="button" disabled={saving} onClick={() => onSave({ ...value, hero: h, sections: secs })}
         className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{saving ? t("sending") : t("save")}</button>
     </div>
   );

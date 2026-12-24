@@ -62,7 +62,7 @@ export function PublicLandingRoot() {
           <HeroFlat hero={hero} displayName={s.brand.displayName} isDemo={!!eff?.is_demo} />
         </HeroContainer>
         <LandingHeroSections />
-        <HomeSections home={eff} />
+        <HomeSections home={eff} style={style} />
         <ContactSection contactConfig={(hero?.contact_config ?? null) as ContactConfig | null} />
         <PublicFooter brand={s.brand} tagline={(hero?.meta_description as string) ?? ""} blogUrl={(hero?.blog_url as string) ?? null} />
         <OfferChip />

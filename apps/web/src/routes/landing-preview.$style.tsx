@@ -51,7 +51,7 @@ function Page() {
         <HeroContainer mediaSlot={<HeroMedia videoUrl={null} imageUrl={null} />}>
           <HeroFlat hero={CLASICO_SAMPLE.hero} displayName={SAMPLE_NAME} isDemo={false} />
         </HeroContainer>
-        <HomeSections home={CLASICO_SAMPLE} />
+        <HomeSections home={CLASICO_SAMPLE} style="clasico" />
         <ContactSection contactConfig={null} />
         <PublicFooter brand={SAMPLE_BRAND} tagline="Diseño y bienestar para tu día a día." blogUrl={null} />
       </div>
