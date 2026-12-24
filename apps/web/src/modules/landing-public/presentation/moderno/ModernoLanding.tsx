@@ -42,9 +42,9 @@ export function ModernoLanding({ home, brand }: { home: LandingHome | null; bran
   // móvil) + scrim del color de superficie para legibilidad. Sin fondo => root opaco de siempre (byte-equivalente).
   const bg = resolveStyleBackground(home, "moderno");
   return (
-    <div className="lp-root lp-style-moderno min-h-screen" style={bg ? { background: "transparent" } : undefined}>
+    <div className={`lp-root lp-style-moderno min-h-screen${bg ? " isolate" : ""}`} style={bg ? { background: "transparent" } : undefined}>
       {bg && (
-        <div aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
           <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${bg}")` }} />
           <div className="absolute inset-0" style={{ background: "hsl(var(--lp-surface) / 0.72)" }} />
         </div>
