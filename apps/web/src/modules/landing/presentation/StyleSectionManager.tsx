@@ -11,6 +11,7 @@ import { PackagesManageModal } from "@landing/presentation/PackagesManageModal";
 import { TestimonialsManageModal } from "@landing/presentation/TestimonialsManageModal";
 import { FaqsManageModal } from "@landing/presentation/FaqsManageModal";
 import { CategoriesManageModal } from "@landing/presentation/CategoriesManageModal";
+import { ServicePagesManageModal } from "@landing/presentation/service-pages-admin/ServicePagesManageModal";
 import { SiteManageList, type SiteKey } from "@landing/presentation/SiteManageList";
 import { PaymentMethodsManageModal } from "@landing/presentation/PaymentMethodsManageModal";
 import { CouponsManageModal } from "@landing/presentation/coupons-admin/CouponsManageModal";
@@ -23,7 +24,7 @@ import type { SectionKey, SectionToggle } from "@landing/domain/landing-style-ov
 
 // Secciones del estilo + "Gestionar" por sección: abre el editor de contenido en modal (Opción A), sin salir del
 // estilo. Cada sección se cablea en su propia rebanada: R-A1 "Quiénes somos", R-A2 "Productos", R-A3.. las demás.
-const MANAGEABLE: SectionKey[] = ["about", "products", "services", "packages", "testimonials", "faqs", "categories"];
+const MANAGEABLE: SectionKey[] = ["about", "service_pages", "products", "services", "packages", "testimonials", "faqs", "categories"];
 
 export function StyleSectionManager({ value, onChange }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void }) {
   const [open, setOpen] = useState<SectionKey | null>(null);
@@ -34,6 +35,7 @@ export function StyleSectionManager({ value, onChange }: { value: SectionToggle[
       <StyleSectionsField value={value} onChange={onChange} onManage={onManage} manageable={MANAGEABLE}
         footerRows={<SiteManageList onManage={setOpenSite} />} />
       {open === "about" && <AboutManageModal onClose={() => setOpen(null)} />}
+      {open === "service_pages" && <ServicePagesManageModal onClose={() => setOpen(null)} />}
       {open === "products" && <ProductsManageModal onClose={() => setOpen(null)} />}
       {open === "services" && <ServicesManageModal onClose={() => setOpen(null)} />}
       {open === "packages" && <PackagesManageModal onClose={() => setOpen(null)} />}

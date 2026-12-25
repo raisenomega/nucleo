@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { Navigate, useNavigate } from "@tanstack/react-router";
-import { Layers } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useToast } from "@shared/providers/toast-context";
 import { useSession } from "@shared/providers/SessionProvider";
 import { Spinner } from "@shared/components/loading/Spinner";
@@ -15,13 +14,14 @@ import { ServicePageRow } from "@landing/presentation/service-pages-admin/Servic
 import { ServicePageCreateModal } from "@landing/presentation/service-pages-admin/ServicePageCreateModal";
 import type { SpResult } from "@landing/domain/service-page-admin.types";
 
-export function ServicePagesListPage() {
-  const { t } = useI18n(); const { can } = useModuleAccess(); const toast = useToast(); const nav = useNavigate();
+// Gestión de páginas de servicio reusable (lista + buscar + crear/editar/duplicar/activar/eliminar). La usan la ruta
+// /settings/landing/service-pages y el composer por-estilo ("Gestionar" de la sección Páginas de servicios). Editar navega.
+export function ServicePagesManager({ heading }: { heading?: ReactNode }) {
+  const { t } = useI18n(); const toast = useToast(); const nav = useNavigate();
   const { session } = useSession();
   const { state, reload } = useServicePages(supabaseServicePagesRepository);
   const a = useServicePageActions(supabaseServicePagesRepository);
   const [creating, setCreating] = useState(false); const [q, setQ] = useState("");
-  if (!can("settings", "edit")) return <Navigate to="/dashboard" />;
   const tid = session?.tenantId ?? "";
   const open = (id: string) => void nav({ to: "/settings/landing/service-pages/$id", params: { id } });
   async function onCreate(slug: string, es: string, en: string, sub: string) {
@@ -30,10 +30,10 @@ export function ServicePagesListPage() {
   async function onAction(p: Promise<SpResult>) { const r = await p; if (r.ok) { toast.success(t("saved")); reload(); } else toast.error(t("spErr")); }
   const rows = isReady(state) ? state.data.filter((p) => `${p.slug} ${String(p.hero.title_es ?? "")}`.toLowerCase().includes(q.toLowerCase())) : [];
   return (
-    <div className="space-y-4 p-4 md:p-8">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-xl font-bold text-foreground md:text-2xl"><Layers className="mr-2 inline h-6 w-6" />{t("landingServicePages")}</h1>
-        <button type="button" onClick={() => setCreating(true)} className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground">{t("spCreate")}</button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {heading ?? <span />}
+        <button type="button" onClick={() => setCreating(true)} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" />{t("spCreate")}</button>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full rounded-lg border border-border bg-background p-2 text-sm md:max-w-sm" />
       {isLoading(state) && <div className="py-16"><Spinner /></div>}
