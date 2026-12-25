@@ -15,15 +15,15 @@ import { ServicePageCreateModal } from "@landing/presentation/service-pages-admi
 import type { SpResult } from "@landing/domain/service-page-admin.types";
 
 // Gestión de páginas de servicio reusable (lista + buscar + crear/editar/duplicar/activar/eliminar). La usan la ruta
-// /settings/landing/service-pages y el composer por-estilo ("Gestionar" de la sección Páginas de servicios). Editar navega.
-export function ServicePagesManager({ heading }: { heading?: ReactNode }) {
+// /settings/landing/service-pages (editar navega al $id) y el composer (onEdit → editor en el MISMO modal, sin navegar).
+export function ServicePagesManager({ heading, onEdit }: { heading?: ReactNode; onEdit?: (id: string) => void }) {
   const { t } = useI18n(); const toast = useToast(); const nav = useNavigate();
   const { session } = useSession();
   const { state, reload } = useServicePages(supabaseServicePagesRepository);
   const a = useServicePageActions(supabaseServicePagesRepository);
   const [creating, setCreating] = useState(false); const [q, setQ] = useState("");
   const tid = session?.tenantId ?? "";
-  const open = (id: string) => void nav({ to: "/settings/landing/service-pages/$id", params: { id } });
+  const open = (id: string) => { if (onEdit) onEdit(id); else void nav({ to: "/settings/landing/service-pages/$id", params: { id } }); };
   async function onCreate(slug: string, es: string, en: string, sub: string) {
     const r = await a.create(tid, slug, es, en, sub); if (r.ok && r.id) { setCreating(false); open(r.id); } else toast.error(t("spErr"));
   }
