@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useI18n, type TranslationKey } from "@shared/i18n";
 import { MANUAL_METHODS, type PaymentMethod, type PaymentMethodDraft, type MethodKey } from "@landing/domain/payment-method.types";
 
@@ -15,8 +16,11 @@ export function PaymentMethodDialog({ initial, onClose, onSave }: { initial: Pay
   const set = (p: Partial<PaymentMethodDraft>) => setD((x) => ({ ...x, ...p }));
   const setCfg = (p: Partial<PaymentMethodDraft["config"]>) => setD((x) => ({ ...x, config: { ...x.config, ...p } }));
   const k = d.method_key;
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
+  if (typeof document === "undefined") return null;
+  // Portal a document.body: anidado dentro de ScreenModal (transform md:-translate + overflow) un fixed hijo quedaría
+  // atrapado/recortado en la caja del modal; el portal lo saca al viewport. z-[70] supera el z-[60] del ScreenModal.
+  return createPortal(
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" onClick={onClose}>
       <div className="max-h-[85vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-xl border border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-display text-lg font-bold text-foreground">{d.id ? t("editPaymentMethod") : t("newPaymentMethod")}</h2>
         <label className="text-xs text-muted-foreground">{t("pmType")}
@@ -45,6 +49,7 @@ export function PaymentMethodDialog({ initial, onClose, onSave }: { initial: Pay
           <button type="button" onClick={onClose} className="rounded-lg bg-secondary px-4 py-2 text-sm text-foreground">{t("cancel")}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
