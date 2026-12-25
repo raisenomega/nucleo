@@ -62,10 +62,10 @@ export interface LandingService {
   primaryImageUrl: string | null; galleryImages: string[]; highlights: ItemHighlight[];
   landingHero: Record<string, unknown> | null;
   isActive: boolean; isFeatured: boolean; displayOrder: number;
-  metaTitle: string; metaTitleEn: string; metaDescription: string; metaDescriptionEn: string; isPublished: boolean; ctaLabel: string | null; badgeLabel: string; badgeLabelEn: string;
+  metaTitle: string; metaTitleEn: string; metaDescription: string; metaDescriptionEn: string; isPublished: boolean; ctaLabel: string | null; badgeLabel: string; badgeLabelEn: string; formId: string | null;
 }
 export type ServiceInput = Omit<LandingService, "id">;
-export type ServiceWithCategory = LandingService & { categoryName: string | null; formId: string | null };
+export type ServiceWithCategory = LandingService & { categoryName: string | null };
 export interface ILandingServicesRepository {
   list(): Promise<ServiceWithCategory[]>;
   get(id: string): Promise<ServiceWithCategory | null>;
