@@ -19,7 +19,14 @@ export const CLASICO_SAMPLE: LandingHome = {
     hero_title: "Aurora Studio", hero_subtitle: "Diseño y bienestar para tu día a día.",
     hero_cta_label: "Reservar ahora", hero_cta_type: "contact",
     section_products_title: "Productos destacados", section_services_title: "Servicios", meta_description: "Aurora Studio — muestra de estilo.",
+    // Enciende la sección "Páginas de servicios" SOLO en la muestra del preview (para demostrarla); el tenant real nace OFF.
+    style_overrides: { clasico: { sections: [{ key: "about", enabled: false }, { key: "service_pages", enabled: true }, { key: "categories", enabled: true }, { key: "products", enabled: true }, { key: "services", enabled: true }, { key: "packages", enabled: true }, { key: "testimonials", enabled: true }, { key: "faqs", enabled: true }] } },
   },
+  service_pages: [
+    { slug: "jardin-vertical", title: "Jardín Vertical", subtitle: "Diseño e instalación de muros verdes a medida.", badge: "Destacado", image_url: null },
+    { slug: "spa-en-casa", title: "Spa en Casa", subtitle: "Rituales de bienestar con productos Aurora.", badge: null, image_url: null },
+    { slug: "regalos-corporativos", title: "Regalos Corporativos", subtitle: "Sets personalizados para tu equipo o clientes.", badge: "Nuevo", image_url: null },
+  ],
   categories: [
     { id: "c1", slug: "cuidado", name: "Cuidado", icon_name: null, image_url: null },
     { id: "c2", slug: "estudio", name: "Estudio", icon_name: null, image_url: null },
