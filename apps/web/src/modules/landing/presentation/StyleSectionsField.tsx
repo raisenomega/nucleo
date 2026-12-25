@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChevronUp, ChevronDown, Eye, EyeOff } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
@@ -10,7 +11,7 @@ const LABELS: Record<SectionKey, TranslationKey> = {
   services: "swSecServices", packages: "swSecPackages", testimonials: "swSecTestimonials", faqs: "swSecFaqs",
 };
 
-export function StyleSectionsField({ value, onChange, onManage, manageable }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void; onManage?: (key: SectionKey) => void; manageable?: SectionKey[] }) {
+export function StyleSectionsField({ value, onChange, onManage, manageable, footerRows }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void; onManage?: (key: SectionKey) => void; manageable?: SectionKey[]; footerRows?: ReactNode }) {
   const { t } = useI18n();
   const toggle = (i: number) => onChange(value.map((s, j) => (j === i ? { ...s, enabled: !s.enabled } : s)));
   const move = (i: number, d: -1 | 1) => {
@@ -40,6 +41,7 @@ export function StyleSectionsField({ value, onChange, onManage, manageable }: { 
           </div>
         </li>
       ))}
+      {footerRows}
     </ul>
   );
 }
