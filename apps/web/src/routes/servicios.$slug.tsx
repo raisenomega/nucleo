@@ -19,5 +19,6 @@ function Page() {
   const { preview, pid } = Route.useSearch();
   const mounted = useMounted();
   if (!mounted) return <div className="min-h-screen bg-background" />;
-  return <PublicBrandProvider><ServicePageLayout slug={slug} previewId={preview ? pid : undefined} /></PublicBrandProvider>;
+  const previewId = preview ? pid : undefined;
+  return <PublicBrandProvider preview={!!previewId}><ServicePageLayout slug={slug} previewId={previewId} /></PublicBrandProvider>;
 }

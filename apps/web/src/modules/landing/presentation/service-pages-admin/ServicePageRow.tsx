@@ -15,7 +15,7 @@ export function ServicePageRow({ page, onEdit, onDuplicate, onToggle, onDelete }
       </button>
       <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-bold ${page.isActive ? "bg-green-500/15 text-green-600" : "bg-muted text-muted-foreground"}`}>{page.isActive ? t("active") : t("spInactive")}</span>
       <div className="flex shrink-0 gap-2 text-muted-foreground">
-        <a href={`/servicios/${page.slug}`} target="_blank" rel="noreferrer" aria-label={t("spPreview")}><ExternalLink className="h-4 w-4" /></a>
+        <a href={`/servicios/${page.slug}?preview=true&pid=${page.id}`} target="_blank" rel="noreferrer" aria-label={t("spPreview")}><ExternalLink className="h-4 w-4" /></a>
         <button type="button" onClick={onEdit} aria-label={t("edit")}><Pencil className="h-4 w-4" /></button>
         <button type="button" onClick={onDuplicate} aria-label={t("duplicate")}><Copy className="h-4 w-4" /></button>
         <button type="button" onClick={onToggle} aria-label={t("spToggle")}><Power className="h-4 w-4" /></button>
