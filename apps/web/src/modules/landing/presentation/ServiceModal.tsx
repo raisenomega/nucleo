@@ -7,6 +7,7 @@ import { useServiceForm } from "@landing/presentation/service-modal.hooks";
 import { ServiceBasicInfoSection } from "@landing/presentation/ServiceBasicInfoSection";
 import { ServicePricingSection } from "@landing/presentation/ServicePricingSection";
 import { ServicePriceOptionsSection } from "@landing/presentation/ServicePriceOptionsSection";
+import { OrderFormPicker } from "@order-forms/presentation/OrderFormPicker";
 import { FormTermsSection } from "@order-forms/presentation/editor/FormTermsSection";
 import { ServiceDurationSection } from "@landing/presentation/ServiceDurationSection";
 import { ServiceImageSection } from "@landing/presentation/ServiceImageSection";
@@ -41,8 +42,9 @@ export function ServiceModal({ initial, categories, onSave, onClose }: {
       <div className="space-y-4 p-4 text-foreground">
         <ServiceBasicInfoSection form={form} set={set} categories={categories} />
         <ServicePricingSection form={form} set={set} />
-        {initial?.formId && <ServicePriceOptionsSection formId={initial.formId} />}
-        {initial?.formId && <FormTermsSection formId={initial.formId} />}
+        <OrderFormPicker value={form.formId} onChange={(v) => set("formId", v)} />
+        {form.formId && <ServicePriceOptionsSection formId={form.formId} />}
+        {form.formId && <FormTermsSection formId={form.formId} />}
         <ServiceDurationSection form={form} set={set} />
         <ServiceImageSection form={form} set={set} />
         <GalleryImagesEditor value={form.galleryImages} onChange={(v) => set("galleryImages", v)} />

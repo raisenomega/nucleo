@@ -36,7 +36,7 @@ export const toServiceInput = (s: LandingService): ServiceInput => ({
   primaryImageUrl: s.primaryImageUrl, galleryImages: s.galleryImages, highlights: s.highlights, landingHero: s.landingHero,
   isActive: s.isActive, isFeatured: s.isFeatured, displayOrder: s.displayOrder,
   metaTitle: s.metaTitle, metaTitleEn: s.metaTitleEn, metaDescription: s.metaDescription, metaDescriptionEn: s.metaDescriptionEn, isPublished: s.isPublished, ctaLabel: s.ctaLabel,
-  badgeLabel: s.badgeLabel, badgeLabelEn: s.badgeLabelEn,
+  badgeLabel: s.badgeLabel, badgeLabelEn: s.badgeLabelEn, formId: s.formId,
 });
 
 export const fromLandingServiceInput = (i: ServiceInput) => ({
@@ -46,5 +46,5 @@ export const fromLandingServiceInput = (i: ServiceInput) => ({
   primary_image_url: i.primaryImageUrl, gallery_images: i.galleryImages, highlights: cleanHighlights(i.highlights), landing_hero: i.landingHero,
   is_active: i.isActive, is_featured: i.isFeatured, display_order: i.displayOrder,
   meta_title: i.metaTitle || null, meta_title_en: i.metaTitleEn || null, meta_description: i.metaDescription || null, meta_description_en: i.metaDescriptionEn || null, is_published: i.isPublished, cta_label: i.ctaLabel || null,
-  badge_label: i.badgeLabel || null, badge_label_en: i.badgeLabelEn || null,
+  badge_label: i.badgeLabel || null, badge_label_en: i.badgeLabelEn || null, form_id: i.formId,
 });
