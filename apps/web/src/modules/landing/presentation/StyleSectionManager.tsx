@@ -9,6 +9,7 @@ import { ProductsManageModal } from "@landing/presentation/ProductsManageModal";
 import { ServicesManageModal } from "@landing/presentation/ServicesManageModal";
 import { PackagesManageModal } from "@landing/presentation/PackagesManageModal";
 import { TestimonialsManageModal } from "@landing/presentation/TestimonialsManageModal";
+import { FaqsManageModal } from "@landing/presentation/FaqsManageModal";
 import { CategoriesManageModal } from "@landing/presentation/CategoriesManageModal";
 import { useLandingAbout } from "@landing/application/useLandingAbout.hook";
 import { supabaseLandingAboutRepository } from "@landing/infrastructure/supabase-landing-about.repository";
@@ -17,7 +18,7 @@ import type { SectionKey, SectionToggle } from "@landing/domain/landing-style-ov
 
 // Secciones del estilo + "Gestionar" por sección: abre el editor de contenido en modal (Opción A), sin salir del
 // estilo. Cada sección se cablea en su propia rebanada: R-A1 "Quiénes somos", R-A2 "Productos", R-A3.. las demás.
-const MANAGEABLE: SectionKey[] = ["about", "products", "services", "packages", "testimonials", "categories"];
+const MANAGEABLE: SectionKey[] = ["about", "products", "services", "packages", "testimonials", "faqs", "categories"];
 
 export function StyleSectionManager({ value, onChange }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void }) {
   const [open, setOpen] = useState<SectionKey | null>(null);
@@ -30,6 +31,7 @@ export function StyleSectionManager({ value, onChange }: { value: SectionToggle[
       {open === "services" && <ServicesManageModal onClose={() => setOpen(null)} />}
       {open === "packages" && <PackagesManageModal onClose={() => setOpen(null)} />}
       {open === "testimonials" && <TestimonialsManageModal onClose={() => setOpen(null)} />}
+      {open === "faqs" && <FaqsManageModal onClose={() => setOpen(null)} />}
       {open === "categories" && <CategoriesManageModal onClose={() => setOpen(null)} />}
     </>
   );
