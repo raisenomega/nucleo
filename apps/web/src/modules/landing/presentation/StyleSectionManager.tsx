@@ -13,6 +13,7 @@ import { FaqsManageModal } from "@landing/presentation/FaqsManageModal";
 import { CategoriesManageModal } from "@landing/presentation/CategoriesManageModal";
 import { SiteManageList, type SiteKey } from "@landing/presentation/SiteManageList";
 import { PaymentMethodsManageModal } from "@landing/presentation/PaymentMethodsManageModal";
+import { CouponsManageModal } from "@landing/presentation/coupons-admin/CouponsManageModal";
 import { useLandingAbout } from "@landing/application/useLandingAbout.hook";
 import { supabaseLandingAboutRepository } from "@landing/infrastructure/supabase-landing-about.repository";
 import type { LandingAbout } from "@landing/domain/landing-about.types";
@@ -38,6 +39,7 @@ export function StyleSectionManager({ value, onChange }: { value: SectionToggle[
       {open === "faqs" && <FaqsManageModal onClose={() => setOpen(null)} />}
       {open === "categories" && <CategoriesManageModal onClose={() => setOpen(null)} />}
       {openSite === "payments" && <PaymentMethodsManageModal onClose={() => setOpenSite(null)} />}
+      {openSite === "coupons" && <CouponsManageModal onClose={() => setOpenSite(null)} />}
     </>
   );
 }
