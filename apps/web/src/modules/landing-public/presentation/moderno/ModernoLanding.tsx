@@ -18,7 +18,7 @@ import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 // Estilo "Moderno": árbol propio sobre el mismo LandingHome/brand. Nav/Hero/Contacto/Footer fijos; el resto de
 // secciones las controla el tenant por-estilo (on/off + orden) vía resolveStyleSections (DEFAULT = esto de hoy →
 // byte-equivalente). `products` = carrusel (prod+serv+paq) + franja CTA. `categories` es nueva y nace OFF.
-export function ModernoLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
+export function ModernoLanding({ home, brand, servicePageHref }: { home: LandingHome | null; brand: PublicBrand; servicePageHref?: (slug: string) => string }) {
   const hero = home?.hero ?? null;
   // Medios propios del hero (subidos por el tenant) ganan; si no hay, caen a los destacados del catálogo (lo de hoy).
   const custom = resolveStyleHeroMedia(home, "moderno");
@@ -32,7 +32,7 @@ export function ModernoLanding({ home, brand }: { home: LandingHome | null; bran
   const render = (key: string): ReactNode => {
     switch (key) {
       case "about": return <ModernoAbout home={home} />;
-      case "service_pages": return (home?.service_pages?.length ?? 0) > 0 ? <ServicePagesStrip pages={home?.service_pages ?? []} /> : null;
+      case "service_pages": return (home?.service_pages?.length ?? 0) > 0 ? <ServicePagesStrip pages={home?.service_pages ?? []} hrefFor={servicePageHref} /> : null;
       case "products": return <><ModernoCarousel home={home} /><ModernoPricingBand /></>;
       case "categories": return <ModernoCategories categories={home?.categories ?? []} />;
       case "testimonials": return <ModernoTestimonials testimonials={home?.testimonials ?? []} />;

@@ -13,13 +13,13 @@ import type { LandingHome } from "@landing-public/domain/landing-home.types";
 // Bloques debajo del hero. La lista de secciones + orden la resuelve resolveStyleSections (override por-estilo o
 // DEFAULT del estilo = composición actual, byte-equivalente). Cada sección: render solo si enabled Y tiene contenido
 // (skip-empty, como antes). El ancla #contact vive en ContactSection (PublicLandingRoot).
-export function HomeSections({ home, style }: { home: LandingHome | null; style: string }) {
+export function HomeSections({ home, style, servicePageHref }: { home: LandingHome | null; style: string; servicePageHref?: (slug: string) => string }) {
   if (!home) return null;
   const h = (home.hero ?? {}) as Record<string, string | null>;
   const render = (key: string): ReactNode => {
     switch (key) {
       case "about": return <ClasicoAbout home={home} />;
-      case "service_pages": return (home.service_pages?.length ?? 0) > 0 ? <ServicePagesStrip pages={home.service_pages ?? []} /> : null;
+      case "service_pages": return (home.service_pages?.length ?? 0) > 0 ? <ServicePagesStrip pages={home.service_pages ?? []} hrefFor={servicePageHref} /> : null;
       case "categories": return home.categories.length > 0 ? <CategoriesStrip categories={home.categories} /> : null;
       case "products": return home.featured_products.length > 0 ? <FeaturedProducts products={home.featured_products} title={h.section_products_title} subtitle={h.section_products_subtitle} /> : null;
       case "services": return home.featured_services.length > 0 ? <FeaturedServices services={home.featured_services} title={h.section_services_title} subtitle={h.section_services_subtitle} /> : null;
