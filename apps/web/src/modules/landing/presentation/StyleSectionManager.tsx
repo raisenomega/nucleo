@@ -11,6 +11,8 @@ import { PackagesManageModal } from "@landing/presentation/PackagesManageModal";
 import { TestimonialsManageModal } from "@landing/presentation/TestimonialsManageModal";
 import { FaqsManageModal } from "@landing/presentation/FaqsManageModal";
 import { CategoriesManageModal } from "@landing/presentation/CategoriesManageModal";
+import { SiteManageList, type SiteKey } from "@landing/presentation/SiteManageList";
+import { PaymentMethodsManageModal } from "@landing/presentation/PaymentMethodsManageModal";
 import { useLandingAbout } from "@landing/application/useLandingAbout.hook";
 import { supabaseLandingAboutRepository } from "@landing/infrastructure/supabase-landing-about.repository";
 import type { LandingAbout } from "@landing/domain/landing-about.types";
@@ -22,10 +24,12 @@ const MANAGEABLE: SectionKey[] = ["about", "products", "services", "packages", "
 
 export function StyleSectionManager({ value, onChange }: { value: SectionToggle[]; onChange: (next: SectionToggle[]) => void }) {
   const [open, setOpen] = useState<SectionKey | null>(null);
+  const [openSite, setOpenSite] = useState<SiteKey | null>(null);
   const onManage = (key: SectionKey) => { if (MANAGEABLE.includes(key)) setOpen(key); };
   return (
     <>
-      <StyleSectionsField value={value} onChange={onChange} onManage={onManage} manageable={MANAGEABLE} />
+      <StyleSectionsField value={value} onChange={onChange} onManage={onManage} manageable={MANAGEABLE}
+        footerRows={<SiteManageList onManage={setOpenSite} />} />
       {open === "about" && <AboutManageModal onClose={() => setOpen(null)} />}
       {open === "products" && <ProductsManageModal onClose={() => setOpen(null)} />}
       {open === "services" && <ServicesManageModal onClose={() => setOpen(null)} />}
@@ -33,6 +37,7 @@ export function StyleSectionManager({ value, onChange }: { value: SectionToggle[
       {open === "testimonials" && <TestimonialsManageModal onClose={() => setOpen(null)} />}
       {open === "faqs" && <FaqsManageModal onClose={() => setOpen(null)} />}
       {open === "categories" && <CategoriesManageModal onClose={() => setOpen(null)} />}
+      {openSite === "payments" && <PaymentMethodsManageModal onClose={() => setOpenSite(null)} />}
     </>
   );
 }
