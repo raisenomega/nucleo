@@ -4,7 +4,7 @@ import type { ILandingPackagesRepository, LandingPackage } from "@landing/domain
 import { toLandingPackage, fromLandingPackageInput, type PackageRow } from "@landing/infrastructure/landing-package.mapper";
 
 const ok = (e: { message: string } | null): Result => (e ? { ok: false, error: e.message } : { ok: true });
-const SEL = "id,slug,name,name_en,short_description,short_description_en,long_description,long_description_en,price,compare_at_price,currency,included_products,included_services,features_list,features_list_en,primary_image_url,gallery_images,highlights,is_active,is_featured,display_order,badge_label,badge_label_en,meta_title,meta_title_en,meta_description,meta_description_en,is_published,cta_label";
+const SEL = "id,slug,name,name_en,short_description,short_description_en,long_description,long_description_en,price,compare_at_price,currency,included_products,included_services,features_list,features_list_en,primary_image_url,gallery_images,highlights,is_active,is_featured,display_order,badge_label,badge_label_en,meta_title,meta_title_en,meta_description,meta_description_en,is_published,cta_label,form_id";
 
 export const supabaseLandingPackagesRepository: ILandingPackagesRepository = {
   async list(): Promise<LandingPackage[]> {
