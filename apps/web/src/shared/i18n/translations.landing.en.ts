@@ -28,7 +28,7 @@ export const enLanding = {
   puHour: "Per hour", puDay: "Per day", puJob: "Per job", puVisit: "Per visit", puSession: "Per session", puCustom: "Custom",
   durationMinutes: "Duration (minutes)", durationHelp: "E.g. 60 = 1 hour, 120 = 2 hours.", requiresScheduling: "Requires scheduling",
   packages: "Packages", newPackage: "New package", pkgSimple: "Simple package", pkgBundle: "Bundle package",
-  pkgSwitchWarning: "Switching to simple will drop the included items.", pkgSwitchConfirm: "Continue",
+  pkgSwitchWarning: "Switching to simple will drop the included items.", pkgSwitchConfirm: "Continue", pkgNeedName: "Name is required.", pkgNeedSlug: "Slug (URL) is required.", pkgNeedPrice: "Price must be greater than 0.", pkgNeedItems: "Add at least one item to the bundle.",
   badgeLabel: "Badge label", features: "Features", featuresHelp: "One per line.",
   includedProducts: "Included products", includedServices: "Included services",
   pkgUnitsHelp: "Included units", pkgSessionsHelp: "Included sessions/occasions",

@@ -49,10 +49,11 @@ export function PackageModal({ initial, productsRepo, servicesRepo, onSave, onCl
         <OrderFormPicker value={f.form.formId} onChange={(v) => f.set("formId", v)} />
         {f.form.formId && <FormTermsSection formId={f.form.formId} />}
         <CtaLabelInput value={f.form.ctaLabel} onChange={(v) => f.set("ctaLabel", v)} placeholder={t("opOrderBtn")} />
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 text-sm font-medium text-foreground"><input type="checkbox" checked={f.form.isPublished} onChange={(e) => f.set("isPublished", e.target.checked)} /> {t("publish")}</label>
           <button type="button" disabled={busy || !f.canSave} onClick={() => void submit()}
             className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{busy ? t("sending") : t("save")}</button>
+          {f.saveHint && <span className="text-xs text-muted-foreground">{t(f.saveHint)}</span>}
         </div>
       </div>
     </ScreenModal>

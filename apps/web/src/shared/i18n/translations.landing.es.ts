@@ -28,7 +28,7 @@ export const esLanding = {
   puHour: "Por hora", puDay: "Por día", puJob: "Por trabajo", puVisit: "Por visita", puSession: "Por sesión", puCustom: "Personalizada",
   durationMinutes: "Duración (minutos)", durationHelp: "Ej: 60 = 1 hora, 120 = 2 horas.", requiresScheduling: "Requiere agendar",
   packages: "Paquetes", newPackage: "Nuevo paquete", pkgSimple: "Paquete simple", pkgBundle: "Paquete bundle",
-  pkgSwitchWarning: "Al cambiar a simple perderás los ítems incluidos.", pkgSwitchConfirm: "Continuar",
+  pkgSwitchWarning: "Al cambiar a simple perderás los ítems incluidos.", pkgSwitchConfirm: "Continuar", pkgNeedName: "Falta el nombre.", pkgNeedSlug: "Falta el slug (URL).", pkgNeedPrice: "El precio debe ser mayor que 0.", pkgNeedItems: "Agrega al menos un ítem al paquete combo.",
   badgeLabel: "Etiqueta (badge)", features: "Características", featuresHelp: "Una por línea.",
   includedProducts: "Productos incluidos", includedServices: "Servicios incluidos",
   pkgUnitsHelp: "Unidades incluidas", pkgSessionsHelp: "Sesiones/ocasiones incluidas",
