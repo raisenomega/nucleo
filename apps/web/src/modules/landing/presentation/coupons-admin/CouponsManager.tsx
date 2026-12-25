@@ -1,21 +1,19 @@
 import { useState, type ReactNode } from "react";
-import { Plus, Pencil, Trash2, Sparkles } from "lucide-react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { Spinner } from "@shared/components/loading/Spinner";
 import { useCoupons } from "@landing/application/useCoupons.hook";
 import { supabaseCouponsRepository } from "@landing/infrastructure/supabase-coupons.repository";
 import { CouponForm } from "@landing/presentation/coupons-admin/CouponForm";
-import { PromoOfferForm } from "@landing/presentation/coupons-admin/PromoOfferForm";
 import type { Coupon } from "@landing/domain/coupon.types";
 
-// Gestión de cupones reusable (lista + crear/editar/eliminar + promo). La usan la ruta /settings/landing/coupons
-// y el composer por-estilo ("Gestionar" de Cupones). CouponForm/PromoOfferForm ya usan ScreenModal (portal → no se recortan).
+// Gestión de cupones reusable (lista + crear/editar/eliminar). La usan la ruta /settings/landing/coupons
+// y el composer por-estilo ("Gestionar" de Cupones). La oferta del portal se edita en Ofertas → pestaña Portal (R-A10b).
 export function CouponsManager({ heading }: { heading?: ReactNode }) {
   const { t } = useI18n();
   const { coupons, loading, save, remove } = useCoupons(supabaseCouponsRepository);
   const [editing, setEditing] = useState<Coupon | "new" | null>(null);
-  const [promo, setPromo] = useState(false);
   async function del(c: Coupon) {
     if (c.currentUses > 0) return void window.alert(t("couponInUse", { n: c.currentUses }));
     if (!window.confirm(t("couponDeleteConfirm", { code: c.code }))) return;
@@ -33,10 +31,7 @@ export function CouponsManager({ heading }: { heading?: ReactNode }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {heading ?? <span />}
-        <div className="flex gap-2">
-          <button type="button" onClick={() => setPromo(true)} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground"><Sparkles className="h-4 w-4" /> {t("promoCreate")}</button>
-          <button type="button" onClick={() => setEditing("new")} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {t("couponNew")}</button>
-        </div>
+        <button type="button" onClick={() => setEditing("new")} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {t("couponNew")}</button>
       </div>
       {loading ? <div className="py-16"><Spinner /></div> : coupons.length === 0 ? <p className="text-sm text-muted-foreground">{t("couponEmpty")}</p> : (
         <div className="overflow-x-auto rounded-lg border border-border">
@@ -60,7 +55,6 @@ export function CouponsManager({ heading }: { heading?: ReactNode }) {
           </table>
         </div>)}
       {editing && <CouponForm initial={editing === "new" ? undefined : editing} onSave={(d) => save(editing === "new" ? null : editing.id, d)} onClose={() => setEditing(null)} />}
-      {promo && <PromoOfferForm coupons={coupons} onClose={() => setPromo(false)} />}
     </div>
   );
 }
