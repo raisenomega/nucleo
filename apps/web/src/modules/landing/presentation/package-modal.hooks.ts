@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { TranslationKey } from "@shared/i18n";
 import { toPackageInput, derivePackageMode } from "@landing/infrastructure/landing-package.mapper";
 import type { LandingPackage, PackageInput, PackageMode } from "@landing/domain/landing-package.types";
 
@@ -25,6 +26,9 @@ export function usePackageForm(initial?: LandingPackage) {
   const requestMode = (target: PackageMode) => { if (target === "simple" && hasItems) setWarnOpen(true); else setMode(target); };
   const confirmSimple = () => { setMode("simple"); setWarnOpen(false); };
   const canSave = form.name.trim() !== "" && form.slug.trim() !== "" && form.price > 0 && (mode === "simple" || hasItems);
+  const saveHint: TranslationKey | null = form.name.trim() === "" ? "pkgNeedName"
+    : form.slug.trim() === "" ? "pkgNeedSlug" : form.price <= 0 ? "pkgNeedPrice"
+    : (mode === "bundle" && !hasItems) ? "pkgNeedItems" : null;
   const submitInput = (): PackageInput => (mode === "simple" ? { ...form, includedProducts: [], includedServices: [] } : form);
-  return { form, set, mode, requestMode, warnOpen, confirmSimple, cancelWarn: () => setWarnOpen(false), canSave, submitInput };
+  return { form, set, mode, requestMode, warnOpen, confirmSimple, cancelWarn: () => setWarnOpen(false), canSave, saveHint, submitInput };
 }
