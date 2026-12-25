@@ -4,7 +4,7 @@
 // Secciones y fondo se resuelven en rebanadas posteriores (R-C1/R-C2); ver docs-nucleo/ajustes_web.md.
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
 import type { SectionToggle, HeroMediaItem } from "@landing/domain/landing-style-overrides.types";
-import { DEFAULT_SECTIONS } from "@landing/domain/landing-style-overrides.types";
+import { DEFAULT_SECTIONS, mergeSections } from "@landing/domain/landing-style-overrides.types";
 
 type Hero = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -40,10 +40,12 @@ export function resolveStyleHome(home: LandingHome | null, style: string): Landi
 // Lista de secciones efectiva del estilo: el override por-estilo (si lo hay) manda; si no, el DEFAULT del estilo
 // (= composición actual, byte-equivalente). El consumidor (HomeSections) renderiza solo las enabled, en ese orden.
 export function resolveStyleSections(home: LandingHome | null, style: string): SectionToggle[] {
+  const def = DEFAULT_SECTIONS[style as keyof typeof DEFAULT_SECTIONS] ?? DEFAULT_SECTIONS.clasico ?? [];
   const o = overrideFor(home?.hero as Hero | null, style);
   const raw = Array.isArray(o.sections) ? (o.sections as SectionToggle[]) : null;
   const ov = raw?.filter((x) => x && typeof x.key === "string" && typeof x.enabled === "boolean");
-  return ov ?? DEFAULT_SECTIONS[style as keyof typeof DEFAULT_SECTIONS] ?? DEFAULT_SECTIONS.clasico ?? [];
+  if (!ov) return def;
+  return mergeSections(ov, def);
 }
 
 // Medios propios del hero del estilo (foto/video), máx 5. Si el tenant no subió ninguno => [] y el estilo cae a su

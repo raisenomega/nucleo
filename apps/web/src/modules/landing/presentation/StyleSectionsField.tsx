@@ -7,7 +7,7 @@ import type { SectionKey, SectionToggle } from "@landing/domain/landing-style-ov
 // Lista de secciones del estilo: encender/apagar (Eye) + subir/bajar (orden). El estado lo lleva el editor; acá
 // solo se emite el array completo en cada cambio. Las secciones nuevas (ej. about) nacen OFF desde el DEFAULT.
 const LABELS: Record<SectionKey, TranslationKey> = {
-  about: "swSecAbout", categories: "swSecCategories", products: "swSecProducts",
+  about: "swSecAbout", service_pages: "swSecServicePages", categories: "swSecCategories", products: "swSecProducts",
   services: "swSecServices", packages: "swSecPackages", testimonials: "swSecTestimonials", faqs: "swSecFaqs",
 };
 

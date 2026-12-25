@@ -6,7 +6,7 @@ import { VideoUpload } from "@landing/presentation/VideoUpload";
 import { StyleSectionManager } from "@landing/presentation/StyleSectionManager";
 import { HeroMediaField } from "@landing/presentation/HeroMediaField";
 import type { StyleHeroOverride, StyleOverride, SectionToggle, HeroMediaItem } from "@landing/domain/landing-style-overrides.types";
-import { DEFAULT_SECTIONS } from "@landing/domain/landing-style-overrides.types";
+import { DEFAULT_SECTIONS, mergeSections } from "@landing/domain/landing-style-overrides.types";
 import type { LandingStyle } from "@landing/domain/landing-style.types";
 
 // Editor de la CAPA VISUAL de UN estilo: hero (campo vacío cae a "Ajustes del sitio" global vía el resolver) +
@@ -17,10 +17,10 @@ const s = (v?: string) => v ?? "";
 export function StyleOverrideEditor({ style, value, saving, onSave }: { style: LandingStyle; value: StyleOverride; saving: boolean; onSave: (o: StyleOverride) => void }) {
   const { t } = useI18n();
   const [h, setH] = useState<StyleHeroOverride>({ ...EMPTY, ...value.hero });
-  const [secs, setSecs] = useState<SectionToggle[]>(value.sections ?? DEFAULT_SECTIONS[style] ?? []);
+  const [secs, setSecs] = useState<SectionToggle[]>(value.sections ? mergeSections(value.sections, DEFAULT_SECTIONS[style] ?? []) : (DEFAULT_SECTIONS[style] ?? []));
   const [media, setMedia] = useState<HeroMediaItem[]>(value.heroMedia ?? []);
   const [bg, setBg] = useState<string>(value.backgroundImageUrl ?? "");
-  useEffect(() => { setH({ ...EMPTY, ...value.hero }); setSecs(value.sections ?? DEFAULT_SECTIONS[style] ?? []); setMedia(value.heroMedia ?? []); setBg(value.backgroundImageUrl ?? ""); }, [value.hero, value.sections, value.heroMedia, value.backgroundImageUrl, style]);
+  useEffect(() => { setH({ ...EMPTY, ...value.hero }); setSecs(value.sections ? mergeSections(value.sections, DEFAULT_SECTIONS[style] ?? []) : (DEFAULT_SECTIONS[style] ?? [])); setMedia(value.heroMedia ?? []); setBg(value.backgroundImageUrl ?? ""); }, [value.hero, value.sections, value.heroMedia, value.backgroundImageUrl, style]);
   const set = (p: Partial<StyleHeroOverride>) => setH((d) => ({ ...d, ...p }));
   const f = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   return (
