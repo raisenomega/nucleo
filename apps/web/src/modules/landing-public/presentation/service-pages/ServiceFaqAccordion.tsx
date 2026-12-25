@@ -17,7 +17,7 @@ export function ServiceFaqAccordion({ faq }: { faq: SpFaq[] }) {
     g.items.push({ f, idx });
   });
   return (
-    <section id="faq-hydro-jet" className="mx-auto max-w-3xl px-6 py-12">
+    <section id="service-faq" className="mx-auto max-w-3xl px-6 py-12">
       <h2 style={{ fontSize: "var(--text-h2)" }} className="mb-6 text-center font-bold">{en ? "Frequently asked questions" : "Preguntas frecuentes"}</h2>
       {cats.map((c) => (
         <div key={c.name} className="mb-6">

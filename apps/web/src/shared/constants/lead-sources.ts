@@ -2,7 +2,6 @@
 export interface LeadSourceMeta { labelEs: string; labelEn: string }
 export const LEAD_SOURCE_LABELS: Record<string, LeadSourceMeta> = {
   "web-landing": { labelEs: "Landing web", labelEn: "Web landing" },
-  "hydro-jet-request": { labelEs: "Hydro-Jet", labelEn: "Hydro-Jet" },
   "order-web": { labelEs: "Pedido web", labelEn: "Web order" },
 };
 
