@@ -7,9 +7,12 @@ export interface HomeService { id: string; slug: string; name: string; short_des
 export interface HomePackage { id: string; slug: string; name: string; short_description: string | null; price: number; compare_at_price: number | null; currency: string; primary_image_url: string | null; badge_label: string | null; cta_label?: string | null; is_recurring?: boolean; }
 export interface HomeTestimonial { client_name: string; client_title: string | null; client_avatar_url: string | null; content: string; rating: number | null; }
 export interface HomeFaq { question: string; answer: string; category: string | null; }
+// Página de servicio para la sección del home (localizada por el RPC core). slug → ruta /servicios/$slug.
+export interface HomeServicePage { slug: string; title: string; subtitle: string | null; badge: string | null; image_url: string | null; }
 export interface LandingHome {
   hero: Record<string, unknown> | null;
   categories: HomeCategory[]; featured_products: HomeProduct[]; featured_services: HomeService[];
   featured_packages: HomePackage[]; testimonials: HomeTestimonial[]; faqs_preview: HomeFaq[];
+  service_pages?: HomeServicePage[]; // opcional: solo tras aplicar la migración del core; guardado con ?? [] en el render
   is_demo?: boolean; // true solo en el tenant demo → habilita el botón "Ver el sistema" de la landing
 }

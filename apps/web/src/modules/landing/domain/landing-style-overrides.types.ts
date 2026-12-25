@@ -6,7 +6,7 @@ import type { Result } from "@landing/domain/landing.types";
 import type { LandingStyle } from "@landing/domain/landing-style.types";
 
 // Secciones del núcleo que un estilo puede mostrar/ocultar/reordenar desde el editor por-estilo.
-export type SectionKey = "about" | "categories" | "products" | "services" | "packages" | "testimonials" | "faqs";
+export type SectionKey = "about" | "service_pages" | "categories" | "products" | "services" | "packages" | "testimonials" | "faqs";
 
 export interface SectionToggle { key: SectionKey; enabled: boolean }
 
@@ -35,6 +35,7 @@ export const STYLE_OVERRIDES_EMPTY: StyleOverridesMap = {};
 export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = {
   clasico: [
     { key: "about", enabled: false },
+    { key: "service_pages", enabled: false },
     { key: "categories", enabled: true },
     { key: "products", enabled: true },
     { key: "services", enabled: true },
@@ -51,6 +52,13 @@ export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = 
     { key: "faqs", enabled: true },
   ],
 };
+
+// Merge de secciones: preserva el override (orden+estado) y agrega las claves del DEFAULT que falten, nacidas OFF.
+// Así una sección nueva aparece para tenants que ya personalizaron secciones, sin cambiar el render (OFF = no sale).
+export function mergeSections(override: SectionToggle[], def: SectionToggle[]): SectionToggle[] {
+  const have = new Set(override.map((x) => x.key));
+  return [...override, ...def.filter((d) => !have.has(d.key)).map((d) => ({ key: d.key, enabled: false }))];
+}
 
 // Repo admin (lo consume el editor por-estilo, R-C1): lee/escribe el jsonb completo por RLS de tenant.
 export interface ILandingStyleOverridesRepository {
