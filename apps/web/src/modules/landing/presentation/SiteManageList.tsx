@@ -4,12 +4,13 @@ import type { TranslationKey } from "@shared/i18n";
 // Lanzadores de "Gestión del sitio": filas SOLO-Gestionar (sin toggle ni orden) que abren pantallas que YA existen,
 // sin salir del estilo. Van DENTRO del mismo <ul> de secciones (footerRows) → una sola lista; el divide-y pinta el
 // divisor. Se cablean de a una por rebanada: R-A8 Métodos de pago; luego Cupones/Ofertas/Legal/Ajustes/Páginas/Forms.
-export type SiteKey = "payments" | "coupons" | "offers";
+export type SiteKey = "payments" | "coupons" | "offers" | "legal";
 
 const ENTRIES: { key: SiteKey; label: TranslationKey }[] = [
   { key: "payments", label: "landingPaymentMethods" },
   { key: "coupons", label: "landingCoupons" },
   { key: "offers", label: "landingOffers" },
+  { key: "legal", label: "landingLegal" },
 ];
 
 export function SiteManageList({ onManage }: { onManage: (key: SiteKey) => void }) {
