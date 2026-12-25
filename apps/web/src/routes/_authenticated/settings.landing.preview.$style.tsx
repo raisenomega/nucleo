@@ -10,6 +10,7 @@ import { MotionProvider } from "@landing-public/motion/motion-loader";
 import { usePanelLandingHome } from "@landing-public/presentation/usePanelLandingHome.hook";
 import { StyledLanding } from "@landing-public/presentation/StyledLanding";
 import { panelPreviewBrand } from "@landing/presentation/panel-preview-brand";
+import { usePreviewLegal } from "@landing/presentation/use-preview-legal.hook";
 import "@landing-public/styles/landing.css";
 
 // Preview REAL (autenticado): renderiza el CONTENIDO del tenant logueado en el estilo elegido, con sus overrides
@@ -22,6 +23,7 @@ function Page() {
   const { can } = useModuleAccess();
   const { style } = Route.useParams();
   const brand = useBrand();
+  const { legal, legalExtra } = usePreviewLegal();
   const homeState = usePanelLandingHome();
   if (!can("settings", "edit")) return <Navigate to="/dashboard" />;
   const vars: CSSProperties = {
@@ -43,7 +45,7 @@ function Page() {
   return (
     <MotionProvider>
       {back}
-      <div style={vars}><StyledLanding home={homeState.data} brand={panelPreviewBrand(brand)} style={style} /></div>
+      <div style={vars}><StyledLanding home={homeState.data} brand={panelPreviewBrand(brand, legal, legalExtra)} style={style} /></div>
     </MotionProvider>
   );
 }
