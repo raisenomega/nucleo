@@ -27,12 +27,14 @@ export const Route = createFileRoute("/landing-preview/$style")({
 });
 
 const VARS = { "--tenant-primary-hsl": "243 75% 59%", "--tenant-accent-hsl": "188 94% 43%" } as CSSProperties;
+// En la galería (muestra), las tarjetas de "Páginas de servicios" abren el preview de MUESTRA (sin tenant), no /servicios/$slug.
+const SAMPLE_HREF = (slug: string) => `/landing-preview/servicio/${slug}`;
 
 function Page() {
   const { t } = useI18n();
   const { style } = Route.useParams();
   if (style === "moderno") return (
-    <MotionProvider><div style={VARS}><ModernoLanding home={AURORA_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
+    <MotionProvider><div style={VARS}><ModernoLanding home={AURORA_SAMPLE} brand={SAMPLE_BRAND} servicePageHref={SAMPLE_HREF} /></div></MotionProvider>
   );
   if (style === "minimal") return (
     <MotionProvider><div style={VARS}><MinimalLanding home={CLASICO_SAMPLE} brand={SAMPLE_BRAND} /></div></MotionProvider>
@@ -51,7 +53,7 @@ function Page() {
         <HeroContainer mediaSlot={<HeroMedia videoUrl={null} imageUrl={null} />}>
           <HeroFlat hero={CLASICO_SAMPLE.hero} displayName={SAMPLE_NAME} isDemo={false} />
         </HeroContainer>
-        <HomeSections home={CLASICO_SAMPLE} style="clasico" />
+        <HomeSections home={CLASICO_SAMPLE} style="clasico" servicePageHref={SAMPLE_HREF} />
         <ContactSection contactConfig={null} />
         <PublicFooter brand={SAMPLE_BRAND} tagline="Diseño y bienestar para tu día a día." blogUrl={null} />
       </div>
