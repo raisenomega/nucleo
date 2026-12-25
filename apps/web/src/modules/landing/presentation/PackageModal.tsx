@@ -14,6 +14,8 @@ import { PackageImageSection } from "@landing/presentation/PackageImageSection";
 import { GalleryImagesEditor } from "@landing/presentation/GalleryImagesEditor";
 import { HighlightsEditor } from "@landing/presentation/HighlightsEditor";
 import { PackageMetaSection } from "@landing/presentation/PackageMetaSection";
+import { OrderFormPicker } from "@order-forms/presentation/OrderFormPicker";
+import { FormTermsSection } from "@order-forms/presentation/editor/FormTermsSection";
 import { CtaLabelInput } from "@landing/presentation/CtaLabelInput";
 import type { ILandingProductsRepository, ILandingServicesRepository } from "@landing/domain/landing.types";
 import type { LandingPackage, PackageInput } from "@landing/domain/landing-package.types";
@@ -44,6 +46,8 @@ export function PackageModal({ initial, productsRepo, servicesRepo, onSave, onCl
         <GalleryImagesEditor value={f.form.galleryImages} onChange={(v) => f.set("galleryImages", v)} />
         <HighlightsEditor value={f.form.highlights} onChange={(v) => f.set("highlights", v)} />
         <PackageMetaSection form={f.form} set={f.set} />
+        <OrderFormPicker value={f.form.formId} onChange={(v) => f.set("formId", v)} />
+        {f.form.formId && <FormTermsSection formId={f.form.formId} />}
         <CtaLabelInput value={f.form.ctaLabel} onChange={(v) => f.set("ctaLabel", v)} placeholder={t("opOrderBtn")} />
         <div className="flex items-center gap-4">
           <label className="flex items-center gap-2 text-sm font-medium text-foreground"><input type="checkbox" checked={f.form.isPublished} onChange={(e) => f.set("isPublished", e.target.checked)} /> {t("publish")}</label>

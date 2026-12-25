@@ -12,7 +12,7 @@ export interface LandingPackage {
   includedProducts: IncludedProduct[]; includedServices: IncludedService[]; featuresList: string[];
   primaryImageUrl: string | null; galleryImages: string[]; highlights: ItemHighlight[];
   isActive: boolean; isFeatured: boolean; displayOrder: number;
-  badgeLabel: string; metaTitle: string; metaDescription: string; isPublished: boolean; ctaLabel: string | null;
+  badgeLabel: string; metaTitle: string; metaDescription: string; isPublished: boolean; ctaLabel: string | null; formId: string | null;
   nameEn: string; shortDescriptionEn: string; longDescriptionEn: string; featuresListEn: string[];
   badgeLabelEn: string; metaTitleEn: string; metaDescriptionEn: string;
 }
