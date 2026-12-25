@@ -15,6 +15,7 @@ import { SiteManageList, type SiteKey } from "@landing/presentation/SiteManageLi
 import { PaymentMethodsManageModal } from "@landing/presentation/PaymentMethodsManageModal";
 import { CouponsManageModal } from "@landing/presentation/coupons-admin/CouponsManageModal";
 import { OffersManageModal } from "@landing/presentation/offers/OffersManageModal";
+import { LegalManageModal } from "@landing/presentation/legal/LegalManageModal";
 import { useLandingAbout } from "@landing/application/useLandingAbout.hook";
 import { supabaseLandingAboutRepository } from "@landing/infrastructure/supabase-landing-about.repository";
 import type { LandingAbout } from "@landing/domain/landing-about.types";
@@ -42,6 +43,7 @@ export function StyleSectionManager({ value, onChange }: { value: SectionToggle[
       {openSite === "payments" && <PaymentMethodsManageModal onClose={() => setOpenSite(null)} />}
       {openSite === "coupons" && <CouponsManageModal onClose={() => setOpenSite(null)} />}
       {openSite === "offers" && <OffersManageModal onClose={() => setOpenSite(null)} />}
+      {openSite === "legal" && <LegalManageModal onClose={() => setOpenSite(null)} />}
     </>
   );
 }
