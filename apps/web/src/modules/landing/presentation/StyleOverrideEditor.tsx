@@ -43,6 +43,8 @@ export function StyleOverrideEditor({ style, value, saving, onSave }: { style: L
         <label className="text-xs font-bold text-muted-foreground">{t("swHeroMedia")}</label>
         <p className="text-xs text-muted-foreground">{t("swHeroMediaHint")}</p>
         <HeroMediaField value={media} onChange={setMedia} />
+      </>}
+      {(style === "moderno" || style === "clasico") && <>
         <label className="text-xs font-bold text-muted-foreground">{t("swBackground")}</label>
         <p className="text-xs text-muted-foreground">{t("swBackgroundHint")}</p>
         <ImageUploadWithCrop entityType="landing-bg" aspectRatio={16 / 9} value={bg || null} onUploaded={(u) => setBg(u ?? "")} />
