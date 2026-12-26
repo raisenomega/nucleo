@@ -54,8 +54,9 @@ export function mergeSections(override: SectionToggle[], def: SectionToggle[]): 
   return [...uniq, ...def.filter((d) => !seen.has(d.key)).map((d) => ({ key: d.key, enabled: false }))];
 }
 
-// Repo admin (lo consume el editor por-estilo, R-C1): lee/escribe el jsonb completo por RLS de tenant.
+// Repo admin (lo consume el editor por-estilo, R-C1): lee el jsonb completo por RLS de tenant y persiste UN estilo
+// con read-fresh+merge (nunca pisa el mapa completo → sin clobber cross-estilo entre pestañas/sesiones).
 export interface ILandingStyleOverridesRepository {
   get(): Promise<StyleOverridesMap>;
-  save(tenantId: string, map: StyleOverridesMap): Promise<Result>;
+  saveStyle(tenantId: string, style: LandingStyle, override: StyleOverride): Promise<Result>;
 }

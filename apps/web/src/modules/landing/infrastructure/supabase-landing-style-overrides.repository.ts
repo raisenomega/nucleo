@@ -13,8 +13,16 @@ export const supabaseLandingStyleOverridesRepository: ILandingStyleOverridesRepo
     const m = row?.style_overrides;
     return m && typeof m === "object" ? (m as StyleOverridesMap) : STYLE_OVERRIDES_EMPTY;
   },
-  async save(tenantId, map): Promise<Result> {
-    const { error } = await supabase.from("tenant_landing_config").upsert({ tenant_id: tenantId, style_overrides: map });
+  // Persiste UN estilo: relee el jsonb fresco de la BD, mergea solo esa clave y hace upsert. Así dos pestañas que
+  // editan estilos distintos no se pisan (el save ya no sube el mapa en memoria, que podía estar desactualizado).
+  async saveStyle(tenantId, style, override): Promise<Result> {
+    const { data, error: readErr } = await supabase.from("tenant_landing_config")
+      .select("style_overrides").eq("tenant_id", tenantId).limit(1);
+    if (readErr) return { ok: false, error: readErr.message };
+    const cur = (data as { style_overrides?: unknown }[] | null)?.[0]?.style_overrides;
+    const base = (cur && typeof cur === "object" ? cur : {}) as StyleOverridesMap;
+    const next: StyleOverridesMap = { ...base, [style]: override };
+    const { error } = await supabase.from("tenant_landing_config").upsert({ tenant_id: tenantId, style_overrides: next });
     return error ? { ok: false, error: error.message } : { ok: true };
   },
 };
