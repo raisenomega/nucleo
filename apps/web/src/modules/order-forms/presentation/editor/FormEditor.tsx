@@ -13,8 +13,11 @@ import { FieldSettingsPanel } from "@order-forms/presentation/editor/FieldSettin
 import { TermsEditor } from "@order-forms/presentation/editor/TermsEditor";
 import type { OrderFormFull } from "@order-forms/domain/order-form.types";
 
-export function FormEditor({ form }: { form: OrderFormFull }) {
+export function FormEditor({ form, backToStyle }: { form: OrderFormFull; backToStyle?: string }) {
   const { t } = useI18n(); const toast = useToast(); const nav = useNavigate(); const { session } = useSession();
+  const close = () => void (backToStyle
+    ? nav({ to: "/settings/landing/style/$style", params: { style: backToStyle } })
+    : nav({ to: "/settings/landing/order-forms" }));
   const e = useFormEditorState(form);
   const a = useOrderFormActions(supabaseOrderFormsRepository);
   const [showTerms, setShowTerms] = useState(false);
@@ -32,7 +35,7 @@ export function FormEditor({ form }: { form: OrderFormFull }) {
   }
   return (
     <div className="flex h-[calc(100vh-1px)] flex-col">
-      <EditorToolbar name={e.name} onName={e.setName} dirty={e.dirty} busy={a.busy} onSave={() => void save()} onClose={() => void nav({ to: "/settings/landing/order-forms" })} onTerms={() => setShowTerms(true)} />
+      <EditorToolbar name={e.name} onName={e.setName} dirty={e.dirty} busy={a.busy} onSave={() => void save()} onClose={close} onTerms={() => setShowTerms(true)} />
       <div className="grid flex-1 grid-cols-1 overflow-hidden md:grid-cols-4">
         <FieldsPalette onAdd={e.addField} />
         <div className="overflow-y-auto md:col-span-2">

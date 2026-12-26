@@ -6,7 +6,7 @@ import type { SiteCfgKey } from "@landing/presentation/SiteConfigSectionModal";
 // sin salir del estilo. Van DENTRO del mismo <ul> de secciones (footerRows) → una sola lista; el divide-y pinta el
 // divisor. R-A12: la config del sitio es una FILA por sección (SEO/Meta, Contacto, Redes, Títulos, Catálogo), no un
 // bundle "Ajustes del sitio" (sin hero: se edita por estilo). Más Métodos de pago/Cupones/Ofertas/Legal.
-export type SiteKey = SiteCfgKey | "payments" | "coupons" | "offers" | "legal";
+export type SiteKey = SiteCfgKey | "payments" | "coupons" | "offers" | "legal" | "forms";
 
 const ENTRIES: { key: SiteKey; label: TranslationKey }[] = [
   { key: "meta", label: "metaSeo" },
@@ -18,6 +18,7 @@ const ENTRIES: { key: SiteKey; label: TranslationKey }[] = [
   { key: "coupons", label: "landingCoupons" },
   { key: "offers", label: "landingOffers" },
   { key: "legal", label: "landingLegal" },
+  { key: "forms", label: "landingOrderForms" },
 ];
 
 export function SiteManageList({ onManage }: { onManage: (key: SiteKey) => void }) {
