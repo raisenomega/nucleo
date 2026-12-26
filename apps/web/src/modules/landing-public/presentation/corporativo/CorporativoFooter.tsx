@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { FooterSocials } from "@landing-public/presentation/footer/FooterSocials";
+import { FooterLegalLinks } from "@landing-public/presentation/footer/FooterLegalLinks";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 
 const LINKS: { href: string; key: TranslationKey }[] = [
@@ -26,6 +27,7 @@ export function CorporativoFooter({ brand, tagline }: { brand: PublicBrand; tagl
         <Link to="/portal/login" className={q}>{t("lpLogin")}</Link>
       </nav>
       <div className="mt-8 flex justify-center"><FooterSocials links={brand.socialLinks} /></div>
+      <nav className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2"><FooterLegalLinks brand={brand} linkClass={q} /></nav>
       <div className="mt-10 border-t pt-6 text-xs uppercase tracking-[0.12em] text-[color:hsl(var(--lp-muted))]" style={{ borderColor: "hsl(var(--lp-fg) / 0.1)" }}>
         © {year} {brand.displayName}. {t("lpFooterRights")}.
       </div>
