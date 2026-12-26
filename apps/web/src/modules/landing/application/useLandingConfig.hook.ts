@@ -6,8 +6,11 @@ import type { ILandingConfigRepository, LandingConfig, Result } from "@landing/d
 export function useLandingConfig(repo: ILandingConfigRepository) {
   const { session } = useSession();
   const [config, setConfig] = useState<LandingConfig | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
-  const load = useCallback(async () => { setConfig(await repo.get()); }, [repo]);
+  // `loaded` distingue "aún cargando" de "cargado sin fila" (config=null legítimo): sin esto, un tenant sin fila
+  // de landing_config dejaba los modales de Gestión del sitio congelados (nunca listos para crear su 1ra config).
+  const load = useCallback(async () => { setConfig(await repo.get()); setLoaded(true); }, [repo]);
   useEffect(() => { void load(); }, [load]);
   const save = useCallback(async (c: LandingConfig): Promise<Result> => {
     if (!session?.tenantId) return { ok: false, error: "no-tenant" };
@@ -17,5 +20,5 @@ export function useLandingConfig(repo: ILandingConfigRepository) {
     if (r.ok) await load();
     return r;
   }, [repo, session?.tenantId, load]);
-  return { config, saving, save, reload: load };
+  return { config, loaded, saving, save, reload: load };
 }
