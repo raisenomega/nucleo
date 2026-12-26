@@ -8,7 +8,7 @@ import { ModernoPricingBand } from "@landing-public/presentation/moderno/Moderno
 import { ModernoTestimonials } from "@landing-public/presentation/moderno/ModernoTestimonials";
 import { ModernoFaq } from "@landing-public/presentation/moderno/ModernoFaq";
 import { ModernoFooter } from "@landing-public/presentation/moderno/ModernoFooter";
-import { ServicePagesStrip } from "@landing-public/presentation/sections/ServicePagesStrip";
+import { ModernoServicePages } from "@landing-public/presentation/moderno/ModernoServicePages";
 import { ContactSection } from "@landing-public/presentation/sections/ContactSection";
 import { resolveStyleSections, resolveStyleHeroMedia, resolveStyleBackground } from "@landing-public/domain/resolve-style-layer";
 import type { ContactConfig } from "@landing-public/domain/contact-config.types";
@@ -32,7 +32,7 @@ export function ModernoLanding({ home, brand, servicePageHref }: { home: Landing
   const render = (key: string): ReactNode => {
     switch (key) {
       case "about": return <ModernoAbout home={home} />;
-      case "service_pages": return (home?.service_pages?.length ?? 0) > 0 ? <ServicePagesStrip pages={home?.service_pages ?? []} hrefFor={servicePageHref} /> : null;
+      case "service_pages": return (home?.service_pages?.length ?? 0) > 0 ? <ModernoServicePages pages={home?.service_pages ?? []} hrefFor={servicePageHref} /> : null;
       case "products": return <><ModernoCarousel home={home} /><ModernoPricingBand /></>;
       case "categories": return <ModernoCategories categories={home?.categories ?? []} />;
       case "testimonials": return <ModernoTestimonials testimonials={home?.testimonials ?? []} />;
