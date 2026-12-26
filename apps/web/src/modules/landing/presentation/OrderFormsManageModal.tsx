@@ -10,10 +10,11 @@ export function OrderFormsManageModal({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const nav = useNavigate();
   const { style } = useParams({ strict: false });
-  const openBuilder = (id: string) => {
-    onClose();
+  // Navegar directo al builder (full-screen). NO cerrar el modal a mano: el cleanup de useModalBack haría history.back()
+  // y "desharía" esta navegación (te devolvería al estilo). Al cambiar de ruta el modal se desmonta solo y, como el
+  // history.state ya es el del builder (no {modal:true}), ese cleanup omite el back(). Ver gotcha useModalBack.
+  const openBuilder = (id: string) =>
     void nav({ to: "/settings/landing/order-forms/$formId", params: { formId: id }, search: { from: style } });
-  };
   return (
     <ScreenModal onClose={onClose} widthClass="md:max-w-4xl">
       <div className="flex items-center justify-between border-b border-border p-4">
