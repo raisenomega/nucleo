@@ -33,7 +33,12 @@ export function ModernoLanding({ home, brand, servicePageHref }: { home: Landing
     switch (key) {
       case "about": return <ModernoAbout home={home} />;
       case "service_pages": return (home?.service_pages?.length ?? 0) > 0 ? <ServicePagesFeature pages={home?.service_pages ?? []} hrefFor={servicePageHref} /> : null;
-      case "products": return <><ModernoCarousel home={home} /><ModernoPricingBand /></>;
+      case "products": {
+        // La franja CTA "Ver todos los productos" (/productos) solo si hay catálogo — mismo criterio que buildSlides
+        // del carrusel (prod+serv+paq); sin esto quedaba huérfana en tenants sin catálogo (el carrusel ya se auto-oculta).
+        const hasCatalog = (home?.featured_products?.length ?? 0) + (home?.featured_services?.length ?? 0) + (home?.featured_packages?.length ?? 0) > 0;
+        return <><ModernoCarousel home={home} />{hasCatalog && <ModernoPricingBand />}</>;
+      }
       case "categories": return <ModernoCategories categories={home?.categories ?? []} />;
       case "testimonials": return <ModernoTestimonials testimonials={home?.testimonials ?? []} />;
       case "faqs": return <ModernoFaq faqs={home?.faqs_preview ?? []} />;
