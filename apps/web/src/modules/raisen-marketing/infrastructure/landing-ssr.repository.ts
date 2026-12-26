@@ -7,7 +7,7 @@ import { getPricingConfig, getPricingTiers } from "@raisen-marketing/infrastruct
 import { getAddons } from "@raisen-marketing/infrastructure/marketing-addons.repository";
 import { getTestimonialsConfig, getTestimonials } from "@raisen-marketing/infrastructure/marketing-testimonials.repository";
 import { getFaqConfig, getFaqs } from "@raisen-marketing/infrastructure/marketing-faq.repository";
-import { getLeadFormConfig } from "@raisen-marketing/infrastructure/marketing-lead-form.repository";
+import { getLeadFormConfigPublic } from "@raisen-marketing/infrastructure/marketing-lead-form.repository";
 import { getFooter } from "@raisen-marketing/infrastructure/marketing-footer.repository";
 import { getSocialLinks } from "@raisen-marketing/infrastructure/marketing-social.repository";
 import { getLegalLinks } from "@raisen-marketing/infrastructure/marketing-legal.repository";
@@ -32,7 +32,7 @@ export async function fetchLandingData(): Promise<LandingData | null> {
       getProcessConfig(), getProcessSteps(true), getSolutionsConfig(), getSolutions(true),
       getPricingConfig(), getPricingTiers(true), getAddons(true),
       getTestimonialsConfig(), getTestimonials(true), getFaqConfig(), getFaqs(true),
-      getLeadFormConfig(), getFooter(), getSocialLinks(true), getLegalLinks(),
+      getLeadFormConfigPublic(), getFooter(), getSocialLinks(true), getLegalLinks(),
     ]);
     // Sin secciones no hay landing que sembrar: se devuelve null y los hooks caen a su fallback.
     if (!sections.length) return null;

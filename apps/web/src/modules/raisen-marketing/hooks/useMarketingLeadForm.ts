@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getLeadFormConfig } from "@raisen-marketing/infrastructure/marketing-lead-form.repository";
+import { getLeadFormConfigPublic } from "@raisen-marketing/infrastructure/marketing-lead-form.repository";
 import type { LeadFormConfig } from "@raisen-marketing/data/lead-form.types";
 import { useLandingSsr } from "@raisen-marketing/data/landing-data.context";
 
@@ -11,7 +11,7 @@ export function useMarketingLeadForm() {
   const [config, setConfig] = useState<LeadFormConfig | null>(ssr?.leadFormConfig ?? null);
   useEffect(() => {
     if (ssr) return; // sembrado por el SSR
-    void getLeadFormConfig().then(setConfig);
+    void getLeadFormConfigPublic().then(setConfig);
   }, [ssr]);
   return config;
 }
