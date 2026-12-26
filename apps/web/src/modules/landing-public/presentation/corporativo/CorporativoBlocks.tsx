@@ -18,7 +18,11 @@ export function CorporativoBlocks({ home, kinds }: { home: LandingHome | null; k
     ...(home?.featured_services ?? []).map((s) => ({ id: `s-${s.id}`, href: `/service/${s.slug}`, name: s.name, sub: str(s.short_description) || formatPrice(s.price ?? undefined), eyebrow: "lpSectionServices" as const, img: s.primary_image_url, k: "services" as const })),
     ...(home?.featured_products ?? []).map((p) => ({ id: `p-${p.id}`, href: `/product/${p.slug}`, name: p.name, sub: str(p.short_description) || formatPrice(p.price, p.currency), eyebrow: "lpSectionProducts" as const, img: p.primary_image_url, k: "products" as const })),
   ];
-  const rows: Row[] = (kinds ? all.filter((r) => kinds.includes(r.k)) : all).slice(0, 5);
+  // El orden del editor (kinds) manda sobre los bloques (antes `all` imponía services->products fijo y kinds solo
+  // filtraba → el orden del composer se ignoraba). sort estable preserva el orden intra-tipo; recién ahí el slice(5).
+  const order: BKind[] = kinds ?? ["services", "products"];
+  const rows: Row[] = (kinds ? all.filter((r) => kinds.includes(r.k)) : all)
+    .sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).slice(0, 5);
   if (!rows.length) return null;
   return (
     <div id="catalogo" className="scroll-mt-24">

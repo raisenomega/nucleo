@@ -20,10 +20,16 @@ export function BoutiqueCatalog({ home, kinds }: { home: LandingHome | null; kin
     ...(home?.featured_services ?? []).map((s) => ({ id: `s-${s.id}`, href: `/service/${s.slug}`, name: s.name, sub: formatPrice(s.price ?? undefined) || str(s.short_description), img: s.primary_image_url, kind: "services" as const })),
     ...(home?.featured_packages ?? []).map((k) => ({ id: `k-${k.id}`, href: `/package/${k.slug}`, name: k.name, sub: formatPrice(k.price, k.currency) || str(k.short_description), img: k.primary_image_url, kind: "packages" as const })),
   ];
-  const rows: Row[] = kinds ? all.filter((r) => kinds.includes(r.kind)) : all;
-  const chips: { k: Kind; key: TranslationKey }[] = ([
-    { k: "all", key: "lpFilterAll" }, { k: "products", key: "lpSectionProducts" }, { k: "services", key: "lpSectionServices" }, { k: "packages", key: "lpSectionPackages" },
-  ] as const).filter((c) => c.k === "all" || rows.some((r) => r.kind === c.k));
+  // El orden del editor (kinds) manda sobre filas Y chips (antes `all` imponía products->services->packages fijo
+  // y kinds solo filtraba → el orden del composer se ignoraba en silencio). sort estable preserva el orden intra-tipo.
+  const order: Array<Exclude<Kind, "all">> = kinds ?? ["products", "services", "packages"];
+  const rows: Row[] = (kinds ? all.filter((r) => kinds.includes(r.kind)) : all)
+    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  const CHIP: Record<Exclude<Kind, "all">, TranslationKey> = { products: "lpSectionProducts", services: "lpSectionServices", packages: "lpSectionPackages" };
+  const chips: { k: Kind; key: TranslationKey }[] = [
+    { k: "all", key: "lpFilterAll" },
+    ...order.filter((k) => rows.some((r) => r.kind === k)).map((k) => ({ k, key: CHIP[k] })),
+  ];
   const shown = f === "all" ? rows : rows.filter((r) => r.kind === f);
   if (!rows.length) return null;
   return (
