@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import type { TranslationKey } from "@shared/i18n";
 import { FooterSocials } from "@landing-public/presentation/footer/FooterSocials";
+import { FooterLegalLinks } from "@landing-public/presentation/footer/FooterLegalLinks";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 
 const LINKS: { href: string; key: TranslationKey }[] = [
@@ -40,8 +41,9 @@ export function BoutiqueFooter({ brand, tagline }: { brand: PublicBrand; tagline
           <Link to="/portal/login" className={q}>{t("lpLogin")}</Link>
         </div>
       </div>
-      <div className="mx-auto mt-12 max-w-7xl border-t pt-6 text-xs uppercase tracking-[0.12em] text-[color:hsl(var(--lp-muted))]" style={{ borderColor: "hsl(var(--lp-fg) / 0.1)" }}>
-        © {year} {brand.displayName}. {t("lpFooterRights")}.
+      <div className="mx-auto mt-12 flex max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t pt-6 text-xs uppercase tracking-[0.12em] text-[color:hsl(var(--lp-muted))]" style={{ borderColor: "hsl(var(--lp-fg) / 0.1)" }}>
+        <span>© {year} {brand.displayName}. {t("lpFooterRights")}.</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><FooterLegalLinks brand={brand} linkClass={q} /></div>
       </div>
     </footer>
   );

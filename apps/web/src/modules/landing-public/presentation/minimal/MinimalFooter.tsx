@@ -2,6 +2,7 @@ import { Phone, Mail, MessageCircle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { FooterSocials } from "@landing-public/presentation/footer/FooterSocials";
+import { FooterLegalLinks } from "@landing-public/presentation/footer/FooterLegalLinks";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
 
 // Footer Minimal (ADN olsonkundig): panel a pantalla completa que se REVELA bajo el contenido (sticky bottom, z-0;
@@ -29,9 +30,7 @@ export function MinimalFooter({ brand, tagline }: { brand: PublicBrand; tagline:
           <FooterSocials links={brand.socialLinks} />
           <div className="flex flex-wrap items-center gap-5 text-xs uppercase tracking-[0.12em] text-[color:hsl(var(--lp-muted))] md:justify-end">
             <Link to="/portal/login" className={legal}>{t("lpLogin")}</Link>
-            {brand.legal.terms && <Link to="/terms" className={legal}>{t("lpFooterTerms")}</Link>}
-            {brand.legal.privacy && <Link to="/privacy" className={legal}>{t("lpFooterPrivacy")}</Link>}
-            <Link to="/legal/$slug" params={{ slug: "privacidad" }} className={legal}>{t("lpFooterPlatformPrivacy")}</Link>
+            <FooterLegalLinks brand={brand} linkClass={legal} />
           </div>
           <span className="text-xs uppercase tracking-[0.12em] text-[color:hsl(var(--lp-muted))]">© {year} {brand.displayName}. {t("lpFooterRights")}.</span>
         </div>
