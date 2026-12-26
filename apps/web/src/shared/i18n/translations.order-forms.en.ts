@@ -25,4 +25,7 @@ export const enOrderForms = {
     "These are DEFAULT base terms (the customer doesn't see them yet). Review and replace them with your business's own before selling.",
   tcSaveDefault: "Save as business template", tcDefaultSaved: "Business template saved",
   tcSaveDefaultHint: "Optional: new products, services and packages of this business will be born with these terms.",
+  ofStartBlank: "Blank", ofStartFromTemplate: "Start from a template",
+  ofTemplateHint: "Start from a ready base and tailor it to your business (sample text and prices).",
+  ofTemplateBlankDesc: "An empty form to build from scratch.",
 } satisfies Partial<Record<TranslationKey, string>>;

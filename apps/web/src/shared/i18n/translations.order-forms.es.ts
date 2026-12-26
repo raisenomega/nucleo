@@ -24,4 +24,7 @@ export const esOrderForms = {
   tcDefaultBanner: "Estos son términos BASE por defecto (el cliente aún no los ve). Revísalos y reemplázalos por los de tu negocio antes de vender.",
   tcSaveDefault: "Guardar como plantilla del negocio", tcDefaultSaved: "Plantilla del negocio guardada",
   tcSaveDefaultHint: "Opcional: nuevos productos, servicios y paquetes de este negocio nacerán con estos términos.",
+  ofStartBlank: "En blanco", ofStartFromTemplate: "Empezar desde una plantilla",
+  ofTemplateHint: "Partí de una base lista y ajustala a tu negocio (textos y precios son de ejemplo).",
+  ofTemplateBlankDesc: "Un formulario vacío para armarlo desde cero.",
 } satisfies Partial<Record<TranslationKey, string>>;
