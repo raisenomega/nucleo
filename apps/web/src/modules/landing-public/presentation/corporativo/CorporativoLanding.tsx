@@ -22,14 +22,14 @@ const BLOCKS: BKind[] = ["products", "services"];
 // about = Intro, faqs = FAQ. Nav/hero/consulta/contacto/footer son el andamiaje fijo.
 export function CorporativoLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
   const hero = home?.hero ?? null;
-  const itemImgs = [
-    ...(home?.featured_products ?? []), ...(home?.featured_services ?? []), ...(home?.featured_packages ?? []),
-  ].map((i) => i.primary_image_url).filter((u): u is string => !!u);
+  const secs = resolveStyleSections(home, "corporativo").filter((s) => s.enabled);
+  const kinds = secs.map((s) => s.key).filter((k): k is BKind => BLOCKS.includes(k as BKind));
+  // Hero y galería honran los toggles: solo imágenes de los tipos (products/services) habilitados en el editor.
+  const POOL: Record<BKind, { primary_image_url: string | null }[]> = { products: home?.featured_products ?? [], services: home?.featured_services ?? [] };
+  const itemImgs = kinds.flatMap((k) => POOL[k]).map((i) => i.primary_image_url).filter((u): u is string => !!u);
   const heroImg = str(hero?.hero_image_url);
   const heroImages = Array.from(new Set([heroImg, ...itemImgs].filter(Boolean))).slice(0, 6);
   const gallery = Array.from(new Set([...itemImgs, heroImg].filter(Boolean)));
-  const secs = resolveStyleSections(home, "corporativo").filter((s) => s.enabled);
-  const kinds = secs.map((s) => s.key).filter((k): k is BKind => BLOCKS.includes(k as BKind));
   let blocksDone = false;
   const render = (key: string): ReactNode => {
     if (BLOCKS.includes(key as BKind)) {
