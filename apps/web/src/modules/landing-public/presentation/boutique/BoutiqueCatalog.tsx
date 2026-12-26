@@ -12,14 +12,15 @@ type Row = { id: string; href: string; name: string; sub: string; img: string | 
 
 // Catálogo Boutique (ADN normarchitects "Our Projects"): chips de filtro arriba + grid de cards (foto + título +
 // subtítulo). Filtro por TIPO (los ítems no cargan categoría). Sin foto → placa opaca. Card → ficha del ítem.
-export function BoutiqueCatalog({ home }: { home: LandingHome | null }) {
+export function BoutiqueCatalog({ home, kinds }: { home: LandingHome | null; kinds?: Array<Exclude<Kind, "all">> }) {
   const { t } = useI18n();
   const [f, setF] = useState<Kind>("all");
-  const rows: Row[] = [
+  const all: Row[] = [
     ...(home?.featured_products ?? []).map((p) => ({ id: `p-${p.id}`, href: `/product/${p.slug}`, name: p.name, sub: formatPrice(p.price, p.currency) || str(p.short_description), img: p.primary_image_url, kind: "products" as const })),
     ...(home?.featured_services ?? []).map((s) => ({ id: `s-${s.id}`, href: `/service/${s.slug}`, name: s.name, sub: formatPrice(s.price ?? undefined) || str(s.short_description), img: s.primary_image_url, kind: "services" as const })),
     ...(home?.featured_packages ?? []).map((k) => ({ id: `k-${k.id}`, href: `/package/${k.slug}`, name: k.name, sub: formatPrice(k.price, k.currency) || str(k.short_description), img: k.primary_image_url, kind: "packages" as const })),
   ];
+  const rows: Row[] = kinds ? all.filter((r) => kinds.includes(r.kind)) : all;
   const chips: { k: Kind; key: TranslationKey }[] = ([
     { k: "all", key: "lpFilterAll" }, { k: "products", key: "lpSectionProducts" }, { k: "services", key: "lpSectionServices" }, { k: "packages", key: "lpSectionPackages" },
   ] as const).filter((c) => c.k === "all" || rows.some((r) => r.kind === c.k));
