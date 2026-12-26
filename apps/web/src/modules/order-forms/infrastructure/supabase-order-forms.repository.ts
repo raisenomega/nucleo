@@ -43,9 +43,15 @@ export const supabaseOrderFormsRepository: IOrderFormsRepository = {
     return ok((await supabase.from("tenant_payment_config").insert({ tenant_id: tenantId, ...patch })).error);
   },
   async saveFields(tenantId, formId, fields, deletedIds) {
-    if (deletedIds.length) { const { error } = await supabase.from("tenant_order_form_fields").delete().in("id", deletedIds); if (error) return ok(error); }
-    if (!fields.length) return { ok: true };
-    return ok((await supabase.from("tenant_order_form_fields").upsert(fields.map((f) => toFieldRow(tenantId, formId, f)), { onConflict: "id" })).error);
+    // Upsert ANTES que delete (sets disjuntos: no se borra un id que se upserta). Sin transacción real, invertir el
+    // orden hace que un fallo a mitad deje filas de MÁS (reintentables), nunca pérdida de datos. Atomicidad total
+    // all-or-nothing exigiría un RPC transaccional (diferido).
+    if (fields.length) {
+      const { error } = await supabase.from("tenant_order_form_fields").upsert(fields.map((f) => toFieldRow(tenantId, formId, f)), { onConflict: "id" });
+      if (error) return ok(error);
+    }
+    if (!deletedIds.length) return { ok: true };
+    return ok((await supabase.from("tenant_order_form_fields").delete().in("id", deletedIds)).error);
   },
   async duplicate(tenantId, id) {
     const orig = await this.get(id); if (!orig) return null;
