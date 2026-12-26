@@ -2,8 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMounted } from "@shared/hooks/useMounted";
 import { PublicBrandProvider } from "@landing-public/presentation/PublicBrandProvider";
 import { LegalSlugPage } from "@landing-public/presentation/legal/LegalSlugPage";
+import { loadTenantSeo, tenantPageHead } from "@shared/seo/tenant-page-head";
+import { currentLang } from "@shared/seo/lang";
 
-export const Route = createFileRoute("/legales/$slug")({ component: Page });
+// SSR head propio: sin esto heredaba title:"Núcleo" del root (fuga de marca en el dominio del tenant).
+export const Route = createFileRoute("/legales/$slug")({
+  loader: async () => ({ tenantSeo: await loadTenantSeo(), lang: currentLang() }),
+  head: ({ loaderData }) => tenantPageHead(loaderData?.lang === "en" ? "Legal" : "Información legal", loaderData?.tenantSeo),
+  component: Page,
+});
 
 function Page() {
   const { slug } = Route.useParams();
