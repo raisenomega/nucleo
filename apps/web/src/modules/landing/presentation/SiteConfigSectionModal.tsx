@@ -25,7 +25,8 @@ export function SiteConfigSectionModal({ section, onClose }: { section: SiteCfgK
   const m = useLandingConfig(supabaseLandingConfigRepository);
   const [draft, setDraft] = useState<LandingConfig>(EMPTY_LANDING_CONFIG);
   const [ready, setReady] = useState(false);
-  useEffect(() => { if (m.config) { setDraft(m.config); setReady(true); } }, [m.config]);
+  // Listo cuando la carga terminó, haya fila o no: sin fila, se edita EMPTY_LANDING_CONFIG y el save la crea (upsert).
+  useEffect(() => { if (m.loaded) { if (m.config) setDraft(m.config); setReady(true); } }, [m.loaded, m.config]);
   const set = (p: Partial<LandingConfig>) => setDraft((d) => ({ ...d, ...p }));
   async function save() { const r = await m.save(draft); if (r.ok) { toast.success(t("saved")); onClose(); } else toast.error(r.error); }
   const body = (c: LandingConfig) => {
