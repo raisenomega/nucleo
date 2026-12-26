@@ -10,7 +10,7 @@ import { ModernoLanding } from "@landing-public/presentation/moderno/ModernoLand
 import { MinimalLanding } from "@landing-public/presentation/minimal/MinimalLanding";
 import { BoutiqueLanding } from "@landing-public/presentation/boutique/BoutiqueLanding";
 import { CorporativoLanding } from "@landing-public/presentation/corporativo/CorporativoLanding";
-import { resolveStyleHome } from "@landing-public/domain/resolve-style-layer";
+import { resolveStyleHome, resolveStyleBackground } from "@landing-public/domain/resolve-style-layer";
 import type { ContactConfig } from "@landing-public/domain/contact-config.types";
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
 import type { PublicBrand } from "@landing-public/domain/public-brand.types";
@@ -27,8 +27,17 @@ export function StyledLanding({ home, brand, style: styleProp }: { home: Landing
   const hero = eff?.hero ?? null;
   const Styled = STYLED[style as keyof typeof STYLED];
   if (Styled) return <Styled home={eff} brand={brand} />;
+  // Fondo parallax translúcido (opcional, por-estilo) para el Clásico — mismo patrón que Moderno: capa fija (parallax
+  // robusto en móvil) + scrim del color de superficie. Sin fondo => root opaco de siempre (byte-equivalente).
+  const bg = resolveStyleBackground(eff, style);
   return (
-    <div className={`lp-root lp-style-${style} min-h-screen`}>
+    <div className={`lp-root lp-style-${style} min-h-screen${bg ? " isolate" : ""}`} style={bg ? { background: "transparent" } : undefined}>
+      {bg && (
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${bg}")` }} />
+          <div className="absolute inset-0" style={{ background: "hsl(var(--lp-surface) / 0.72)" }} />
+        </div>
+      )}
       <PublicNav displayName={brand.displayName} logoUrl={brand.logoUrl} />
       <HeroContainer mediaSlot={<HeroMedia videoUrl={(hero?.hero_video_url as string) ?? null} imageUrl={(hero?.hero_image_url as string) ?? null} />}>
         <HeroFlat hero={hero} displayName={brand.displayName} isDemo={!!eff?.is_demo} />
