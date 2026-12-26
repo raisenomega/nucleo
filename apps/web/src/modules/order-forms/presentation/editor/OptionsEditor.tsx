@@ -3,8 +3,9 @@ import { useI18n } from "@shared/i18n";
 import type { FieldOption } from "@order-forms/domain/order-form-field.types";
 
 // Opciones de un select/radio. Si el campo tiene regla de precio (alguna opción trae price) se muestran inputs de
-// precio por opción (matrix_1d = price + unit_price; tiered_qty = solo price) y el `value` se BLOQUEA: editar el
-// label ya no regenera el value (rompería el link con las tiers de la regla). El backend sincroniza regla + display.
+// precio por opción (matrix_1d = price + unit_price; tiered_qty = solo price). El `value` es ESTABLE: se asigna al
+// crear la opción y editar el label ya NO lo regenera — repuntarlo rompería silenciosamente las tiers de la regla
+// de precio Y los campos con `conditionalOn` que apuntan a ese value. El backend sincroniza regla + display.
 export function OptionsEditor({ options, onChange, canAdd = true }: { options: FieldOption[]; onChange: (o: FieldOption[]) => void; canAdd?: boolean }) {
   const { t } = useI18n();
   const hasPrice = options.some((o) => o.price != null);
@@ -13,8 +14,7 @@ export function OptionsEditor({ options, onChange, canAdd = true }: { options: F
   const num = (s: string) => (s === "" ? null : Number(s));
   const inp = "flex-1 rounded border border-border bg-background p-1 text-xs";
   const pr = "w-20 rounded border border-border bg-background p-1 text-xs";
-  const editEs = (i: number, v: string) =>
-    upd(i, hasPrice ? { label_es: v } : { label_es: v, value: v.toLowerCase().replace(/\s+/g, "_") || `opt${i + 1}` });
+  const editEs = (i: number, v: string) => upd(i, { label_es: v });
   return (
     <div className="space-y-2">
       <span className="text-xs font-medium text-muted-foreground">{t("ofOptions")}</span>
