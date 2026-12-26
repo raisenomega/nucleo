@@ -15,6 +15,8 @@ import { OrderFormRow } from "@order-forms/presentation/list/OrderFormRow";
 import { OrderFormCreateModal } from "@order-forms/presentation/list/OrderFormCreateModal";
 import { DependencyWarningModal } from "@order-forms/presentation/DependencyWarningModal";
 import { depCount, type FormDeps } from "@order-forms/domain/order-form.types";
+import { templateToFields } from "@order-forms/application/template-to-fields";
+import type { FormTemplate } from "@order-forms/domain/form-template.types";
 
 export function OrderFormsListPage() {
   const { t } = useI18n(); const { can } = useModuleAccess(); const toast = useToast(); const nav = useNavigate();
@@ -25,7 +27,10 @@ export function OrderFormsListPage() {
   if (!can("settings", "edit")) return <Navigate to="/dashboard" />;
   const open = (id: string) => void nav({ to: "/settings/landing/order-forms/$formId", params: { formId: id } });
   const tid = session?.tenantId ?? "";
-  async function doCreate(name: string, desc: string) { const id = await a.create(tid, name, desc); if (id) open(id); else toast.error(t("ofErr")); }
+  async function doCreate(name: string, desc: string, tpl: FormTemplate | null) {
+    const id = await a.create(tid, name, desc); if (!id) { toast.error(t("ofErr")); return; }
+    if (tpl) await a.saveFields(tid, id, templateToFields(tpl), []); open(id);
+  }
   async function doDup(id: string) { const nid = await a.duplicate(tid, id); if (nid) { toast.success(t("saved")); open(nid); } }
   async function doDel(id: string) {
     const d = await a.dependencies(id); if (depCount(d) > 0) { setDeps(d); return; }
@@ -48,7 +53,7 @@ export function OrderFormsListPage() {
           <tbody>{forms.map((f) => <OrderFormRow key={f.id} form={f} onEdit={() => open(f.id)} onDuplicate={() => void doDup(f.id)} onDefault={() => void doDef(f.id)} onDelete={() => void doDel(f.id)} />)}</tbody>
         </table></div>
       ) : <EmptyState icon={FileInput} title={t("ofEmptyTitle")} description={t("ofEmptyDesc")} />)}
-      {creating && <OrderFormCreateModal busy={a.busy} onCreate={(n, d) => void doCreate(n, d)} onClose={() => setCreating(false)} />}
+      {creating && <OrderFormCreateModal busy={a.busy} onCreate={(n, d, tpl) => void doCreate(n, d, tpl)} onClose={() => setCreating(false)} />}
       {deps && <DependencyWarningModal deps={deps} onClose={() => setDeps(null)} />}
     </div>
   );
