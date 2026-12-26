@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n, type TranslationKey } from "@shared/i18n";
+import { useModalBack } from "@shared/hooks/useModalBack";
+import { useDialogFocus } from "@shared/hooks/useDialogFocus";
 import { MANUAL_METHODS, type PaymentMethod, type PaymentMethodDraft, type MethodKey } from "@landing/domain/payment-method.types";
 
 const EMPTY: PaymentMethodDraft = { method_key: "ath_movil_manual", is_active: true, is_default: false, display_name: {}, config: {}, display_order: 99 };
@@ -12,6 +14,10 @@ const LABEL_KEY: Partial<Record<MethodKey, TranslationKey>> = { ath_movil_manual
 export function PaymentMethodDialog({ initial, onClose, onSave }: { initial: PaymentMethod | null; onClose: () => void; onSave: (d: PaymentMethodDraft) => void }) {
   const { t } = useI18n();
   const [d, setD] = useState<PaymentMethodDraft>(EMPTY);
+  // a11y como ScreenModal: botón "atrás" cierra, Escape cierra (solo el modal superior), foco atrapado+devuelto.
+  useModalBack(onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose);
   useEffect(() => setD(initial ?? EMPTY), [initial]);
   const set = (p: Partial<PaymentMethodDraft>) => setD((x) => ({ ...x, ...p }));
   const setCfg = (p: Partial<PaymentMethodDraft["config"]>) => setD((x) => ({ ...x, config: { ...x.config, ...p } }));
@@ -21,7 +27,7 @@ export function PaymentMethodDialog({ initial, onClose, onSave }: { initial: Pay
   // atrapado/recortado en la caja del modal; el portal lo saca al viewport. z-[70] supera el z-[60] del ScreenModal.
   return createPortal(
     <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" onClick={onClose}>
-      <div className="max-h-[85vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-xl border border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="max-h-[85vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-xl border border-border bg-card p-5 outline-none" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-display text-lg font-bold text-foreground">{d.id ? t("editPaymentMethod") : t("newPaymentMethod")}</h2>
         <label className="text-xs text-muted-foreground">{t("pmType")}
           <select className={F} disabled={!!d.id} value={k} onChange={(e) => set({ method_key: e.target.value as MethodKey })}>
