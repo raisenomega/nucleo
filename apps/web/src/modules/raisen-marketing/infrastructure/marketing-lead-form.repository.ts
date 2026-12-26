@@ -4,8 +4,17 @@ import type { LeadFormConfig, LeadSubmit } from "@raisen-marketing/data/lead-for
 const r = (o: Record<string, unknown>, k: string) => (o[k] as string) ?? "";
 const toCfg = (o: Record<string, unknown>): LeadFormConfig => ({ id: o.id as string, titleEs: r(o, "title_es"), titleEn: r(o, "title_en"), subtitleEs: r(o, "subtitle_es"), subtitleEn: r(o, "subtitle_en"), pillBusinessEs: r(o, "pill_business_es"), pillBusinessEn: r(o, "pill_business_en"), pillPartnerEs: r(o, "pill_partner_es"), pillPartnerEn: r(o, "pill_partner_en"), ctaLabelEs: r(o, "cta_label_es"), ctaLabelEn: r(o, "cta_label_en"), successEs: r(o, "success_es"), successEn: r(o, "success_en"), errorEs: r(o, "error_es"), errorEn: r(o, "error_en"), consentEs: r(o, "consent_es"), consentEn: r(o, "consent_en"), companyLabelEs: r(o, "company_label_es"), companyLabelEn: r(o, "company_label_en"), confSubjectEs: r(o, "confirmation_subject_es"), confSubjectEn: r(o, "confirmation_subject_en"), confBodyEs: r(o, "confirmation_body_es"), confBodyEn: r(o, "confirmation_body_en"), notificationEmails: (o.notification_emails as string[]) ?? [] });
 
+// Admin (authenticated/superadmin): config completa, incluye notification_emails para el editor.
 export async function getLeadFormConfig(): Promise<LeadFormConfig | null> {
   const { data } = await supabase.from("marketing_lead_form_config").select("*").limit(1).maybeSingle();
+  return data ? toCfg(data as Record<string, unknown>) : null;
+}
+// Público (anon, SSR del landing): SOLO columnas de display (sin notification_emails ni plantillas de email).
+// Se alinea con el grant de columnas de INFO-2: anon no puede leer notification_emails.
+export async function getLeadFormConfigPublic(): Promise<LeadFormConfig | null> {
+  const { data } = await supabase.from("marketing_lead_form_config")
+    .select("id,title_es,title_en,subtitle_es,subtitle_en,pill_business_es,pill_business_en,pill_partner_es,pill_partner_en,cta_label_es,cta_label_en,success_es,success_en,error_es,error_en,consent_es,consent_en,company_label_es,company_label_en,updated_at")
+    .limit(1).maybeSingle();
   return data ? toCfg(data as Record<string, unknown>) : null;
 }
 export async function saveLeadFormConfig(c: LeadFormConfig): Promise<string | null> {
