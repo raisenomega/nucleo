@@ -46,8 +46,8 @@ export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = 
   // Moderno: `products` = su carrusel (productos+servicios+paquetes) + franja CTA. `categories` nace OFF (nueva).
   moderno: [
     { key: "about", enabled: true },
-    { key: "service_pages", enabled: false },
     { key: "products", enabled: true },
+    { key: "service_pages", enabled: false },
     { key: "categories", enabled: false },
     { key: "testimonials", enabled: true },
     { key: "faqs", enabled: true },
