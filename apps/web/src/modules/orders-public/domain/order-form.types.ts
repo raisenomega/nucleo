@@ -29,10 +29,3 @@ export type OrderResult =
 
 // Config de pago del landing (anon): decide picker legacy vs botón Stripe.
 export interface PayConfig { stripeEnabled: boolean; publishableKey: string | null; }
-
-// Reglas de pricing crudas (para preview client-side espejo del server).
-export interface PricingRules {
-  matrix: { freqs: string[]; bins: number[]; grid: number[][] } | null;
-  addons: { extraLids: number; extraRegularBins: number; hydroJet: number } | null;
-  taxPct: number; shipping: number;
-}

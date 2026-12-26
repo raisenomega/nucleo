@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { CreateOrderInput, OrderForm, OrderFormField, PayConfig, PaymentOption, PricingRules } from "@orders-public/domain/order-form.types";
+import type { CreateOrderInput, OrderForm, OrderFormField, PayConfig, PaymentOption } from "@orders-public/domain/order-form.types";
 
 type FormRow = { id: string; name: string; submit_button_label_es: string | null; submit_button_label_en: string | null; cancel_button_label_es: string | null; cancel_button_label_en: string | null; show_summary: boolean | null; summary_footer_es: string | null; summary_footer_en: string | null; terms_es: string | null; terms_en: string | null };
 type FieldRow = { id: string; order_index: number; kind: string; field_key: string; label_es: string; label_en: string | null; placeholder_es: string | null; placeholder_en: string | null; required: boolean; validation_rules: Record<string, unknown>; options: unknown; conditional_on: unknown; group_name: string | null; group_description_es: string | null; group_description_en: string | null };
@@ -32,19 +32,6 @@ export const ordersPublicRepository = {
     return ((data ?? []) as { method_key: string; display_name: { es?: string; en?: string }; config: { instructions_es?: string; instructions_en?: string; ath_number?: string } }[])
       .map((m) => ({ methodKey: m.method_key, nameEs: m.display_name?.es ?? m.method_key, nameEn: m.display_name?.en ?? m.method_key,
         instructionsEs: m.config?.instructions_es ?? "", instructionsEn: m.config?.instructions_en ?? "", athNumber: m.config?.ath_number ?? null }));
-  },
-  async pricingRules(): Promise<PricingRules> {
-    const { data } = await supabase.from("tenant_pricing_rules").select("rule_type,config").eq("is_active", true);
-    const rows = (data ?? []) as { rule_type: string; config: Record<string, unknown> }[];
-    const m = rows.find((r) => r.rule_type === "matrix_2d")?.config as { axis_x?: { values: string[] }; axis_y?: { values: number[] }; matrix?: number[][] } | undefined;
-    const a = rows.find((r) => r.rule_type === "flat" && (r.config as { kind?: string }).kind === "addons")?.config as { extraLids?: number; extraRegularBins?: number; hydroJet?: number } | undefined;
-    const tax = rows.find((r) => r.rule_type === "tax")?.config as { percentage?: number } | undefined;
-    const ship = rows.find((r) => r.rule_type === "shipping")?.config as { amount?: number } | undefined;
-    return {
-      matrix: m?.matrix ? { freqs: m.axis_x?.values ?? [], bins: m.axis_y?.values ?? [], grid: m.matrix } : null,
-      addons: a ? { extraLids: a.extraLids ?? 0, extraRegularBins: a.extraRegularBins ?? 0, hydroJet: a.hydroJet ?? 0 } : null,
-      taxPct: tax?.percentage ?? 0, shipping: ship?.amount ?? 0,
-    };
   },
   async create(input: CreateOrderInput & { idempotencyKey: string }): Promise<{ status?: string; code?: string; order_number?: string; order_id?: string; public_token?: string; errors?: { field: string; error: string }[] } | null> {
     const payload = {
