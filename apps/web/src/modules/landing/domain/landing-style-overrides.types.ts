@@ -52,6 +52,13 @@ export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = 
     { key: "testimonials", enabled: true },
     { key: "faqs", enabled: true },
   ],
+  // Minimal (olsonkundig): paneles a pantalla completa. Solo las secciones que el estilo renderiza hoy
+  // (byte-equivalente): Statement "Quiénes somos" + paneles de productos + paneles de servicios, en ese orden.
+  minimal: [
+    { key: "about", enabled: true },
+    { key: "products", enabled: true },
+    { key: "services", enabled: true },
+  ],
 };
 
 // Merge de secciones: preserva el override (orden+estado) y agrega las claves del DEFAULT que falten, nacidas OFF.
