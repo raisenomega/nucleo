@@ -13,6 +13,11 @@ import type { LandingStyle } from "@landing/domain/landing-style.types";
 // secciones (on/off + orden; DEFAULT = composición actual del estilo, byte-equivalente). Preserva backgroundImageUrl.
 const EMPTY: StyleHeroOverride = { title: "", subtitle: "", ctaLabel: "", ctaType: "", ctaHref: "", imageUrl: "", videoUrl: "", titleEn: "", subtitleEn: "", ctaLabelEn: "" };
 const s = (v?: string) => v ?? "";
+// Campos de hero que cada estilo renderiza (verificado vs el hero vivo): ocultamos los inputs que el estilo ignora; el valor guardado de un campo oculto se preserva en onSave.
+const CAPS: Record<LandingStyle, { text: boolean; cta: boolean; image: boolean; video: boolean }> = {
+  clasico: { text: true, cta: true, image: true, video: true }, moderno: { text: true, cta: true, image: false, video: false }, minimal: { text: true, cta: false, image: false, video: false },
+  boutique: { text: false, cta: false, image: false, video: false }, corporativo: { text: true, cta: false, image: true, video: false },
+};
 
 export function StyleOverrideEditor({ style, value, saving, onSave }: { style: LandingStyle; value: StyleOverride; saving: boolean; onSave: (o: StyleOverride) => void }) {
   const { t } = useI18n();
@@ -23,22 +28,31 @@ export function StyleOverrideEditor({ style, value, saving, onSave }: { style: L
   useEffect(() => { setH({ ...EMPTY, ...value.hero }); setSecs(value.sections ? mergeSections(value.sections, DEFAULT_SECTIONS[style] ?? []) : (DEFAULT_SECTIONS[style] ?? [])); setMedia(value.heroMedia ?? []); setBg(value.backgroundImageUrl ?? ""); }, [value.hero, value.sections, value.heroMedia, value.backgroundImageUrl, style]);
   const set = (p: Partial<StyleHeroOverride>) => setH((d) => ({ ...d, ...p }));
   const f = "w-full rounded-lg border border-border bg-background p-2 text-sm";
+  const caps = CAPS[style];
   return (
     <div className="max-w-3xl space-y-3 rounded-lg border border-border p-4">
-      <p className="text-xs text-muted-foreground">{t("swHeroGlobalHint")}</p>
-      <BilingualField label={t("heroTitle")} es={s(h.title)} en={s(h.titleEn)} onEs={(v) => set({ title: v })} onEn={(v) => set({ titleEn: v })} />
-      <BilingualField label={t("heroSubtitle")} multiline rows={2} es={s(h.subtitle)} en={s(h.subtitleEn)} onEs={(v) => set({ subtitle: v })} onEn={(v) => set({ subtitleEn: v })} />
-      <BilingualField label={t("heroCtaLabel")} es={s(h.ctaLabel)} en={s(h.ctaLabelEn)} onEs={(v) => set({ ctaLabel: v })} onEn={(v) => set({ ctaLabelEn: v })} />
-      <select value={s(h.ctaType)} onChange={(e) => set({ ctaType: e.target.value })} className={f}>
-        <option value="">{t("swInherit")}</option>
-        <option value="quote">{t("ctaQuote")}</option><option value="order">{t("ctaOrder")}</option>
-        <option value="contact">{t("ctaContact")}</option><option value="custom">{t("ctaCustom")}</option>
-      </select>
-      {h.ctaType === "custom" && <input value={s(h.ctaHref)} onChange={(e) => set({ ctaHref: e.target.value })} placeholder={t("heroCtaHref")} className={f} />}
-      <label className="text-xs font-bold text-muted-foreground">{t("heroImage")}</label>
-      <ImageUploadWithCrop entityType="hero" aspectRatio={16 / 9} value={s(h.imageUrl) || null} onUploaded={(u) => set({ imageUrl: u ?? "" })} />
-      <label className="text-xs font-bold text-muted-foreground">{t("heroVideoLabel")}</label>
-      <VideoUpload value={s(h.videoUrl) || null} onChange={(u) => set({ videoUrl: u ?? "" })} />
+      {(caps.text || caps.cta || caps.image || caps.video) && <p className="text-xs text-muted-foreground">{t("swHeroGlobalHint")}</p>}
+      {caps.text && <>
+        <BilingualField label={t("heroTitle")} es={s(h.title)} en={s(h.titleEn)} onEs={(v) => set({ title: v })} onEn={(v) => set({ titleEn: v })} />
+        <BilingualField label={t("heroSubtitle")} multiline rows={2} es={s(h.subtitle)} en={s(h.subtitleEn)} onEs={(v) => set({ subtitle: v })} onEn={(v) => set({ subtitleEn: v })} />
+      </>}
+      {caps.cta && <>
+        <BilingualField label={t("heroCtaLabel")} es={s(h.ctaLabel)} en={s(h.ctaLabelEn)} onEs={(v) => set({ ctaLabel: v })} onEn={(v) => set({ ctaLabelEn: v })} />
+        <select value={s(h.ctaType)} onChange={(e) => set({ ctaType: e.target.value })} className={f}>
+          <option value="">{t("swInherit")}</option>
+          <option value="quote">{t("ctaQuote")}</option><option value="order">{t("ctaOrder")}</option>
+          <option value="contact">{t("ctaContact")}</option><option value="custom">{t("ctaCustom")}</option>
+        </select>
+        {h.ctaType === "custom" && <input value={s(h.ctaHref)} onChange={(e) => set({ ctaHref: e.target.value })} placeholder={t("heroCtaHref")} className={f} />}
+      </>}
+      {caps.image && <>
+        <label className="text-xs font-bold text-muted-foreground">{t("heroImage")}</label>
+        <ImageUploadWithCrop entityType="hero" aspectRatio={16 / 9} value={s(h.imageUrl) || null} onUploaded={(u) => set({ imageUrl: u ?? "" })} />
+      </>}
+      {caps.video && <>
+        <label className="text-xs font-bold text-muted-foreground">{t("heroVideoLabel")}</label>
+        <VideoUpload value={s(h.videoUrl) || null} onChange={(u) => set({ videoUrl: u ?? "" })} />
+      </>}
       {style === "moderno" && <>
         <label className="text-xs font-bold text-muted-foreground">{t("swHeroMedia")}</label>
         <p className="text-xs text-muted-foreground">{t("swHeroMediaHint")}</p>
