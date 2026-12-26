@@ -5,7 +5,7 @@ import { useModuleAccess } from "@shared/hooks/useModuleAccess";
 import { useToast } from "@shared/providers/toast-context";
 import { useLandingConfig } from "@landing/application/useLandingConfig.hook";
 import { supabaseLandingConfigRepository } from "@landing/infrastructure/supabase-landing-config.repository";
-import { LandingConfigHeroSection } from "@landing/presentation/LandingConfigHeroSection";
+import { EMPTY_LANDING_CONFIG } from "@landing/domain/landing-config.defaults";
 import { LandingConfigMetaSection } from "@landing/presentation/LandingConfigMetaSection";
 import { LandingConfigContactSection } from "@landing/presentation/LandingConfigContactSection";
 import { LandingConfigSocialSchemaSection } from "@landing/presentation/LandingConfigSocialSchemaSection";
@@ -14,30 +14,16 @@ import type { LandingConfig } from "@landing/domain/landing.types";
 
 export const Route = createFileRoute("/_authenticated/settings/landing/config")({ component: Page });
 
-const EMPTY: LandingConfig = {
-  heroTitle: "", heroSubtitle: "", heroCtaLabel: "", heroCtaType: "quote", heroCtaHref: "", heroImageUrl: null, heroVideoUrl: null,
-  metaTitle: "", metaDescription: "", metaOgImageUrl: null, metaKeywords: [], publicPhone: "", publicWhatsapp: "", publicEmail: "", publicAddress: "",
-  businessHours: null, socialFacebook: "", socialInstagram: "", socialYoutube: "", socialTiktok: "",
-  socialLinkedin: "", socialX: "", contactConfig: null, blogUrl: "",
-  schemaBusinessType: "LocalBusiness", schemaGeoLat: null, schemaGeoLng: null, schemaPriceRange: "$$",
-  sectionServicesTitle: "", sectionServicesSubtitle: "", sectionProductsTitle: "", sectionProductsSubtitle: "",
-  sectionPackagesTitle: "", sectionPackagesSubtitle: "", catalogPageTitle: "", catalogPageSubtitle: "",
-  heroTitleEn: "", heroSubtitleEn: "", heroCtaLabelEn: "",
-  sectionServicesTitleEn: "", sectionServicesSubtitleEn: "", sectionProductsTitleEn: "", sectionProductsSubtitleEn: "",
-  sectionPackagesTitleEn: "", sectionPackagesSubtitleEn: "", catalogPageTitleEn: "", catalogPageSubtitleEn: "",
-};
-
 function Page() {
   const { t } = useI18n(); const { can } = useModuleAccess(); const toast = useToast();
   const m = useLandingConfig(supabaseLandingConfigRepository);
-  const [draft, setDraft] = useState<LandingConfig>(EMPTY);
-  const [open, setOpen] = useState("hero");
+  const [draft, setDraft] = useState<LandingConfig>(EMPTY_LANDING_CONFIG);
+  const [open, setOpen] = useState("meta");
   useEffect(() => { if (m.config) setDraft(m.config); }, [m.config]);
   if (!can("settings", "edit")) return <Navigate to="/dashboard" />;
   const set = (p: Partial<LandingConfig>) => setDraft((d) => ({ ...d, ...p }));
   async function save() { const r = await m.save(draft); if (r.ok) toast.success(t("saved")); else toast.error(r.error); }
   const secs = [
-    { id: "hero", label: t("hero"), node: <LandingConfigHeroSection c={draft} set={set} /> },
     { id: "meta", label: t("metaSeo"), node: <LandingConfigMetaSection c={draft} set={set} /> },
     { id: "contact", label: t("contactSection"), node: <LandingConfigContactSection c={draft} set={set} /> },
     { id: "social", label: t("socialSection"), node: <LandingConfigSocialSchemaSection c={draft} set={set} /> },

@@ -13,6 +13,7 @@ import { FaqsManageModal } from "@landing/presentation/FaqsManageModal";
 import { CategoriesManageModal } from "@landing/presentation/CategoriesManageModal";
 import { ServicePagesManageModal } from "@landing/presentation/service-pages-admin/ServicePagesManageModal";
 import { SiteManageList, type SiteKey } from "@landing/presentation/SiteManageList";
+import { SiteConfigSectionModal, type SiteCfgKey } from "@landing/presentation/SiteConfigSectionModal";
 import { PaymentMethodsManageModal } from "@landing/presentation/PaymentMethodsManageModal";
 import { CouponsManageModal } from "@landing/presentation/coupons-admin/CouponsManageModal";
 import { OffersManageModal } from "@landing/presentation/offers/OffersManageModal";
@@ -42,6 +43,7 @@ export function StyleSectionManager({ value, onChange }: { value: SectionToggle[
       {open === "testimonials" && <TestimonialsManageModal onClose={() => setOpen(null)} />}
       {open === "faqs" && <FaqsManageModal onClose={() => setOpen(null)} />}
       {open === "categories" && <CategoriesManageModal onClose={() => setOpen(null)} />}
+      {openSite && (["meta", "contact", "social", "sectionTitles", "catalog"] as SiteCfgKey[]).includes(openSite as SiteCfgKey) && <SiteConfigSectionModal section={openSite as SiteCfgKey} onClose={() => setOpenSite(null)} />}
       {openSite === "payments" && <PaymentMethodsManageModal onClose={() => setOpenSite(null)} />}
       {openSite === "coupons" && <CouponsManageModal onClose={() => setOpenSite(null)} />}
       {openSite === "offers" && <OffersManageModal onClose={() => setOpenSite(null)} />}
