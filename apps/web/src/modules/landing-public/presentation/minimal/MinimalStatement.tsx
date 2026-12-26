@@ -10,8 +10,10 @@ export function MinimalStatement({ home }: { home: LandingHome | null }) {
   const { t, locale } = useI18n();
   const hero = home?.hero;
   const pick = (es: unknown, en: unknown) => (locale === "en" ? str(en) || str(es) : str(es));
-  const title = pick(hero?.about_title, hero?.about_title_en) || t("lpAboutTitle");
-  const body = pick(hero?.about_text, hero?.about_text_en) || t("lpAboutBody");
+  const rawT = pick(hero?.about_title, hero?.about_title_en); const rawB = pick(hero?.about_text, hero?.about_text_en);
+  if (!rawT && !rawB) return null; // sin "Quiénes somos" real → no publicar copy de ejemplo (INFO-4)
+  const title = rawT || t("lpAboutTitle");
+  const body = rawB || t("lpAboutBody");
   return (
     <section id="about" className="sticky top-0 flex min-h-[100dvh] flex-col justify-center bg-[color:hsl(var(--lp-surface))] px-6 py-24 sm:px-10"
       style={{ borderTop: "1px solid hsl(var(--lp-fg) / 0.12)" }}>
