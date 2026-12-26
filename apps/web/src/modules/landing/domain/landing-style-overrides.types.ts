@@ -29,36 +29,17 @@ export interface StyleOverride {
 export type StyleOverridesMap = Partial<Record<LandingStyle, StyleOverride>>;
 export const STYLE_OVERRIDES_EMPTY: StyleOverridesMap = {};
 
-// Composición por defecto por estilo = lo que renderiza HOY (byte-equivalente). `about` nace OFF (decisión
-// 2026-12-23): el tenant lo prende desde el editor por-estilo. Solo Clásico por ahora; cada otro estilo se
-// agrega en su propia rebanada (R-M/R-Mi/R-B/R-Co).
+// Composición por defecto por estilo = lo que renderiza HOY (byte-equivalente). `about` nace OFF en Clásico; cada
+// estilo lista solo las secciones que su diseño renderiza. Se agrega uno por rebanada (R-M/R-Mi/R-B/R-Co).
+const sec = (key: SectionKey, enabled: boolean): SectionToggle => ({ key, enabled });
 export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = {
-  clasico: [
-    { key: "about", enabled: false },
-    { key: "service_pages", enabled: false },
-    { key: "categories", enabled: true },
-    { key: "products", enabled: true },
-    { key: "services", enabled: true },
-    { key: "packages", enabled: true },
-    { key: "testimonials", enabled: true },
-    { key: "faqs", enabled: true },
-  ],
-  // Moderno: `products` = su carrusel (productos+servicios+paquetes) + franja CTA. `categories` nace OFF (nueva).
-  moderno: [
-    { key: "about", enabled: true },
-    { key: "products", enabled: true },
-    { key: "service_pages", enabled: false },
-    { key: "categories", enabled: false },
-    { key: "testimonials", enabled: true },
-    { key: "faqs", enabled: true },
-  ],
-  // Minimal (olsonkundig): paneles a pantalla completa. Solo las secciones que el estilo renderiza hoy
-  // (byte-equivalente): Statement "Quiénes somos" + paneles de productos + paneles de servicios, en ese orden.
-  minimal: [
-    { key: "about", enabled: true },
-    { key: "products", enabled: true },
-    { key: "services", enabled: true },
-  ],
+  clasico: [sec("about", false), sec("service_pages", false), sec("categories", true), sec("products", true), sec("services", true), sec("packages", true), sec("testimonials", true), sec("faqs", true)],
+  // Moderno: `products` = carrusel (prod+serv+paq) + franja CTA. `categories` nace OFF.
+  moderno: [sec("about", true), sec("products", true), sec("service_pages", false), sec("categories", false), sec("testimonials", true), sec("faqs", true)],
+  // Minimal (olsonkundig): Statement "Quiénes somos" + paneles de productos + de servicios (lo que renderiza hoy).
+  minimal: [sec("about", true), sec("products", true), sec("services", true)],
+  // Boutique (normarchitects): about + catálogo filtrable (p/s/k = UN bloque, los toggles eligen tipos) + testimonios.
+  boutique: [sec("about", true), sec("products", true), sec("services", true), sec("packages", true), sec("testimonials", true)],
 };
 
 // Merge de secciones: preserva el override (orden+estado) y agrega las claves del DEFAULT que falten, nacidas OFF.
