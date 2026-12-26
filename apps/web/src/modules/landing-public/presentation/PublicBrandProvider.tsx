@@ -46,8 +46,13 @@ export function PublicBrandProvider({ children, preview }: { children: ReactNode
     }
     // .catch: si la resolución del brand rechaza (red mobile, RPC caído), NO dejar el estado en "loading"
     // para siempre (colgaba el portal en el spinner "…" + flash dorado NÚCLEO). Cae a fallback.
-    void resolvePublicBrand(window.location.hostname).then((b) => {
-      if (b) { apply(b); injectPwaTags(b); purgePublicSw(); setState({ status: "ready", brand: b }); } else setState({ status: "fallback" });
+    void resolvePublicBrand(window.location.hostname).then(async (b) => {
+      if (b) { apply(b); injectPwaTags(b); purgePublicSw(); setState({ status: "ready", brand: b }); return; }
+      // Host no resolvió (p.ej. una página de servicio navegada desde el preview del panel, en el dominio
+      // plataforma): si hay sesión, hereda los colores del tenant logueado antes de caer a fallback.
+      const c = await resolvePreviewBrandColors();
+      if (c) applyPreviewColors(c);
+      setState({ status: "fallback" });
     }).catch(() => setState({ status: "fallback" }));
   }, [preview]);
   return <PublicBrandContext.Provider value={state}>{children}</PublicBrandContext.Provider>;

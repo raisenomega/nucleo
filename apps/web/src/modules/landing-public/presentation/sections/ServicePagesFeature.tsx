@@ -7,10 +7,10 @@ import type { HomeServicePage } from "@landing-public/domain/landing-home.types"
 const GRAD = "linear-gradient(145deg, hsl(var(--tenant-primary-hsl)), hsl(var(--tenant-accent-hsl)))";
 const ROW = "flex flex-col items-center gap-10 md:flex-row md:gap-14";
 
-// Páginas de servicio en Moderno: mismo patrón que "Quiénes somos" (foto cuadrada) pero ESPEJADO — foto a la
-// izquierda, título + texto a la derecha. Un bloque por página; el bloque entero enlaza a la página dedicada.
-// `hrefFor` (opcional) reescribe el destino (galería de estilos → preview de MUESTRA).
-export function ModernoServicePages({ pages, hrefFor }: { pages: HomeServicePage[]; hrefFor?: (slug: string) => string }) {
+// Sección de Páginas de servicio (compartida Clásico + Moderno): patrón "Quiénes somos" (foto cuadrada) ESPEJADO —
+// foto a la izquierda, título + texto a la derecha. Un bloque por página; el bloque entero enlaza a la página
+// dedicada. `hrefFor` (opcional) reescribe el destino (galería de estilos → preview de MUESTRA).
+export function ServicePagesFeature({ pages, hrefFor }: { pages: HomeServicePage[]; hrefFor?: (slug: string) => string }) {
   const { t } = useI18n();
   const Block = ({ p }: { p: HomeServicePage }) => (
     <>
