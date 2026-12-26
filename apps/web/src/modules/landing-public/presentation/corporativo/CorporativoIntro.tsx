@@ -9,8 +9,10 @@ export function CorporativoIntro({ home }: { home: LandingHome | null }) {
   const { t, locale } = useI18n();
   const h = home?.hero;
   const pick = (es: unknown, en: unknown) => (locale === "en" ? str(en) || str(es) : str(es));
-  const title = pick(h?.about_title, h?.about_title_en) || t("lpAboutTitle");
-  const body = pick(h?.about_text, h?.about_text_en) || t("lpAboutBody");
+  const rawT = pick(h?.about_title, h?.about_title_en); const rawB = pick(h?.about_text, h?.about_text_en);
+  if (!rawT && !rawB) return null; // sin "Quiénes somos" real → no publicar copy de ejemplo (INFO-4)
+  const title = rawT || t("lpAboutTitle");
+  const body = rawB || t("lpAboutBody");
   return (
     <section id="nosotros" className="mx-auto max-w-3xl scroll-mt-24 px-6 py-28 text-center">
       <span className="text-xs uppercase tracking-[0.3em] text-[color:hsl(var(--tenant-primary-hsl))]">{t("lpAboutNav")}</span>

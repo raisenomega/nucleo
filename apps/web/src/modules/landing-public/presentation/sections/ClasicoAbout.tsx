@@ -12,8 +12,10 @@ export function ClasicoAbout({ home }: { home: LandingHome | null }) {
   const { t, locale } = useI18n();
   const hero = home?.hero as Record<string, unknown> | undefined;
   const pick = (es: unknown, en: unknown) => (locale === "en" ? str(en) || str(es) : str(es));
-  const title = pick(hero?.about_title, hero?.about_title_en) || t("lpAboutTitle");
-  const body = pick(hero?.about_text, hero?.about_text_en) || t("lpAboutBody");
+  const rawT = pick(hero?.about_title, hero?.about_title_en); const rawB = pick(hero?.about_text, hero?.about_text_en);
+  if (!rawT && !rawB) return null; // sin "Quiénes somos" real → no publicar copy de ejemplo (INFO-4)
+  const title = rawT || t("lpAboutTitle");
+  const body = rawB || t("lpAboutBody");
   const img = str(hero?.about_image_url) || str(hero?.hero_image_url) || home?.featured_products?.[0]?.primary_image_url || null;
   return (
     <section id="quienes-somos" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-12">
