@@ -4,7 +4,7 @@ import { FeaturedProducts } from "@landing-public/presentation/sections/Featured
 import { FeaturedServices } from "@landing-public/presentation/sections/FeaturedServices";
 import { FeaturedPackages } from "@landing-public/presentation/sections/FeaturedPackages";
 import { ClasicoAbout } from "@landing-public/presentation/sections/ClasicoAbout";
-import { ServicePagesStrip } from "@landing-public/presentation/sections/ServicePagesStrip";
+import { ServicePagesFeature } from "@landing-public/presentation/sections/ServicePagesFeature";
 import { TestimonialsBanner } from "@landing-public/presentation/testimonials/TestimonialsBanner";
 import { FaqsPreview } from "@landing-public/presentation/sections/FaqsPreview";
 import { resolveStyleSections } from "@landing-public/domain/resolve-style-layer";
@@ -19,7 +19,7 @@ export function HomeSections({ home, style, servicePageHref }: { home: LandingHo
   const render = (key: string): ReactNode => {
     switch (key) {
       case "about": return <ClasicoAbout home={home} />;
-      case "service_pages": return (home.service_pages?.length ?? 0) > 0 ? <ServicePagesStrip pages={home.service_pages ?? []} hrefFor={servicePageHref} /> : null;
+      case "service_pages": return (home.service_pages?.length ?? 0) > 0 ? <ServicePagesFeature pages={home.service_pages ?? []} hrefFor={servicePageHref} /> : null;
       case "categories": return home.categories.length > 0 ? <CategoriesStrip categories={home.categories} /> : null;
       case "products": return home.featured_products.length > 0 ? <FeaturedProducts products={home.featured_products} title={h.section_products_title} subtitle={h.section_products_subtitle} /> : null;
       case "services": return home.featured_services.length > 0 ? <FeaturedServices services={home.featured_services} title={h.section_services_title} subtitle={h.section_services_subtitle} /> : null;
