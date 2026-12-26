@@ -40,6 +40,8 @@ export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = 
   minimal: [sec("about", true), sec("products", true), sec("services", true)],
   // Boutique (normarchitects): about + catálogo filtrable (p/s/k = UN bloque, los toggles eligen tipos) + testimonios.
   boutique: [sec("about", true), sec("products", true), sec("services", true), sec("packages", true), sec("testimonials", true)],
+  // Corporativo (Ritz): about (Intro) + bloques imagen+texto (products/services = UN bloque, + galería acoplada) + FAQs.
+  corporativo: [sec("about", true), sec("products", true), sec("services", true), sec("faqs", true)],
 };
 
 // Merge de secciones: preserva el override (orden+estado) y agrega las claves del DEFAULT que falten, nacidas OFF.
