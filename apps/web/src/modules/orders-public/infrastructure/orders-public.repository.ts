@@ -14,16 +14,14 @@ const toField = (r: FieldRow): OrderFormField => ({
 });
 
 export const ordersPublicRepository = {
-  // Resuelve item.form_id > default vía RPC DEFINER (las tablas del catálogo tienen RLS tenant_id=current_tenant(), null en anon → un select directo devolvía 0 filas y caía siempre al default). Los forms/fields sí son anon-legibles.
+  // Un solo RPC DEFINER (R-SEC1a): resuelve form_id por host (tenant-correcto) y devuelve el form + sus fields.
+  // Reemplaza los 2 SELECT directos de anon sobre tenant_order_forms/tenant_order_form_fields, que dependían de
+  // policies world-readable (form_fields_public qual=true / order_forms_public is_active) ya selladas en M2.
   async resolveForm(kind: string, itemId: string): Promise<OrderForm | null> {
-    const { data: fid } = await supabase.rpc("_public_resolve_form_id", { _hostname: window.location.hostname, _kind: kind, _item_id: itemId });
-    const formId = fid as string | null;
-    if (!formId) return null;
-    const { data: f } = await supabase.from("tenant_order_forms").select("id,name,submit_button_label_es,submit_button_label_en,cancel_button_label_es,cancel_button_label_en,show_summary,summary_footer_es,summary_footer_en,terms_es,terms_en").eq("id", formId).maybeSingle();
-    const form = f as FormRow | null;
+    const { data } = await supabase.rpc("_public_get_order_form", { _hostname: window.location.hostname, _kind: kind, _item_id: itemId });
+    const form = data as (FormRow & { fields: FieldRow[] }) | null;
     if (!form) return null;
-    const { data: fd } = await supabase.from("tenant_order_form_fields").select("id,order_index,kind,field_key,label_es,label_en,placeholder_es,placeholder_en,required,validation_rules,options,conditional_on,group_name,group_description_es,group_description_en").eq("form_id", formId).order("order_index");
-    return { id: form.id, name: form.name, fields: ((fd ?? []) as FieldRow[]).map(toField),
+    return { id: form.id, name: form.name, fields: (form.fields ?? []).map(toField),
       submitLabelEs: form.submit_button_label_es, submitLabelEn: form.submit_button_label_en,
       cancelLabelEs: form.cancel_button_label_es, cancelLabelEn: form.cancel_button_label_en,
       showSummary: form.show_summary ?? true, summaryFooterEs: form.summary_footer_es, summaryFooterEn: form.summary_footer_en, termsEs: form.terms_es, termsEn: form.terms_en };
