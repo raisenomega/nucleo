@@ -15,12 +15,11 @@ export function useLandingStyleOverrides(repo: ILandingStyleOverridesRepository)
   useEffect(() => { void load(); }, [load]);
   const saveStyle = useCallback(async (style: LandingStyle, o: StyleOverride): Promise<Result> => {
     if (!session?.tenantId) return { ok: false, error: "no-tenant" };
-    const next: StyleOverridesMap = { ...map, [style]: o };
     setSaving(true);
-    const r = await repo.save(session.tenantId, next);
+    const r = await repo.saveStyle(session.tenantId, style, o);
     setSaving(false);
-    if (r.ok) setMap(next);
+    if (r.ok) setMap((m) => ({ ...m, [style]: o }));
     return r;
-  }, [repo, session?.tenantId, map]);
+  }, [repo, session?.tenantId]);
   return { map, saving, saveStyle };
 }
