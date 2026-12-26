@@ -4,6 +4,7 @@ import { MinimalHero } from "@landing-public/presentation/minimal/MinimalHero";
 import { MinimalStatement } from "@landing-public/presentation/minimal/MinimalStatement";
 import { MinimalPanel } from "@landing-public/presentation/minimal/MinimalPanel";
 import type { MinimalItem } from "@landing-public/presentation/minimal/MinimalPanel";
+import { MinimalFaq } from "@landing-public/presentation/minimal/MinimalFaq";
 import { MinimalFooter } from "@landing-public/presentation/minimal/MinimalFooter";
 import { resolveStyleSections } from "@landing-public/domain/resolve-style-layer";
 import { formatPrice } from "@landing-public/utils/format-price";
@@ -16,7 +17,7 @@ const sub = (price: number | null | undefined, currency: string | undefined, fal
 // Estilo "Minimal" (ADN olsonkundig): hero + secuencia de paneles a PANTALLA COMPLETA, sin headings genéricos ni
 // sección de contacto; el contacto vive en el footer sticky que se revela al final. El contenido va en z-10 opaco
 // por encima del footer (z-0) para el efecto de revelado. Las secciones (on/off+orden) las resuelve resolveStyleSections
-// (override por-estilo o DEFAULT_SECTIONS.minimal = composición actual, byte-equivalente): Statement + productos + servicios.
+// (override por-estilo o DEFAULT_SECTIONS.minimal): Statement + productos + servicios + FAQ nativo.
 export function MinimalLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
   const hero = home?.hero ?? null;
   const products: MinimalItem[] = (home?.featured_products ?? []).map((p) => ({ id: `p-${p.id}`, href: `/product/${p.slug}`, name: p.name, sub: sub(p.price, p.currency, p.short_description), imageUrl: p.primary_image_url }));
@@ -26,6 +27,7 @@ export function MinimalLanding({ home, brand }: { home: LandingHome | null; bran
       case "about": return <MinimalStatement home={home} />;
       case "products": return products.map((it) => <MinimalPanel key={it.id} item={it} />);
       case "services": return services.map((it) => <MinimalPanel key={it.id} item={it} />);
+      case "faqs": return <MinimalFaq faqs={home?.faqs_preview ?? []} />;
       default: return null;
     }
   };

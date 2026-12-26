@@ -5,6 +5,7 @@ import type { BoutiqueSlide } from "@landing-public/presentation/boutique/Boutiq
 import { BoutiqueAbout } from "@landing-public/presentation/boutique/BoutiqueAbout";
 import { BoutiqueCatalog } from "@landing-public/presentation/boutique/BoutiqueCatalog";
 import { BoutiqueTestimonials } from "@landing-public/presentation/boutique/BoutiqueTestimonials";
+import { BoutiqueFaq } from "@landing-public/presentation/boutique/BoutiqueFaq";
 import { BoutiqueFooter } from "@landing-public/presentation/boutique/BoutiqueFooter";
 import { resolveStyleSections } from "@landing-public/domain/resolve-style-layer";
 import type { LandingHome } from "@landing-public/domain/landing-home.types";
@@ -14,8 +15,8 @@ type CatKind = "products" | "services" | "packages";
 const CATALOG: CatKind[] = ["products", "services", "packages"];
 
 // Estilo "Boutique" (ADN normarchitects): galería editorial — nav + slider + Quiénes somos + catálogo filtrable +
-// testimonios + footer. Secciones (on/off+orden) vía resolveStyleSections (override o DEFAULT_SECTIONS.boutique,
-// byte-equivalente). El catálogo es UN bloque: los toggles products/services/packages eligen qué tipos entran; se
+// testimonios + FAQ + footer. Secciones (on/off+orden) vía resolveStyleSections (override o DEFAULT_SECTIONS.boutique).
+// El catálogo es UN bloque: los toggles products/services/packages eligen qué tipos entran; se
 // renderiza una vez en la posición del primer tipo activo.
 export function BoutiqueLanding({ home, brand }: { home: LandingHome | null; brand: PublicBrand }) {
   const hero = home?.hero ?? null;
@@ -32,6 +33,7 @@ export function BoutiqueLanding({ home, brand }: { home: LandingHome | null; bra
     }
     if (key === "about") return <BoutiqueAbout home={home} />;
     if (key === "testimonials") return <BoutiqueTestimonials items={home?.testimonials ?? []} />;
+    if (key === "faqs") return <BoutiqueFaq faqs={home?.faqs_preview ?? []} />;
     return null;
   };
   return (

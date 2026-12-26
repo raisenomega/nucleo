@@ -36,10 +36,10 @@ export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = 
   clasico: [sec("about", false), sec("service_pages", false), sec("categories", true), sec("products", true), sec("services", true), sec("packages", true), sec("testimonials", true), sec("faqs", true)],
   // Moderno: `products` = carrusel (prod+serv+paq) + franja CTA. `categories` nace OFF.
   moderno: [sec("about", true), sec("products", true), sec("service_pages", false), sec("categories", false), sec("testimonials", true), sec("faqs", true)],
-  // Minimal (olsonkundig): Statement "Quiénes somos" + paneles de productos + de servicios (lo que renderiza hoy).
-  minimal: [sec("about", true), sec("products", true), sec("services", true)],
-  // Boutique (normarchitects): about + catálogo filtrable (p/s/k = UN bloque, los toggles eligen tipos) + testimonios.
-  boutique: [sec("about", true), sec("products", true), sec("services", true), sec("packages", true), sec("testimonials", true)],
+  // Minimal (olsonkundig): Statement "Quiénes somos" + paneles de productos + de servicios + FAQ nativo.
+  minimal: [sec("about", true), sec("products", true), sec("services", true), sec("faqs", true)],
+  // Boutique (normarchitects): about + catálogo filtrable (p/s/k = UN bloque, los toggles eligen tipos) + testimonios + FAQ.
+  boutique: [sec("about", true), sec("products", true), sec("services", true), sec("packages", true), sec("testimonials", true), sec("faqs", true)],
   // Corporativo (Ritz): about (Intro) + bloques imagen+texto (products/services = UN bloque, + galería acoplada) + FAQs.
   corporativo: [sec("about", true), sec("products", true), sec("services", true), sec("faqs", true)],
 };
