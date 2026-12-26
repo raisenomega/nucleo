@@ -46,9 +46,12 @@ export const DEFAULT_SECTIONS: Partial<Record<LandingStyle, SectionToggle[]>> = 
 
 // Merge de secciones: preserva el override (orden+estado) y agrega las claves del DEFAULT que falten, nacidas OFF.
 // Así una sección nueva aparece para tenants que ya personalizaron secciones, sin cambiar el render (OFF = no sale).
+// Deduplica el override por `key` (gana la primera aparición): un jsonb con claves repetidas renderizaría doble.
 export function mergeSections(override: SectionToggle[], def: SectionToggle[]): SectionToggle[] {
-  const have = new Set(override.map((x) => x.key));
-  return [...override, ...def.filter((d) => !have.has(d.key)).map((d) => ({ key: d.key, enabled: false }))];
+  const seen = new Set<SectionKey>();
+  const uniq: SectionToggle[] = [];
+  for (const x of override) if (!seen.has(x.key)) { seen.add(x.key); uniq.push(x); }
+  return [...uniq, ...def.filter((d) => !seen.has(d.key)).map((d) => ({ key: d.key, enabled: false }))];
 }
 
 // Repo admin (lo consume el editor por-estilo, R-C1): lee/escribe el jsonb completo por RLS de tenant.

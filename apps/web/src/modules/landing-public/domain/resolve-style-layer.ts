@@ -44,7 +44,9 @@ export function resolveStyleSections(home: LandingHome | null, style: string): S
   const o = overrideFor(home?.hero as Hero | null, style);
   const raw = Array.isArray(o.sections) ? (o.sections as SectionToggle[]) : null;
   const ov = raw?.filter((x) => x && typeof x.key === "string" && typeof x.enabled === "boolean");
-  if (!ov) return def;
+  // Override ausente, o presente pero sin NINGUNA entrada válida (array vacío o todas corruptas) => DEFAULT del
+  // estilo. Sin el `length`, mergeSections([], def) forzaría todas las secciones a OFF = landing en blanco.
+  if (!ov || ov.length === 0) return def;
   return mergeSections(ov, def);
 }
 
