@@ -14,13 +14,11 @@ import { getLegalLinks } from "@raisen-marketing/infrastructure/marketing-legal.
 import type { LandingData } from "@raisen-marketing/data/landing-data.types";
 
 // Snapshot de la landing para el SSR. Reutiliza los MISMOS repositorios que usan los hooks en cliente, así
-// no hay dos mapeos que mantener sincronizados. Las 17 consultas van en un solo Promise.all: son
-// independientes, de modo que el coste es ~1 round-trip, no 17.
-const TTL_MS = 5 * 60 * 1000;
-let cache: { at: number; data: LandingData } | null = null;
-
+// no hay dos mapeos que mantener sincronizados. Las consultas van en un solo Promise.all: son independientes,
+// de modo que el coste es ~1 round-trip. SIN caché en proceso a propósito: el editor /web/hero (Super Admin)
+// debe verse al instante en el landing; un TTL dejaba los cambios invisibles hasta 5 min y en flip-flop entre
+// instancias serverless. Las tablas son chicas e indexadas, así que el costo es un round-trip por SSR.
 export async function fetchLandingData(): Promise<LandingData | null> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.data;
   try {
     const [
       sections, hero, featuresConfig, features, processConfig, processSteps,
@@ -42,7 +40,6 @@ export async function fetchLandingData(): Promise<LandingData | null> {
       testimonialsConfig, testimonials, faqConfig, faqs, leadFormConfig,
       footer, socials, legalLinks,
     };
-    cache = { at: Date.now(), data };
     return data;
   } catch { return null; }
 }
