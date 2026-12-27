@@ -6,6 +6,7 @@ import { MobileNav } from "@shared/components/MobileNav";
 import { GpsIndicator } from "@shared/gps/GpsIndicator";
 import { GpsResilience } from "@shared/gps/GpsResilience";
 import { NotificationBell } from "@shared/notifications/NotificationBell";
+import { EcosistemaButton } from "@shared/ecosistema/EcosistemaButton";
 import { OwnerModeIndicator } from "@shared/components/OwnerModeIndicator";
 import { SupportDrawer } from "@shared/support/SupportDrawer";
 import { SupportDrawerCtx } from "@shared/support/support-drawer.context";
@@ -55,6 +56,7 @@ export function AppLayout() {
             </button>
             <OwnerModeIndicator />
           </div>
+          <EcosistemaButton />
           <NotificationBell />
         </header>
         <main className="min-w-0 flex-1 bg-card pb-20 md:pb-0"><TrialBanner /><Outlet /></main>
