@@ -21,15 +21,18 @@ export function MinimalFooter({ lang, theme, onDemo }: { lang: Lang; theme: Mark
   const copy = es ? "NÚCLEO. Es una plataforma del Ecosistema Raisen.dev. Todos los derechos reservados." : "NÚCLEO. A platform of the Raisen.dev Ecosystem. All rights reserved.";
   return (
     <footer id="site-footer" className="sticky bottom-0 z-0 flex min-h-[100dvh] flex-col justify-between bg-card px-6 py-16 sm:px-10">
-      <img id="footer-logo" src={logo} alt="NÚCLEO" className="h-24 w-auto md:h-36" />
+      <img id="footer-logo" src={logo} alt="NÚCLEO" className="h-24 w-auto self-start md:h-36" />
       <div>
         <div className="grid gap-12 md:grid-cols-[1.2fr_1fr]">
           <div>
             <h3 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">{es ? "¿Listo para ver NÚCLEO en tu negocio?" : "Ready to see NÚCLEO in your business?"}</h3>
             <p className="mt-3 max-w-md text-lg text-muted-foreground">{es ? "Déjanos tus datos y coordinamos una demo." : "Leave your details and we'll set up a demo."}</p>
             <button type="button" onClick={onDemo} className="mt-6 inline-flex items-center gap-2 border-b-2 pb-1 text-lg font-semibold transition-opacity hover:opacity-70" style={{ color: "var(--rm-gold)", borderColor: "var(--rm-gold)" }}>{es ? "Solicita demo" : "Request a demo"}<ArrowUpRight size={20} /></button>
+            <a href="/preguntas-frecuentes" className="rm-hover-gold mt-7 block w-fit border-b border-current pb-0.5 text-sm font-medium text-foreground">{es ? "Preguntas y respuestas frecuentes" : "Frequently asked questions"}</a>
           </div>
           <div className="flex flex-col items-start gap-6 md:items-end">
+            <span className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">RAISEN<span style={{ color: "var(--rm-gold)" }}>.dev</span></span>
+            {f.contactEmail && <a href={`mailto:${f.contactEmail}`} className="rm-hover-gold text-base text-muted-foreground">{f.contactEmail}</a>}
             {socials.length > 0 && (
               <div className="flex items-center gap-4">
                 {socials.map((s) => {
@@ -38,12 +41,6 @@ export function MinimalFooter({ lang, theme, onDemo }: { lang: Lang; theme: Mark
                 })}
               </div>
             )}
-            <a href="/preguntas-frecuentes" className="rm-hover-gold border-b border-current pb-0.5 text-sm font-medium text-foreground">{es ? "Preguntas y respuestas frecuentes" : "Frequently asked questions"}</a>
-            <div className="flex flex-col gap-2 md:items-end">
-              {f.contactPhone && <a href={`tel:${f.contactPhone.replace(/\s/g, "")}`} className="rm-hover-gold text-base text-muted-foreground">{f.contactPhone}</a>}
-              {f.contactEmail && <a href={`mailto:${f.contactEmail}`} className="rm-hover-gold text-base text-muted-foreground">{f.contactEmail}</a>}
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">RAISEN<span style={{ color: "var(--rm-gold)" }}>.dev</span></span>
           </div>
         </div>
         <div className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-6 text-xs uppercase tracking-[0.12em] text-muted-foreground">
