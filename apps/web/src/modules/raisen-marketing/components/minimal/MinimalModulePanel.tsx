@@ -14,8 +14,8 @@ export function MinimalModulePanel({ row, lang, nextHref }: { row: MarketingFeat
   const sub = es ? row.descEs : row.descEn;
   const num = String(row.displayOrder);
   const elevated = row.displayOrder % 2 === 0;
-  if (row.revealMode !== "none" && row.mediaUrl)
-    return <MinimalModuleReveal row={row} lang={lang} nextHref={nextHref} mode={row.revealMode} anchorRef={ref} inView={inView} />;
+  if (row.mediaUrl)
+    return <MinimalModuleReveal row={row} lang={lang} nextHref={nextHref} mode={row.revealMode === "mode2" ? "mode2" : "mode1"} anchorRef={ref} inView={inView} />;
   return (
     <a id={`m${row.displayOrder}`} href={nextHref} className={`group sticky top-0 flex min-h-[100dvh] flex-col justify-center border-t border-border px-6 py-24 sm:px-10 ${elevated ? "bg-card" : "bg-background"}`}>
       <div className="mx-auto w-full max-w-7xl">
