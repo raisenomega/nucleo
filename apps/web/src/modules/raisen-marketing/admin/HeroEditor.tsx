@@ -7,6 +7,7 @@ import { getMarketingHero, saveMarketingHero } from "@raisen-marketing/infrastru
 import type { MarketingHeroRow } from "@raisen-marketing/data/hero.types";
 import { HeroTextFields } from "@raisen-marketing/admin/HeroTextFields";
 import { HeroMediaFields } from "@raisen-marketing/admin/HeroMediaFields";
+import { HeroStatementFields } from "@raisen-marketing/admin/HeroStatementFields";
 
 // Editor /web/hero (Super Admin): edita marketing_hero. Uploads inmediatos; Guardar persiste todos los campos.
 export function HeroEditor() {
@@ -32,6 +33,7 @@ export function HeroEditor() {
       <button type="button" onClick={() => void onSave()} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50">
         {saving && <Loader2 className="h-4 w-4 animate-spin" />}Guardar
       </button>
+      <HeroStatementFields form={form} patch={patch} />
     </div>
   );
 }
