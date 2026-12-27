@@ -1,4 +1,5 @@
 import "@raisen-marketing/styles/marketing.css";
+import { useState } from "react";
 import { usePageview } from "@shared/analytics/track";
 import { useMarketingLang } from "@raisen-marketing/hooks/useMarketingLang";
 import { useMarketingTheme } from "@raisen-marketing/hooks/useMarketingTheme";
@@ -9,6 +10,7 @@ import { MinimalHero } from "@raisen-marketing/components/minimal/MinimalHero";
 import { MinimalStatement } from "@raisen-marketing/components/minimal/MinimalStatement";
 import { MinimalModulePanel } from "@raisen-marketing/components/minimal/MinimalModulePanel";
 import { MinimalFooter } from "@raisen-marketing/components/minimal/MinimalFooter";
+import { MinimalDemoModal } from "@raisen-marketing/components/minimal/MinimalDemoModal";
 import { LandingDataContext } from "@raisen-marketing/data/landing-data.context";
 import type { LandingData } from "@raisen-marketing/data/landing-data.types";
 
@@ -30,19 +32,22 @@ function MarketingContent() {
   const { theme, toggleTheme } = useMarketingTheme();
   const hero = useMarketingHero();
   const { features } = useMarketingFeatures();
+  const [demoOpen, setDemoOpen] = useState(false);
+  const openDemo = () => setDemoOpen(true);
   const mods = (features ?? []).filter((m) => m.isActive).sort((a, b) => a.displayOrder - b.displayOrder);
   return (
     <div className="rm-minimal min-h-screen" data-theme={theme}>
       <MinimalNav lang={lang} toggleLang={toggleLang} theme={theme} toggleTheme={toggleTheme} />
       <div className="relative z-10 bg-background">
-        <MinimalHero lang={lang} hero={hero} />
+        <MinimalHero lang={lang} hero={hero} onDemo={openDemo} />
         <MinimalStatement lang={lang} hero={hero} />
         {mods.map((m, i) => {
           const next = mods[i + 1];
           return <MinimalModulePanel key={m.id} row={m} lang={lang} nextHref={next ? `#m${next.displayOrder}` : "#site-footer"} />;
         })}
       </div>
-      <MinimalFooter lang={lang} />
+      <MinimalFooter lang={lang} onDemo={openDemo} />
+      <MinimalDemoModal open={demoOpen} onClose={() => setDemoOpen(false)} lang={lang} />
     </div>
   );
 }

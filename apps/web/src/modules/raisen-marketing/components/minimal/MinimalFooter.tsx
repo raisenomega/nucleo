@@ -3,14 +3,14 @@ import { useMarketingFooterSocials } from "@raisen-marketing/hooks/useMarketingF
 import { useMarketingLegalLinks } from "@raisen-marketing/hooks/useMarketingLegalLinks";
 import { FOOTER_FALLBACK } from "@raisen-marketing/data/footer-fallback";
 import { LEGAL_LINKS_FALLBACK } from "@raisen-marketing/data/legal-fallback";
+import { ArrowUpRight } from "lucide-react";
 import { socialIcon } from "@raisen-marketing/components/social-icons";
-import { MinimalFooterLead } from "@raisen-marketing/components/minimal/MinimalFooterLead";
 import { safeHref } from "@shared/lib/safe-href";
 import type { Lang } from "@raisen-marketing/data/copy";
 
-// Footer minimal sticky-reveal (ADN olsonkundig): punto de conversión. Demo form (lead flow) + redes + FAQ +
-// contacto + legal, todo desde la DB (hooks existentes). Único dorado del sitio: el wordmark RAISEN.dev.
-export function MinimalFooter({ lang }: { lang: Lang }) {
+// Footer minimal sticky-reveal (ADN olsonkundig): punto de conversión. CTA "Solicita demo" (gold, sin burbuja)
+// que abre el modal de leads + redes + FAQ + contacto + legal (DB). Único dorado del sitio: .dev + este CTA.
+export function MinimalFooter({ lang, onDemo }: { lang: Lang; onDemo: () => void }) {
   const es = lang === "es";
   const f = useMarketingFooter() ?? FOOTER_FALLBACK;
   const legal = useMarketingLegalLinks() ?? LEGAL_LINKS_FALLBACK;
@@ -24,7 +24,7 @@ export function MinimalFooter({ lang }: { lang: Lang }) {
         <div>
           <h3 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">{es ? "¿Listo para ver NÚCLEO en tu negocio?" : "Ready to see NÚCLEO in your business?"}</h3>
           <p className="mt-3 max-w-md text-lg text-muted-foreground">{es ? "Déjanos tus datos y coordinamos una demo." : "Leave your details and we'll set up a demo."}</p>
-          <MinimalFooterLead lang={lang} />
+          <button type="button" onClick={onDemo} className="mt-6 inline-flex items-center gap-2 border-b-2 pb-1 text-lg font-semibold transition-opacity hover:opacity-70" style={{ color: "var(--rm-gold)", borderColor: "var(--rm-gold)" }}>{es ? "Solicita demo" : "Request a demo"}<ArrowUpRight size={20} /></button>
         </div>
         <div className="flex flex-col items-start gap-6 md:items-end">
           {socials.length > 0 && (
