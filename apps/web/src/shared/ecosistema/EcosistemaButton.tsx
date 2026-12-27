@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Grid3x3 } from "lucide-react";
 import { useRoleGate } from "@shared/hooks/useRoleGate";
 import { useI18n } from "@shared/i18n";
 import { EcosistemaLauncher } from "@shared/ecosistema/EcosistemaLauncher";
+import { NineDotsIcon } from "@shared/ecosistema/NineDotsIcon";
 import { ECOSISTEMA_LABELS } from "@shared/ecosistema/ecosistema-apps";
 
 // Ícono waffle (9 puntos) del header: abre el lanzador del ecosistema Raisen.
@@ -17,7 +17,7 @@ export function EcosistemaButton() {
     <>
       <button type="button" onClick={() => setOpen(true)} title={title} aria-label={title}
         className="flex items-center rounded-lg border border-border bg-transparent p-1.5 text-foreground transition hover:bg-secondary">
-        <Grid3x3 className="h-4 w-4" />
+        <NineDotsIcon className="h-4 w-4" />
       </button>
       {open && <EcosistemaLauncher onClose={() => setOpen(false)} />}
     </>
