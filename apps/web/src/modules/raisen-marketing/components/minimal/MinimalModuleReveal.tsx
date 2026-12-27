@@ -16,7 +16,6 @@ export function MinimalModuleReveal({ row, lang, nextHref, mode, anchorRef, inVi
   const title = es ? row.titleEs : row.titleEn;
   const sub = es ? row.descEs : row.descEn;
   const long = (es ? row.longDescEs : row.longDescEn) || sub;
-  const num = String(row.displayOrder);
   const elevated = row.displayOrder % 2 === 0;
   const media = row.mediaType === "video"
     ? <video src={row.mediaUrl ?? ""} muted loop autoPlay playsInline className="h-full w-full object-cover" />
@@ -29,13 +28,12 @@ export function MinimalModuleReveal({ row, lang, nextHref, mode, anchorRef, inVi
   if (mode === "mode1") return (
     <section ref={anchorRef} id={`m${row.displayOrder}`} className={`sticky top-0 grid min-h-[100dvh] grid-cols-1 items-center gap-10 border-t border-border px-6 py-24 md:grid-cols-2 md:px-10 ${elevated ? "bg-card" : "bg-background"}`}>
       <div style={st(inView, -42, 0)}>
-        <p className="text-sm uppercase tracking-[0.15em] text-muted-foreground" style={{ fontVariantNumeric: "tabular-nums" }}>{num}</p>
-        <h3 className="mt-3 text-4xl font-bold tracking-tight text-foreground md:text-6xl">{title}</h3>
+        <h3 className="text-4xl font-bold tracking-tight text-foreground md:text-6xl">{title}</h3>
         {row.comingSoon && <span className="mt-4 inline-block rounded-full border border-current px-2 py-0.5 text-xs uppercase tracking-wider text-muted-foreground">{es ? "En construcción" : "Under construction"}</span>}
       </div>
       <div>
         <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-muted" style={st(inView, 72, 0)}>{media}</div>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground" style={st(inView, 46, 0.12)}>{long}</p>
+        <p className="mt-6 w-full text-lg leading-relaxed text-muted-foreground" style={st(inView, 46, 0.12)}>{long}</p>
         {More}
       </div>
     </section>
@@ -45,8 +43,7 @@ export function MinimalModuleReveal({ row, lang, nextHref, mode, anchorRef, inVi
       <div className="absolute inset-0" style={{ transform: inView ? "none" : "translateX(100%)", transition: `transform ${T}` }}>{media}</div>
       <div className="absolute inset-0" style={{ opacity: inView ? 1 : 0, transition: `opacity ${T}`, background: "linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.32) 28%, transparent 60%)" }} />
       <div className="absolute bottom-0 left-0 max-w-3xl px-6 pb-16 md:px-10" style={{ transform: inView ? "none" : "translateY(46px)", opacity: inView ? 1 : 0, transition: `transform ${T}, opacity ${T}` }}>
-        <p className="text-sm uppercase tracking-[0.15em]" style={{ color: "var(--rm-gold)" }}>{num}</p>
-        <h3 className="mt-3 text-5xl font-bold tracking-tight text-white md:text-7xl" style={{ textShadow: "0 2px 30px rgba(0,0,0,.5)" }}>{title}</h3>
+        <h3 className="text-5xl font-bold tracking-tight text-white md:text-7xl" style={{ textShadow: "0 2px 30px rgba(0,0,0,.5)" }}>{title}</h3>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/90" style={{ textShadow: "0 1px 16px rgba(0,0,0,.6)" }}>{long}</p>
         {More}
       </div>
