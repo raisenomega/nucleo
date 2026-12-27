@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { LucideIconPicker } from "@raisen-marketing/admin/LucideIconPicker";
+import { FeatureMediaFields } from "@raisen-marketing/admin/FeatureMediaFields";
 import type { FeatureDraft, MarketingFeatureRow } from "@raisen-marketing/data/feature.types";
 
-const EMPTY: FeatureDraft = { iconName: "Zap", titleEs: "", titleEn: "", descEs: "", descEn: "", bulletsEs: [], bulletsEn: [], displayOrder: 0, colSpan: 1, isActive: true, comingSoon: false };
+const EMPTY: FeatureDraft = { iconName: "Zap", titleEs: "", titleEn: "", descEs: "", descEn: "", bulletsEs: [], bulletsEn: [], displayOrder: 0, colSpan: 1, isActive: true, comingSoon: false, mediaUrl: null, mediaType: null, revealMode: "none", longDescEs: "", longDescEn: "" };
 const F = "w-full rounded-lg border border-border bg-background p-2 text-sm text-foreground";
 
 // Modal crear/editar feature (bilingüe). Bullets uno-por-línea (split \n · el repo limpia vacíos). Icon picker.
@@ -26,6 +27,7 @@ export function FeatureDialog({ initial, onClose, onSave }: { initial: Marketing
         <label className="flex items-center gap-2 text-sm text-foreground">Ancho
           <select className={F} value={d.colSpan} onChange={(e) => set({ colSpan: Number(e.target.value) })}><option value={1}>1 columna</option><option value={2}>2 columnas</option></select>
         </label>
+        <FeatureMediaFields draft={d} set={set} />
         <div className="flex gap-2">
           <button type="button" onClick={() => onSave(d)} className="flex-1 rounded-lg bg-primary py-2 text-sm font-bold text-primary-foreground">Guardar</button>
           <button type="button" onClick={onClose} className="rounded-lg bg-secondary px-4 py-2 text-sm text-foreground">Cancelar</button>
