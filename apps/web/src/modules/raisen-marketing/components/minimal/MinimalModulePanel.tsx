@@ -1,16 +1,21 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Lang } from "@raisen-marketing/data/copy";
 import type { MarketingFeatureRow } from "@raisen-marketing/data/feature.types";
+import { useRevealRepeat } from "@raisen-marketing/hooks/useRevealRepeat";
+import { MinimalModuleReveal } from "@raisen-marketing/components/minimal/MinimalModuleReveal";
 
-// Panel de módulo minimal (ADN olsonkundig): claro, sticky full-screen, se monta sobre el anterior al hacer
-// scroll. Número (display_order, sin cero) + sub + título + chip "En construcción" (coming_soon) + flecha. Alterna
-// background/card para dar ritmo. Sin video por ahora (el modelo ya soporta media para la rodaja futura).
+// Panel de módulo minimal (ADN olsonkundig): sticky full-screen que se monta sobre el anterior al hacer scroll.
+// Dispatcher: con media + reveal_mode (mode1/mode2) delega en MinimalModuleReveal; si no, panel simple
+// (número sin cero · sub · título · chip "En construcción" · flecha). Alterna background/card para dar ritmo.
 export function MinimalModulePanel({ row, lang, nextHref }: { row: MarketingFeatureRow; lang: Lang; nextHref: string }) {
+  const { ref, inView } = useRevealRepeat();
   const es = lang === "es";
   const title = es ? row.titleEs : row.titleEn;
   const sub = es ? row.descEs : row.descEn;
   const num = String(row.displayOrder);
   const elevated = row.displayOrder % 2 === 0;
+  if (row.revealMode !== "none" && row.mediaUrl)
+    return <MinimalModuleReveal row={row} lang={lang} nextHref={nextHref} mode={row.revealMode} anchorRef={ref} inView={inView} />;
   return (
     <a id={`m${row.displayOrder}`} href={nextHref} className={`group sticky top-0 flex min-h-[100dvh] flex-col justify-center border-t border-border px-6 py-24 sm:px-10 ${elevated ? "bg-card" : "bg-background"}`}>
       <div className="mx-auto w-full max-w-7xl">
