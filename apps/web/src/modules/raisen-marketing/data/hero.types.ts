@@ -3,6 +3,8 @@ export interface MarketingHeroRow {
   id: string;
   titleEs: string; titleEn: string;
   subtitleEs: string; subtitleEn: string;
+  statementTitleEs: string; statementTitleEn: string;
+  statementBodyEs: string; statementBodyEn: string;
   ctaLabelEs: string; ctaLabelEn: string;
   scrollText: string; ctaHref: string;
   navCtaLabelEs: string; navCtaLabelEn: string; navCtaHref: string;

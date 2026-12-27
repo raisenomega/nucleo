@@ -8,6 +8,10 @@
 @import "@fontsource/dm-sans/500.css";
 @import "@fontsource/dm-sans/600.css";
 @import "@fontsource/dm-sans/700.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
 
 /* Landing comercial Raisen/NÚCLEO — DNA dorado extraído de OMEGA (mismo sistema de diseño para los 3
    productos; solo cambia el contenido). Tokens HSL scoped a .rm-root: fuerzan el tema oscuro/dorado
@@ -43,3 +47,37 @@
 @keyframes rm-fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 .rm-root .animate-fade-up { animation: rm-fade-up 0.7s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .rm-root .animate-fade-up { animation: none; } }
+
+/* Estilo Minimal (ADN olsonkundig) de la landing oficial. Tokens shadcn scoped a .rm-minimal: light-first
+   (blanco + casi-negro, Inter); dark por data-theme. El dorado NÚCLEO (#eea62b) vive SOLO en el wordmark
+   RAISEN.dev del footer (var --rm-gold), nunca en el cuerpo. No toca .rm-root (páginas legales siguen oscuras). */
+.rm-minimal {
+  --background: 0 0% 100%;
+  --foreground: 222 20% 12%;
+  --card: 0 0% 98%;
+  --card-foreground: 222 20% 12%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 222 10% 42%;
+  --border: 220 13% 90%;
+  --primary: 222 20% 12%;
+  --primary-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --rm-gold: #eea62b;
+  --rm-hero: clamp(2.5rem, 6vw, 4.5rem);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  color-scheme: light;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.rm-minimal[data-theme="dark"] {
+  --background: 222 24% 8%;
+  --foreground: 210 20% 96%;
+  --card: 222 20% 12%;
+  --card-foreground: 210 20% 96%;
+  --muted: 222 16% 16%;
+  --muted-foreground: 215 12% 65%;
+  --border: 222 14% 20%;
+  --primary: 210 20% 96%;
+  --primary-foreground: 222 24% 8%;
+  color-scheme: dark;
+}
