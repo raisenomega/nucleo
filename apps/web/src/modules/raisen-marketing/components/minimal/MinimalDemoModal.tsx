@@ -14,6 +14,8 @@ export function MinimalDemoModal({ open, onClose, lang }: { open: boolean; onClo
   const [st, setSt] = useState<"idle" | "sending" | "ok" | "error">("idle");
   useEffect(() => {
     if (!open) return;
+    setF({ name: "", email: "", company: "", phone: "", website: "" }); // reset limpio en cada apertura
+    setSt("idle");
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
