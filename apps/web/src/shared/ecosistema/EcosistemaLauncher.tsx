@@ -1,43 +1,26 @@
 import { useI18n } from "@shared/i18n";
-import { CenteredModal } from "@shared/components/CenteredModal";
-import { NineDotsIcon } from "@shared/ecosistema/NineDotsIcon";
 import { ECOSISTEMA_APPS, ECOSISTEMA_LABELS } from "@shared/ecosistema/ecosistema-apps";
+import { EcosistemaTile } from "@shared/ecosistema/EcosistemaTile";
 
-// Modal grid del lanzador del ecosistema. Las apps "Próximamente" se ven pero no navegan.
-export function EcosistemaLauncher({ onClose }: { onClose: () => void }) {
+// Panel del ecosistema estilo Google Apps (ref A1): dropdown OSCURO anclado arriba-derecha bajo el ícono.
+// Header = identidad RAISEN.dev (pill + wordmark blanco/dorado); cuerpo = grid de apps. Cierra por clic afuera.
+export function EcosistemaLauncher() {
   const { locale } = useI18n();
   const L = ECOSISTEMA_LABELS[locale];
-  const card = "flex flex-col items-center gap-2 rounded-2xl border border-border bg-background p-4 text-center transition";
   return (
-    <CenteredModal title={L.title} icon={<NineDotsIcon className="h-4 w-4 text-primary" />} onClose={onClose} closeLabel={L.close}>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {ECOSISTEMA_APPS.map((app) => {
-          const Icon = app.icon;
-          const body = (
-            <>
-              <span className="relative">
-                <Icon className="h-8 w-8 text-primary" />
-                {!app.live && (
-                  <span className="absolute -right-2 -top-2 rounded-full border border-border bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                    {L.soon}
-                  </span>
-                )}
-              </span>
-              <span className="text-sm font-semibold text-foreground">{app.name}</span>
-              <span className="text-xs text-muted-foreground">{app.tagline[locale]}</span>
-            </>
-          );
-          return app.live ? (
-            <a key={app.id} href={app.url} target="_blank" rel="noopener noreferrer" className={`${card} hover:bg-secondary`}>
-              {body}
-            </a>
-          ) : (
-            <div key={app.id} className={`${card} cursor-not-allowed opacity-60`} aria-disabled="true">
-              {body}
-            </div>
-          );
-        })}
+    <div className="absolute right-0 top-full z-50 mt-2 w-[21rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl border border-white/10 bg-raisen-ink shadow-2xl">
+      <div className="flex flex-col items-center gap-1 px-5 pb-3 pt-5 text-center">
+        <span className="rounded-full border border-raisen-gold/40 px-3 py-0.5 text-[10px] font-semibold tracking-[0.2em] text-raisen-gold">
+          {L.pill}
+        </span>
+        <span className="font-display text-2xl font-bold tracking-tight text-white">
+          RAISEN<span className="text-raisen-gold">.dev</span>
+        </span>
+        <span className="text-[11px] text-white/50">{L.subtitle}</span>
       </div>
-    </CenteredModal>
+      <div className="grid grid-cols-3 gap-1 p-3 pt-1">
+        {ECOSISTEMA_APPS.map((app) => <EcosistemaTile key={app.id} app={app} />)}
+      </div>
+    </div>
   );
 }
