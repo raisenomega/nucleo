@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { Lang } from "@raisen-marketing/data/copy";
 import type { MarketingHeroRow } from "@raisen-marketing/data/hero.types";
 
@@ -32,6 +32,9 @@ export function MinimalHero({ lang, hero, onDemo }: { lang: Lang; hero: Marketin
           <button type="button" onClick={() => scrollTo("m1")} className={`text-lg transition-colors ${hasMedia ? "text-white/70 hover:text-white" : "text-muted-foreground hover:text-foreground"}`}>{es ? "Ver módulos" : "See modules"}</button>
         </div>
       </div>
+      {hero?.showScrollIndicator && (
+        <button type="button" onClick={() => scrollTo("m1")} aria-label={es ? "Bajar a módulos" : "Scroll to modules"} className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 animate-bounce" style={{ color: "var(--rm-gold)" }}><ChevronDown size={30} /></button>
+      )}
     </section>
   );
 }
