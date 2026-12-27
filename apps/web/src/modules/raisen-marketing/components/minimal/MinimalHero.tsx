@@ -14,17 +14,18 @@ export function MinimalHero({ lang, hero, onDemo }: { lang: Lang; hero: Marketin
   const video = hero?.backgroundVideoUrl || null;
   const image = hero?.backgroundImageUrl || null;
   const hasMedia = Boolean(video || image);
+  // media_overlay_opacity se reinterpreta como BRILLO de la foto: 0 oscura · 0.5 natural · 1 clara.
+  const brightness = (hero?.mediaOverlayOpacity ?? 0.5) * 2;
   return (
     <section id="top" className={`sticky top-0 flex min-h-[100dvh] flex-col justify-center overflow-hidden px-6 py-24 sm:px-10 ${hasMedia ? "" : "bg-background"}`}>
       {hasMedia && (
         <div className="absolute inset-0 z-0 bg-black">
           {video
-            ? <video src={video} autoPlay loop muted playsInline className="h-full w-full object-cover" />
-            : <img src={image!} alt="" className="h-full w-full object-cover" />}
-          <div className="absolute inset-0 bg-black" style={{ opacity: hero!.mediaOverlayOpacity }} />
+            ? <video src={video} autoPlay loop muted playsInline className="h-full w-full object-cover" style={{ filter: `brightness(${brightness})` }} />
+            : <img src={image!} alt="" className="h-full w-full object-cover" style={{ filter: `brightness(${brightness})` }} />}
         </div>
       )}
-      <div className="relative z-10 mx-auto w-full max-w-7xl">
+      <div className="relative z-10 mx-auto w-full max-w-7xl" style={hasMedia ? { textShadow: "0 1px 16px rgba(0,0,0,0.5)" } : undefined}>
         <h1 className={`max-w-5xl font-bold ${hasMedia ? "text-white" : "text-foreground"}`} style={{ fontSize: "var(--rm-hero)", lineHeight: 1.02, letterSpacing: "-0.02em" }}>{title}</h1>
         {subtitle && <p className={`mt-8 max-w-2xl text-xl leading-relaxed md:text-2xl ${hasMedia ? "text-white/85" : "text-muted-foreground"}`}>{subtitle}</p>}
         <div className="mt-12 flex flex-wrap items-center gap-6">
