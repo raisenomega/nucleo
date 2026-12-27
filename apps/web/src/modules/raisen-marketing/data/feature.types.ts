@@ -4,7 +4,7 @@ export interface MarketingFeatureRow {
   titleEs: string; titleEn: string;
   descEs: string; descEn: string;
   bulletsEs: string[]; bulletsEn: string[];
-  displayOrder: number; colSpan: number; isActive: boolean;
+  displayOrder: number; colSpan: number; isActive: boolean; comingSoon: boolean;
 }
 export interface FeaturesConfig { id: string; eyebrowEs: string; eyebrowEn: string; titleEs: string; titleEn: string }
 export type FeatureDraft = Omit<MarketingFeatureRow, "id"> & { id?: string };

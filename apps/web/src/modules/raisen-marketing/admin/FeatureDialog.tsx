@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { LucideIconPicker } from "@raisen-marketing/admin/LucideIconPicker";
 import type { FeatureDraft, MarketingFeatureRow } from "@raisen-marketing/data/feature.types";
 
-const EMPTY: FeatureDraft = { iconName: "Zap", titleEs: "", titleEn: "", descEs: "", descEn: "", bulletsEs: [], bulletsEn: [], displayOrder: 0, colSpan: 1, isActive: true };
+const EMPTY: FeatureDraft = { iconName: "Zap", titleEs: "", titleEn: "", descEs: "", descEn: "", bulletsEs: [], bulletsEn: [], displayOrder: 0, colSpan: 1, isActive: true, comingSoon: false };
 const F = "w-full rounded-lg border border-border bg-background p-2 text-sm text-foreground";
 
 // Modal crear/editar feature (bilingüe). Bullets uno-por-línea (split \n · el repo limpia vacíos). Icon picker.
