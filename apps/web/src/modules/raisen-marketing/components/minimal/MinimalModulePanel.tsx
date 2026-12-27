@@ -18,7 +18,7 @@ export function MinimalModulePanel({ row, lang, nextHref }: { row: MarketingFeat
         <div className="mt-3 flex items-center gap-5">
           <h3 className="text-4xl font-bold tracking-tight text-foreground md:text-7xl">{title}</h3>
           {row.comingSoon && <span className="rounded-full border border-current px-2 py-0.5 text-xs uppercase tracking-wider text-muted-foreground">{es ? "Pronto" : "Soon"}</span>}
-          <ArrowUpRight className="h-8 w-8 shrink-0 text-foreground transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+          <ArrowUpRight className="rm-hover-gold h-8 w-8 shrink-0 text-foreground group-hover:translate-x-1 group-hover:-translate-y-1" />
         </div>
       </div>
     </a>
