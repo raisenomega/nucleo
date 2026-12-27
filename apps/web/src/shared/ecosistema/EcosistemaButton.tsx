@@ -12,7 +12,7 @@ export function EcosistemaButton() {
   const { locale } = useI18n();
   const [open, setOpen] = useState(false);
   if (!canEdit("coo")) return null;
-  const label = ECOSISTEMA_LABELS[locale].pill;
+  const label = ECOSISTEMA_LABELS[locale].title;
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)} title={label} aria-label={label}
