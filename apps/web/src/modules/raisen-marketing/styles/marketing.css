@@ -87,3 +87,8 @@
 .rm-minimal p, .rm-minimal a, .rm-minimal span, .rm-minimal button, .rm-minimal input, .rm-minimal label {
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Hover dorado: links/íconos del footer y flechas de los 12 módulos. Color base intacto; dorado solo al pasar
+   el cursor. currentColor hace que el stroke de los íconos lucide siga el color. */
+.rm-minimal .rm-hover-gold { transition: color 0.2s ease, transform 0.2s ease; }
+.rm-minimal .rm-hover-gold:hover { color: var(--rm-gold); }

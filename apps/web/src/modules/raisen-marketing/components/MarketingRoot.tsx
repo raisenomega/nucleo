@@ -5,6 +5,7 @@ import { useMarketingLang } from "@raisen-marketing/hooks/useMarketingLang";
 import { useMarketingTheme } from "@raisen-marketing/hooks/useMarketingTheme";
 import { useMarketingHero } from "@raisen-marketing/hooks/useMarketingHero";
 import { useMarketingFeatures } from "@raisen-marketing/hooks/useMarketingFeatures";
+import { useAtFooter } from "@raisen-marketing/hooks/useAtFooter";
 import { MinimalNav } from "@raisen-marketing/components/minimal/MinimalNav";
 import { MinimalHero } from "@raisen-marketing/components/minimal/MinimalHero";
 import { MinimalStatement } from "@raisen-marketing/components/minimal/MinimalStatement";
@@ -32,12 +33,13 @@ function MarketingContent() {
   const { theme, toggleTheme } = useMarketingTheme();
   const hero = useMarketingHero();
   const { features } = useMarketingFeatures();
+  const atFooter = useAtFooter();
   const [demoOpen, setDemoOpen] = useState(false);
   const openDemo = () => setDemoOpen(true);
   const mods = (features ?? []).filter((m) => m.isActive).sort((a, b) => a.displayOrder - b.displayOrder);
   return (
     <div className="rm-minimal min-h-screen" data-theme={theme}>
-      <MinimalNav lang={lang} toggleLang={toggleLang} theme={theme} toggleTheme={toggleTheme} />
+      <MinimalNav lang={lang} toggleLang={toggleLang} theme={theme} toggleTheme={toggleTheme} hidden={atFooter} />
       <div className="relative z-10 bg-background">
         <MinimalHero lang={lang} hero={hero} onDemo={openDemo} />
         <MinimalStatement lang={lang} hero={hero} />
@@ -46,7 +48,7 @@ function MarketingContent() {
           return <MinimalModulePanel key={m.id} row={m} lang={lang} nextHref={next ? `#m${next.displayOrder}` : "#site-footer"} />;
         })}
       </div>
-      <MinimalFooter lang={lang} onDemo={openDemo} />
+      <MinimalFooter lang={lang} theme={theme} onDemo={openDemo} />
       <MinimalDemoModal open={demoOpen} onClose={() => setDemoOpen(false)} lang={lang} />
     </div>
   );

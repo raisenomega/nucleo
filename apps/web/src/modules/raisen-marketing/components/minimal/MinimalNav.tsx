@@ -6,11 +6,11 @@ const scrollTop = () => document.getElementById("top")?.scrollIntoView({ behavio
 
 // Nav minimal (ADN olsonkundig): transparente sobre el hero claro, monocromo. Logo OFICIAL (negro+dorado en
 // claro, blanco+dorado en oscuro) + toggle idioma ES/EN + toggle tema + "Iniciar sesión" (login / alta tenant).
-export function MinimalNav({ lang, toggleLang, theme, toggleTheme }: { lang: Lang; toggleLang: () => void; theme: MarketingTheme; toggleTheme: () => void }) {
+export function MinimalNav({ lang, toggleLang, theme, toggleTheme, hidden }: { lang: Lang; toggleLang: () => void; theme: MarketingTheme; toggleTheme: () => void; hidden: boolean }) {
   const es = lang === "es";
   const logo = theme === "dark" ? "/icons/nucleo-logo-dark.svg" : "/icons/nucleo-logo.svg";
   return (
-    <header className="fixed inset-x-0 top-0 z-30">
+    <header className={`fixed inset-x-0 top-0 z-30 transition-all duration-300 ${hidden ? "pointer-events-none -translate-y-full opacity-0" : ""}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 sm:px-10">
         <button type="button" onClick={scrollTop} aria-label="NÚCLEO" className="transition-opacity hover:opacity-70">
           <img src={logo} alt="NÚCLEO" className="h-7 w-auto sm:h-8" />
