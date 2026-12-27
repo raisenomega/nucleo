@@ -81,3 +81,9 @@
   --primary-foreground: 222 24% 8%;
   color-scheme: dark;
 }
+/* Tipografía: el index global fuerza Syne en h1-h4 y DM Sans en el cuerpo. El Minimal usa Inter en TODO
+   su subtree (igual que el artefacto). Especificidad .rm-minimal + elemento gana sobre las reglas globales. */
+.rm-minimal, .rm-minimal h1, .rm-minimal h2, .rm-minimal h3, .rm-minimal h4,
+.rm-minimal p, .rm-minimal a, .rm-minimal span, .rm-minimal button, .rm-minimal input, .rm-minimal label {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}

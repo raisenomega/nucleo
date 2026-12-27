@@ -6,7 +6,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
 
 // Hero editorial minimal (ADN olsonkundig): panel claro a pantalla completa, sticky. Título grande + subtítulo
 // + CTA que baja al form del footer (lead flow). Lee de marketing_hero (seeded por SSR). Light-first.
-export function MinimalHero({ lang, hero }: { lang: Lang; hero: MarketingHeroRow | null }) {
+export function MinimalHero({ lang, hero, onDemo }: { lang: Lang; hero: MarketingHeroRow | null; onDemo: () => void }) {
   const es = lang === "es";
   const title = hero ? (es ? hero.titleEs : hero.titleEn) : "";
   const subtitle = hero ? (es ? hero.subtitleEs : hero.subtitleEn) : "";
@@ -17,7 +17,7 @@ export function MinimalHero({ lang, hero }: { lang: Lang; hero: MarketingHeroRow
         <h1 className="max-w-5xl font-bold text-foreground" style={{ fontSize: "var(--rm-hero)", lineHeight: 1.02, letterSpacing: "-0.02em" }}>{title}</h1>
         {subtitle && <p className="mt-8 max-w-2xl text-xl leading-relaxed text-muted-foreground md:text-2xl">{subtitle}</p>}
         <div className="mt-12 flex flex-wrap items-center gap-6">
-          <button type="button" onClick={() => scrollTo("site-footer")} className="inline-flex items-center gap-2 border-b-2 border-current pb-1 text-lg font-medium text-foreground transition-opacity hover:opacity-70">{cta}<ArrowUpRight size={20} /></button>
+          <button type="button" onClick={onDemo} className="inline-flex items-center gap-2 border-b-2 border-current pb-1 text-lg font-medium text-foreground transition-opacity hover:opacity-70">{cta}<ArrowUpRight size={20} /></button>
           <button type="button" onClick={() => scrollTo("m1")} className="text-lg text-muted-foreground transition-colors hover:text-foreground">{es ? "Ver módulos" : "See modules"}</button>
         </div>
       </div>
