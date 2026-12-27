@@ -19,6 +19,9 @@
   --color-ring: hsl(var(--ring));
   --font-display: var(--font-display);
   --font-body: var(--font-body);
+  /* Ecosistema Raisen: marca FIJA de plataforma (oro + tinta oscura), NO white-label por tenant. */
+  --color-raisen-gold: #eea62b;
+  --color-raisen-ink: #14151a;
 }
 
 :root {

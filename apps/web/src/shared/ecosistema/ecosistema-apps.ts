@@ -1,33 +1,41 @@
 import { Calculator, Landmark, ScrollText, type LucideIcon } from "lucide-react";
 import type { Locale } from "@shared/i18n/translations.keys";
 
-// App hermana del ecosistema Raisen. El nombre es marca propia del producto (no se traduce);
-// el tagline sí es bilingüe. `live=false` => se muestra como "Próximamente" (deshabilitada).
+// App del ecosistema Raisen. `icon` = ícono lucide; `img` = ruta a un SVG propio (ej. OMEGA).
+// `live=false` => se muestra como "Próximamente" (deshabilitada). NÚCLEO no se incluye (ya estás dentro).
 export type EcosistemaApp = {
   id: string;
   name: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  img?: string;
   url: string;
   tagline: Record<Locale, string>;
   live: boolean;
 };
 
-// NÚCLEO NO se incluye: si estás aquí, ya estás dentro (sería redundante). Solo los 3 hermanos.
 export const ECOSISTEMA_APPS: EcosistemaApp[] = [
+  {
+    id: "omega",
+    name: "OMEGA",
+    img: "/icons/omega.svg",
+    url: "https://www.omegaraisen.agency",
+    tagline: { es: "Marketing con IA", en: "AI marketing" },
+    live: true,
+  },
   {
     id: "cpa",
     name: "Portal CPA",
     icon: Calculator,
     url: "https://cpa.nucleoraisen.com",
-    tagline: { es: "Tu firma contable, digital", en: "Your accounting firm, digital" },
+    tagline: { es: "Tu firma contable", en: "Your accounting firm" },
     live: false,
   },
   {
     id: "decretos",
-    name: "Decretos Advisor",
+    name: "Decretos",
     icon: ScrollText,
     url: "https://decretos.nucleoraisen.com",
-    tagline: { es: "Decretos de exención fiscal", en: "Tax exemption decrees" },
+    tagline: { es: "Exención fiscal", en: "Tax exemption" },
     live: false,
   },
   {
@@ -35,12 +43,12 @@ export const ECOSISTEMA_APPS: EcosistemaApp[] = [
     name: "Legado",
     icon: Landmark,
     url: "https://legado.nucleoraisen.com",
-    tagline: { es: "Vende o hereda tu negocio", en: "Sell or pass on your business" },
+    tagline: { es: "Vende tu negocio", en: "Sell your business" },
     live: false,
   },
 ];
 
-export const ECOSISTEMA_LABELS: Record<Locale, { title: string; soon: string; close: string }> = {
-  es: { title: "Ecosistema Raisen", soon: "Pronto", close: "Cerrar" },
-  en: { title: "Raisen Ecosystem", soon: "Soon", close: "Close" },
+export const ECOSISTEMA_LABELS: Record<Locale, { pill: string; subtitle: string; soon: string; close: string }> = {
+  es: { pill: "ECOSISTEMA RAISEN", subtitle: "10 productos · 1 ecosistema", soon: "Pronto", close: "Cerrar" },
+  en: { pill: "RAISEN ECOSYSTEM", subtitle: "10 products · 1 ecosystem", soon: "Soon", close: "Close" },
 };
