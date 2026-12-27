@@ -40,6 +40,7 @@ export function AppLayout() {
         <header className="sticky top-0 z-30 flex items-start gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
           <GpsIndicator />
           <div className="flex-1" />
+          <EcosistemaButton />
           <button type="button" onClick={() => setBiblia(true)} title={t("bibliaOpen")}
             className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent text-foreground px-2.5 py-1.5 text-xs font-body font-semibold">
             <BookMarked className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("bibliaOpen")}</span>
@@ -56,7 +57,6 @@ export function AppLayout() {
             </button>
             <OwnerModeIndicator />
           </div>
-          <EcosistemaButton />
           <NotificationBell />
         </header>
         <main className="min-w-0 flex-1 bg-card pb-20 md:pb-0"><TrialBanner /><Outlet /></main>

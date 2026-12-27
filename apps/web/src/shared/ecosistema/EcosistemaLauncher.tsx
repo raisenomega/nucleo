@@ -1,6 +1,6 @@
-import { Grid3x3 } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { CenteredModal } from "@shared/components/CenteredModal";
+import { NineDotsIcon } from "@shared/ecosistema/NineDotsIcon";
 import { ECOSISTEMA_APPS, ECOSISTEMA_LABELS } from "@shared/ecosistema/ecosistema-apps";
 
 // Modal grid del lanzador del ecosistema. Las apps "Próximamente" se ven pero no navegan.
@@ -9,7 +9,7 @@ export function EcosistemaLauncher({ onClose }: { onClose: () => void }) {
   const L = ECOSISTEMA_LABELS[locale];
   const card = "flex flex-col items-center gap-2 rounded-2xl border border-border bg-background p-4 text-center transition";
   return (
-    <CenteredModal title={L.title} icon={<Grid3x3 className="h-4 w-4 text-primary" />} onClose={onClose} closeLabel={L.close}>
+    <CenteredModal title={L.title} icon={<NineDotsIcon className="h-4 w-4 text-primary" />} onClose={onClose} closeLabel={L.close}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {ECOSISTEMA_APPS.map((app) => {
           const Icon = app.icon;
