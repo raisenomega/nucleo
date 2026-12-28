@@ -1,11 +1,18 @@
 import { supabase } from "@shared/lib/supabase";
 import type { AuthResult, IAuthPort, Session } from "@identity/domain/auth.types";
 
-// Decodifica los claims del JWT (tenant_id/role los inyecta el custom_access_token_hook).
+// Decodifica el payload del JWT. Robusto: normaliza base64url (-_→+/ + padding, que atob exige) y un token
+// malformado cae a {} (fail-safe) en vez de lanzar y romper getSession/onAuthStateChange/signIn.
+function decodeJwtClaims(accessToken: string): Record<string, unknown> {
+  const payload = accessToken.split(".")[1] ?? "";
+  const b64 = payload.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(payload.length / 4) * 4, "=");
+  try { return JSON.parse(atob(b64)) as Record<string, unknown>; } catch { return {}; }
+}
+
+// Arma la Session de dominio (tenant_id/role los inyecta el custom_access_token_hook en los claims).
 // El nombre de la persona vive en user_metadata.full_name (lo setea el registro); por usuario y por tenant.
 function toSession(userId: string, email: string, accessToken: string, meta: Record<string, unknown>): Session {
-  const payload = accessToken.split(".")[1] ?? "";
-  const claims = JSON.parse(atob(payload)) as Record<string, unknown>;
+  const claims = decodeJwtClaims(accessToken);
   return {
     userId,
     email,
