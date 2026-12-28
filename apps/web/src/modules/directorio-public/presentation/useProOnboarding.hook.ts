@@ -9,7 +9,7 @@ const EMPTY: ProOnboardingInput = {
   licenseNumber: "", licenseBoard: "", yearsExperience: null, rateDisplay: "", coverageZone: "", bio: "",
 };
 
-// DIR-1d · Estado del onboarding. Si no hay sesión → redirige a login; si ya hay ficha → muestra estado.
+// DIR-1d · Estado del onboarding. El redirect por sesión lo decide ProAuthGuard; aquí solo se carga la ficha.
 export function useProOnboarding() {
   const [loading, setLoading] = useState(true);
   const [ficha, setFicha] = useState<MyProfessional | null>(null);
@@ -21,7 +21,7 @@ export function useProOnboarding() {
   useEffect(() => {
     void (async () => {
       const { data: s } = await supabase.auth.getSession();
-      if (!s.session) { window.location.assign("/pro/login"); return; }
+      if (!s.session) { setLoading(false); return; }
       const [mine, categories] = await Promise.all([getMyProfessional(), listDirectorioCategories()]);
       const name = s.session.user.user_metadata?.display_name;
       if (typeof name === "string" && name) setForm((f) => ({ ...f, displayName: name }));

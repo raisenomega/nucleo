@@ -1,10 +1,15 @@
 import { currentLang } from "@shared/seo/lang";
 import { DIR_COPY } from "@directorio-public/data/copy";
+import { ProAuthGuard } from "@directorio-public/presentation/ProAuthGuard";
 import { ProOnboardingForm } from "@directorio-public/presentation/ProOnboardingForm";
 import { useProOnboarding } from "@directorio-public/presentation/useProOnboarding.hook";
 
-// DIR-1d · Conector del onboarding. Decide entre cargando / estado "pendiente" / formulario.
+// DIR-1d · Conector del onboarding. El guard de sesión vive en ProAuthGuard (robusto/bfcache-safe).
 export function ProOnboarding() {
+  return <ProAuthGuard require="session"><ProOnboardingInner /></ProAuthGuard>;
+}
+
+function ProOnboardingInner() {
   const lang = currentLang() === "en" ? "en" : "es";
   const c = DIR_COPY[lang];
   const { loading, ficha, cats, form, set, submit, busy, err } = useProOnboarding();
