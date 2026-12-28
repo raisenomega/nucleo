@@ -56,6 +56,11 @@ export interface DealDetail extends DealSummary {
   readonly scope: string; readonly priceNote: string; readonly estimatedDays: number | null;
 }
 
+// DIR-4c · Mensaje in-house atado al deal (mine = lo envió el caller, resuelto en el servidor).
+export interface DealMessage {
+  readonly id: string; readonly body: string; readonly createdAt: string; readonly mine: boolean;
+}
+
 // DIR-1e · Ficha para moderación del super-admin (con credenciales, sin PII de contacto extra).
 export interface AdminProfessional {
   readonly userId: string; readonly slug: string; readonly displayName: string;
