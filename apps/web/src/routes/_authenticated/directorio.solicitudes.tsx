@@ -2,6 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@shared/i18n";
 import { TenantRequests } from "@directorio-public/presentation/TenantRequests";
+import { TenantDeals } from "@directorio-public/presentation/TenantDeals";
 
 export const Route = createFileRoute("/_authenticated/directorio/solicitudes")({
   component: TenantRequestsPage,
@@ -9,5 +10,11 @@ export const Route = createFileRoute("/_authenticated/directorio/solicitudes")({
 
 function TenantRequestsPage() {
   const { locale } = useI18n();
-  return <TenantRequests lang={locale === "en" ? "en" : "es"} />;
+  const lang = locale === "en" ? "en" : "es";
+  return (
+    <>
+      <TenantRequests lang={lang} />
+      <div className="mx-auto w-full max-w-2xl px-4 md:px-8"><TenantDeals lang={lang} /></div>
+    </>
+  );
 }

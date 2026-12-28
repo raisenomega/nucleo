@@ -6,6 +6,7 @@ import { useMyProfileView } from "@directorio-public/presentation/useMyProfileVi
 import { ProStatTiles } from "@directorio-public/presentation/ProStatTiles";
 import { ProfessionalCard } from "@directorio-public/presentation/ProfessionalCard";
 import { ProInbox } from "@directorio-public/presentation/ProInbox";
+import { ProDeals } from "@directorio-public/presentation/ProDeals";
 import { ProProfileModal } from "@directorio-public/presentation/ProProfileModal";
 import type { MyProfessional } from "@shared/directorio/professional.types";
 
@@ -38,6 +39,7 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
           <ProInbox c={c} embedded />
         </section>
       </div>
+      <ProDeals lang={lang} />
       {perfil && pro && <ProProfileModal lang={lang} c={c} pro={pro} onClose={() => setPerfil(false)} />}
     </div>
   );
