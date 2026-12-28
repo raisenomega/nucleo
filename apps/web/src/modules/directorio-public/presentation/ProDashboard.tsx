@@ -20,12 +20,14 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
   const { pro } = useMyProfileView();
   const nuevas = rows.filter((r) => r.status === "new" || r.status === "viewed").length;
   const propuestas = rows.filter((r) => r.status === "proposed").length;
+  const adjudicados = rows.filter((r) => r.status === "awarded").length;
+  const rechazados = rows.filter((r) => r.status === "declined").length;
   const [perfil, setPerfil] = useState(false);
   return (
     <div className="w-full p-4 md:p-6 lg:p-8">
       <h1 className="font-display text-2xl font-bold text-foreground">{c.dashWelcome} {ficha.displayName}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{c.dashActive}</p>
-      <ProStatTiles nuevas={nuevas} propuestas={propuestas} c={c} onViewProfile={() => setPerfil(true)} />
+      <ProStatTiles nuevas={nuevas} propuestas={propuestas} adjudicados={adjudicados} rechazados={rechazados} c={c} />
       <div className="mt-6 grid gap-6 lg:grid-cols-3 lg:items-start">
         <aside className="lg:col-span-1">
           <h2 className={H}>{c.navCard}</h2>
