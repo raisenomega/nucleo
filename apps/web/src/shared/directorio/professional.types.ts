@@ -11,3 +11,17 @@ export interface PublicProfessional {
   readonly coverageZone: string; readonly bio: string;
   readonly ratingAvg: number; readonly reviewsCount: number; readonly tier: string; readonly source: string;
 }
+
+// DIR-1d · Onboarding del profesional (lado autenticado).
+export interface ProOnboardingInput {
+  readonly displayName: string; readonly category: string; readonly specialty: string;
+  readonly services: readonly string[];
+  readonly licenseNumber: string; readonly licenseBoard: string;
+  readonly yearsExperience: number | null;
+  readonly rateDisplay: string; readonly coverageZone: string; readonly bio: string;
+}
+export interface MyProfessional {
+  readonly slug: string; readonly displayName: string; readonly category: string;
+  readonly specialty: string; readonly status: string;
+  readonly licenseVerified: boolean; readonly tier: string;
+}

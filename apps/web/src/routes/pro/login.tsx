@@ -7,7 +7,7 @@ import { signInProfessional } from "@shared/directorio/directorio-auth";
 
 export const Route = createFileRoute("/pro/login")({ component: ProLogin });
 
-// Login del profesional del Directorio (DIR-1c). Al entrar vuelve a "/" (en el subdominio = landing del Directorio).
+// Login del profesional del Directorio. Al entrar va al onboarding (DIR-1d): si ya tiene ficha ve su estado, si no, el formulario.
 function ProLogin() {
   const c = DIR_COPY[currentLang() === "en" ? "en" : "es"];
   const nav = useNavigate();
@@ -19,7 +19,7 @@ function ProLogin() {
     const inErr = await signInProfessional(f.email, f.pw);
     setBusy(false);
     if (inErr) return setErr(inErr);
-    void nav({ to: "/" });
+    void nav({ to: "/pro/unirse" });
   };
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
