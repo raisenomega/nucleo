@@ -23,6 +23,8 @@ export function useProOnboarding() {
       const { data: s } = await supabase.auth.getSession();
       if (!s.session) { window.location.assign("/pro/login"); return; }
       const [mine, categories] = await Promise.all([getMyProfessional(), listDirectorioCategories()]);
+      const name = s.session.user.user_metadata?.display_name;
+      if (typeof name === "string" && name) setForm((f) => ({ ...f, displayName: name }));
       setFicha(mine); setCats(categories); setLoading(false);
     })();
   }, []);
