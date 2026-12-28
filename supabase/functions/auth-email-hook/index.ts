@@ -9,7 +9,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 // Profesional del Directorio: sin tenant -> identidad de plataforma NÚCLEO + aterriza en el subdominio.
 const PRO_SOURCE = "professional_directory";
 const PRO_LOGIN = "https://directorio.nucleoraisen.com/pro/login";
-const PLATFORM_BRAND: Brand = { tenant_id: null, name: "Plataforma NÚCLEO", logo_url: "https://www.nucleoraisen.com/icons/nucleo-email-logo.png" };
+const PLATFORM_BRAND: Brand = { tenant_id: null, name: "Plataforma NÚCLEO", logo_url: null }; // logo va en TEXTO (render.ts), no img
 
 type EmailData = { token_hash: string; redirect_to: string; email_action_type: string; site_url: string };
 
@@ -18,8 +18,7 @@ async function brandFor(sb: ReturnType<typeof createClient>, email: string): Pro
   return (data as Brand | null) ?? { tenant_id: null, name: null, logo_url: null };
 }
 
-// El verify SIEMPRE vive en SB_URL (el proyecto), no en site_url (que aquí ya trae /auth/v1 y duplicaba la ruta).
-function actionUrl(d: EmailData): string {
+function actionUrl(d: EmailData): string { // verify SIEMPRE en SB_URL (site_url ya trae /auth/v1 y duplicaba)
   const base = SB_URL.replace(/\/+$/, "");
   return `${base}/auth/v1/verify?token=${encodeURIComponent(d.token_hash)}&type=${encodeURIComponent(d.email_action_type)}&redirect_to=${encodeURIComponent(d.redirect_to)}`;
 }
@@ -41,21 +40,22 @@ Deno.serve(async (req) => {
   if (!resendKey) return new Response(JSON.stringify({ error: { message: "resend key missing" } }), { status: 500 });
 
   const raw = await req.text();
-  let email = ""; let data: EmailData; let dryRun = false; let source = "";
+  let email = ""; let data: EmailData; let dryRun = false; let source = ""; let name = "";
 
   // Modo debug (solo con la service role en x-debug-key): prueba rendering/resolución sin firma ni activar el hook.
   if (req.headers.get("x-debug-key") === SERVICE && SERVICE) {
-    const b = JSON.parse(raw) as { email: string; action_type?: string; dry_run?: boolean; signup_source?: string };
-    email = b.email; dryRun = b.dry_run ?? true; source = b.signup_source ?? "";
+    const b = JSON.parse(raw) as { email: string; action_type?: string; dry_run?: boolean; signup_source?: string; display_name?: string };
+    email = b.email; dryRun = b.dry_run ?? true; source = b.signup_source ?? ""; name = b.display_name ?? "";
     data = { token_hash: "DEBUG", redirect_to: `${SB_URL}/debug`, email_action_type: b.action_type ?? "signup", site_url: SB_URL };
   } else {
     // Flujo real: validar la firma del hook de Supabase (standardwebhooks).
     if (!hookSecret) return new Response(JSON.stringify({ error: { message: "hook secret missing" } }), { status: 500 });
     try {
       const wh = new Webhook(hookSecret.startsWith("v1,") ? hookSecret.slice(3) : hookSecret);
-      const ev = wh.verify(raw, Object.fromEntries(req.headers)) as { user: { email: string; user_metadata?: { signup_source?: string } }; email_data: EmailData };
+      const ev = wh.verify(raw, Object.fromEntries(req.headers)) as { user: { email: string; user_metadata?: { signup_source?: string; display_name?: string } }; email_data: EmailData };
       email = ev.user.email; data = ev.email_data;
       source = typeof ev.user.user_metadata?.signup_source === "string" ? ev.user.user_metadata.signup_source : "";
+      name = typeof ev.user.user_metadata?.display_name === "string" ? ev.user.user_metadata.display_name : "";
     } catch (_e) {
       return new Response(JSON.stringify({ error: { message: "invalid signature" } }), { status: 401 });
     }
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
   if (isPro) data = { ...data, redirect_to: PRO_LOGIN };
   const t = isPro ? null : await brandFor(sb, email);
   const brand: Brand = t && t.tenant_id ? t : PLATFORM_BRAND;
-  const { subject, html } = renderAuthEmail(data.email_action_type, actionUrl(data), brand);
+  const { subject, html } = renderAuthEmail(data.email_action_type, actionUrl(data), brand, name);
   if (dryRun) return new Response(JSON.stringify({ ok: true, brand, subject, html }), { status: 200, headers: { "content-type": "application/json" } });
 
   const from = `${brand.name ?? "Cuenta"} <noreply@raisen.agency>`;

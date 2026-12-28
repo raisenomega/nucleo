@@ -1,46 +1,36 @@
-// R2a · HTML white-label de los correos de Auth. Si el tenant tiene marca -> su logo + nombre; si no
-// (dueño nuevo sin tenant) -> neutra de plataforma, SIN logo de cliente ni literal de marca de núcleo.
-// Email-safe: logo PNG alojado (Gmail descarta SVG/absolute raros), estilos inline, sin JS.
+// Correo de Auth email-safe (negro/blanco/oro NÚCLEO). Logo en TEXTO (Gmail rompe imgs externas). White-label de tenant si trae logo.
+import { buildEmail } from "./email-shell.ts";
 
 export type Brand = { tenant_id: string | null; name: string | null; logo_url: string | null };
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-// Copia por tipo de acción de Auth. Fallback a confirmación si el tipo es desconocido.
-const COPY: Record<string, { subject: string; lead: string; cta: string }> = {
-  signup: { subject: "Activa tu cuenta", lead: "Activa tu cuenta y comienza a disfrutar de las funciones y beneficios de la plataforma para tu negocio.", cta: "Activar mi cuenta" },
-  invite: { subject: "Confirma tu cuenta", lead: "Confirma tu correo para activar tu cuenta.", cta: "Confirmar mi cuenta" },
-  magiclink: { subject: "Tu enlace de acceso", lead: "Usa este enlace para iniciar sesión.", cta: "Iniciar sesión" },
-  recovery: { subject: "Recupera tu contraseña", lead: "Pediste restablecer tu contraseña.", cta: "Cambiar contraseña" },
-  email_change: { subject: "Confirma tu nuevo correo", lead: "Confirma este correo para completar el cambio.", cta: "Confirmar correo" },
+type Copy = { subject: string; heading: string; lead: string; cta: string; steps: string[] };
+const START = ["Confirma tu correo con el botón de arriba.", "Inicia sesión en tu panel.", "Configura tu negocio y empieza a trabajar."];
+const COPY: Record<string, Copy> = {
+  signup: { subject: "Activa tu cuenta", heading: "Confirma tu correo", lead: "Estás a un clic de activar tu cuenta. Confirma tu correo para empezar a usar la plataforma y todas sus herramientas.", cta: "Activar mi cuenta", steps: START },
+  invite: { subject: "Confirma tu cuenta", heading: "Confirma tu correo", lead: "Te invitaron a la plataforma. Confirma tu correo para activar tu acceso.", cta: "Confirmar mi cuenta", steps: START },
+  magiclink: { subject: "Tu enlace de acceso", heading: "Inicia sesión", lead: "Usa el botón para entrar a tu cuenta de forma segura. El enlace caduca pronto.", cta: "Iniciar sesión", steps: [] },
+  recovery: { subject: "Recupera tu contraseña", heading: "Restablece tu contraseña", lead: "Pediste cambiar tu contraseña. Usa el botón para elegir una nueva.", cta: "Cambiar contraseña", steps: [] },
+  email_change: { subject: "Confirma tu nuevo correo", heading: "Confirma el cambio", lead: "Confirma esta dirección para completar el cambio de correo de tu cuenta.", cta: "Confirmar correo", steps: [] },
 };
 
-export function renderAuthEmail(actionType: string, actionUrl: string, brand: Brand): { subject: string; html: string } {
+const NUCLEO_HEADER = `<div style="font:800 30px Arial;letter-spacing:.14em;color:#a88a54">NÚCLEO<span style="color:#ffffff">.</span></div><div style="font:700 11px Arial;letter-spacing:.12em;color:#9a9a9a;margin-top:8px">By Raisen.dev</div>`;
+
+export function renderAuthEmail(actionType: string, actionUrl: string, brand: Brand, name?: string): { subject: string; html: string } {
   const c = COPY[actionType] ?? COPY.signup;
-  const who = brand.name ? esc(brand.name) : null;
-  const subject = who ? `${c.subject} · ${who}` : c.subject;
   const isTenant = !!brand.tenant_id;
-  const header = brand.logo_url
-    ? `<img src="${esc(brand.logo_url)}" alt="${who ?? ""}" style="${isTenant ? "max-height:48px;max-width:200px;object-fit:contain" : "width:100%;max-width:300px;border-radius:10px"}">`
-    : who
-      ? `<div style="font-size:20px;font-weight:bold;color:#111827">${who}</div>`
-      : "";
+  const who = brand.name ? esc(brand.name) : "";
+  const nm = name ? esc(name) : "";
+  const subject = isTenant && who ? `${c.subject} · ${who}` : `${c.subject} · Plataforma NÚCLEO`;
+  const brandHeader = brand.logo_url
+    ? `<img src="${esc(brand.logo_url)}" alt="${who}" style="max-height:46px;max-width:220px">`
+    : NUCLEO_HEADER;
   const footer = isTenant
-    ? `Este correo fue enviado por la plataforma que ${who} usa para gestionar su negocio.`
-    : who
-      ? `${who} · nucleoraisen.com`
-      : "Este es un correo automático de seguridad de tu cuenta.";
-  const html =
-    `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1f2937">`
-    + (header ? `<div style="text-align:center;margin-bottom:20px">${header}</div>` : "")
-    + `<p style="font-size:16px">Hola,</p>`
-    + `<p style="font-size:16px">${c.lead}</p>`
-    + `<p style="text-align:center;margin:28px 0"><a href="${esc(actionUrl)}" `
-    + `style="background:#111827;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:bold;display:inline-block">${c.cta}</a></p>`
-    + `<p style="font-size:13px;color:#6b7280">Si el botón no funciona, copia y pega este enlace:<br><span style="word-break:break-all">${esc(actionUrl)}</span></p>`
-    + `<hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">`
-    + `<p style="font-size:12px;color:#9ca3af">${footer} Si no reconoces esta solicitud, ignora este correo.</p>`
-    + `</div>`;
+    ? `Enviado por la plataforma que ${who} usa para gestionar su negocio. Si no reconoces esta solicitud, ignora este correo.`
+    : `Plataforma NÚCLEO · nucleoraisen.com — Si no reconoces esta solicitud, ignora este correo.`;
+  const greeting = `Hola${nm ? ` ${nm}` : ""},`;
+  const html = buildEmail({ brandHeader, dark: !isTenant, greeting, heading: c.heading, lead: c.lead, steps: c.steps, ctaLabel: c.cta, ctaUrl: actionUrl, footer });
   return { subject, html };
 }
