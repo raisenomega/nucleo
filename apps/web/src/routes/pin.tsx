@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@shared/lib/supabase";
+import { useBfcacheReload } from "@shared/lib/useBfcacheReload";
 
 export const Route = createFileRoute("/pin")({
   component: Pin,
 });
 
 function Pin() {
+  useBfcacheReload();
   const navigate = useNavigate();
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +20,7 @@ function Pin() {
     setError(null);
     const { data, error: rpcError } = await supabase.rpc("verify_my_pin", { pin });
     setBusy(false);
-    if (!rpcError && data === true) void navigate({ to: "/dashboard" });
+    if (!rpcError && data === true) void navigate({ to: "/dashboard", replace: true });
     else setError("PIN incorrecto");
   }
 

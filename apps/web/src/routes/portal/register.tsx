@@ -21,7 +21,7 @@ function PortalRegister() {
     const up = await signUpCustomer(f.email, f.pw, { tenantId, name: f.name, phone: f.phone }); if (up) { setBusy(false); return setErr(up); }
     if (tenantId) setPending({ tenantId, name: f.name, phone: f.phone }); // el guard completa el perfil tras confirmar/login
     const inErr = await signInCustomer(f.email, f.pw); // confirmación OFF → sesión lista; ON → cae a "revisa tu correo"
-    if (!inErr && tenantId) { await registerCustomer(tenantId, f.name, f.phone); setBusy(false); return void nav({ to: "/portal" }); }
+    if (!inErr && tenantId) { await registerCustomer(tenantId, f.name, f.phone); setBusy(false); return void nav({ to: "/portal", replace: true }); }
     setBusy(false); setSent(true);
   };
   if (sent) return <main className="flex min-h-screen items-center justify-center bg-background p-4 text-foreground"><p className="max-w-sm text-center text-sm text-muted-foreground">{t("pConfirmEmail")}</p></main>;
