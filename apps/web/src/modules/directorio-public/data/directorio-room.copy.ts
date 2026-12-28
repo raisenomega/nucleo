@@ -6,6 +6,7 @@ export const DIR_ROOM_COPY = {
     dealsEmpty: "No tienes trabajos adjudicados todavía.", loading: "Cargando…", notFound: "Sala no encontrada.",
     counterpartPro: "Negocio", counterpartTenant: "Profesional", service: "Servicio", scope: "Alcance",
     agreedPrice: "Precio acordado", estDays: "Días estimados", days: "días", open: "Abrir sala",
+    messages: "Mensajes", msgEmpty: "Aún no hay mensajes. Escribe el primero.", msgPlaceholder: "Escribe un mensaje…", msgSend: "Enviar", me: "Tú",
     stage: { awarded: "Adjudicado", in_progress: "En progreso", delivered: "Entregado", completed: "Completado", cancelled: "Cancelado" } as Record<string, string>,
   },
   en: {
@@ -13,6 +14,7 @@ export const DIR_ROOM_COPY = {
     dealsEmpty: "You have no awarded work yet.", loading: "Loading…", notFound: "Room not found.",
     counterpartPro: "Business", counterpartTenant: "Professional", service: "Service", scope: "Scope",
     agreedPrice: "Agreed price", estDays: "Estimated days", days: "days", open: "Open room",
+    messages: "Messages", msgEmpty: "No messages yet. Write the first one.", msgPlaceholder: "Write a message…", msgSend: "Send", me: "You",
     stage: { awarded: "Awarded", in_progress: "In progress", delivered: "Delivered", completed: "Completed", cancelled: "Cancelled" } as Record<string, string>,
   },
 } as const;
