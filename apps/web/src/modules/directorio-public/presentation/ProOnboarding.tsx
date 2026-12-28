@@ -43,7 +43,7 @@ function ProStatusCard({ c, ficha }: { c: Copy; ficha: MyProfessional }) {
         <h1 className="font-display text-2xl font-bold">{title}</h1>
         <p className="text-sm text-muted-foreground">{body}</p>
         {active && ficha.slug ? (
-          <Link to="/pro/$slug" params={{ slug: ficha.slug }} className="inline-block pt-1 text-sm font-bold text-foreground underline">{c.cardViewProfile}</Link>
+          <Link to="/pro/perfil" className="inline-block pt-1 text-sm font-bold text-foreground underline">{c.cardViewProfile}</Link>
         ) : null}
       </div>
     </main>
