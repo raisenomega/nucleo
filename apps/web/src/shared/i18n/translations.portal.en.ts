@@ -8,6 +8,7 @@ export const enPortal = {
   navMenu: "Menu",
   pCatalog: "Catalog", pAvailable: "Available", pLoadMore: "Load more", pLoading: "Loading…", pCatalogError: "Could not load the catalog.", pFeatured: "Featured", pPortalTagline: "Your whole business, in one place",
   pComingSoon: "Coming soon", pWelcome: "Hi", pMyProfile: "My profile", pPhoto: "Profile photo", signOut: "Sign out",
+  pDirJoin: "Join our ecosystem", pDirJoinHint: "Find and hire certified professionals in Puerto Rico — or list yourself as a professional and receive requests.",
   pCompleteProfile: "Complete your profile", pCompleteHint: "Your details are reused when you request a service.",
   pFullName: "Full name", pPhone: "Phone", pPhoneLocked: "To change your phone, please contact the business.", pAddress: "Address", pCity: "City", pState: "State", pZip: "ZIP code",
   pContactPref: "Contact preference", pLanguage: "Language", pNotesTeam: "Notes for the team", pNotesHint: "e.g. gate code 1234, dog in the yard",

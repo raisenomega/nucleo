@@ -8,6 +8,7 @@ export const esPortal = {
   navMenu: "Menú",
   pCatalog: "Catálogo", pAvailable: "Disponible", pLoadMore: "Ver más", pLoading: "Cargando…", pCatalogError: "No se pudo cargar el catálogo.", pFeatured: "Destacado", pPortalTagline: "Todo tu negocio, en un solo lugar",
   pComingSoon: "Próximamente", pWelcome: "Hola", pMyProfile: "Mi perfil", pPhoto: "Foto de perfil", signOut: "Cerrar sesión",
+  pDirJoin: "Únete a nuestro ecosistema", pDirJoinHint: "Encuentra y contrata profesionales certificados de Puerto Rico — o enlístate como profesional y recibe solicitudes.",
   pCompleteProfile: "Completa tu perfil", pCompleteHint: "Tus datos se reutilizan al solicitar un servicio.",
   pFullName: "Nombre completo", pPhone: "Teléfono", pPhoneLocked: "Para cambiar tu teléfono, contacta al negocio.", pAddress: "Dirección", pCity: "Ciudad", pState: "Estado", pZip: "Código postal",
   pContactPref: "Preferencia de contacto", pLanguage: "Idioma", pNotesTeam: "Notas para el equipo", pNotesHint: "Ej: portón con código 1234, perro en el patio",
