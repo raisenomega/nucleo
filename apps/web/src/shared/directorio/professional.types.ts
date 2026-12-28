@@ -1,0 +1,13 @@
+// DIR-0 · Directorio de profesionales (BC en shared/, patrón shared/portal). Tipos del lado PÚBLICO (sin PII de contacto).
+export interface DirectorioCategory {
+  readonly key: string; readonly labelEs: string; readonly labelEn: string;
+  readonly icon: string; readonly licenseBoard: string; readonly sortOrder: number;
+}
+export interface PublicProfessional {
+  readonly slug: string; readonly displayName: string; readonly avatarUrl: string;
+  readonly category: string; readonly specialty: string; readonly services: readonly string[];
+  readonly licenseNumber: string; readonly licenseVerified: boolean; readonly yearsExperience: number | null;
+  readonly rateDisplay: string; readonly availabilityStatus: string; readonly availabilityNote: string;
+  readonly coverageZone: string; readonly bio: string;
+  readonly ratingAvg: number; readonly reviewsCount: number; readonly tier: string; readonly source: string;
+}
