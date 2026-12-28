@@ -23,7 +23,7 @@ function ProLoginForm() {
     e.preventDefault(); setBusy(true); setErr(null);
     const inErr = await signInProfessional(f.email, f.pw);
     setBusy(false);
-    if (inErr) return setErr(inErr);
+    if (inErr) return setErr(inErr === "not_professional" ? c.loginNotPro : inErr);
     void nav({ to: "/pro/unirse", replace: true });
   };
   return (
