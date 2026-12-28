@@ -1,31 +1,35 @@
-import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Inbox, User, Eye } from "lucide-react";
 import { currentLang } from "@shared/seo/lang";
 import { PRO_PORTAL_COPY } from "@directorio-public/data/pro-portal.copy";
 import { useProRequests } from "@directorio-public/presentation/useProRequests.hook";
+import { ProActionCard } from "@directorio-public/presentation/ProActionCard";
+import { ProDashboardModals, type ProModal } from "@directorio-public/presentation/ProDashboardModals";
 import type { MyProfessional } from "@shared/directorio/professional.types";
 
-const TILE = "rounded-xl bg-secondary/50 p-4";
-
-// DIR-R3 · Dashboard cohesivo del profesional activo (landing del portal): saludo + stat tiles derivados del
-// inbox (sin data nueva) + accesos rápidos. Para pending/rejected se sigue mostrando el mensaje de estado.
+// DIR-R4 · Portal del pro en UNA sola pantalla: saludo + 3 cards (estilo tarjeta del tenant) clickeables que
+// abren su detalle en modal (ScreenModal "que sube"), sin navegar. Reemplaza los <Link> a páginas aparte.
 export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
-  const c = PRO_PORTAL_COPY[currentLang() === "en" ? "en" : "es"];
+  const lang = currentLang() === "en" ? "en" : "es";
+  const c = PRO_PORTAL_COPY[lang];
   const { rows } = useProRequests();
   const nuevas = rows.filter((r) => r.status === "new" || r.status === "viewed").length;
   const propuestas = rows.filter((r) => r.status === "proposed").length;
+  const [modal, setModal] = useState<ProModal | null>(null);
   return (
-    <div className="mx-auto w-full max-w-2xl p-4 sm:p-8">
-      <h1 className="font-display text-2xl font-bold">{c.dashHi} {ficha.displayName}</h1>
+    <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
+      <h1 className="font-display text-2xl font-bold text-foreground">{c.dashHi} {ficha.displayName}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{c.dashActive}</p>
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        <div className={TILE}><p className="font-display text-2xl font-bold">{nuevas}</p><p className="text-xs text-muted-foreground">{c.dashNew}</p></div>
-        <div className={TILE}><p className="font-display text-2xl font-bold">{propuestas}</p><p className="text-xs text-muted-foreground">{c.dashProposed}</p></div>
-        <div className={TILE}><p className="font-display text-sm font-bold text-foreground">{c.dashActiveTag}</p><p className="text-xs text-muted-foreground">{c.dashProfile}</p></div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ProActionCard icon={<Inbox className="h-5 w-5" />} title={c.navRequests}
+          subtitle={`${propuestas} ${c.dashProposed.toLowerCase()}`} metric={nuevas > 0 ? String(nuevas) : undefined}
+          onClick={() => setModal("requests")} />
+        <ProActionCard icon={<User className="h-5 w-5" />} title={c.navCard}
+          subtitle={ficha.specialty || c.dashCardSub} onClick={() => setModal("card")} />
+        <ProActionCard icon={<Eye className="h-5 w-5" />} title={c.navProfile}
+          subtitle={c.dashActiveTag} onClick={() => setModal("profile")} />
       </div>
-      <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-        <Link to="/pro/solicitudes" className="flex-1 rounded-lg bg-primary p-3 text-center text-sm font-bold text-primary-foreground">{c.dashGoRequests}</Link>
-        <Link to="/pro/perfil" className="flex-1 rounded-lg bg-secondary p-3 text-center text-sm font-bold text-foreground">{c.dashGoProfile}</Link>
-      </div>
+      {modal && <ProDashboardModals which={modal} lang={lang} c={c} onClose={() => setModal(null)} onOpen={setModal} />}
     </div>
   );
 }
