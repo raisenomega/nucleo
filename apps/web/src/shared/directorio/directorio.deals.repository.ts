@@ -1,0 +1,30 @@
+// DIR-4a · Adjudicación (lado tenant): listar solicitudes propias, sus propuestas, y aceptar una.
+import { supabase } from "@shared/lib/supabase";
+import type { TenantRequest, TenantProposal } from "./professional.types";
+
+interface ReqRow { id: string; category: string; service_type: string; detail: string; urgency: string; status: string; created_at: string; proposals_count: number | null; }
+interface PropRow { id: string; professional_slug: string; professional_name: string; scope: string; price_amount: number | null; price_note: string | null; estimated_days: number | null; status: string; created_at: string; }
+
+export async function listTenantRequests(): Promise<TenantRequest[]> {
+  const { data, error } = await supabase.rpc("tenant_list_requests");
+  if (error) throw new Error(error.message);
+  return ((data as ReqRow[] | null) ?? []).map((r) => ({
+    id: r.id, category: r.category, serviceType: r.service_type, detail: r.detail,
+    urgency: r.urgency, status: r.status, createdAt: r.created_at, proposalsCount: Number(r.proposals_count ?? 0),
+  }));
+}
+
+export async function listTenantProposals(requestId: string): Promise<TenantProposal[]> {
+  const { data, error } = await supabase.rpc("tenant_list_proposals", { _request_id: requestId });
+  if (error) throw new Error(error.message);
+  return ((data as PropRow[] | null) ?? []).map((p) => ({
+    id: p.id, professionalSlug: p.professional_slug, professionalName: p.professional_name,
+    scope: p.scope, priceAmount: p.price_amount, priceNote: p.price_note ?? "",
+    estimatedDays: p.estimated_days, status: p.status, createdAt: p.created_at,
+  }));
+}
+
+export async function acceptProposal(proposalId: string): Promise<string | null> {
+  const { error } = await supabase.rpc("accept_proposal", { _proposal_id: proposalId });
+  return error ? error.message : null;
+}

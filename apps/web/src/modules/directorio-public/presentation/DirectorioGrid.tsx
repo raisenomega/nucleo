@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Inbox } from "lucide-react";
 import type { DirectorioCategory, PublicProfessional } from "@shared/directorio/professional.types";
 import type { DirectorioFilterState } from "@shared/directorio/directorio.filters";
 import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
+import { DIR_TENANT_COPY } from "@directorio-public/data/directorio-tenant.copy";
 import { DirectorioFilters } from "./DirectorioFilters";
 import { ProfessionalCard } from "./ProfessionalCard";
 import { ProfessionalProfileModal } from "./ProfessionalProfileModal";
@@ -18,9 +21,14 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
   const [requesting, setRequesting] = useState<PublicProfessional | null>(null);
   return (
     <div className="space-y-5 p-4 md:p-8">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-foreground">{c.gridTitle}</h1>
-        <p className="text-sm text-muted-foreground">{c.gridSub}</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-foreground">{c.gridTitle}</h1>
+          <p className="text-sm text-muted-foreground">{c.gridSub}</p>
+        </div>
+        <Link to="/directorio/solicitudes" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground hover:bg-secondary/70">
+          <Inbox className="h-4 w-4" />{DIR_TENANT_COPY[lang].myRequests}
+        </Link>
       </div>
       <DirectorioFilters lang={lang} categories={categories} locations={locations} filters={filters} onChange={onChange} />
       {loading ? (
