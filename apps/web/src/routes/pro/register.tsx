@@ -1,22 +1,21 @@
-import { useEffect, useId, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { supabase } from "@shared/lib/supabase";
+import { useId, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PasswordInput } from "@shared/components/PasswordInput";
 import { currentLang } from "@shared/seo/lang";
 import { DIR_COPY } from "@directorio-public/data/copy";
 import { signUpProfessional } from "@shared/directorio/directorio-auth";
+import { ProAuthGuard } from "@directorio-public/presentation/ProAuthGuard";
 
 export const Route = createFileRoute("/pro/register")({ component: ProRegister });
 
 // Registro del profesional del Directorio (DIR-1c). Crea la cuenta con signup_source='professional_directory'
-// → el trigger NO crea tenant/trial/rol. El perfil (ficha) se llena en el onboarding (DIR-1d).
+// → el trigger NO crea tenant/trial/rol. El guard anti-sesión vive en ProAuthGuard (robusto/bfcache-safe).
 function ProRegister() {
+  return <ProAuthGuard require="anon"><ProRegisterForm /></ProAuthGuard>;
+}
+
+function ProRegisterForm() {
   const c = DIR_COPY[currentLang() === "en" ? "en" : "es"];
-  const nav = useNavigate();
-  // Seguridad: con sesión activa el registro no debe ser accesible (ni por back) → al onboarding con replace.
-  useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => { if (data.session) void nav({ to: "/pro/unirse", replace: true }); });
-  }, [nav]);
   const [f, setF] = useState({ name: "", email: "", pw: "", pw2: "" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
