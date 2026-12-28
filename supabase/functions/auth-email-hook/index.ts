@@ -1,6 +1,4 @@
-// Edge: Send Email Hook de Auth. Manda los correos por Resend con la marca del TENANT del destinatario (white-label)
-// o neutra si no hay tenant (profesional del Directorio). Firma standardwebhooks, verify_jwt=false (NUNCA
-// --no-verify-jwt). Deploy: supabase functions deploy auth-email-hook. Vault: resend_api_key + auth_email_hook_secret.
+// Edge: Send Email Hook de Auth. Resend con marca del TENANT (white-label) o de plataforma NÚCLEO si no hay tenant. Firma standardwebhooks, verify_jwt=false (NUNCA --no-verify-jwt). Deploy: supabase functions deploy auth-email-hook. Vault: resend_api_key + auth_email_hook_secret.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 import { renderAuthEmail, type Brand } from "./render.ts";
@@ -8,9 +6,10 @@ import { renderAuthEmail, type Brand } from "./render.ts";
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-// Profesional del Directorio: sin tenant -> correo NEUTRO (sin logo de cliente) + aterriza en el subdominio.
+// Profesional del Directorio: sin tenant -> identidad de plataforma NÚCLEO + aterriza en el subdominio.
 const PRO_SOURCE = "professional_directory";
 const PRO_LOGIN = "https://directorio.nucleoraisen.com/pro/login";
+const PLATFORM_BRAND: Brand = { tenant_id: null, name: "Plataforma NÚCLEO", logo_url: "https://www.nucleoraisen.com/icons/nucleo-email-logo.png" };
 
 type EmailData = { token_hash: string; redirect_to: string; email_action_type: string; site_url: string };
 
@@ -62,9 +61,10 @@ Deno.serve(async (req) => {
     }
   }
 
-  const isPro = source === PRO_SOURCE; // sin tenant -> marca NEUTRA + redirect al subdominio (ver PRO_SOURCE arriba)
+  const isPro = source === PRO_SOURCE; // sin tenant -> plataforma NÚCLEO + redirect al subdominio (ver PRO_SOURCE arriba)
   if (isPro) data = { ...data, redirect_to: PRO_LOGIN };
-  const brand = isPro ? { tenant_id: null, name: null, logo_url: null } : await brandFor(sb, email);
+  const t = isPro ? null : await brandFor(sb, email);
+  const brand: Brand = t && t.tenant_id ? t : PLATFORM_BRAND;
   const { subject, html } = renderAuthEmail(data.email_action_type, actionUrl(data), brand);
   if (dryRun) return new Response(JSON.stringify({ ok: true, brand, subject, html }), { status: 200, headers: { "content-type": "application/json" } });
 

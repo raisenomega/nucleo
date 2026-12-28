@@ -20,14 +20,17 @@ export function renderAuthEmail(actionType: string, actionUrl: string, brand: Br
   const c = COPY[actionType] ?? COPY.signup;
   const who = brand.name ? esc(brand.name) : null;
   const subject = who ? `${c.subject} · ${who}` : c.subject;
+  const isTenant = !!brand.tenant_id;
   const header = brand.logo_url
-    ? `<img src="${esc(brand.logo_url)}" alt="${who ?? ""}" style="max-height:48px;max-width:200px;object-fit:contain">`
+    ? `<img src="${esc(brand.logo_url)}" alt="${who ?? ""}" style="${isTenant ? "max-height:48px;max-width:200px;object-fit:contain" : "width:100%;max-width:300px;border-radius:10px"}">`
     : who
       ? `<div style="font-size:20px;font-weight:bold;color:#111827">${who}</div>`
       : "";
-  const footer = who
+  const footer = isTenant
     ? `Este correo fue enviado por la plataforma que ${who} usa para gestionar su negocio.`
-    : "Este es un correo automático de seguridad de tu cuenta.";
+    : who
+      ? `${who} · nucleoraisen.com`
+      : "Este es un correo automático de seguridad de tu cuenta.";
   const html =
     `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1f2937">`
     + (header ? `<div style="text-align:center;margin-bottom:20px">${header}</div>` : "")
