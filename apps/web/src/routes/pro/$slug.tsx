@@ -11,5 +11,5 @@ function ProProfilePage() {
   const { pro, loading } = useProfessionalProfile(slug);
   const lang = currentLang() === "en" ? "en" : "es";
   if (loading) return <main className="px-6 py-24 text-center text-muted-foreground">…</main>;
-  return <ProfessionalProfile lang={lang} p={pro} />;
+  return <ProfessionalProfile lang={lang} p={pro} variant="public" />;
 }
