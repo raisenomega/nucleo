@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { LogOut, User, Inbox } from "lucide-react";
+import { LogOut, User, Inbox, Eye } from "lucide-react";
 import { currentLang } from "@shared/seo/lang";
 import { PRO_PORTAL_COPY } from "@directorio-public/data/pro-portal.copy";
 import { signOutProfessional } from "@shared/directorio/directorio-auth";
@@ -24,6 +24,7 @@ export function ProSidebar({ title, open, onClose }: { title: string; open: bool
         <nav className="no-scrollbar flex-1 space-y-1 overflow-y-auto p-2" onClick={onClose}>
           <Link to="/pro/unirse" className={cls(pathname.startsWith("/pro/unirse"))}><User className="h-5 w-5 shrink-0" /><span>{c.navCard}</span></Link>
           <Link to="/pro/solicitudes" className={cls(pathname.startsWith("/pro/solicitudes"))}><Inbox className="h-5 w-5 shrink-0" /><span>{c.navRequests}</span></Link>
+          <Link to="/pro/perfil" className={cls(pathname.startsWith("/pro/perfil"))}><Eye className="h-5 w-5 shrink-0" /><span>{c.navProfile}</span></Link>
         </nav>
         <button type="button" onClick={onSignOut} className="flex items-center gap-3 border-t border-border px-4 py-4 text-left text-sm font-body hover:bg-secondary">
           <LogOut className="h-5 w-5 shrink-0" /><span>{c.signOut}</span>

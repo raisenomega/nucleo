@@ -4,7 +4,10 @@ export type ProPortalLang = "es" | "en";
 export const PRO_PORTAL_COPY = {
   es: {
     brand: "Directorio", menu: "Menú", signOut: "Cerrar sesión",
-    navCard: "Mi tarjeta", navRequests: "Solicitudes", loading: "Cargando…",
+    navCard: "Mi tarjeta", navRequests: "Solicitudes", navProfile: "Mi perfil", loading: "Cargando…",
+    dashHi: "Hola,", dashActive: "Tu perfil está activo en el directorio.", dashNew: "Solicitudes nuevas",
+    dashProposed: "Propuestas enviadas", dashActiveTag: "Activo", dashProfile: "Perfil",
+    dashGoRequests: "Ver solicitudes", dashGoProfile: "Ver mi perfil",
     inboxTitle: "Solicitudes entrantes",
     inboxSub: "Las solicitudes de servicio que te envían los negocios aparecen aquí.",
     inboxEmpty: "Aún no tienes solicitudes. Cuando un negocio te contacte, la verás aquí.",
@@ -16,7 +19,10 @@ export const PRO_PORTAL_COPY = {
   },
   en: {
     brand: "Directory", menu: "Menu", signOut: "Sign out",
-    navCard: "My card", navRequests: "Requests", loading: "Loading…",
+    navCard: "My card", navRequests: "Requests", navProfile: "My profile", loading: "Loading…",
+    dashHi: "Hi,", dashActive: "Your profile is active in the directory.", dashNew: "New requests",
+    dashProposed: "Proposals sent", dashActiveTag: "Active", dashProfile: "Profile",
+    dashGoRequests: "View requests", dashGoProfile: "View my profile",
     inboxTitle: "Incoming requests",
     inboxSub: "The service requests businesses send you appear here.",
     inboxEmpty: "No requests yet. When a business contacts you, it will show up here.",
