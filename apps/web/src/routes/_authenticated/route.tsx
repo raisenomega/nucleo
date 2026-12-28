@@ -1,4 +1,5 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, redirect } from "@tanstack/react-router";
+import { isDirectorioHost } from "@shared/seo/host";
 import { SessionProvider, useSession } from "@shared/providers/SessionProvider";
 import { ModuleAccessProvider } from "@shared/providers/ModuleAccessProvider";
 import { BrandProvider } from "@shared/providers/BrandProvider";
@@ -10,6 +11,10 @@ import { MfaGate } from "@shared/components/MfaGate";
 import { GpsProvider } from "@shared/gps/GpsProvider";
 
 export const Route = createFileRoute("/_authenticated")({
+  // Aislamiento de host (SSR-safe, isomórfico): el app de tenant NO vive en el subdominio del Directorio. Sin
+  // este gate, rutas como /directorio (_authenticated) renderizaban el dashboard/BillingGate del tenant en
+  // directorio.nucleoraisen.com (cruce de contextos). beforeLoad redirige a "/" = la superficie pública del Directorio.
+  beforeLoad: () => { if (isDirectorioHost()) throw redirect({ to: "/" }); },
   component: AuthenticatedRoute,
 });
 
