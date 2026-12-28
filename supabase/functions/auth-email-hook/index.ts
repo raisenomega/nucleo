@@ -1,17 +1,16 @@
-// Edge Function: Send Email Hook de Supabase Auth. Toma los correos de Auth (confirmar/recuperar/magic link)
-// y los manda por Resend con la marca del TENANT del destinatario (white-label duro), o neutra de plataforma
-// si no hay tenant. Arregla de raíz el cruce de identidad (antes: template global con logo de otro tenant).
-//
-// Seguridad: Supabase firma el request con el secreto del hook (standardwebhooks), NO con JWT de usuario
-// -> verify_jwt=false en config.toml (NUNCA --no-verify-jwt), auth = validar la firma. Calco de stripe-webhook.
-// Deploy (Jojo): supabase functions deploy auth-email-hook
-// Secretos en Vault: resend_api_key (ya existe) + auth_email_hook_secret (lo pega el dueño en R2b).
+// Edge: Send Email Hook de Auth. Manda los correos por Resend con la marca del TENANT del destinatario (white-label)
+// o neutra si no hay tenant (profesional del Directorio). Firma standardwebhooks, verify_jwt=false (NUNCA
+// --no-verify-jwt). Deploy: supabase functions deploy auth-email-hook. Vault: resend_api_key + auth_email_hook_secret.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 import { renderAuthEmail, type Brand } from "./render.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+// Profesional del Directorio: sin tenant -> correo NEUTRO (sin logo de cliente) + aterriza en el subdominio.
+const PRO_SOURCE = "professional_directory";
+const PRO_LOGIN = "https://directorio.nucleoraisen.com/pro/login";
 
 type EmailData = { token_hash: string; redirect_to: string; email_action_type: string; site_url: string };
 
@@ -20,8 +19,9 @@ async function brandFor(sb: ReturnType<typeof createClient>, email: string): Pro
   return (data as Brand | null) ?? { tenant_id: null, name: null, logo_url: null };
 }
 
+// El verify SIEMPRE vive en SB_URL (el proyecto), no en site_url (que aquí ya trae /auth/v1 y duplicaba la ruta).
 function actionUrl(d: EmailData): string {
-  const base = d.site_url.replace(/\/+$/, "");
+  const base = SB_URL.replace(/\/+$/, "");
   return `${base}/auth/v1/verify?token=${encodeURIComponent(d.token_hash)}&type=${encodeURIComponent(d.email_action_type)}&redirect_to=${encodeURIComponent(d.redirect_to)}`;
 }
 
@@ -42,26 +42,29 @@ Deno.serve(async (req) => {
   if (!resendKey) return new Response(JSON.stringify({ error: { message: "resend key missing" } }), { status: 500 });
 
   const raw = await req.text();
-  let email = ""; let data: EmailData; let dryRun = false;
+  let email = ""; let data: EmailData; let dryRun = false; let source = "";
 
   // Modo debug (solo con la service role en x-debug-key): prueba rendering/resolución sin firma ni activar el hook.
   if (req.headers.get("x-debug-key") === SERVICE && SERVICE) {
-    const b = JSON.parse(raw) as { email: string; action_type?: string; dry_run?: boolean };
-    email = b.email; dryRun = b.dry_run ?? true;
+    const b = JSON.parse(raw) as { email: string; action_type?: string; dry_run?: boolean; signup_source?: string };
+    email = b.email; dryRun = b.dry_run ?? true; source = b.signup_source ?? "";
     data = { token_hash: "DEBUG", redirect_to: `${SB_URL}/debug`, email_action_type: b.action_type ?? "signup", site_url: SB_URL };
   } else {
     // Flujo real: validar la firma del hook de Supabase (standardwebhooks).
     if (!hookSecret) return new Response(JSON.stringify({ error: { message: "hook secret missing" } }), { status: 500 });
     try {
       const wh = new Webhook(hookSecret.startsWith("v1,") ? hookSecret.slice(3) : hookSecret);
-      const ev = wh.verify(raw, Object.fromEntries(req.headers)) as { user: { email: string }; email_data: EmailData };
+      const ev = wh.verify(raw, Object.fromEntries(req.headers)) as { user: { email: string; user_metadata?: { signup_source?: string } }; email_data: EmailData };
       email = ev.user.email; data = ev.email_data;
+      source = typeof ev.user.user_metadata?.signup_source === "string" ? ev.user.user_metadata.signup_source : "";
     } catch (_e) {
       return new Response(JSON.stringify({ error: { message: "invalid signature" } }), { status: 401 });
     }
   }
 
-  const brand = await brandFor(sb, email);
+  const isPro = source === PRO_SOURCE; // sin tenant -> marca NEUTRA + redirect al subdominio (ver PRO_SOURCE arriba)
+  if (isPro) data = { ...data, redirect_to: PRO_LOGIN };
+  const brand = isPro ? { tenant_id: null, name: null, logo_url: null } : await brandFor(sb, email);
   const { subject, html } = renderAuthEmail(data.email_action_type, actionUrl(data), brand);
   if (dryRun) return new Response(JSON.stringify({ ok: true, brand, subject, html }), { status: 200, headers: { "content-type": "application/json" } });
 
