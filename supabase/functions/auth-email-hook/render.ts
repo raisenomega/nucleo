@@ -7,7 +7,7 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 type Copy = { subject: string; heading: string; lead: string; cta: string; steps: string[] };
-const START = ["Confirma tu correo con el botón de arriba.", "Inicia sesión en tu panel.", "Configura tu negocio y empieza a trabajar."];
+const START = ["Confirma tu correo con el botón de abajo.", "Inicia sesión en tu panel.", "Configura tu negocio y empieza a trabajar."];
 const COPY: Record<string, Copy> = {
   signup: { subject: "Activa tu cuenta", heading: "Confirma tu correo", lead: "Estás a un clic de activar tu cuenta. Confirma tu correo para empezar a usar la plataforma y todas sus herramientas.", cta: "Activar mi cuenta", steps: START },
   invite: { subject: "Confirma tu cuenta", heading: "Confirma tu correo", lead: "Te invitaron a la plataforma. Confirma tu correo para activar tu acceso.", cta: "Confirmar mi cuenta", steps: START },
@@ -29,7 +29,7 @@ export function renderAuthEmail(actionType: string, actionUrl: string, brand: Br
     : NUCLEO_HEADER;
   const footer = isTenant
     ? `Enviado por la plataforma que ${who} usa para gestionar su negocio. Si no reconoces esta solicitud, ignora este correo.`
-    : `Plataforma NÚCLEO · nucleoraisen.com — Si no reconoces esta solicitud, ignora este correo.`;
+    : `© ${new Date().getFullYear()} NÚCLEO. Es una plataforma del Ecosistema Raisen.dev. Todos los derechos reservados. — Si no reconoces esta solicitud, ignora este correo. (Juan 3:16)`;
   const greeting = `Hola${nm ? ` ${nm}` : ""},`;
   const html = buildEmail({ brandHeader, dark: !isTenant, greeting, heading: c.heading, lead: c.lead, steps: c.steps, ctaLabel: c.cta, ctaUrl: actionUrl, footer });
   return { subject, html };
