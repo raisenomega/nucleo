@@ -28,7 +28,7 @@ function ProOnboardingInner() {
   ) : (
     <main className={WRAP}><ProOnboardingForm c={c} form={form} set={set} cats={cats} busy={busy} err={err} onSubmit={submit} lang={lang} /></main>
   );
-  return <ProShell title={title} signOutLabel={c.onbSignOut}>{inner}</ProShell>;
+  return <ProShell title={title}>{inner}</ProShell>;
 }
 
 // Estado de la ficha según status real (pending/active/rejected). Antes mostraba "en revisión" para cualquier ficha.
