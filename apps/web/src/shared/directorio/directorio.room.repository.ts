@@ -1,6 +1,6 @@
 // DIR-4b · Lectura de la sala de trabajo (deals). RPCs definer gateadas a las dos partes del deal.
 import { supabase } from "@shared/lib/supabase";
-import type { DealSummary, DealDetail } from "./professional.types";
+import type { DealSummary, DealDetail } from "./deal.types";
 
 interface SumRow { id: string; stage: string; agreed_price: number | null; awarded_at: string; service_type: string; professional_name: string; professional_slug: string; tenant_name: string; }
 interface DetRow extends SumRow { completed_at: string | null; grants_gl_access: boolean; detail: string; category: string; scope: string; price_note: string | null; estimated_days: number | null; }

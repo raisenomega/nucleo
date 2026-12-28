@@ -1,7 +1,7 @@
 // DIR-4b · Lista los deals (trabajos adjudicados) donde el caller es parte (RPC list_my_deals).
 import { useCallback, useEffect, useState } from "react";
 import { listMyDeals } from "@shared/directorio/directorio.room.repository";
-import type { DealSummary } from "@shared/directorio/professional.types";
+import type { DealSummary } from "@shared/directorio/deal.types";
 
 export function useMyDeals() {
   const [rows, setRows] = useState<DealSummary[]>([]);
