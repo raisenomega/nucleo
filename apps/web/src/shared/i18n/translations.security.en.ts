@@ -2,6 +2,7 @@ import type { TranslationKey } from "./translations.keys";
 
 // Security namespace (SEGURIDAD S6 — /security dashboard, superadmin only).
 export const enSecurity = {
+  secTabDirectorio: "Directory",
   saSecurity: "Security",
   secSubtitle: "Security center — GUARDIAN & SENTINEL",
   secTabPanel: "Overview",
