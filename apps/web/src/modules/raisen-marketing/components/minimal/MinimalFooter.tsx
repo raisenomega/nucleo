@@ -6,6 +6,7 @@ import { LEGAL_LINKS_FALLBACK } from "@raisen-marketing/data/legal-fallback";
 import { ArrowUpRight } from "lucide-react";
 import { socialIcon } from "@raisen-marketing/components/social-icons";
 import { safeHref } from "@shared/lib/safe-href";
+import { DIRECTORIO_URL } from "@shared/directorio/directorio.constants";
 import type { Lang } from "@raisen-marketing/data/copy";
 import type { MarketingTheme } from "@raisen-marketing/hooks/useMarketingTheme";
 
@@ -29,6 +30,7 @@ export function MinimalFooter({ lang, theme, onDemo }: { lang: Lang; theme: Mark
             <p className="mt-3 max-w-md text-lg text-muted-foreground">{es ? "Déjanos tus datos y coordinamos una demo." : "Leave your details and we'll set up a demo."}</p>
             <button type="button" onClick={onDemo} className="mt-6 inline-flex items-center gap-2 border-b-2 pb-1 text-lg font-semibold transition-opacity hover:opacity-70" style={{ color: "var(--rm-gold)", borderColor: "var(--rm-gold)" }}>{es ? "Solicita demo" : "Request a demo"}<ArrowUpRight size={20} /></button>
             <a href="/preguntas-frecuentes" className="rm-hover-gold mt-7 block w-fit border-b border-current pb-0.5 text-sm font-medium text-foreground">{es ? "Preguntas y respuestas frecuentes" : "Frequently asked questions"}</a>
+            <a href={DIRECTORIO_URL} className="rm-hover-gold mt-3 flex w-fit items-center gap-1 border-b border-current pb-0.5 text-sm font-medium text-foreground">{es ? "Únete a nuestro ecosistema" : "Join our ecosystem"}<ArrowUpRight size={16} /></a>
           </div>
           <div className="flex flex-col items-start gap-6 md:items-end">
             <span className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">RAISEN<span style={{ color: "var(--rm-gold)" }}>.dev</span></span>
