@@ -33,6 +33,18 @@ export interface ProRequest {
   readonly status: string; readonly createdAt: string;
 }
 
+// DIR-4a · Adjudicación (lado tenant): solicitud propia + propuestas recibidas.
+export interface TenantRequest {
+  readonly id: string; readonly category: string; readonly serviceType: string;
+  readonly detail: string; readonly urgency: string; readonly status: string;
+  readonly createdAt: string; readonly proposalsCount: number;
+}
+export interface TenantProposal {
+  readonly id: string; readonly professionalSlug: string; readonly professionalName: string;
+  readonly scope: string; readonly priceAmount: number | null; readonly priceNote: string;
+  readonly estimatedDays: number | null; readonly status: string; readonly createdAt: string;
+}
+
 // DIR-1e · Ficha para moderación del super-admin (con credenciales, sin PII de contacto extra).
 export interface AdminProfessional {
   readonly userId: string; readonly slug: string; readonly displayName: string;
