@@ -5,7 +5,7 @@ export const PRO_PORTAL_COPY = {
   es: {
     brand: "Directorio", menu: "Menú", signOut: "Cerrar sesión",
     navCard: "Mi tarjeta", navRequests: "Solicitudes", navProfile: "Mi perfil", loading: "Cargando…",
-    dashHi: "Hola,", dashActive: "Tu perfil está activo en el directorio.", dashNew: "Solicitudes nuevas",
+    dashHi: "Hola,", dashWelcome: "Bienvenido,", dashActive: "Tu perfil está activo en el directorio.", dashNew: "Solicitudes nuevas",
     dashProposed: "Propuestas enviadas", dashActiveTag: "Activo", dashProfile: "Perfil",
     dashGoRequests: "Ver solicitudes", dashGoProfile: "Ver mi perfil",
     dashCardSub: "Cómo apareces en el directorio", close: "Cerrar",
@@ -22,7 +22,7 @@ export const PRO_PORTAL_COPY = {
   en: {
     brand: "Directory", menu: "Menu", signOut: "Sign out",
     navCard: "My card", navRequests: "Requests", navProfile: "My profile", loading: "Loading…",
-    dashHi: "Hi,", dashActive: "Your profile is active in the directory.", dashNew: "New requests",
+    dashHi: "Hi,", dashWelcome: "Welcome,", dashActive: "Your profile is active in the directory.", dashNew: "New requests",
     dashProposed: "Proposals sent", dashActiveTag: "Active", dashProfile: "Profile",
     dashGoRequests: "View requests", dashGoProfile: "View my profile",
     dashCardSub: "How you appear in the directory", close: "Close",
