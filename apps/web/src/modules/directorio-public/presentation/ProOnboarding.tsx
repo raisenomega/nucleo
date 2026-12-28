@@ -4,6 +4,7 @@ import { DIR_COPY } from "@directorio-public/data/copy";
 import type { DirLang } from "@directorio-public/data/copy";
 import type { MyProfessional } from "@shared/directorio/professional.types";
 import { ProAuthGuard } from "@directorio-public/presentation/ProAuthGuard";
+import { ProShell } from "@directorio-public/presentation/ProShell";
 import { ProOnboardingForm } from "@directorio-public/presentation/ProOnboardingForm";
 import { useProOnboarding } from "@directorio-public/presentation/useProOnboarding.hook";
 
@@ -19,9 +20,15 @@ function ProOnboardingInner() {
   const lang = currentLang() === "en" ? "en" : "es";
   const c = DIR_COPY[lang];
   const { loading, ficha, cats, form, set, submit, busy, err } = useProOnboarding();
-  if (loading) return <main className={WRAP}><p className="text-sm text-muted-foreground">{c.onbLoading}</p></main>;
-  if (ficha) return <ProStatusCard c={c} ficha={ficha} />;
-  return <main className={WRAP}><ProOnboardingForm c={c} form={form} set={set} cats={cats} busy={busy} err={err} onSubmit={submit} lang={lang} /></main>;
+  const title = ficha?.displayName || c.srcDirectorio;
+  const inner = loading ? (
+    <main className={WRAP}><p className="text-sm text-muted-foreground">{c.onbLoading}</p></main>
+  ) : ficha ? (
+    <ProStatusCard c={c} ficha={ficha} />
+  ) : (
+    <main className={WRAP}><ProOnboardingForm c={c} form={form} set={set} cats={cats} busy={busy} err={err} onSubmit={submit} lang={lang} /></main>
+  );
+  return <ProShell title={title} signOutLabel={c.onbSignOut}>{inner}</ProShell>;
 }
 
 // Estado de la ficha según status real (pending/active/rejected). Antes mostraba "en revisión" para cualquier ficha.
