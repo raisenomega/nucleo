@@ -20,6 +20,12 @@ export const DIR_COPY = {
     onbBio: "Sobre ti", onbSubmit: "Enviar para verificación", onbLoading: "Cargando…",
     onbPendingTitle: "Tu tarjeta está en revisión",
     onbPending: "Recibimos tu información. La verificaremos y te avisaremos cuando tu perfil esté activo en el directorio.",
+    gridTitle: "Directorio de profesionales", gridSub: "Encuentra y contrata profesionales con licencia de Puerto Rico.",
+    searchPh: "Buscar profesional, servicio…", fAllSpecialties: "Todas las especialidades", fAllLocations: "Toda la isla", fAllTiers: "Todos los planes",
+    tierBasico: "Básico", tierElite: "Elite", tierPremium: "Premium", gridEmpty: "No encontramos profesionales con esos filtros.", loading: "Cargando…",
+    cardViewProfile: "Ver perfil", cardContact: "Contactar", soon: "Próximamente", verified: "Licencia verificada", reviewsWord: "reseñas", yearsExp: "años exp.",
+    srcDirectorio: "Directorio", srcCpa: "Portal CPA", srcLegado: "Legado",
+    profileBack: "Volver al directorio", profileServices: "Servicios", profileAbout: "Sobre", profileNotFound: "No encontramos este perfil.",
   },
   en: {
     heroTitle: "Connect with businesses across Puerto Rico",
@@ -40,5 +46,20 @@ export const DIR_COPY = {
     onbBio: "About you", onbSubmit: "Submit for verification", onbLoading: "Loading…",
     onbPendingTitle: "Your card is under review",
     onbPending: "We received your information. We'll verify it and let you know when your profile is active in the directory.",
+    gridTitle: "Professional directory", gridSub: "Find and hire licensed professionals in Puerto Rico.",
+    searchPh: "Search professional, service…", fAllSpecialties: "All specialties", fAllLocations: "All of Puerto Rico", fAllTiers: "All plans",
+    tierBasico: "Basic", tierElite: "Elite", tierPremium: "Premium", gridEmpty: "No professionals match those filters.", loading: "Loading…",
+    cardViewProfile: "View profile", cardContact: "Contact", soon: "Coming soon", verified: "License verified", reviewsWord: "reviews", yearsExp: "yrs exp.",
+    srcDirectorio: "Directory", srcCpa: "CPA Portal", srcLegado: "Legado",
+    profileBack: "Back to directory", profileServices: "Services", profileAbout: "About", profileNotFound: "Profile not found.",
   },
 } as const;
+
+export const tierLabel = (lang: DirLang, tier: string): string => {
+  const m = DIR_COPY[lang];
+  return tier === "premium" ? m.tierPremium : tier === "elite" ? m.tierElite : m.tierBasico;
+};
+export const sourceLabel = (lang: DirLang, source: string): string => {
+  const m = DIR_COPY[lang];
+  return source === "cpa_portal" ? m.srcCpa : source === "legado" ? m.srcLegado : m.srcDirectorio;
+};

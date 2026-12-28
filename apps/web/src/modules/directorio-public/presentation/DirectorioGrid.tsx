@@ -1,0 +1,32 @@
+import type { DirectorioCategory, PublicProfessional } from "@shared/directorio/professional.types";
+import type { DirectorioFilterState } from "@shared/directorio/directorio.filters";
+import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
+import { DirectorioFilters } from "./DirectorioFilters";
+import { ProfessionalCard } from "./ProfessionalCard";
+
+// DIR-2 · Grid presentacional del directorio del tenant: encabezado + filtros + cards (o vacío/cargando).
+export function DirectorioGrid({ lang, categories, locations, results, filters, onChange, loading }: {
+  lang: DirLang; categories: DirectorioCategory[]; locations: string[];
+  results: PublicProfessional[]; filters: DirectorioFilterState;
+  onChange: (f: DirectorioFilterState) => void; loading: boolean;
+}) {
+  const c = DIR_COPY[lang];
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-foreground">{c.gridTitle}</h1>
+        <p className="text-sm text-muted-foreground">{c.gridSub}</p>
+      </div>
+      <DirectorioFilters lang={lang} categories={categories} locations={locations} filters={filters} onChange={onChange} />
+      {loading ? (
+        <p className="py-16 text-center text-muted-foreground">{c.loading}</p>
+      ) : results.length === 0 ? (
+        <p className="py-16 text-center text-muted-foreground">{c.gridEmpty}</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {results.map((p) => <ProfessionalCard key={p.slug} lang={lang} p={p} />)}
+        </div>
+      )}
+    </div>
+  );
+}
