@@ -1,6 +1,6 @@
 // DIR-4c · Mensajería in-house atada al deal. RPCs definer gateadas a las dos partes.
 import { supabase } from "@shared/lib/supabase";
-import type { DealMessage } from "./professional.types";
+import type { DealMessage } from "./deal.types";
 
 interface MsgRow { id: string; body: string; created_at: string; mine: boolean; }
 

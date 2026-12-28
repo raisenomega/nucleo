@@ -1,7 +1,7 @@
 // DIR-4c · Mensajes de un deal: carga, reload tras enviar, estado de envío.
 import { useCallback, useEffect, useState } from "react";
 import { listDealMessages, sendDealMessage } from "@shared/directorio/directorio.messages.repository";
-import type { DealMessage } from "@shared/directorio/professional.types";
+import type { DealMessage } from "@shared/directorio/deal.types";
 
 export function useDealMessages(dealId: string) {
   const [rows, setRows] = useState<DealMessage[]>([]);

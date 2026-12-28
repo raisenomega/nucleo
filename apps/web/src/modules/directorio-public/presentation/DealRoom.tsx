@@ -1,7 +1,8 @@
 import { formatCurrency } from "@shared/lib/format";
 import { DIR_ROOM_COPY, type RoomLang } from "@directorio-public/data/directorio-room.copy";
+import { DealMilestones } from "@directorio-public/presentation/DealMilestones";
 import { DealMessages } from "@directorio-public/presentation/DealMessages";
-import type { DealDetail } from "@shared/directorio/professional.types";
+import type { DealDetail } from "@shared/directorio/deal.types";
 
 // DIR-4b · Vista (cascarón) de la sala de trabajo, compartida por ambos lados. side define a qué contraparte
 // mostrar. 4c+ montan dentro: mensajería, hitos, archivos, entrega/cierre y reseñas.
@@ -25,6 +26,7 @@ export function DealRoom({ lang, side, deal }: { lang: RoomLang; side: "tenant" 
           <div className="flex justify-between gap-3 py-2 text-sm"><span className="text-muted-foreground">{c.estDays}</span><span className="text-foreground">{deal.estimatedDays} {c.days}</span></div>
         )}
       </div>
+      <DealMilestones lang={lang} dealId={deal.id} />
       <DealMessages lang={lang} dealId={deal.id} counterpart={counterpart} />
     </div>
   );
