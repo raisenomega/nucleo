@@ -1,35 +1,42 @@
 import { useState } from "react";
-import { Inbox, User, Eye } from "lucide-react";
 import { currentLang } from "@shared/seo/lang";
 import { PRO_PORTAL_COPY } from "@directorio-public/data/pro-portal.copy";
 import { useProRequests } from "@directorio-public/presentation/useProRequests.hook";
-import { ProActionCard } from "@directorio-public/presentation/ProActionCard";
-import { ProDashboardModals, type ProModal } from "@directorio-public/presentation/ProDashboardModals";
+import { useMyProfileView } from "@directorio-public/presentation/useMyProfileView.hook";
+import { ProStatTiles } from "@directorio-public/presentation/ProStatTiles";
+import { ProfessionalCard } from "@directorio-public/presentation/ProfessionalCard";
+import { ProInbox } from "@directorio-public/presentation/ProInbox";
+import { ProProfileModal } from "@directorio-public/presentation/ProProfileModal";
 import type { MyProfessional } from "@shared/directorio/professional.types";
 
-// DIR-R4 · Portal del pro en UNA sola pantalla: saludo + 3 cards (estilo tarjeta del tenant) clickeables que
-// abren su detalle en modal (ScreenModal "que sube"), sin navegar. Reemplaza los <Link> a páginas aparte.
+const H = "mb-3 text-xs font-bold uppercase tracking-wide text-muted-foreground";
+
+// DIR-R5 · Panel del pro extremo a extremo (como el dashboard del tenant): saludo + KPIs + 2 columnas inline
+// (Mi tarjeta a la izquierda · Solicitudes al lado), sin modales ni márgenes centrados. "Ver perfil" → modal que sube.
 export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
   const lang = currentLang() === "en" ? "en" : "es";
   const c = PRO_PORTAL_COPY[lang];
   const { rows } = useProRequests();
+  const { pro } = useMyProfileView();
   const nuevas = rows.filter((r) => r.status === "new" || r.status === "viewed").length;
   const propuestas = rows.filter((r) => r.status === "proposed").length;
-  const [modal, setModal] = useState<ProModal | null>(null);
+  const [perfil, setPerfil] = useState(false);
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <h1 className="font-display text-2xl font-bold text-foreground">{c.dashHi} {ficha.displayName}</h1>
+    <div className="w-full p-4 md:p-6 lg:p-8">
+      <h1 className="font-display text-2xl font-bold text-foreground">{c.dashWelcome} {ficha.displayName}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{c.dashActive}</p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <ProActionCard icon={<Inbox className="h-5 w-5" />} title={c.navRequests}
-          subtitle={`${propuestas} ${c.dashProposed.toLowerCase()}`} metric={nuevas > 0 ? String(nuevas) : undefined}
-          onClick={() => setModal("requests")} />
-        <ProActionCard icon={<User className="h-5 w-5" />} title={c.navCard}
-          subtitle={ficha.specialty || c.dashCardSub} onClick={() => setModal("card")} />
-        <ProActionCard icon={<Eye className="h-5 w-5" />} title={c.navProfile}
-          subtitle={c.dashActiveTag} onClick={() => setModal("profile")} />
+      <ProStatTiles nuevas={nuevas} propuestas={propuestas} c={c} onViewProfile={() => setPerfil(true)} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-3 lg:items-start">
+        <aside className="lg:col-span-1">
+          <h2 className={H}>{c.navCard}</h2>
+          {pro ? <ProfessionalCard lang={lang} p={pro} onView={() => setPerfil(true)} /> : <p className="text-sm text-muted-foreground">{c.noProfile}</p>}
+        </aside>
+        <section className="lg:col-span-2">
+          <h2 className={H}>{c.navRequests}</h2>
+          <ProInbox c={c} embedded />
+        </section>
       </div>
-      {modal && <ProDashboardModals which={modal} lang={lang} c={c} onClose={() => setModal(null)} onOpen={setModal} />}
+      {perfil && pro && <ProProfileModal lang={lang} c={c} pro={pro} onClose={() => setPerfil(false)} />}
     </div>
   );
 }
