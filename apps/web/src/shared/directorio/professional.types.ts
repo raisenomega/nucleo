@@ -26,6 +26,13 @@ export interface MyProfessional {
   readonly licenseVerified: boolean; readonly tier: string;
 }
 
+// DIR-3b · Solicitud entrante vista por el profesional en su inbox (/pro/solicitudes).
+export interface ProRequest {
+  readonly id: string; readonly category: string; readonly serviceType: string;
+  readonly detail: string; readonly contactPhone: string; readonly urgency: string;
+  readonly status: string; readonly createdAt: string;
+}
+
 // DIR-1e · Ficha para moderación del super-admin (con credenciales, sin PII de contacto extra).
 export interface AdminProfessional {
   readonly userId: string; readonly slug: string; readonly displayName: string;
