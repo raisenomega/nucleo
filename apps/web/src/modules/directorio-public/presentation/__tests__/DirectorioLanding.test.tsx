@@ -14,6 +14,8 @@ describe("DirectorioLanding (DIR-1a): landing pública del subdominio", () => {
     expect(html).toContain("Contabilidad / CPA");
     expect(html).toContain("Pronto verás aquí profesionales");
     expect(html).toContain("Únete al Directorio");
+    expect(html).toContain('href="/pro/register"');
+    expect(html).toContain('href="/pro/login"');
   });
 
   it("EN: usa los textos en inglés y el label en inglés de la categoría", () => {
