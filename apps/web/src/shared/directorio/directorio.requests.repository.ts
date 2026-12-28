@@ -1,5 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import type { ServiceRequestInput } from "./service-request";
+import type { ProposalInput } from "./proposal";
 import type { ProRequest } from "./professional.types";
 
 // DIR-3a · Crea una solicitud de servicio vía RPC definer `create_service_request` (resuelve tenant por JWT y
@@ -26,4 +27,19 @@ export async function listProRequests(): Promise<ProRequest[]> {
     id: r.id, category: r.category, serviceType: r.service_type, detail: r.detail,
     contactPhone: r.contact_phone ?? "", urgency: r.urgency, status: r.status, createdAt: r.created_at,
   }));
+}
+
+// DIR-3c · El profesional responde una solicitud con una propuesta vía RPC definer `create_proposal`
+// (valida en el servidor que la solicitud sea suya y esté abierta; marca la solicitud 'proposed').
+export async function createProposal(i: ProposalInput): Promise<string | null> {
+  const { error } = await supabase.rpc("create_proposal", {
+    _request_id: i.requestId, _scope: i.scope, _price_amount: i.priceAmount,
+    _price_note: i.priceNote, _estimated_days: i.estimatedDays,
+  });
+  return error ? error.message : null;
+}
+
+// DIR-3c · Marca una solicitud como vista (new → viewed) cuando el profesional la abre. Fire-and-forget.
+export async function markRequestViewed(requestId: string): Promise<void> {
+  await supabase.rpc("pro_mark_request_viewed", { _request_id: requestId });
 }
