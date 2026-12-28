@@ -8,8 +8,10 @@ import { tenantLandingHead } from "@shared/seo/tenant.head";
 import { fetchTenantSeo } from "@shared/seo/tenant-seo.repository";
 import { getSeoData } from "@shared/seo/seo-data";
 import { fetchLandingData } from "@raisen-marketing/infrastructure/landing-ssr.repository";
-import { hostKind, currentHost } from "@shared/seo/host";
+import { hostKind, currentHost, isDirectorioHost } from "@shared/seo/host";
 import { currentLang } from "@shared/seo/lang";
+import { DirectorioHome } from "@directorio-public/presentation/DirectorioHome";
+import { directorioHead } from "@directorio-public/seo/directorio.head";
 
 // Landing comercial de Raisen (marketing) — lazy: su chunk (marketing.css, three.js) no entra al bundle
 // inicial del panel ni al de @landing-public. En SSR el módulo se precarga en el loader para que el HTML
@@ -21,6 +23,8 @@ export const Route = createFileRoute("/")({
   // el servidor entregaba un shell vacío: cero <h1>, cero <section>. Los crawlers de IA no ejecutan JS, así
   // que veían una página en blanco. Al decidirlo en el loader, servidor y cliente coinciden y "/" puede SSR-ear.
   loader: async () => {
+    // Subdominio del Directorio (directorio.nucleoraisen.com · ?scope=directorio en dev): superficie propia.
+    if (isDirectorioHost()) return { kind: "directorio" as const, seo: null, landing: null, tenantSeo: null };
     const kind = hostKind();
     // Dominio de tenant: en SSR redirige el apex a www (SEO: un solo host canónico) y siembra el <title>/meta
     // del tenant para que Google no indexe el default "Portal" del root. El cuerpo sigue client-only (three.js).
@@ -36,12 +40,13 @@ export const Route = createFileRoute("/")({
     const [seo, landing] = await Promise.all([getSeoData(), fetchLandingData(), import("@raisen-marketing")]);
     return { kind, seo, landing, tenantSeo: null };
   },
-  head: ({ loaderData }) => (loaderData?.kind === "tenant" ? tenantLandingHead(loaderData?.tenantSeo) : landingHead(loaderData?.seo)),
+  head: ({ loaderData }) => (loaderData?.kind === "directorio" ? directorioHead() : loaderData?.kind === "tenant" ? tenantLandingHead(loaderData?.tenantSeo) : landingHead(loaderData?.seo)),
   component: Home,
 });
 
 function Home() {
   const { kind, landing } = Route.useLoaderData();
+  if (kind === "directorio") return <DirectorioHome />;
   if (kind !== "raisen") return <NonRaisen panel={kind === "panel"} />;
   // El snapshot del loader siembra TODAS las secciones: sin él el servidor emitiría los fallbacks estáticos,
   // que ya se desincronizaron dos veces de la DB (precios en la S21, FAQ en la S23).

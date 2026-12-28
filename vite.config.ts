@@ -69,6 +69,7 @@ export default defineConfig({
       "@orders-public": r("apps/web/src/modules/orders-public"),
       "@order-forms": r("apps/web/src/modules/order-forms"),
       "@raisen-marketing": r("apps/web/src/modules/raisen-marketing"),
+      "@directorio-public": r("apps/web/src/modules/directorio-public"),
       "@campaigns": r("apps/web/src/modules/campaigns"),
       "@shared": r("apps/web/src/shared"),
       "@brand": r("brand"),

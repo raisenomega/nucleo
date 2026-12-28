@@ -29,6 +29,15 @@ export function platformUrl(path: string): string {
   return isRaisenSeoHost() ? path : `${PLATFORM_ORIGIN}${path}`;
 }
 
+// Subdominio del Directorio (marketplace de profesionales): superficie propia servida por el MISMO app.
+// Server/cliente la detectan por host; en dev se fuerza con ?scope=directorio (solo cliente). Se evalúa en el
+// loader de "/" ANTES de hostKind, para que directorio.nucleoraisen.com no caiga a la rama tenant (fallback).
+export function isDirectorioHost(): boolean {
+  if (norm() === "directorio.nucleoraisen.com") return true;
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("scope") === "directorio") return true;
+  return false;
+}
+
 // Qué debe servir la ruta "/" según el host. Se resuelve en el LOADER para que servidor y primer render de
 // cliente coincidan: así la landing comercial puede renderizarse en SSR sin provocar hydration mismatch.
 //   raisen → landing comercial de NÚCLEO · panel → app.{tenant} (redirige a /login) · tenant → landing white-label
