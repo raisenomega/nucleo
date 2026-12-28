@@ -3,7 +3,8 @@ import type { PublicProfessional } from "@shared/directorio/professional.types";
 import { DIR_COPY, tierLabel, sourceLabel, type DirLang } from "@directorio-public/data/copy";
 
 // DIR-2 · Cuerpo del perfil del profesional, compartido por la ruta pública /pro/{slug} y el modal del grid.
-export function ProfessionalDetail({ lang, p }: { lang: DirLang; p: PublicProfessional }) {
+// onContact (DIR-3a): si viene, "Contactar" abre la solicitud; si no (ruta pública sin tenant), queda deshabilitado.
+export function ProfessionalDetail({ lang, p, onContact }: { lang: DirLang; p: PublicProfessional; onContact?: () => void }) {
   const c = DIR_COPY[lang];
   return (
     <div>
@@ -37,7 +38,9 @@ export function ProfessionalDetail({ lang, p }: { lang: DirLang; p: PublicProfes
           <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{p.bio}</p>
         </section>
       )}
-      <button type="button" disabled title={c.soon} className="mt-8 w-full rounded-lg border border-border px-4 py-3 font-bold text-muted-foreground opacity-60">{c.cardContact}</button>
+      {onContact
+        ? <button type="button" onClick={onContact} className="mt-8 w-full rounded-lg bg-primary px-4 py-3 font-bold text-primary-foreground">{c.cardContact}</button>
+        : <button type="button" disabled title={c.soon} className="mt-8 w-full rounded-lg border border-border px-4 py-3 font-bold text-muted-foreground opacity-60">{c.cardContact}</button>}
     </div>
   );
 }

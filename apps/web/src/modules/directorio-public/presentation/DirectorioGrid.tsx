@@ -5,6 +5,7 @@ import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
 import { DirectorioFilters } from "./DirectorioFilters";
 import { ProfessionalCard } from "./ProfessionalCard";
 import { ProfessionalProfileModal } from "./ProfessionalProfileModal";
+import { RequestServiceModal } from "./RequestServiceModal";
 
 // DIR-2 · Grid presentacional del directorio del tenant: encabezado + filtros + cards (o vacío/cargando).
 export function DirectorioGrid({ lang, categories, locations, results, filters, onChange, loading }: {
@@ -14,6 +15,7 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
 }) {
   const c = DIR_COPY[lang];
   const [selected, setSelected] = useState<PublicProfessional | null>(null);
+  const [requesting, setRequesting] = useState<PublicProfessional | null>(null);
   return (
     <div className="space-y-5 p-4 md:p-8">
       <div>
@@ -30,7 +32,9 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
           {results.map((p) => <ProfessionalCard key={p.slug} lang={lang} p={p} onView={setSelected} />)}
         </div>
       )}
-      {selected && <ProfessionalProfileModal lang={lang} p={selected} onClose={() => setSelected(null)} />}
+      {selected && <ProfessionalProfileModal lang={lang} p={selected} onClose={() => setSelected(null)}
+        onContact={() => { setRequesting(selected); setSelected(null); }} />}
+      {requesting && <RequestServiceModal lang={lang} slug={requesting.slug} proName={requesting.displayName} onClose={() => setRequesting(null)} />}
     </div>
   );
 }
