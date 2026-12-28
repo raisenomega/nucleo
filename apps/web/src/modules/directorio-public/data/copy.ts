@@ -26,6 +26,9 @@ export const DIR_COPY = {
     cardViewProfile: "Ver perfil", cardContact: "Contactar", soon: "Próximamente", verified: "Licencia verificada", reviewsWord: "reseñas", yearsExp: "años exp.",
     srcDirectorio: "Directorio", srcCpa: "Portal CPA", srcLegado: "Legado",
     profileBack: "Volver al directorio", profileServices: "Servicios", profileAbout: "Sobre", profileNotFound: "No encontramos este perfil.",
+    reqTitle: "Enviar solicitud", reqType: "Tipo de servicio (ej. Cierre fiscal 2025)", reqDetail: "Cuéntale al profesional qué necesitas…", reqPhone: "Teléfono de contacto (opcional)",
+    reqSubmit: "Enviar solicitud", reqDone: "Solicitud enviada. El profesional la verá en su bandeja y te responderá.", reqError: "No pudimos enviar la solicitud. Intenta de nuevo.",
+    urgLow: "Urgencia baja", urgNormal: "Urgencia normal", urgHigh: "Urgencia alta",
   },
   en: {
     heroTitle: "Connect with businesses across Puerto Rico",
@@ -52,6 +55,9 @@ export const DIR_COPY = {
     cardViewProfile: "View profile", cardContact: "Contact", soon: "Coming soon", verified: "License verified", reviewsWord: "reviews", yearsExp: "yrs exp.",
     srcDirectorio: "Directory", srcCpa: "CPA Portal", srcLegado: "Legado",
     profileBack: "Back to directory", profileServices: "Services", profileAbout: "About", profileNotFound: "Profile not found.",
+    reqTitle: "Send request", reqType: "Service type (e.g. 2025 fiscal close)", reqDetail: "Tell the professional what you need…", reqPhone: "Contact phone (optional)",
+    reqSubmit: "Send request", reqDone: "Request sent. The professional will see it in their inbox and reply.", reqError: "We couldn't send the request. Try again.",
+    urgLow: "Low urgency", urgNormal: "Normal urgency", urgHigh: "High urgency",
   },
 } as const;
 
