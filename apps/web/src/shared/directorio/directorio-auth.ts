@@ -17,7 +17,14 @@ export async function signUpProfessional(name: string, email: string, password: 
   return error ? error.message : null;
 }
 export async function signInProfessional(email: string, password: string): Promise<string | null> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  return error ? error.message : null;
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return error.message;
+  // Seguridad: el canal /pro es SOLO para cuentas del Directorio profesional. Una cuenta de staff/tenant o de
+  // cliente (otro signup_source) no debe entrar aquí → cerrar sesión y rechazar. Devuelve sentinel "not_professional".
+  if (data.user?.user_metadata?.signup_source !== "professional_directory") {
+    await supabase.auth.signOut();
+    return "not_professional";
+  }
+  return null;
 }
 export async function signOutProfessional(): Promise<void> { await supabase.auth.signOut(); }

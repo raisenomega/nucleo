@@ -29,6 +29,7 @@ export const DIR_COPY = {
     reqTitle: "Enviar solicitud", reqType: "Tipo de servicio (ej. Cierre fiscal 2025)", reqDetail: "Cuéntale al profesional qué necesitas…", reqPhone: "Teléfono de contacto (opcional)",
     reqSubmit: "Enviar solicitud", reqDone: "Solicitud enviada. El profesional la verá en su bandeja y te responderá.", reqError: "No pudimos enviar la solicitud. Intenta de nuevo.",
     urgLow: "Urgencia baja", urgNormal: "Urgencia normal", urgHigh: "Urgencia alta",
+    loginNotPro: "Esta cuenta no pertenece al Directorio profesional. Usa el acceso que te corresponde.",
   },
   en: {
     heroTitle: "Connect with businesses across Puerto Rico",
@@ -58,6 +59,7 @@ export const DIR_COPY = {
     reqTitle: "Send request", reqType: "Service type (e.g. 2025 fiscal close)", reqDetail: "Tell the professional what you need…", reqPhone: "Contact phone (optional)",
     reqSubmit: "Send request", reqDone: "Request sent. The professional will see it in their inbox and reply.", reqError: "We couldn't send the request. Try again.",
     urgLow: "Low urgency", urgNormal: "Normal urgency", urgHigh: "High urgency",
+    loginNotPro: "This account is not part of the professional Directory. Use the sign-in that matches your account.",
   },
 } as const;
 
