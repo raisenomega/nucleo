@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { Star, BadgeCheck, MapPin } from "lucide-react";
 import type { PublicProfessional } from "@shared/directorio/professional.types";
 import { DIR_COPY, tierLabel, sourceLabel, type DirLang } from "@directorio-public/data/copy";
@@ -7,7 +6,7 @@ const initials = (name: string) =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
 
 // DIR-2 · Card del profesional en el grid. Badge de procedencia (LEY) + tier + rating + servicios.
-export function ProfessionalCard({ lang, p }: { lang: DirLang; p: PublicProfessional }) {
+export function ProfessionalCard({ lang, p, onView }: { lang: DirLang; p: PublicProfessional; onView: (p: PublicProfessional) => void }) {
   const c = DIR_COPY[lang];
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
@@ -40,7 +39,7 @@ export function ProfessionalCard({ lang, p }: { lang: DirLang; p: PublicProfessi
       )}
       {p.rateDisplay && <p className="text-sm font-semibold text-foreground">{p.rateDisplay}</p>}
       <div className="mt-auto flex gap-2 pt-1">
-        <Link to="/pro/$slug" params={{ slug: p.slug }} className="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground">{c.cardViewProfile}</Link>
+        <button type="button" onClick={() => onView(p)} className="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground">{c.cardViewProfile}</button>
         <button type="button" disabled title={c.soon} className="rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground opacity-60">{c.cardContact}</button>
       </div>
     </div>
