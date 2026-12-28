@@ -14,10 +14,10 @@ export function DirectorioLanding({ lang, categories, professionals }: {
       <section className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 py-24 text-center">
         <h1 className="font-display text-4xl font-bold tracking-tight md:text-6xl">{c.heroTitle}</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">{c.heroSub}</p>
-        <a href="#unirse" className="inline-flex items-center gap-2 rounded-lg bg-primary px-7 py-3 font-bold text-primary-foreground">
+        <a href="/pro/register" className="inline-flex items-center gap-2 rounded-lg bg-primary px-7 py-3 font-bold text-primary-foreground">
           {c.join}<ArrowRight className="h-5 w-5" />
         </a>
-        <p className="text-sm text-muted-foreground">{c.joinSoon}</p>
+        <p className="text-sm text-muted-foreground">{c.haveAccount} <a href="/pro/login" className="font-semibold text-foreground underline-offset-4 hover:underline">{c.login}</a></p>
       </section>
 
       <section className="mx-auto max-w-5xl px-6 pb-20">
