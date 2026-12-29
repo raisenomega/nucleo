@@ -1,5 +1,6 @@
 import { ProInbox } from "@directorio-public/presentation/ProInbox";
 import { ProDeals } from "@directorio-public/presentation/ProDeals";
+import { ProOpportunities } from "@directorio-public/presentation/ProOpportunities";
 import type { RoomLang } from "@directorio-public/data/directorio-room.copy";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 
@@ -24,6 +25,7 @@ export function ProPanelOutlet({ section, lang, c }: { section: PanelSection; la
   if (section === "solicitudes") return <ProInbox c={c} embedded />;
   if (section === "propuestas") return <ProInbox c={c} embedded only={PROPOSED} emptyText={c.propEmpty} />;
   if (section === "adjudicados") return <ProDeals lang={lang} embedded />;
+  if (section === "oportunidades") return <ProOpportunities c={c} />;
   return (
     <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
       <p className="text-sm font-bold text-foreground">{panelLabel(section, c)}</p>
