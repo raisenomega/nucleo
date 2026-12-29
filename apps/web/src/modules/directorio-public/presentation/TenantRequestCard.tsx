@@ -1,13 +1,16 @@
 // DIR-4a · Solicitud del tenant: expande para ver propuestas y adjudicar (aceptar) una.
+// DIR-R11 · cada propuesta abre un hilo de conversación con el pro (ProposalThread) junto a Aceptar.
 import { useState } from "react";
 import { listTenantProposals, acceptProposal } from "@shared/directorio/directorio.deals.repository";
 import type { TenantProposal, TenantRequest } from "@shared/directorio/professional.types";
-import type { DirTenantCopy } from "@directorio-public/data/directorio-tenant.copy";
+import type { DirTenantCopy, DirTenantLang } from "@directorio-public/data/directorio-tenant.copy";
+import { ProposalThread } from "./ProposalThread";
 
-export function TenantRequestCard({ r, c, onAccepted }: { r: TenantRequest; c: DirTenantCopy; onAccepted: () => void }) {
+export function TenantRequestCard({ r, c, lang, onAccepted }: { r: TenantRequest; c: DirTenantCopy; lang: DirTenantLang; onAccepted: () => void }) {
   const [open, setOpen] = useState(false);
   const [props, setProps] = useState<TenantProposal[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [chatId, setChatId] = useState<string | null>(null);
   const awarded = r.status === "awarded";
   const toggle = async () => {
     if (!open && props === null) setProps(await listTenantProposals(r.id));
@@ -41,9 +44,13 @@ export function TenantRequestCard({ r, c, onAccepted }: { r: TenantRequest; c: D
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{p.scope}</p>
               {p.estimatedDays != null ? <p className="text-xs text-muted-foreground">{p.estimatedDays} {c.days}</p> : null}
-              {p.status === "accepted"
-                ? <p className="mt-1 text-xs font-bold text-foreground">{c.accepted}</p>
-                : <button type="button" disabled={busy} onClick={() => accept(p.id)} className="mt-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{c.accept}</button>}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {p.status === "accepted"
+                  ? <span className="text-xs font-bold text-foreground">{c.accepted}</span>
+                  : <button type="button" disabled={busy} onClick={() => accept(p.id)} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{c.accept}</button>}
+                <button type="button" onClick={() => setChatId((v) => (v === p.id ? null : p.id))} className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">{c.chat}</button>
+              </div>
+              {chatId === p.id ? <ProposalThread lang={lang} proposalId={p.id} counterpart={p.professionalName} /> : null}
             </li>
           ))}
         </ul>

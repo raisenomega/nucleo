@@ -18,7 +18,7 @@ export function TenantOpportunities({ lang, embedded }: { lang: DirTenantLang; e
       {loading ? <p className="mt-6 text-sm text-muted-foreground">{c.loading}</p>
         : err ? <p className="mt-6 text-sm text-destructive">{err}</p>
         : rows.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">{c.oppEmpty}</p>
-        : <ul className="mt-6 space-y-3">{rows.map((r) => <TenantRequestCard key={r.id} r={r} c={c} onAccepted={() => void reload()} />)}</ul>}
+        : <ul className="mt-6 space-y-3">{rows.map((r) => <TenantRequestCard key={r.id} r={r} c={c} lang={lang} onAccepted={() => void reload()} />)}</ul>}
     </>
   );
   if (embedded) return body;
