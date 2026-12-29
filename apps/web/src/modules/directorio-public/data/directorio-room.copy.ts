@@ -8,6 +8,9 @@ export const DIR_ROOM_COPY = {
     agreedPrice: "Precio acordado", estDays: "Días estimados", days: "días", open: "Abrir sala",
     messages: "Mensajes", msgEmpty: "Aún no hay mensajes. Escribe el primero.", msgPlaceholder: "Escribe un mensaje…", msgSend: "Enviar", me: "Tú",
     milestones: "Hitos", msAdd: "Agregar", msName: "Nombre del hito", msDue: "Fecha (opcional)", msEmpty: "Sin hitos todavía. Agrega el primero.", msDone: "Hecho", msPending: "Pendiente",
+    close: { title: "Entrega y cierre", markDelivered: "Marcar entregado", confirmClose: "Confirmar y cerrar",
+      waitingClient: "Esperando que el cliente confirme la entrega.", waitingPro: "El profesional aún no marca la entrega.",
+      reviewTitle: "Reseña", reviewPrompt: "¿Cómo fue tu experiencia?", reviewComment: "Comentario (opcional)", reviewSubmit: "Enviar reseña", reviewWaitTenant: "El cliente aún no dejó reseña." },
     stage: { awarded: "Adjudicado", in_progress: "En progreso", delivered: "Entregado", completed: "Completado", cancelled: "Cancelado" } as Record<string, string>,
   },
   en: {
@@ -17,6 +20,9 @@ export const DIR_ROOM_COPY = {
     agreedPrice: "Agreed price", estDays: "Estimated days", days: "days", open: "Open room",
     messages: "Messages", msgEmpty: "No messages yet. Write the first one.", msgPlaceholder: "Write a message…", msgSend: "Send", me: "You",
     milestones: "Milestones", msAdd: "Add", msName: "Milestone name", msDue: "Date (optional)", msEmpty: "No milestones yet. Add the first one.", msDone: "Done", msPending: "Pending",
+    close: { title: "Delivery & closing", markDelivered: "Mark delivered", confirmClose: "Confirm & close",
+      waitingClient: "Waiting for the client to confirm delivery.", waitingPro: "The professional hasn't marked delivery yet.",
+      reviewTitle: "Review", reviewPrompt: "How was your experience?", reviewComment: "Comment (optional)", reviewSubmit: "Submit review", reviewWaitTenant: "The client hasn't left a review yet." },
     stage: { awarded: "Awarded", in_progress: "In progress", delivered: "Delivered", completed: "Completed", cancelled: "Cancelled" } as Record<string, string>,
   },
 } as const;

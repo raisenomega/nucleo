@@ -12,7 +12,7 @@ function TenantSalaPage() {
   const { locale } = useI18n();
   const lang = locale === "en" ? "en" : "es";
   const c = DIR_ROOM_COPY[lang];
-  const { deal, loading } = useDeal(dealId);
+  const { deal, loading, reload } = useDeal(dealId);
   if (loading) return <p className="p-8 text-sm text-muted-foreground">{c.loading}</p>;
-  return deal ? <DealRoom lang={lang} side="tenant" deal={deal} /> : <p className="p-8 text-sm text-muted-foreground">{c.notFound}</p>;
+  return deal ? <DealRoom lang={lang} side="tenant" deal={deal} onChanged={() => void reload()} /> : <p className="p-8 text-sm text-muted-foreground">{c.notFound}</p>;
 }

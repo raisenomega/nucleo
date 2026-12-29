@@ -21,3 +21,8 @@ export interface DealMessage {
 export interface DealMilestone {
   readonly id: string; readonly name: string; readonly dueDate: string | null; readonly status: string; readonly completedAt: string | null;
 }
+
+// DIR-4f · Reseña del tenant al profesional tras completar el deal (alimenta su rating público).
+export interface DealReview {
+  readonly rating: number; readonly comment: string; readonly createdAt: string;
+}

@@ -13,12 +13,12 @@ function ProSalaPage() {
   const { dealId } = Route.useParams();
   const lang = currentLang() === "en" ? "en" : "es";
   const c = DIR_ROOM_COPY[lang];
-  const { deal, loading } = useDeal(dealId);
+  const { deal, loading, reload } = useDeal(dealId);
   return (
     <ProAuthGuard require="session">
       <ProShell title={c.roomTitle}>
         {loading ? <p className="p-8 text-sm text-muted-foreground">{c.loading}</p>
-          : deal ? <DealRoom lang={lang} side="pro" deal={deal} />
+          : deal ? <DealRoom lang={lang} side="pro" deal={deal} onChanged={() => void reload()} />
           : <p className="p-8 text-sm text-muted-foreground">{c.notFound}</p>}
       </ProShell>
     </ProAuthGuard>
