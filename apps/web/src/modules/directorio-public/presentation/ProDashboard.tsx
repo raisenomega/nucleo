@@ -7,7 +7,6 @@ import { ProStatTiles } from "@directorio-public/presentation/ProStatTiles";
 import { ProfessionalCard } from "@directorio-public/presentation/ProfessionalCard";
 import { ProPanelNav } from "@directorio-public/presentation/ProPanelNav";
 import { ProPanelOutlet, panelLabel, type PanelSection } from "@directorio-public/presentation/ProPanelOutlet";
-import { ProDeals } from "@directorio-public/presentation/ProDeals";
 import { ProProfileModal } from "@directorio-public/presentation/ProProfileModal";
 import type { MyProfessional } from "@shared/directorio/professional.types";
 
@@ -30,7 +29,7 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
     <div className="w-full p-4 md:p-6 lg:p-8">
       <h1 className="font-display text-2xl font-bold text-foreground">{c.dashWelcome} {ficha.displayName}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{c.dashActive}</p>
-      <ProStatTiles nuevas={nuevas} propuestas={propuestas} adjudicados={adjudicados} rechazados={rechazados} c={c} />
+      <ProStatTiles nuevas={nuevas} propuestas={propuestas} adjudicados={adjudicados} rechazados={rechazados} c={c} onPick={setSection} />
       <div className="mt-6 grid gap-6 lg:grid-cols-3 lg:items-start">
         <aside className="lg:col-span-1">
           <h2 className={H}>{c.navCard}</h2>
@@ -39,10 +38,9 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
         </aside>
         <section className="lg:col-span-2">
           <h2 className={H}>{panelLabel(section, c)}</h2>
-          <ProPanelOutlet section={section} c={c} />
+          <ProPanelOutlet section={section} lang={lang} c={c} />
         </section>
       </div>
-      <ProDeals lang={lang} />
       {perfil && pro && <ProProfileModal lang={lang} c={c} pro={pro} onClose={() => setPerfil(false)} />}
     </div>
   );
