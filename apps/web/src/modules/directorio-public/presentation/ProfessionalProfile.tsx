@@ -4,6 +4,7 @@ import { isDirectorioHost } from "@shared/seo/host";
 import type { PublicProfessional } from "@shared/directorio/professional.types";
 import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
 import { ProfessionalDetail } from "./ProfessionalDetail";
+import { ProWhatsappEditor } from "./ProWhatsappEditor";
 
 // DIR-2/R1 · Página de perfil. variant="public" (/pro/{slug}): vuelve al grid del directorio, host-aware
 // (subdominio → "/" grid público; app de tenant → "/directorio"). variant="portal": el profesional mira su
@@ -16,6 +17,7 @@ export function ProfessionalProfile({ lang, p, variant = "public" }: { lang: Dir
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
       <Link to={backTo} className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />{backLabel}</Link>
+      {variant === "portal" ? <ProWhatsappEditor lang={lang} /> : null}
       <ProfessionalDetail lang={lang} p={p} />
     </main>
   );
