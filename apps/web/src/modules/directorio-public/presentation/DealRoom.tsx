@@ -1,13 +1,14 @@
 import { formatCurrency } from "@shared/lib/format";
 import { DIR_ROOM_COPY, type RoomLang } from "@directorio-public/data/directorio-room.copy";
+import { DealClose } from "@directorio-public/presentation/DealClose";
 import { DealMilestones } from "@directorio-public/presentation/DealMilestones";
 import { DealMessages } from "@directorio-public/presentation/DealMessages";
 import type { DealDetail } from "@shared/directorio/deal.types";
 
-// DIR-4b · Vista (cascarón) de la sala de trabajo, compartida por ambos lados. side define a qué contraparte
-// mostrar. 4c+ montan dentro: mensajería, hitos, archivos, entrega/cierre y reseñas.
+// DIR-4b · Vista de la sala de trabajo, compartida por ambos lados. side define a qué contraparte mostrar.
+// Dentro: entrega/cierre + reseña (4f), hitos (4d), mensajería (4c). onChanged refresca el deal tras cerrar.
 const ROW = "flex justify-between gap-3 border-b border-border py-2 text-sm";
-export function DealRoom({ lang, side, deal }: { lang: RoomLang; side: "tenant" | "pro"; deal: DealDetail }) {
+export function DealRoom({ lang, side, deal, onChanged }: { lang: RoomLang; side: "tenant" | "pro"; deal: DealDetail; onChanged: () => void }) {
   const c = DIR_ROOM_COPY[lang];
   const counterpart = side === "pro" ? deal.tenantName : deal.professionalName;
   const counterpartLabel = side === "pro" ? c.counterpartPro : c.counterpartTenant;
@@ -26,6 +27,7 @@ export function DealRoom({ lang, side, deal }: { lang: RoomLang; side: "tenant" 
           <div className="flex justify-between gap-3 py-2 text-sm"><span className="text-muted-foreground">{c.estDays}</span><span className="text-foreground">{deal.estimatedDays} {c.days}</span></div>
         )}
       </div>
+      <DealClose lang={lang} side={side} stage={deal.stage} dealId={deal.id} onChanged={onChanged} />
       <DealMilestones lang={lang} dealId={deal.id} />
       <DealMessages lang={lang} dealId={deal.id} counterpart={counterpart} />
     </div>
