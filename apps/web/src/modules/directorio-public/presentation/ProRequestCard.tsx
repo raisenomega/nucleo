@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { markRequestViewed } from "@shared/directorio/directorio.requests.repository";
 import { ProposalForm } from "@directorio-public/presentation/ProposalForm";
+import { ProProposalThread } from "@directorio-public/presentation/ProProposalThread";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 import type { ProRequest } from "@shared/directorio/professional.types";
 
@@ -10,6 +11,7 @@ const URG: Record<string, string> = { alta: "bg-destructive/15 text-destructive"
 // (al abrir el form marca new→viewed); si ya tiene propuesta u otro estado, muestra el estado sin form.
 export function ProRequestCard({ r, c, onDone }: { r: ProRequest; c: ProPortalCopy; onDone: () => void }) {
   const [open, setOpen] = useState(false);
+  const [chat, setChat] = useState(false);
   const canPropose = r.status === "new" || r.status === "viewed";
   const onRespond = () => { if (r.status === "new") void markRequestViewed(r.id); setOpen(true); };
   return (
@@ -27,7 +29,13 @@ export function ProRequestCard({ r, c, onDone }: { r: ProRequest; c: ProPortalCo
           <button type="button" onClick={onRespond} className="mt-3 rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">{c.propRespond}</button>
         )
       ) : (
-        <p className="mt-2 text-xs font-bold text-muted-foreground">{c.status[r.status] ?? r.status}</p>
+        <div className="mt-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-muted-foreground">{c.status[r.status] ?? r.status}</span>
+            <button type="button" onClick={() => setChat((v) => !v)} className="rounded-lg border border-border px-3 py-1 text-xs font-bold text-foreground hover:bg-secondary">{c.chat}</button>
+          </div>
+          {chat ? <ProProposalThread requestId={r.id} counterpart={c.threadClient} /> : null}
+        </div>
       )}
     </li>
   );

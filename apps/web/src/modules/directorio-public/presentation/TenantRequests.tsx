@@ -14,7 +14,7 @@ export function TenantRequests({ lang, embedded }: { lang: DirTenantLang; embedd
   const list = loading ? <p className="text-sm text-muted-foreground">{c.loading}</p>
     : err ? <p className="text-sm text-destructive">{err}</p>
     : rows.length === 0 ? <p className="text-sm text-muted-foreground">{c.reqEmpty}</p>
-    : <ul className="space-y-3">{rows.map((r) => <TenantRequestCard key={r.id} r={r} c={c} onAccepted={() => void reload()} />)}</ul>;
+    : <ul className="space-y-3">{rows.map((r) => <TenantRequestCard key={r.id} r={r} c={c} lang={lang} onAccepted={() => void reload()} />)}</ul>;
   if (embedded) return list;
   return (
     <div className={WRAP}>
