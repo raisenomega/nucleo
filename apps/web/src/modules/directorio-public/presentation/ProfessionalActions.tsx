@@ -1,0 +1,28 @@
+import { useState } from "react";
+import { Calendar, MessageCircle, Briefcase, Star } from "lucide-react";
+import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
+import { DIR_PROFILE_COPY } from "@directorio-public/data/directorio-profile.copy";
+import { ProfessionalReviews } from "./ProfessionalReviews";
+
+// DIR-R12 · Acciones del perfil: 4 botones en línea. Reseñas = lista real; los otros 3 "Próximamente".
+export function ProfessionalActions({ lang, slug }: { lang: DirLang; slug: string }) {
+  const c = DIR_COPY[lang];
+  const a = DIR_PROFILE_COPY[lang];
+  const [reviews, setReviews] = useState(false);
+  const base = "flex-1 inline-flex min-w-[72px] flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold";
+  const soon = `${base} border border-border text-muted-foreground opacity-60`;
+  return (
+    <div className="mt-8">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled title={c.soon} className={soon}><Calendar className="h-4 w-4" />{a.actSchedule}</button>
+        <button type="button" disabled title={c.soon} className={soon}><MessageCircle className="h-4 w-4" />{a.actWhatsapp}</button>
+        <button type="button" disabled title={c.soon} className={soon}><Briefcase className="h-4 w-4" />{a.actPortfolio}</button>
+        <button type="button" onClick={() => setReviews((v) => !v)}
+          className={`${base} ${reviews ? "bg-primary text-primary-foreground" : "border border-border text-foreground hover:bg-secondary"}`}>
+          <Star className="h-4 w-4" />{a.actReviews}
+        </button>
+      </div>
+      {reviews ? <ProfessionalReviews lang={lang} slug={slug} /> : null}
+    </div>
+  );
+}
