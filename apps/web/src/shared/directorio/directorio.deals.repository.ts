@@ -28,3 +28,10 @@ export async function acceptProposal(proposalId: string): Promise<string | null>
   const { error } = await supabase.rpc("accept_proposal", { _proposal_id: proposalId });
   return error ? error.message : null;
 }
+
+// DIR-R14 · El tenant rechaza una propuesta (gate: dueño de la solicitud). No adjudica.
+export async function declineProposal(proposalId: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("decline_proposal", { _proposal_id: proposalId });
+  if (error) return error.message;
+  return data === "ok" ? null : (data as string);
+}

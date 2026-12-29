@@ -47,8 +47,8 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
           {results.map((p) => <ProfessionalCard key={p.slug} lang={lang} p={p} onView={setSelected} onContact={setRequesting} />)}
         </div>
       )}
-      {panel === "opp" && <CenteredModal title={t.myOpportunities} onClose={() => setPanel(null)} closeLabel={t.close}><TenantOpportunities lang={lang} embedded /></CenteredModal>}
-      {panel === "req" && <CenteredModal title={t.myRequests} onClose={() => setPanel(null)} closeLabel={t.close}><TenantRequests lang={lang} embedded /></CenteredModal>}
+      {panel === "opp" && <CenteredModal title={t.myOpportunities} onClose={() => setPanel(null)} closeLabel={t.close} widthClass="max-w-5xl"><TenantOpportunities lang={lang} embedded /></CenteredModal>}
+      {panel === "req" && <CenteredModal title={t.myRequests} onClose={() => setPanel(null)} closeLabel={t.close} widthClass="max-w-5xl"><TenantRequests lang={lang} embedded /></CenteredModal>}
       {selected && <ProfessionalProfileModal lang={lang} p={selected} onClose={() => setSelected(null)} />}
       {requesting && <RequestServiceModal lang={lang} slug={requesting.slug} proName={requesting.displayName} onClose={() => setRequesting(null)} />}
     </div>
