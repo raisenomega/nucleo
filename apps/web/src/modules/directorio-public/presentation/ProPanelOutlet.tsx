@@ -5,11 +5,13 @@ import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 
 // DIR-R7/R8 · Outlet de renderizado del panel del pro: la derecha fija del dashboard. "solicitudes" = inbox real,
 // "adjudicados" = deals reales; las secciones nuevas (agenda/oportunidades/facturación/analytics) muestran stub (DIR-5/6).
-export type PanelSection = "solicitudes" | "adjudicados" | "agenda" | "oportunidades" | "facturacion" | "analytics";
+export type PanelSection = "solicitudes" | "propuestas" | "adjudicados" | "agenda" | "oportunidades" | "facturacion" | "analytics";
+const PROPOSED = ["proposed"] as const;
 
 export function panelLabel(section: PanelSection, c: ProPortalCopy): string {
   switch (section) {
     case "solicitudes": return c.navRequests;
+    case "propuestas": return c.dashProposed;
     case "adjudicados": return c.dashAwarded;
     case "agenda": return c.navAgenda;
     case "oportunidades": return c.navOportunidades;
@@ -20,6 +22,7 @@ export function panelLabel(section: PanelSection, c: ProPortalCopy): string {
 
 export function ProPanelOutlet({ section, lang, c }: { section: PanelSection; lang: RoomLang; c: ProPortalCopy }) {
   if (section === "solicitudes") return <ProInbox c={c} embedded />;
+  if (section === "propuestas") return <ProInbox c={c} embedded only={PROPOSED} emptyText={c.propEmpty} />;
   if (section === "adjudicados") return <ProDeals lang={lang} embedded />;
   return (
     <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
