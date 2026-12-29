@@ -1,5 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import type { DirectorioCategory, PublicProfessional } from "@shared/directorio/professional.types";
+import type { DealReview } from "@shared/directorio/deal.types";
 
 type Row = Record<string, unknown>;
 const s = (v: unknown) => (v as string | null) ?? "";
@@ -29,4 +30,9 @@ export async function listDirectorioCategories(): Promise<DirectorioCategory[]> 
 export async function listActiveProfessionals(category?: string): Promise<PublicProfessional[]> {
   const { data } = await supabase.rpc("_public_list_professionals", { _category: category ?? null });
   return Array.isArray(data) ? (data as Row[]).map(toProfessional) : [];
+}
+// DIR-R12 · Reseñas públicas del profesional (is_public) por slug, para el botón "Reseñas" del perfil.
+export async function listProfessionalReviews(slug: string): Promise<DealReview[]> {
+  const { data } = await supabase.rpc("_public_list_professional_reviews", { _slug: slug });
+  return Array.isArray(data) ? (data as Row[]).map((r) => ({ rating: n(r.rating), comment: s(r.comment), createdAt: s(r.created_at) })) : [];
 }
