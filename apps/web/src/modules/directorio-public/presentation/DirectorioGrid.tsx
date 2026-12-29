@@ -42,7 +42,7 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
         <p className="py-16 text-center text-muted-foreground">{c.gridEmpty}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((p) => <ProfessionalCard key={p.slug} lang={lang} p={p} onView={setSelected} />)}
+          {results.map((p) => <ProfessionalCard key={p.slug} lang={lang} p={p} onView={setSelected} onContact={setRequesting} />)}
         </div>
       )}
       {selected && <ProfessionalProfileModal lang={lang} p={selected} onClose={() => setSelected(null)}
