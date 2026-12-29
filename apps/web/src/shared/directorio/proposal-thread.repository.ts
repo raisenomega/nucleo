@@ -23,3 +23,10 @@ export async function getMyProposalId(requestId: string): Promise<string | null>
   if (error) return null;
   return (data as string | null) ?? null;
 }
+
+// DIR-R14 · Mensajes de la contraparte posteriores a mi último mensaje = pendientes de responder (aviso en la fila).
+export async function unreadProposalMessages(proposalId: string): Promise<number> {
+  const { data, error } = await supabase.rpc("unread_proposal_messages", { _proposal_id: proposalId });
+  if (error) return 0;
+  return Number(data ?? 0);
+}

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@shared/lib/supabase", () => ({ supabase: { rpc: h.rpc } }));
 
-import { listProposalMessages, sendProposalMessage, getMyProposalId } from "@shared/directorio/proposal-thread.repository";
+import { listProposalMessages, sendProposalMessage, getMyProposalId, unreadProposalMessages } from "@shared/directorio/proposal-thread.repository";
 
 describe("directorio.proposal-thread.repository: hilo pre-adjudicación (DIR-R11)", () => {
   it("listProposalMessages mapea snake→camel y tolera null", async () => {
@@ -35,5 +35,13 @@ describe("directorio.proposal-thread.repository: hilo pre-adjudicación (DIR-R11
     expect(h.rpc).toHaveBeenCalledWith("get_my_proposal_id", { _request_id: "r1" });
     h.rpc.mockResolvedValueOnce({ data: null, error: { message: "nope" } });
     expect(await getMyProposalId("r1")).toBeNull();
+  });
+
+  it("unreadProposalMessages (DIR-R14) devuelve el conteo; 0 en error", async () => {
+    h.rpc.mockResolvedValueOnce({ data: 2, error: null });
+    expect(await unreadProposalMessages("p1")).toBe(2);
+    expect(h.rpc).toHaveBeenCalledWith("unread_proposal_messages", { _proposal_id: "p1" });
+    h.rpc.mockResolvedValueOnce({ data: null, error: { message: "x" } });
+    expect(await unreadProposalMessages("p1")).toBe(0);
   });
 });

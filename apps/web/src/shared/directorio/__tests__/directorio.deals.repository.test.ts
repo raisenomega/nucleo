@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@shared/lib/supabase", () => ({ supabase: { rpc: h.rpc } }));
 
-import { listTenantRequests, listTenantProposals, acceptProposal } from "@shared/directorio/directorio.deals.repository";
+import { listTenantRequests, listTenantProposals, acceptProposal, declineProposal } from "@shared/directorio/directorio.deals.repository";
 
 describe("directorio.deals.repository: adjudicación del tenant (DIR-4a)", () => {
   it("listTenantRequests llama tenant_list_requests y mapea snake→camel", async () => {
@@ -43,5 +43,15 @@ describe("directorio.deals.repository: adjudicación del tenant (DIR-4a)", () =>
   it("acceptProposal devuelve el mensaje de error de la RPC", async () => {
     h.rpc.mockResolvedValueOnce({ error: { message: "request_not_open" } });
     expect(await acceptProposal("p1")).toBe("request_not_open");
+  });
+
+  it("declineProposal (DIR-R14) llama decline_proposal; null si ok, código/error si no", async () => {
+    h.rpc.mockResolvedValueOnce({ data: "ok", error: null });
+    expect(await declineProposal("p1")).toBeNull();
+    expect(h.rpc).toHaveBeenCalledWith("decline_proposal", { _proposal_id: "p1" });
+    h.rpc.mockResolvedValueOnce({ data: "forbidden", error: null });
+    expect(await declineProposal("p1")).toBe("forbidden");
+    h.rpc.mockResolvedValueOnce({ data: null, error: { message: "boom" } });
+    expect(await declineProposal("p1")).toBe("boom");
   });
 });

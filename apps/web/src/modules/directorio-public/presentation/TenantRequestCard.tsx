@@ -1,58 +1,37 @@
-// DIR-4a · Solicitud del tenant: expande para ver propuestas y adjudicar (aceptar) una.
-// DIR-R11 · cada propuesta abre un hilo de conversación con el pro (ProposalThread) junto a Aceptar.
+// DIR-4a/R14 · Solicitud del tenant: la fila entera es clickeable para ver/ocultar las propuestas recibidas;
+// cada propuesta (TenantProposalItem) muestra foto+nombre del pro y Aceptar/Rechazar/Contestar + aviso de mensajes.
 import { useState } from "react";
-import { listTenantProposals, acceptProposal } from "@shared/directorio/directorio.deals.repository";
+import { listTenantProposals } from "@shared/directorio/directorio.deals.repository";
 import type { TenantProposal, TenantRequest } from "@shared/directorio/professional.types";
 import type { DirTenantCopy, DirTenantLang } from "@directorio-public/data/directorio-tenant.copy";
-import { ProposalThread } from "./ProposalThread";
+import { TenantProposalItem } from "./TenantProposalItem";
 
 export function TenantRequestCard({ r, c, lang, onAccepted }: { r: TenantRequest; c: DirTenantCopy; lang: DirTenantLang; onAccepted: () => void }) {
   const [open, setOpen] = useState(false);
   const [props, setProps] = useState<TenantProposal[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [chatId, setChatId] = useState<string | null>(null);
   const awarded = r.status === "awarded";
+  const clickable = r.proposalsCount > 0 && !awarded;
   const toggle = async () => {
     if (!open && props === null) setProps(await listTenantProposals(r.id));
     setOpen((v) => !v);
   };
-  const accept = async (id: string) => {
-    setBusy(true);
-    const e = await acceptProposal(id);
-    setBusy(false);
-    if (!e) onAccepted();
-  };
+  const reloadProps = async () => { setProps(await listTenantProposals(r.id)); onAccepted(); };
   return (
     <li className="rounded-xl bg-secondary/50 p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-display font-bold text-foreground">{r.serviceType}</span>
-        <span className="text-xs text-muted-foreground">{r.proposalsCount} {c.proposals}</span>
-      </div>
-      <p className="mt-1 text-sm text-muted-foreground">{r.detail}</p>
-      {awarded ? <p className="mt-2 text-xs font-bold text-muted-foreground">{c.awarded}</p>
-        : r.proposalsCount > 0
-          ? <button type="button" onClick={toggle} className="mt-2 text-sm font-bold text-foreground underline">{open ? c.hideProposals : c.viewProposals}</button>
-          : null}
+      <button type="button" onClick={clickable ? () => void toggle() : undefined} disabled={!clickable}
+        className="flex w-full items-start justify-between gap-3 text-left disabled:cursor-default">
+        <div className="min-w-0">
+          <span className="font-display font-bold text-foreground">{r.serviceType}</span>
+          <p className="mt-1 text-sm text-muted-foreground">{r.detail}</p>
+          {awarded ? <p className="mt-2 text-xs font-bold text-muted-foreground">{c.awarded}</p>
+            : r.proposalsCount > 0 ? <span className="mt-2 inline-block text-sm font-bold text-foreground underline">{open ? c.hideProposals : c.viewProposals}</span> : null}
+        </div>
+        <span className="shrink-0 text-xs text-muted-foreground">{r.proposalsCount} {c.proposals}</span>
+      </button>
       {open && props ? (
         <ul className="mt-3 space-y-2 border-t border-border pt-3">
           {props.length === 0 ? <li className="text-sm text-muted-foreground">{c.noProposals}</li> : null}
-          {props.map((p) => (
-            <li key={p.id} className="rounded-lg bg-background p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-foreground">{p.professionalName}</span>
-                {p.priceAmount != null ? <span className="text-sm text-foreground">${p.priceAmount}</span> : null}
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">{p.scope}</p>
-              {p.estimatedDays != null ? <p className="text-xs text-muted-foreground">{p.estimatedDays} {c.days}</p> : null}
-              <div className="mt-2 flex flex-wrap gap-2">
-                {p.status === "accepted"
-                  ? <span className="text-xs font-bold text-foreground">{c.accepted}</span>
-                  : <button type="button" disabled={busy} onClick={() => accept(p.id)} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{c.accept}</button>}
-                <button type="button" onClick={() => setChatId((v) => (v === p.id ? null : p.id))} className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">{c.chat}</button>
-              </div>
-              {chatId === p.id ? <ProposalThread lang={lang} proposalId={p.id} counterpart={p.professionalName} /> : null}
-            </li>
-          ))}
+          {props.map((p) => <TenantProposalItem key={p.id} p={p} c={c} lang={lang} onChanged={() => void reloadProps()} />)}
         </ul>
       ) : null}
     </li>
