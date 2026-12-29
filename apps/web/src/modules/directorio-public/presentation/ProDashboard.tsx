@@ -5,15 +5,16 @@ import { useProRequests } from "@directorio-public/presentation/useProRequests.h
 import { useMyProfileView } from "@directorio-public/presentation/useMyProfileView.hook";
 import { ProStatTiles } from "@directorio-public/presentation/ProStatTiles";
 import { ProfessionalCard } from "@directorio-public/presentation/ProfessionalCard";
-import { ProInbox } from "@directorio-public/presentation/ProInbox";
+import { ProPanelNav } from "@directorio-public/presentation/ProPanelNav";
+import { ProPanelOutlet, panelLabel, type PanelSection } from "@directorio-public/presentation/ProPanelOutlet";
 import { ProDeals } from "@directorio-public/presentation/ProDeals";
 import { ProProfileModal } from "@directorio-public/presentation/ProProfileModal";
 import type { MyProfessional } from "@shared/directorio/professional.types";
 
 const H = "mb-3 text-xs font-bold uppercase tracking-wide text-muted-foreground";
 
-// DIR-R5 · Panel del pro extremo a extremo (como el dashboard del tenant): saludo + KPIs + 2 columnas inline
-// (Mi tarjeta a la izquierda · Solicitudes al lado), sin modales ni márgenes centrados. "Ver perfil" → modal que sube.
+// DIR-R7 · Panel del pro master–detail: izquierda fija (Mi tarjeta + 4 botones de sección), derecha = outlet
+// de renderizado (Solicitudes por defecto; Agenda/Oportunidades/Facturación/Analytics al elegir). "Ver perfil" → modal.
 export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
   const lang = currentLang() === "en" ? "en" : "es";
   const c = PRO_PORTAL_COPY[lang];
@@ -24,6 +25,7 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
   const adjudicados = rows.filter((r) => r.status === "awarded").length;
   const rechazados = rows.filter((r) => r.status === "declined").length;
   const [perfil, setPerfil] = useState(false);
+  const [section, setSection] = useState<PanelSection>("solicitudes");
   return (
     <div className="w-full p-4 md:p-6 lg:p-8">
       <h1 className="font-display text-2xl font-bold text-foreground">{c.dashWelcome} {ficha.displayName}</h1>
@@ -33,10 +35,11 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
         <aside className="lg:col-span-1">
           <h2 className={H}>{c.navCard}</h2>
           {pro ? <ProfessionalCard lang={lang} p={pro} onView={() => setPerfil(true)} /> : <p className="text-sm text-muted-foreground">{c.noProfile}</p>}
+          <ProPanelNav active={section} onPick={setSection} c={c} />
         </aside>
         <section className="lg:col-span-2">
-          <h2 className={H}>{c.navRequests}</h2>
-          <ProInbox c={c} embedded />
+          <h2 className={H}>{panelLabel(section, c)}</h2>
+          <ProPanelOutlet section={section} c={c} />
         </section>
       </div>
       <ProDeals lang={lang} />
