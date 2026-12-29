@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Inbox } from "lucide-react";
+import { Inbox, Megaphone } from "lucide-react";
 import type { DirectorioCategory, PublicProfessional } from "@shared/directorio/professional.types";
 import type { DirectorioFilterState } from "@shared/directorio/directorio.filters";
 import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
@@ -26,9 +26,14 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
           <h1 className="font-display text-2xl font-bold text-foreground">{c.gridTitle}</h1>
           <p className="text-sm text-muted-foreground">{c.gridSub}</p>
         </div>
-        <Link to="/directorio/solicitudes" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground hover:bg-secondary/70">
-          <Inbox className="h-4 w-4" />{DIR_TENANT_COPY[lang].myRequests}
-        </Link>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <Link to="/directorio/oportunidades" className="inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground hover:bg-secondary/70">
+            <Megaphone className="h-4 w-4" />{DIR_TENANT_COPY[lang].myOpportunities}
+          </Link>
+          <Link to="/directorio/solicitudes" className="inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground hover:bg-secondary/70">
+            <Inbox className="h-4 w-4" />{DIR_TENANT_COPY[lang].myRequests}
+          </Link>
+        </div>
       </div>
       <DirectorioFilters lang={lang} categories={categories} locations={locations} filters={filters} onChange={onChange} />
       {loading ? (

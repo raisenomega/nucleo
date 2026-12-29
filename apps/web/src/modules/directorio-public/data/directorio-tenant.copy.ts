@@ -7,6 +7,9 @@ export const DIR_TENANT_COPY = {
     proposals: "propuestas", viewProposals: "Ver propuestas", hideProposals: "Ocultar propuestas",
     noProposals: "Sin propuestas todavía.", accept: "Aceptar propuesta", accepted: "Aceptada",
     awarded: "Adjudicada", days: "días", loading: "Cargando…",
+    myOpportunities: "Mis oportunidades", oppEmpty: "Aún no has publicado oportunidades. Publica una necesidad abierta y recibe postulaciones.",
+    publishTitle: "Publicar una oportunidad", oppCategory: "Categoría", oppType: "¿Qué necesitas? (ej. Cierre fiscal 2025)", oppDetail: "Describe la necesidad (10+ caracteres)", oppUrgency: "Urgencia", oppPublish: "Publicar oportunidad",
+    urg: { baja: "Urgencia baja", normal: "Urgencia normal", alta: "Urgencia alta" } as Record<string, string>,
   },
   en: {
     myRequests: "My requests", backToGrid: "Back to directory",
@@ -14,6 +17,9 @@ export const DIR_TENANT_COPY = {
     proposals: "proposals", viewProposals: "View proposals", hideProposals: "Hide proposals",
     noProposals: "No proposals yet.", accept: "Accept proposal", accepted: "Accepted",
     awarded: "Awarded", days: "days", loading: "Loading…",
+    myOpportunities: "My opportunities", oppEmpty: "You haven't posted any opportunities yet. Post an open need and receive applications.",
+    publishTitle: "Post an opportunity", oppCategory: "Category", oppType: "What do you need? (e.g. 2025 tax closing)", oppDetail: "Describe the need (10+ characters)", oppUrgency: "Urgency", oppPublish: "Post opportunity",
+    urg: { baja: "Low urgency", normal: "Normal urgency", alta: "High urgency" } as Record<string, string>,
   },
 } as const;
 export type DirTenantCopy = (typeof DIR_TENANT_COPY)[DirTenantLang];
