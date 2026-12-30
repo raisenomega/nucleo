@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@shared/lib/supabase", () => ({ supabase: { rpc: h.rpc } }));
 
-import { registerProfessional, getMyProfessional } from "@shared/directorio/directorio-onboarding";
+import { registerProfessional, getMyProfessional, updateMyProfessional, getMyProfessionalEdit } from "@shared/directorio/directorio-onboarding";
 import type { ProOnboardingInput } from "@shared/directorio/professional.types";
 
 const input: ProOnboardingInput = {
@@ -38,5 +38,26 @@ describe("directorio-onboarding: el profesional crea su ficha vía RPC definer",
 
     h.rpc.mockResolvedValueOnce({ data: [] });
     expect(await getMyProfessional()).toBeNull();
+  });
+
+  it("updateMyProfessional devuelve null en 'ok' y propaga otros códigos del RPC", async () => {
+    h.rpc.mockResolvedValueOnce({ data: "ok", error: null });
+    expect(await updateMyProfessional(input)).toBeNull();
+    expect(h.rpc).toHaveBeenLastCalledWith("update_my_professional", expect.objectContaining({
+      _display_name: "Juan CPA", _category: "cpa", _services: ["Taxes"],
+    }));
+    h.rpc.mockResolvedValueOnce({ data: "invalid_category", error: null });
+    expect(await updateMyProfessional(input)).toBe("invalid_category");
+  });
+
+  it("getMyProfessionalEdit mapea la primera fila (snake→camel) o null si no hay ficha", async () => {
+    h.rpc.mockResolvedValueOnce({ data: [{ display_name: "Juan CPA", category: "cpa", specialty: "Contabilidad", services: ["Taxes"], years_experience: 5, rate_display: "$85/h", coverage_zone: "toda_la_isla", bio: "Hola" }] });
+    const e = await getMyProfessionalEdit();
+    expect(e?.displayName).toBe("Juan CPA");
+    expect(e?.services).toEqual(["Taxes"]);
+    expect(e?.yearsExperience).toBe(5);
+
+    h.rpc.mockResolvedValueOnce({ data: [] });
+    expect(await getMyProfessionalEdit()).toBeNull();
   });
 });

@@ -1,0 +1,34 @@
+import { useEffect, useState } from "react";
+import { listDirectorioCategories } from "@shared/directorio/directorio.repository";
+import { getMyProfessionalEdit, updateMyProfessional } from "@shared/directorio/directorio-onboarding";
+import type { DirectorioCategory, ProOnboardingInput } from "@shared/directorio/professional.types";
+
+const EMPTY: ProOnboardingInput = {
+  displayName: "", category: "", specialty: "", services: [],
+  licenseNumber: "", licenseBoard: "", yearsExperience: null, rateDisplay: "", coverageZone: "", bio: "",
+};
+
+// DIR-R17 · Estado de edición de la ficha propia: precarga valores completos + categorías y guarda vía update_my_professional.
+export function useProProfileEdit(onSaved: () => void) {
+  const [form, setForm] = useState<ProOnboardingInput>(EMPTY);
+  const [cats, setCats] = useState<DirectorioCategory[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    void (async () => {
+      const [mine, categories] = await Promise.all([getMyProfessionalEdit(), listDirectorioCategories()]);
+      if (mine) setForm(mine);
+      setCats(categories);
+    })();
+  }, []);
+  const set = <K extends keyof ProOnboardingInput>(k: K, v: ProOnboardingInput[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
+  const submit = async () => {
+    setBusy(true); setErr(null);
+    const e = await updateMyProfessional(form);
+    setBusy(false);
+    if (e) { setErr(e); return; }
+    onSaved();
+  };
+  return { form, cats, set, submit, busy, err };
+}
