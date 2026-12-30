@@ -3,6 +3,7 @@ import { Calendar, MessageCircle, Briefcase, Star } from "lucide-react";
 import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
 import { DIR_PROFILE_COPY } from "@directorio-public/data/directorio-profile.copy";
 import { ProfessionalReviews } from "./ProfessionalReviews";
+import { ProfessionalReviewForm } from "./ProfessionalReviewForm";
 import { useProfessionalWhatsapp } from "./useProfessionalWhatsapp.hook";
 
 // DIR-R12 · Acciones del perfil: 4 botones en línea. Reseñas = lista real; Agendar/Portafolio "Próximamente".
@@ -11,6 +12,7 @@ export function ProfessionalActions({ lang, slug }: { lang: DirLang; slug: strin
   const c = DIR_COPY[lang];
   const a = DIR_PROFILE_COPY[lang];
   const [reviews, setReviews] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const wa = useProfessionalWhatsapp(slug);
   const waHref = wa ? `https://wa.me/${wa.replace(/\D/g, "")}` : null;
   const base = "flex-1 inline-flex min-w-[72px] flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold";
@@ -28,7 +30,12 @@ export function ProfessionalActions({ lang, slug }: { lang: DirLang; slug: strin
           <Star className="h-4 w-4" />{a.actReviews}
         </button>
       </div>
-      {reviews ? <ProfessionalReviews lang={lang} slug={slug} /> : null}
+      {reviews ? (
+        <>
+          <ProfessionalReviewForm lang={lang} slug={slug} onDone={() => setRefreshKey((k) => k + 1)} />
+          <ProfessionalReviews key={refreshKey} lang={lang} slug={slug} />
+        </>
+      ) : null}
     </div>
   );
 }

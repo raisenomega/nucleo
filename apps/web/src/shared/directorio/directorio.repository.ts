@@ -37,3 +37,8 @@ export async function listProfessionalReviews(slug: string): Promise<DealReview[
   const { data } = await supabase.rpc("_public_list_professional_reviews", { _slug: slug });
   return Array.isArray(data) ? (data as Row[]).map((r) => ({ rating: n(r.rating), comment: s(r.comment), createdAt: s(r.created_at) })) : [];
 }
+// DIR-R33 · Reseña directa del tenant (estilo Google Business), sin deal. RPC definer devuelve "ok" o motivo.
+export async function submitProfessionalReview(slug: string, rating: number, comment: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("submit_professional_review", { _slug: slug, _rating: rating, _comment: comment });
+  return error ? error.message : data === "ok" ? null : String(data);
+}
