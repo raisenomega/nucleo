@@ -4,6 +4,7 @@ import { ProAvatarField } from "@directorio-public/presentation/ProAvatarField";
 import { ProRateEditor } from "@directorio-public/presentation/ProRateEditor";
 import { ProAvailabilityEditor } from "@directorio-public/presentation/ProAvailabilityEditor";
 import { ProProjectsEditor } from "@directorio-public/presentation/ProProjectsEditor";
+import { ProCertificationsEditor } from "@directorio-public/presentation/ProCertificationsEditor";
 import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 
@@ -21,6 +22,7 @@ export function ProProfileEditor({ lang, c, avatarUrl, onDone, onReload }: {
       <ProRateEditor c={c} rate={rate} />
       <ProAvailabilityEditor lang={lang} avail={avail} />
       <ProProjectsEditor lang={lang} />
+      <ProCertificationsEditor lang={lang} />
       {err && <p className="text-sm text-destructive">{err}</p>}
       <button type="button" onClick={() => void submit()} disabled={busy}
         className="w-full rounded-lg bg-primary p-3 font-bold text-primary-foreground disabled:opacity-50">
