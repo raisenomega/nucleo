@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Inbox, Megaphone } from "lucide-react";
+import { Inbox, Megaphone, BarChart3 } from "lucide-react";
 import type { DirectorioCategory, PublicProfessional } from "@shared/directorio/professional.types";
 import type { DirectorioFilterState } from "@shared/directorio/directorio.filters";
 import { CenteredModal } from "@shared/components/CenteredModal";
@@ -11,6 +11,7 @@ import { ProfessionalProfileModal } from "./ProfessionalProfileModal";
 import { RequestServiceModal } from "./RequestServiceModal";
 import { TenantRequests } from "./TenantRequests";
 import { TenantOpportunities } from "./TenantOpportunities";
+import { TenantAnalytics } from "./TenantAnalytics";
 
 // DIR-2 · Grid presentacional del directorio del tenant: encabezado + filtros + cards (o vacío/cargando).
 // DIR-R10 · Mis oportunidades / Mis solicitudes abren modal grande centrado (no navegan).
@@ -23,7 +24,7 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
   const t = DIR_TENANT_COPY[lang];
   const [selected, setSelected] = useState<PublicProfessional | null>(null);
   const [requesting, setRequesting] = useState<PublicProfessional | null>(null);
-  const [panel, setPanel] = useState<"opp" | "req" | null>(null);
+  const [panel, setPanel] = useState<"opp" | "req" | "analytics" | null>(null);
   const btn = "inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-bold text-foreground hover:bg-secondary/70";
   return (
     <div className="space-y-5 p-4 md:p-8">
@@ -35,6 +36,7 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
           <button type="button" onClick={() => setPanel("opp")} className={btn}><Megaphone className="h-4 w-4" />{t.myOpportunities}</button>
           <button type="button" onClick={() => setPanel("req")} className={btn}><Inbox className="h-4 w-4" />{t.myRequests}</button>
+          <button type="button" onClick={() => setPanel("analytics")} className={btn}><BarChart3 className="h-4 w-4" />{t.myAnalytics}</button>
         </div>
       </div>
       <DirectorioFilters lang={lang} categories={categories} locations={locations} filters={filters} onChange={onChange} />
@@ -49,6 +51,7 @@ export function DirectorioGrid({ lang, categories, locations, results, filters, 
       )}
       {panel === "opp" && <CenteredModal title={t.myOpportunities} onClose={() => setPanel(null)} closeLabel={t.close} widthClass="max-w-5xl"><TenantOpportunities lang={lang} embedded /></CenteredModal>}
       {panel === "req" && <CenteredModal title={t.myRequests} onClose={() => setPanel(null)} closeLabel={t.close} widthClass="max-w-5xl"><TenantRequests lang={lang} embedded /></CenteredModal>}
+      {panel === "analytics" && <CenteredModal title={t.myAnalytics} onClose={() => setPanel(null)} closeLabel={t.close} widthClass="max-w-3xl"><TenantAnalytics lang={lang} /></CenteredModal>}
       {selected && <ProfessionalProfileModal lang={lang} p={selected} onClose={() => setSelected(null)} />}
       {requesting && <RequestServiceModal lang={lang} slug={requesting.slug} proName={requesting.displayName} onClose={() => setRequesting(null)} />}
     </div>
