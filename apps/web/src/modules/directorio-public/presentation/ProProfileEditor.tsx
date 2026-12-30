@@ -1,6 +1,7 @@
 import { useProProfileEdit } from "@directorio-public/presentation/useProProfileEdit.hook";
 import { ProOnboardingForm } from "@directorio-public/presentation/ProOnboardingForm";
 import { ProAvatarField } from "@directorio-public/presentation/ProAvatarField";
+import { ProRateEditor } from "@directorio-public/presentation/ProRateEditor";
 import { ProAvailabilityEditor } from "@directorio-public/presentation/ProAvailabilityEditor";
 import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
@@ -16,6 +17,7 @@ export function ProProfileEditor({ lang, c, avatarUrl, onDone, onReload }: {
       <ProAvatarField url={avatarUrl} c={c} onSaved={onReload} />
       <ProOnboardingForm c={DIR_COPY[lang]} form={form} set={set} cats={cats} busy={busy} err={err}
         onSubmit={submit} lang={lang} hideHeader submitLabel={c.saveProfile} />
+      <ProRateEditor c={c} onReload={onReload} />
       <ProAvailabilityEditor lang={lang} onReload={onReload} />
     </div>
   );
