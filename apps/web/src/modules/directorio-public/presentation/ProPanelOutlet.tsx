@@ -1,11 +1,12 @@
 import { ProInbox } from "@directorio-public/presentation/ProInbox";
 import { ProDeals } from "@directorio-public/presentation/ProDeals";
 import { ProOpportunities } from "@directorio-public/presentation/ProOpportunities";
+import { ProAgenda } from "@directorio-public/presentation/ProAgenda";
 import type { RoomLang } from "@directorio-public/data/directorio-room.copy";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 
 // DIR-R7/R8 · Outlet de renderizado del panel del pro: la derecha fija del dashboard. "solicitudes" = inbox real,
-// "adjudicados" = deals reales; las secciones nuevas (agenda/oportunidades/facturación/analytics) muestran stub (DIR-5/6).
+// "adjudicados" = deals reales. DIR-R29 · "agenda" = disponibilidad real; facturación/analytics siguen stub (DIR-5/6).
 export type PanelSection = "solicitudes" | "propuestas" | "adjudicados" | "agenda" | "oportunidades" | "facturacion" | "analytics";
 const PROPOSED = ["proposed"] as const;
 
@@ -26,6 +27,7 @@ export function ProPanelOutlet({ section, lang, c }: { section: PanelSection; la
   if (section === "propuestas") return <ProInbox c={c} embedded only={PROPOSED} emptyText={c.propEmpty} />;
   if (section === "adjudicados") return <ProDeals lang={lang} embedded />;
   if (section === "oportunidades") return <ProOpportunities c={c} />;
+  if (section === "agenda") return <ProAgenda lang={lang} />;
   return (
     <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
       <p className="text-sm font-bold text-foreground">{panelLabel(section, c)}</p>
