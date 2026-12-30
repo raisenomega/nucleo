@@ -2,6 +2,7 @@ import { Star, BadgeCheck, MapPin } from "lucide-react";
 import type { PublicProfessional } from "@shared/directorio/professional.types";
 import { DIR_COPY, tierLabel, sourceLabel, type DirLang } from "@directorio-public/data/copy";
 import { ProfessionalActions } from "./ProfessionalActions";
+import { ProfessionalProjects } from "./ProfessionalProjects";
 
 // DIR-2 · Cuerpo del perfil del profesional, compartido por la ruta pública /pro/{slug} y el modal del grid.
 // DIR-R12 · CTA único de "Contactar" reemplazado por 4 acciones (Agendar/Whatsapp/Portafolio/Reseñas).
@@ -33,6 +34,7 @@ export function ProfessionalDetail({ lang, p }: { lang: DirLang; p: PublicProfes
           <div className="flex flex-wrap gap-2">{p.services.map((s) => <span key={s} className="rounded-lg bg-muted px-3 py-1 text-sm text-foreground">{s}</span>)}</div>
         </section>
       )}
+      <ProfessionalProjects lang={lang} slug={p.slug} />
       {p.bio && (
         <section className="mt-6">
           <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">{c.profileAbout}</h2>
