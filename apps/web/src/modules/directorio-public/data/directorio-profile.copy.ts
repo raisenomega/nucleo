@@ -3,6 +3,7 @@ export type DirProfileLang = "es" | "en";
 export const DIR_PROFILE_COPY = {
   es: {
     actSchedule: "Agendar", actWhatsapp: "Whatsapp", actPortfolio: "Portafolio", actReviews: "Reseñas",
+    heroLicense: "Licencia",
     reviewsEmpty: "Aún no tiene reseñas.", reviewsLoading: "Cargando…",
     waTitle: "WhatsApp", waPlaceholder: "Número con código de país (ej. 1XXXXXXXXXX)",
     waPublic: "Mostrar públicamente en mi perfil", waHint: "Si está público, los clientes podrán escribirte por WhatsApp desde tu perfil.",
@@ -10,6 +11,7 @@ export const DIR_PROFILE_COPY = {
   },
   en: {
     actSchedule: "Schedule", actWhatsapp: "Whatsapp", actPortfolio: "Portfolio", actReviews: "Reviews",
+    heroLicense: "License",
     reviewsEmpty: "No reviews yet.", reviewsLoading: "Loading…",
     waTitle: "WhatsApp", waPlaceholder: "Number with country code (e.g. 1XXXXXXXXXX)",
     waPublic: "Show publicly on my profile", waHint: "If public, clients can message you on WhatsApp from your profile.",
