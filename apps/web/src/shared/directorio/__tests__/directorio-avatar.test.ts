@@ -9,7 +9,7 @@ describe("directorio-avatar: el pro guarda su foto de perfil", () => {
   it("setMyAvatar devuelve null en 'ok' y llama set_my_avatar con la URL", async () => {
     h.rpc.mockResolvedValueOnce({ data: "ok", error: null });
     expect(await setMyAvatar("https://cdn.example/x.webp")).toBeNull();
-    expect(h.rpc).toHaveBeenCalledWith("set_my_avatar", { _url: "https://cdn.example/x.webp" });
+    expect(h.rpc).toHaveBeenCalledWith("set_my_pro_avatar", { _url: "https://cdn.example/x.webp" });
   });
 
   it("setMyAvatar propaga códigos distintos de 'ok'", async () => {

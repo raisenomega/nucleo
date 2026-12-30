@@ -18,7 +18,7 @@ export async function uploadProAvatar(file: File): Promise<{ url: string } | { e
 
 // DIR-R18 · Guarda avatar_url en la ficha propia vía RPC definer (gated auth.uid()). null si todo bien.
 export async function setMyAvatar(url: string): Promise<string | null> {
-  const { data, error } = await supabase.rpc("set_my_avatar", { _url: url });
+  const { data, error } = await supabase.rpc("set_my_pro_avatar", { _url: url });
   if (error) return error.message;
   return data === "ok" ? null : typeof data === "string" ? data : "error";
 }
