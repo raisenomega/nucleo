@@ -27,7 +27,7 @@ export function ProProfileModal({ lang, c, pro, onClose, onSaved }: {
         </div>
       </div>
       <div className="p-4">{edit
-        ? <ProProfileEditor lang={lang} c={c} onSaved={saved} />
+        ? <ProProfileEditor lang={lang} c={c} avatarUrl={pro.avatarUrl} onDone={saved} onReload={onSaved} />
         : <ProfessionalDetail lang={lang} p={pro} />}</div>
     </ScreenModal>
   );
