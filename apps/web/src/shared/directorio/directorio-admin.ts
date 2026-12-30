@@ -1,5 +1,5 @@
 import { supabase } from "@shared/lib/supabase";
-import type { AdminProfessional } from "@shared/directorio/professional.types";
+import type { AdminProfessional, AdminCategoryProposal } from "@shared/directorio/professional.types";
 
 type Row = Record<string, unknown>;
 const s = (v: unknown) => (v as string | null) ?? "";
@@ -21,5 +21,22 @@ export async function listProfessionalsByStatus(status = "pending"): Promise<Adm
 }
 export async function setProfessionalStatus(userId: string, status: string): Promise<string | null> {
   const { error } = await supabase.rpc("admin_set_professional_status", { _user_id: userId, _status: status });
+  return error ? error.message : null;
+}
+
+// DIR-R23b · Moderación de categorías propuestas por pros (aprobar crea la categoría activa).
+const toProposal = (r: Row): AdminCategoryProposal => ({
+  id: s(r.id), label: s(r.label), professionalName: s(r.professional_name), createdAt: s(r.created_at),
+});
+export async function listCategoryProposals(): Promise<AdminCategoryProposal[]> {
+  const { data } = await supabase.rpc("admin_list_category_proposals");
+  return Array.isArray(data) ? (data as Row[]).map(toProposal) : [];
+}
+export async function approveCategoryProposal(id: string): Promise<string | null> {
+  const { error } = await supabase.rpc("admin_approve_category_proposal", { _id: id });
+  return error ? error.message : null;
+}
+export async function rejectCategoryProposal(id: string): Promise<string | null> {
+  const { error } = await supabase.rpc("admin_reject_category_proposal", { _id: id });
   return error ? error.message : null;
 }

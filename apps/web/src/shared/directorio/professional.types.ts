@@ -26,6 +26,11 @@ export interface MyProfessional {
   readonly specialty: string; readonly status: string;
   readonly licenseVerified: boolean; readonly tier: string;
 }
+// DIR-R23b · Categoría propia propuesta por un pro (pendiente de moderación del superadmin).
+export interface CategoryProposal { readonly id: string; readonly label: string; readonly status: string; }
+export interface AdminCategoryProposal {
+  readonly id: string; readonly label: string; readonly professionalName: string; readonly createdAt: string;
+}
 
 // DIR-3b · Solicitud entrante vista por el profesional en su inbox (/pro/solicitudes).
 export interface ProRequest {
