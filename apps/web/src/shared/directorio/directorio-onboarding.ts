@@ -25,6 +25,7 @@ export async function getMyProfessionalEdit(): Promise<ProOnboardingInput | null
     licenseNumber: String(r.license_number ?? ""), licenseBoard: String(r.license_board ?? ""),
     yearsExperience: typeof r.years_experience === "number" ? r.years_experience : null,
     rateDisplay: String(r.rate_display ?? ""), coverageZone: String(r.coverage_zone ?? ""), bio: String(r.bio ?? ""),
+    taxId: String(r.tax_id ?? ""), coverageZones: Array.isArray(r.coverage_zones) ? (r.coverage_zones as string[]) : [],
   };
 }
 
@@ -35,6 +36,7 @@ export async function updateMyProfessional(i: ProOnboardingInput): Promise<strin
     _services: i.services, _license_number: i.licenseNumber || null, _license_board: i.licenseBoard || null,
     _years_experience: i.yearsExperience == null ? null : i.yearsExperience,
     _rate_display: i.rateDisplay || null, _coverage_zone: i.coverageZone || null, _bio: i.bio || null,
+    _tax_id: i.taxId || null, _coverage_zones: i.coverageZones,
   });
   if (error) return error.message;
   return data === "ok" ? null : typeof data === "string" ? data : "error";

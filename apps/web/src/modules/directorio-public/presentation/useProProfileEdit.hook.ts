@@ -8,6 +8,7 @@ import { useProAvailability } from "@directorio-public/presentation/useProAvaila
 const EMPTY: ProOnboardingInput = {
   displayName: "", category: "", specialty: "", services: [],
   licenseNumber: "", licenseBoard: "", yearsExperience: null, rateDisplay: "", coverageZone: "", bio: "",
+  taxId: "", coverageZones: [],
 };
 
 // DIR-R17/R27 · Edición de la ficha propia. Precarga ficha + categorías + tarifa + disponibilidad, y un ÚNICO

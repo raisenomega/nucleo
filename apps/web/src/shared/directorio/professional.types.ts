@@ -19,6 +19,7 @@ export interface ProOnboardingInput {
   readonly licenseNumber: string; readonly licenseBoard: string;
   readonly yearsExperience: number | null;
   readonly rateDisplay: string; readonly coverageZone: string; readonly bio: string;
+  readonly taxId: string; readonly coverageZones: readonly string[]; // DIR-R23a (taxId PRIVADO; zones múltiples)
 }
 export interface MyProfessional {
   readonly slug: string; readonly displayName: string; readonly category: string;
