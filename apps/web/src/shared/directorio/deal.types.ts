@@ -26,3 +26,8 @@ export interface DealMilestone {
 export interface DealReview {
   readonly rating: number; readonly comment: string; readonly createdAt: string;
 }
+
+// DIR-R34 · Reseña pública con la identidad del reseñador (logo + nombre del tenant), estilo Google Business.
+export interface ProfessionalReview extends DealReview {
+  readonly reviewerName: string; readonly reviewerLogo: string | null;
+}

@@ -1,8 +1,9 @@
-import { Star, BadgeCheck, MapPin, ShieldCheck } from "lucide-react";
+import { BadgeCheck, MapPin, ShieldCheck } from "lucide-react";
 import type { PublicProfessional } from "@shared/directorio/professional.types";
 import { DIR_COPY, tierLabel, sourceLabel, type DirLang } from "@directorio-public/data/copy";
 import { DIR_AVAIL_COPY } from "@directorio-public/data/directorio-availability.copy";
 import { DIR_PROFILE_COPY } from "@directorio-public/data/directorio-profile.copy";
+import { ProfessionalScoreBadge } from "./ProfessionalScoreBadge";
 
 // DIR-R28a · Encabezado del perfil como tarjeta virtual de presentación (vCard premium estilo raisen.dev):
 // avatar con anillo dorado + glow, eyebrow de plan, nombre display, meta (rating/disponibilidad/zona/licencia).
@@ -16,10 +17,8 @@ export function ProfessionalHero({ lang, p }: { lang: DirLang; p: PublicProfessi
     <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-card p-6 shadow-[0_0_60px_-18px_hsl(var(--primary)/0.35)] sm:p-7">
       <span className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
       {p.reviewsCount > 0 && (
-        <div className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
-          <Star className="h-4 w-4 fill-current text-amber-500" />
-          <span className="text-base font-bold leading-none text-foreground">{p.ratingAvg.toFixed(1)}</span>
-          <span className="text-[11px] text-muted-foreground">({p.reviewsCount})</span>
+        <div className="absolute right-4 top-4 z-10">
+          <ProfessionalScoreBadge lang={lang} slug={p.slug} name={p.displayName} ratingAvg={p.ratingAvg} reviewsCount={p.reviewsCount} size="md" />
         </div>
       )}
       <div className="relative flex items-start gap-4">
