@@ -15,12 +15,19 @@ export function ProfessionalCard({ lang, p, onView, onContact }: {
   const c = DIR_COPY[lang];
   const availLabel = p.availabilityStatus ? DIR_AVAIL_COPY[lang].status[p.availabilityStatus] : "";
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
+    <div className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
+      {p.reviewsCount > 0 && (
+        <div className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1">
+          <Star className="h-3.5 w-3.5 fill-current text-amber-500" />
+          <span className="text-sm font-bold leading-none text-foreground">{p.ratingAvg.toFixed(1)}</span>
+          <span className="text-[10px] text-muted-foreground">({p.reviewsCount})</span>
+        </div>
+      )}
       <div className="flex items-start gap-3">
         {p.avatarUrl
           ? <img src={p.avatarUrl} alt={p.displayName} className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-primary/30" />
           : <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary ring-1 ring-primary/30" aria-hidden="true">{initials(p.displayName)}</div>}
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 ${p.reviewsCount > 0 ? "pr-14" : ""}`}>
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">{tierLabel(lang, p.tier)}</p>
           <div className="flex items-center gap-1">
             <p className="truncate font-bold text-foreground">{p.displayName}</p>
@@ -30,8 +37,7 @@ export function ProfessionalCard({ lang, p, onView, onContact }: {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        {p.reviewsCount > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-current text-amber-500" />{p.ratingAvg.toFixed(1)} ({p.reviewsCount})</span>}
-        {availLabel && <span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${DOT[p.availabilityStatus] ?? "bg-muted-foreground"}`} aria-hidden="true" />{availLabel}</span>}
+        {availLabel &&<span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${DOT[p.availabilityStatus] ?? "bg-muted-foreground"}`} aria-hidden="true" />{availLabel}</span>}
         <span className="rounded-full border border-border px-2 py-0.5">{sourceLabel(lang, p.source)}</span>
       </div>
       {(p.coverageZone || p.yearsExperience != null || p.licenseNumber) && (

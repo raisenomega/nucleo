@@ -15,6 +15,13 @@ export function ProfessionalHero({ lang, p }: { lang: DirLang; p: PublicProfessi
   return (
     <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-card p-6 shadow-[0_0_60px_-18px_hsl(var(--primary)/0.35)] sm:p-7">
       <span className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
+      {p.reviewsCount > 0 && (
+        <div className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
+          <Star className="h-4 w-4 fill-current text-amber-500" />
+          <span className="text-base font-bold leading-none text-foreground">{p.ratingAvg.toFixed(1)}</span>
+          <span className="text-[11px] text-muted-foreground">({p.reviewsCount})</span>
+        </div>
+      )}
       <div className="relative flex items-start gap-4">
         {p.avatarUrl
           ? <img src={p.avatarUrl} alt={p.displayName} className="h-24 w-24 shrink-0 rounded-2xl object-cover ring-2 ring-primary/40" />
@@ -27,8 +34,7 @@ export function ProfessionalHero({ lang, p }: { lang: DirLang; p: PublicProfessi
           </div>
           {p.specialty && <p className="mt-0.5 text-sm text-muted-foreground">{p.specialty}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-            {p.reviewsCount > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-current text-amber-500" />{p.ratingAvg.toFixed(1)} ({p.reviewsCount} {c.reviewsWord})</span>}
-            {availLabel && <span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${DOT[p.availabilityStatus] ?? "bg-muted-foreground"}`} aria-hidden="true" />{availLabel}</span>}
+            {availLabel &&<span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${DOT[p.availabilityStatus] ?? "bg-muted-foreground"}`} aria-hidden="true" />{availLabel}</span>}
             <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{p.coverageZone || c.fAllLocations}</span>
             {p.yearsExperience != null && <span>{p.yearsExperience} {c.yearsExp}</span>}
             {p.licenseNumber && <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5" />{pc.heroLicense} {p.licenseNumber}</span>}
