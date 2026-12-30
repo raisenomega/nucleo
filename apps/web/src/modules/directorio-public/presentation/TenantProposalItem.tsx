@@ -1,16 +1,16 @@
-// DIR-R14 · Una propuesta en "Mis solicitudes": foto(iniciales)+nombre del pro, precio/alcance/días,
-// botones Aceptar/Rechazar/Contestar, aviso de mensajes pendientes y el hilo inline.
+// DIR-R15 · Una propuesta en "Mis solicitudes": foto(iniciales)+nombre del pro a la izquierda,
+// título de la solicitud al extremo derecho; mensaje, días/precio, botones Aceptar/Rechazar/Responder, aviso de mensajes y el hilo inline.
 import { useEffect, useState } from "react";
 import { acceptProposal, declineProposal } from "@shared/directorio/directorio.deals.repository";
 import { unreadProposalMessages } from "@shared/directorio/proposal-thread.repository";
-import type { TenantProposal } from "@shared/directorio/professional.types";
+import type { TenantProposal, TenantRequest } from "@shared/directorio/professional.types";
 import type { DirTenantCopy, DirTenantLang } from "@directorio-public/data/directorio-tenant.copy";
 import { ProposalThread } from "./ProposalThread";
 
 const initials = (name: string) =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
 
-export function TenantProposalItem({ p, c, lang, onChanged }: { p: TenantProposal; c: DirTenantCopy; lang: DirTenantLang; onChanged: () => void }) {
+export function TenantProposalItem({ p, c, lang, request, onChanged }: { p: TenantProposal; c: DirTenantCopy; lang: DirTenantLang; request: TenantRequest; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [chat, setChat] = useState(false);
   const [unread, setUnread] = useState(0);
@@ -21,17 +21,21 @@ export function TenantProposalItem({ p, c, lang, onChanged }: { p: TenantProposa
   const toggleChat = () => { setChat((v) => !v); setUnread(0); };
   const open = p.status !== "accepted" && p.status !== "declined";
   return (
-    <li className="rounded-lg bg-background p-3">
-      <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{initials(p.professionalName)}</div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm font-bold text-foreground">{p.professionalName}</span>
-            {p.priceAmount != null ? <span className="shrink-0 text-sm text-foreground">${p.priceAmount}</span> : null}
-          </div>
-          <p className="mt-0.5 text-sm text-muted-foreground">{p.scope}</p>
-          {p.estimatedDays != null ? <p className="text-xs text-muted-foreground">{p.estimatedDays} {c.days}</p> : null}
+    <li className="rounded-lg bg-background p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{initials(p.professionalName)}</div>
+          <span className="truncate text-sm font-bold text-foreground">{p.professionalName}</span>
         </div>
+        <div className="min-w-0 shrink-0 text-right">
+          <span className="block truncate font-display text-sm font-bold text-foreground">{request.serviceType}</span>
+          <span className="block truncate text-xs text-muted-foreground">{request.detail}</span>
+        </div>
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">{p.scope}</p>
+      <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+        {p.estimatedDays != null ? <span>{p.estimatedDays} {c.days}</span> : null}
+        {p.priceAmount != null ? <span className="font-bold text-foreground">${p.priceAmount}</span> : null}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {p.status === "accepted" ? <span className="text-xs font-bold text-foreground">{c.accepted}</span>

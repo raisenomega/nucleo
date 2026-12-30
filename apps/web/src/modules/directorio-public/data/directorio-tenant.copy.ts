@@ -6,7 +6,7 @@ export const DIR_TENANT_COPY = {
     reqEmpty: "Aún no has enviado solicitudes. Encuentra un profesional en el directorio y contáctalo.",
     proposals: "propuestas", viewProposals: "Ver propuestas", hideProposals: "Ocultar propuestas",
     noProposals: "Sin propuestas todavía.", accept: "Aceptar propuesta", accepted: "Aceptada",
-    awarded: "Adjudicada", days: "días", loading: "Cargando…", close: "Cerrar", chat: "Contestar",
+    awarded: "Adjudicada", days: "días", loading: "Cargando…", close: "Cerrar", chat: "Responder",
     decline: "Rechazar propuesta", declined: "Rechazada", msgOne: "Mensaje", msgMany: "Mensajes",
     myOpportunities: "Mis oportunidades", oppEmpty: "Aún no has publicado oportunidades. Publica una necesidad abierta y recibe postulaciones.",
     publishTitle: "Publicar una oportunidad", oppCategory: "Categoría", oppType: "¿Qué necesitas? (ej. Cierre fiscal 2025)", oppDetail: "Describe la necesidad (10+ caracteres)", oppUrgency: "Urgencia", oppPublish: "Publicar oportunidad",
