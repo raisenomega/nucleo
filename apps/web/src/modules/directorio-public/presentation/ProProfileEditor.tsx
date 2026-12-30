@@ -5,7 +5,7 @@ import { ProRateEditor } from "@directorio-public/presentation/ProRateEditor";
 import { ProAvailabilityEditor } from "@directorio-public/presentation/ProAvailabilityEditor";
 import { ProProjectsEditor } from "@directorio-public/presentation/ProProjectsEditor";
 import { ProCertificationsEditor } from "@directorio-public/presentation/ProCertificationsEditor";
-import { ProTaxZonesEditor } from "@directorio-public/presentation/ProTaxZonesEditor";
+import { ProTaxIdField } from "@directorio-public/presentation/ProTaxIdField";
 import { ProCategoryProposal } from "@directorio-public/presentation/ProCategoryProposal";
 import { DIR_COPY, type DirLang } from "@directorio-public/data/copy";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
@@ -20,9 +20,8 @@ export function ProProfileEditor({ lang, c, avatarUrl, onDone, onReload }: {
     <div className="space-y-4">
       <ProAvatarField url={avatarUrl} c={c} onSaved={onReload} />
       <ProOnboardingForm c={DIR_COPY[lang]} form={form} set={set} cats={cats} busy={busy} err={null}
-        onSubmit={submit} lang={lang} hideHeader wide hideSubmit />
-      <ProTaxZonesEditor form={form} set={set} c={c} />
-      <ProCategoryProposal c={c} />
+        onSubmit={submit} lang={lang} hideHeader wide hideSubmit afterSpecialty={<ProCategoryProposal c={c} />} />
+      <ProTaxIdField form={form} set={set} c={c} />
       <ProRateEditor c={c} rate={rate} />
       <ProAvailabilityEditor lang={lang} avail={avail} />
       <ProProjectsEditor lang={lang} />
