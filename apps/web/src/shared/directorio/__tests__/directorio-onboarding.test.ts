@@ -10,6 +10,7 @@ const input: ProOnboardingInput = {
   displayName: "Juan CPA", category: "cpa", specialty: "Contabilidad", services: ["Taxes"],
   licenseNumber: "PR-1", licenseBoard: "junta_contabilidad", yearsExperience: 5,
   rateDisplay: "$85/h", coverageZone: "toda_la_isla", bio: "Hola",
+  taxId: "", coverageZones: [],
 };
 
 describe("directorio-onboarding: el profesional crea su ficha vía RPC definer", () => {
@@ -44,18 +45,20 @@ describe("directorio-onboarding: el profesional crea su ficha vía RPC definer",
     h.rpc.mockResolvedValueOnce({ data: "ok", error: null });
     expect(await updateMyProfessional(input)).toBeNull();
     expect(h.rpc).toHaveBeenLastCalledWith("update_my_professional", expect.objectContaining({
-      _display_name: "Juan CPA", _category: "cpa", _services: ["Taxes"],
+      _display_name: "Juan CPA", _category: "cpa", _services: ["Taxes"], _coverage_zones: [],
     }));
     h.rpc.mockResolvedValueOnce({ data: "invalid_category", error: null });
     expect(await updateMyProfessional(input)).toBe("invalid_category");
   });
 
   it("getMyProfessionalEdit mapea la primera fila (snake→camel) o null si no hay ficha", async () => {
-    h.rpc.mockResolvedValueOnce({ data: [{ display_name: "Juan CPA", category: "cpa", specialty: "Contabilidad", services: ["Taxes"], years_experience: 5, rate_display: "$85/h", coverage_zone: "toda_la_isla", bio: "Hola" }] });
+    h.rpc.mockResolvedValueOnce({ data: [{ display_name: "Juan CPA", category: "cpa", specialty: "Contabilidad", services: ["Taxes"], years_experience: 5, rate_display: "$85/h", coverage_zone: "toda_la_isla", bio: "Hola", tax_id: "EIN-1", coverage_zones: ["Ponce", "Caguas"] }] });
     const e = await getMyProfessionalEdit();
     expect(e?.displayName).toBe("Juan CPA");
     expect(e?.services).toEqual(["Taxes"]);
     expect(e?.yearsExperience).toBe(5);
+    expect(e?.taxId).toBe("EIN-1");
+    expect(e?.coverageZones).toEqual(["Ponce", "Caguas"]);
 
     h.rpc.mockResolvedValueOnce({ data: [] });
     expect(await getMyProfessionalEdit()).toBeNull();

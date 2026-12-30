@@ -7,6 +7,7 @@ import type { DirectorioCategory, MyProfessional, ProOnboardingInput } from "@sh
 const EMPTY: ProOnboardingInput = {
   displayName: "", category: "", specialty: "", services: [],
   licenseNumber: "", licenseBoard: "", yearsExperience: null, rateDisplay: "", coverageZone: "", bio: "",
+  taxId: "", coverageZones: [],
 };
 
 // DIR-1d · Estado del onboarding. El redirect por sesión lo decide ProAuthGuard; aquí solo se carga la ficha.
