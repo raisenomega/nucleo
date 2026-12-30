@@ -1,7 +1,8 @@
-import { Star, BadgeCheck, MapPin, ShieldCheck } from "lucide-react";
+import { BadgeCheck, MapPin, ShieldCheck } from "lucide-react";
 import type { PublicProfessional } from "@shared/directorio/professional.types";
 import { DIR_COPY, tierLabel, sourceLabel, type DirLang } from "@directorio-public/data/copy";
 import { DIR_AVAIL_COPY } from "@directorio-public/data/directorio-availability.copy";
+import { ProfessionalScoreBadge } from "./ProfessionalScoreBadge";
 
 const initials = (name: string) =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
@@ -17,10 +18,8 @@ export function ProfessionalCard({ lang, p, onView, onContact }: {
   return (
     <div className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
       {p.reviewsCount > 0 && (
-        <div className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1">
-          <Star className="h-3.5 w-3.5 fill-current text-amber-500" />
-          <span className="text-sm font-bold leading-none text-foreground">{p.ratingAvg.toFixed(1)}</span>
-          <span className="text-[10px] text-muted-foreground">({p.reviewsCount})</span>
+        <div className="absolute right-4 top-4 z-10">
+          <ProfessionalScoreBadge lang={lang} slug={p.slug} name={p.displayName} ratingAvg={p.ratingAvg} reviewsCount={p.reviewsCount} size="sm" />
         </div>
       )}
       <div className="flex items-start gap-3">
