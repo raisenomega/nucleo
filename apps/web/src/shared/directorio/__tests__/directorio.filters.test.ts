@@ -5,7 +5,7 @@ import type { PublicProfessional } from "../professional.types";
 const mk = (o: Partial<PublicProfessional>): PublicProfessional => ({
   slug: "s", displayName: "", avatarUrl: "", category: "", specialty: "", services: [],
   licenseNumber: "", licenseVerified: false, yearsExperience: null, rateDisplay: "",
-  availabilityStatus: "", availabilityNote: "", coverageZone: "", bio: "",
+  availabilityStatus: "", availabilityNote: "", availabilityHours: [], coverageZone: "", bio: "",
   ratingAvg: 0, reviewsCount: 0, tier: "basico", source: "directorio", ...o,
 });
 

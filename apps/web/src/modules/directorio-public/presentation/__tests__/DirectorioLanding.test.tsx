@@ -25,7 +25,7 @@ describe("DirectorioLanding (DIR-1a): landing pública del subdominio", () => {
   });
 
   it("con profesionales activos pinta su card (nombre + especialidad)", () => {
-    const pros = [{ slug: "ana-cpa", displayName: "Ana CPA", avatarUrl: "", category: "cpa", specialty: "Corporativo", services: [], licenseNumber: "", licenseVerified: true, yearsExperience: 8, rateDisplay: "", availabilityStatus: "disponible", availabilityNote: "", coverageZone: "toda_la_isla", bio: "", ratingAvg: 4.5, reviewsCount: 12, tier: "elite", source: "directorio" }];
+    const pros = [{ slug: "ana-cpa", displayName: "Ana CPA", avatarUrl: "", category: "cpa", specialty: "Corporativo", services: [], licenseNumber: "", licenseVerified: true, yearsExperience: 8, rateDisplay: "", availabilityStatus: "disponible", availabilityNote: "", availabilityHours: [], coverageZone: "toda_la_isla", bio: "", ratingAvg: 4.5, reviewsCount: 12, tier: "elite", source: "directorio" }];
     const html = renderToStaticMarkup(<DirectorioLanding lang="es" categories={cats} professionals={pros} />);
     expect(html).toContain("Ana CPA");
     expect(html).toContain("Corporativo");

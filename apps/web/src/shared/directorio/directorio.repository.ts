@@ -18,6 +18,7 @@ const toProfessional = (r: Row): PublicProfessional => ({
   yearsExperience: r.years_experience == null ? null : n(r.years_experience),
   rateDisplay: s(r.rate_display), availabilityStatus: s(r.availability_status),
   availabilityNote: s(r.availability_note), coverageZone: s(r.coverage_zone), bio: s(r.bio),
+  availabilityHours: Array.isArray(r.availability_hours) ? (r.availability_hours as string[]) : [],
   ratingAvg: n(r.rating_avg), reviewsCount: n(r.reviews_count),
   tier: s(r.tier) || "basico", source: s(r.source) || "directorio",
 });
