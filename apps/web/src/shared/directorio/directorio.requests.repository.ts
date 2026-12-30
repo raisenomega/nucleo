@@ -44,9 +44,12 @@ export async function markRequestViewed(requestId: string): Promise<void> {
   await supabase.rpc("pro_mark_request_viewed", { _request_id: requestId });
 }
 
-// DIR-R16 · Nombre del negocio (tenant) de una solicitud dirigida al pro, vía RPC definer `pro_request_client_name`
-// (scoped a professional_id = auth.uid()). Devuelve null si no aplica.
-export async function getProClientName(requestId: string): Promise<string | null> {
-  const { data } = await supabase.rpc("pro_request_client_name", { _request_id: requestId });
-  return typeof data === "string" ? data : null;
+// DIR-R16/R24 · Nombre + logo del negocio (tenant) de una solicitud dirigida al pro, vía RPC definer
+// `pro_request_client` (scoped a professional_id = auth.uid()). Devuelve null si no aplica.
+export interface ProClient { readonly name: string; readonly logoUrl: string | null; }
+export async function getProClient(requestId: string): Promise<ProClient | null> {
+  const { data } = await supabase.rpc("pro_request_client", { _request_id: requestId });
+  const r = Array.isArray(data) ? (data[0] as { name?: unknown; logo_url?: unknown } | undefined) : null;
+  if (!r || typeof r.name !== "string") return null;
+  return { name: r.name, logoUrl: typeof r.logo_url === "string" ? r.logo_url : null };
 }
