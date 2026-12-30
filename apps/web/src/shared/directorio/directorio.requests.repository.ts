@@ -43,3 +43,10 @@ export async function createProposal(i: ProposalInput): Promise<string | null> {
 export async function markRequestViewed(requestId: string): Promise<void> {
   await supabase.rpc("pro_mark_request_viewed", { _request_id: requestId });
 }
+
+// DIR-R16 · Nombre del negocio (tenant) de una solicitud dirigida al pro, vía RPC definer `pro_request_client_name`
+// (scoped a professional_id = auth.uid()). Devuelve null si no aplica.
+export async function getProClientName(requestId: string): Promise<string | null> {
+  const { data } = await supabase.rpc("pro_request_client_name", { _request_id: requestId });
+  return typeof data === "string" ? data : null;
+}
