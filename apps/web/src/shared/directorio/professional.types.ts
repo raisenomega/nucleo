@@ -41,6 +41,7 @@ export interface TenantRequest {
 }
 export interface TenantProposal {
   readonly id: string; readonly professionalSlug: string; readonly professionalName: string;
+  readonly avatarUrl: string;
   readonly scope: string; readonly priceAmount: number | null; readonly priceNote: string;
   readonly estimatedDays: number | null; readonly status: string; readonly createdAt: string;
 }

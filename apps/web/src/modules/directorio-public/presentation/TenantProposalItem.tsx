@@ -24,7 +24,9 @@ export function TenantProposalItem({ p, c, lang, request, onChanged }: { p: Tena
     <li className="rounded-lg bg-background p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{initials(p.professionalName)}</div>
+          {p.avatarUrl
+            ? <img src={p.avatarUrl} alt={p.professionalName} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+            : <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{initials(p.professionalName)}</div>}
           <span className="truncate text-sm font-bold text-foreground">{p.professionalName}</span>
         </div>
         <div className="min-w-0 shrink-0 text-right">

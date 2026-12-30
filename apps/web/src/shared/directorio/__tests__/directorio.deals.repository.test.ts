@@ -27,10 +27,10 @@ describe("directorio.deals.repository: adjudicación del tenant (DIR-4a)", () =>
   });
 
   it("listTenantProposals llama tenant_list_proposals con el id y mapea; price_note null→''", async () => {
-    h.rpc.mockResolvedValueOnce({ data: [{ id: "p1", professional_slug: "ana-cpa", professional_name: "Ana", scope: "Alcance", price_amount: 850, price_note: null, estimated_days: 5, status: "sent", created_at: "2026-12-28T00:00:00Z" }] });
+    h.rpc.mockResolvedValueOnce({ data: [{ id: "p1", professional_slug: "ana-cpa", professional_name: "Ana", avatar_url: null, scope: "Alcance", price_amount: 850, price_note: null, estimated_days: 5, status: "sent", created_at: "2026-12-28T00:00:00Z" }] });
     const rows = await listTenantProposals("r1");
     expect(h.rpc).toHaveBeenCalledWith("tenant_list_proposals", { _request_id: "r1" });
-    expect(rows[0]).toEqual({ id: "p1", professionalSlug: "ana-cpa", professionalName: "Ana", scope: "Alcance", priceAmount: 850, priceNote: "", estimatedDays: 5, status: "sent", createdAt: "2026-12-28T00:00:00Z" });
+    expect(rows[0]).toEqual({ id: "p1", professionalSlug: "ana-cpa", professionalName: "Ana", avatarUrl: "", scope: "Alcance", priceAmount: 850, priceNote: "", estimatedDays: 5, status: "sent", createdAt: "2026-12-28T00:00:00Z" });
   });
 
   it("acceptProposal llama accept_proposal y devuelve null si OK", async () => {

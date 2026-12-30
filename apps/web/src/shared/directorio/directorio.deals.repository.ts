@@ -3,7 +3,7 @@ import { supabase } from "@shared/lib/supabase";
 import type { TenantRequest, TenantProposal } from "./professional.types";
 
 interface ReqRow { id: string; category: string; service_type: string; detail: string; urgency: string; status: string; created_at: string; proposals_count: number | null; }
-interface PropRow { id: string; professional_slug: string; professional_name: string; scope: string; price_amount: number | null; price_note: string | null; estimated_days: number | null; status: string; created_at: string; }
+interface PropRow { id: string; professional_slug: string; professional_name: string; avatar_url: string | null; scope: string; price_amount: number | null; price_note: string | null; estimated_days: number | null; status: string; created_at: string; }
 
 export async function listTenantRequests(): Promise<TenantRequest[]> {
   const { data, error } = await supabase.rpc("tenant_list_requests");
@@ -19,6 +19,7 @@ export async function listTenantProposals(requestId: string): Promise<TenantProp
   if (error) throw new Error(error.message);
   return ((data as PropRow[] | null) ?? []).map((p) => ({
     id: p.id, professionalSlug: p.professional_slug, professionalName: p.professional_name,
+    avatarUrl: p.avatar_url ?? "",
     scope: p.scope, priceAmount: p.price_amount, priceNote: p.price_note ?? "",
     estimatedDays: p.estimated_days, status: p.status, createdAt: p.created_at,
   }));
