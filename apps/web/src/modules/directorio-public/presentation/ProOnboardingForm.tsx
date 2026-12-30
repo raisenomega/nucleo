@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { DirectorioCategory, ProOnboardingInput } from "@shared/directorio/professional.types";
 import type { DIR_COPY, DirLang } from "@directorio-public/data/copy";
 
@@ -6,7 +7,7 @@ type Set = <K extends keyof ProOnboardingInput>(k: K, v: ProOnboardingInput[K]) 
 interface Props {
   c: Copy; form: ProOnboardingInput; set: Set; cats: DirectorioCategory[];
   busy: boolean; err: string | null; onSubmit: () => void; lang: "es" | "en";
-  hideHeader?: boolean; submitLabel?: string; wide?: boolean; hideSubmit?: boolean;
+  hideHeader?: boolean; submitLabel?: string; wide?: boolean; hideSubmit?: boolean; afterSpecialty?: ReactNode;
 }
 
 const fld = "w-full rounded-lg bg-secondary p-3 text-foreground";
@@ -15,7 +16,7 @@ const span2 = "md:col-span-2";
 
 // DIR-1d/R26 · Campos de la tarjeta del profesional. Layout multi-columna (grid md:2) de extremo a extremo;
 // `wide` (en el modal de Editar perfil) lo lleva a ancho completo sin tope, para llenar sin scroll.
-export function ProOnboardingForm({ c, form, set, cats, busy, err, onSubmit, lang, hideHeader, submitLabel, wide, hideSubmit }: Props) {
+export function ProOnboardingForm({ c, form, set, cats, busy, err, onSubmit, lang, hideHeader, submitLabel, wide, hideSubmit, afterSpecialty }: Props) {
   const text = (k: keyof ProOnboardingInput, label: string, full?: boolean) => (
     <label className={`block space-y-1 ${full ? span2 : ""}`}><span className={lbl}>{label}</span>
       <input value={String(form[k] ?? "")} onChange={(e) => set(k, e.target.value as never)} className={fld} /></label>
@@ -32,6 +33,7 @@ export function ProOnboardingForm({ c, form, set, cats, busy, err, onSubmit, lan
             {cats.map((k) => <option key={k.key} value={k.key}>{lang === "en" ? k.labelEn : k.labelEs}</option>)}
           </select></label>
         {text("specialty", c.onbSpecialty)}
+        {afterSpecialty && <div className="md:col-span-2">{afterSpecialty}</div>}
         <label className="block space-y-1 md:col-span-2"><span className={lbl}>{c.onbServices}</span>
           <input value={form.services.join(", ")} onChange={(e) => set("services", e.target.value.split(",").map((x) => x.trim()))} className={fld} /></label>
         {text("licenseNumber", c.onbLicense)}
