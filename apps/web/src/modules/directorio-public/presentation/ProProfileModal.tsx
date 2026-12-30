@@ -15,7 +15,7 @@ export function ProProfileModal({ lang, c, pro, onClose, onSaved }: {
   const [edit, setEdit] = useState(false);
   const saved = () => { setEdit(false); onSaved(); };
   return (
-    <ScreenModal onClose={onClose} widthClass="md:max-w-3xl">
+    <ScreenModal onClose={onClose} widthClass="md:max-w-4xl">
       <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border bg-card px-4 py-3">
         <h2 className="font-display text-base font-bold text-foreground">{c.navProfile}</h2>
         <div className="flex items-center gap-2">
