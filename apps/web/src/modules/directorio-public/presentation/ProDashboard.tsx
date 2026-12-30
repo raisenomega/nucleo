@@ -18,7 +18,7 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
   const lang = currentLang() === "en" ? "en" : "es";
   const c = PRO_PORTAL_COPY[lang];
   const { rows } = useProRequests();
-  const { pro } = useMyProfileView();
+  const { pro, reload } = useMyProfileView();
   const nuevas = rows.filter((r) => r.status === "new" || r.status === "viewed").length;
   const propuestas = rows.filter((r) => r.status === "proposed").length;
   const adjudicados = rows.filter((r) => r.status === "awarded").length;
@@ -41,7 +41,7 @@ export function ProDashboard({ ficha }: { ficha: MyProfessional }) {
           <ProPanelOutlet section={section} lang={lang} c={c} />
         </section>
       </div>
-      {perfil && pro && <ProProfileModal lang={lang} c={c} pro={pro} onClose={() => setPerfil(false)} />}
+      {perfil && pro && <ProProfileModal lang={lang} c={c} pro={pro} onClose={() => setPerfil(false)} onSaved={() => void reload()} />}
     </div>
   );
 }
