@@ -4,6 +4,7 @@ import { DIR_PROJ_COPY } from "@directorio-public/data/directorio-projects.copy"
 import type { DirLang } from "@directorio-public/data/copy";
 
 const fld = "w-full rounded-lg bg-secondary p-2 text-sm text-foreground";
+const lbl = "text-xs font-bold text-muted-foreground";
 
 // DIR-R21 · Editor de proyectos destacados del pro: lista con baja + formulario de alta (nombre/año/estrellas).
 export function ProProjectsEditor({ lang }: { lang: DirLang }) {
@@ -21,10 +22,13 @@ export function ProProjectsEditor({ lang }: { lang: DirLang }) {
           </li>
         ))}
       </ul>
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder={c.name} className={fld} />
+      <label className="block space-y-1"><span className={lbl}>{c.name}</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePh} className={fld} /></label>
       <div className="grid grid-cols-2 gap-2">
-        <input type="number" value={year ?? ""} placeholder={c.year} onChange={(e) => setYear(e.target.value === "" ? null : Number(e.target.value))} className={fld} />
-        <input type="number" min={1} max={5} value={rating} placeholder={c.rating} onChange={(e) => setRating(Number(e.target.value))} className={fld} />
+        <label className="block space-y-1"><span className={lbl}>{c.year}</span>
+          <input type="number" value={year ?? ""} placeholder={c.yearPh} onChange={(e) => setYear(e.target.value === "" ? null : Number(e.target.value))} className={fld} /></label>
+        <label className="block space-y-1"><span className={lbl}>{c.rating}</span>
+          <input type="number" min={1} max={5} value={rating} placeholder={c.ratingPh} onChange={(e) => setRating(Number(e.target.value))} className={fld} /></label>
       </div>
       <button type="button" disabled={busy} onClick={() => void add()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">{c.add}</button>
     </div>

@@ -34,7 +34,8 @@ export function useProOnboarding() {
 
   const submit = async () => {
     setBusy(true); setErr(null);
-    const e = await registerProfessional(form);
+    const clean = { ...form, services: form.services.filter((s) => s.trim() !== "") };
+    const e = await registerProfessional(clean);
     setBusy(false);
     if (e) { setErr(e); return; }
     setFicha(await getMyProfessional());
