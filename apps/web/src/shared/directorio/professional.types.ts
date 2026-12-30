@@ -8,6 +8,7 @@ export interface PublicProfessional {
   readonly category: string; readonly specialty: string; readonly services: readonly string[];
   readonly licenseNumber: string; readonly licenseVerified: boolean; readonly yearsExperience: number | null;
   readonly rateDisplay: string; readonly availabilityStatus: string; readonly availabilityNote: string;
+  readonly availabilityHours: readonly string[]; // DIR-R32 (franjas públicas desde la vista professionals_public)
   readonly coverageZone: string; readonly bio: string;
   readonly ratingAvg: number; readonly reviewsCount: number; readonly tier: string; readonly source: string;
 }

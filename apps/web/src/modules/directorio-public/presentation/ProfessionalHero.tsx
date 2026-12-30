@@ -34,6 +34,11 @@ export function ProfessionalHero({ lang, p }: { lang: DirLang; p: PublicProfessi
             {p.licenseNumber && <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5" />{pc.heroLicense} {p.licenseNumber}</span>}
           </div>
           {p.availabilityNote && <p className="mt-2 text-xs italic text-muted-foreground">{p.availabilityNote}</p>}
+          {p.availabilityHours.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {p.availabilityHours.map((h) => <span key={h} className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{DIR_AVAIL_COPY[lang].hours[h] ?? h}</span>)}
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {p.rateDisplay && <span className="rounded-lg bg-primary/10 px-3 py-1 text-sm font-bold text-primary">{p.rateDisplay}</span>}
             <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{sourceLabel(lang, p.source)}</span>
