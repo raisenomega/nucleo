@@ -17,7 +17,7 @@ export function ProProfileEditor({ lang, c, avatarUrl, onDone, onReload }: {
     <div className="space-y-4">
       <ProAvatarField url={avatarUrl} c={c} onSaved={onReload} />
       <ProOnboardingForm c={DIR_COPY[lang]} form={form} set={set} cats={cats} busy={busy} err={err}
-        onSubmit={submit} lang={lang} hideHeader submitLabel={c.saveProfile} />
+        onSubmit={submit} lang={lang} hideHeader submitLabel={c.saveProfile} wide />
       <ProRateEditor c={c} onReload={onReload} />
       <ProAvailabilityEditor lang={lang} onReload={onReload} />
       <ProProjectsEditor lang={lang} />
