@@ -8,11 +8,11 @@ export interface ProAppointment {
   readonly id: string; readonly serviceId: string | null; readonly title: string;
   readonly clientName: string; readonly clientPhone: string; readonly clientEmail: string;
   readonly startsAt: string; readonly endsAt: string; readonly status: AppointmentStatus;
-  readonly notes: string; readonly serviceName: string | null;
+  readonly notes: string; readonly meetingLink: string; readonly serviceName: string | null;
 }
 export interface ProAppointmentInput {
   serviceId: string | null; title: string; clientName: string; clientPhone: string; clientEmail: string;
-  startsAt: string; endsAt: string; status: AppointmentStatus; notes: string;
+  startsAt: string; endsAt: string; status: AppointmentStatus; notes: string; meetingLink: string;
 }
 type Row = Record<string, unknown>;
 
@@ -21,7 +21,7 @@ const map = (r: Row): ProAppointment => ({
   clientName: String(r.client_name ?? ""), clientPhone: String(r.client_phone ?? ""), clientEmail: String(r.client_email ?? ""),
   startsAt: String(r.starts_at ?? ""), endsAt: String(r.ends_at ?? ""),
   status: (APPOINTMENT_STATUSES as readonly string[]).includes(String(r.status)) ? (r.status as AppointmentStatus) : "agendada",
-  notes: String(r.notes ?? ""), serviceName: r.service_name ? String(r.service_name) : null,
+  notes: String(r.notes ?? ""), meetingLink: String(r.meeting_link ?? ""), serviceName: r.service_name ? String(r.service_name) : null,
 });
 
 export async function listMyAppointments(): Promise<ProAppointment[]> {
@@ -32,7 +32,7 @@ export async function saveAppointment(id: string | null, i: ProAppointmentInput)
   const { data, error } = await supabase.rpc("pro_save_appointment", {
     _id: id, _service_id: i.serviceId, _title: i.title, _client_name: i.clientName,
     _client_phone: i.clientPhone, _client_email: i.clientEmail, _starts_at: i.startsAt,
-    _ends_at: i.endsAt, _status: i.status, _notes: i.notes,
+    _ends_at: i.endsAt, _status: i.status, _notes: i.notes, _meeting_link: i.meetingLink,
   });
   return error ? error.message : data === "ok" ? null : String(data);
 }

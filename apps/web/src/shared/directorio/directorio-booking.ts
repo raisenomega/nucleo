@@ -28,9 +28,9 @@ export async function getBusy(slug: string, fromIso: string, toIso: string): Pro
   const { data } = await supabase.rpc("_public_pro_busy", { _slug: slug, _from: fromIso, _to: toIso });
   return Array.isArray(data) ? (data as Row[]).map((r) => ({ startsAt: String(r.starts_at ?? ""), endsAt: String(r.ends_at ?? "") })) : [];
 }
-export async function bookAppointment(slug: string, serviceId: string, startsAt: string, name: string, phone: string, email: string, notes: string): Promise<string | null> {
+export async function bookAppointment(slug: string, serviceId: string, startsAt: string, name: string, phone: string, email: string, notes: string, meetingLink: string): Promise<string | null> {
   const { data, error } = await supabase.rpc("book_appointment", {
-    _slug: slug, _service_id: serviceId, _starts_at: startsAt, _client_name: name, _client_phone: phone, _client_email: email, _notes: notes,
+    _slug: slug, _service_id: serviceId, _starts_at: startsAt, _client_name: name, _client_phone: phone, _client_email: email, _notes: notes, _meeting_link: meetingLink,
   });
   return error ? error.message : data === "ok" ? null : String(data);
 }
