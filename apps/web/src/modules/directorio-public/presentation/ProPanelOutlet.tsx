@@ -4,6 +4,7 @@ import { ProOpportunities } from "@directorio-public/presentation/ProOpportuniti
 import { ProAgenda } from "@directorio-public/presentation/ProAgenda";
 import { ProAnalyticsPro } from "@directorio-public/presentation/ProAnalyticsPro";
 import { ProPortfolio } from "@directorio-public/presentation/ProPortfolio";
+import { ProBilling } from "@directorio-public/presentation/ProBilling";
 import type { RoomLang } from "@directorio-public/data/directorio-room.copy";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 
@@ -32,6 +33,7 @@ export function ProPanelOutlet({ section, lang, c }: { section: PanelSection; la
   if (section === "oportunidades") return <ProOpportunities c={c} />;
   if (section === "agenda") return <ProAgenda lang={lang} />;
   if (section === "portafolio") return <ProPortfolio lang={lang} />;
+  if (section === "facturacion") return <ProBilling c={c} />;
   if (section === "analytics") return <ProAnalyticsPro lang={lang} />;
   return (
     <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
