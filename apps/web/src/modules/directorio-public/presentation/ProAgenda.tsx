@@ -1,9 +1,8 @@
-import { ProAgendaConfig } from "./ProAgendaConfig";
+import { ProAgendaBoard } from "./ProAgendaBoard";
 import type { DirLang } from "@directorio-public/data/copy";
 
-// DIR-R37a · Pestaña Agenda del panel del pro: config de disponibilidad (horario semanal + timezone + buffer)
-// y bloqueos, reusando el patrón del agente de Citas del tenant. La disponibilidad coarse (estado/nota/franjas
-// R19/R29) sigue accesible desde el editor de perfil (ProProfileEditor).
+// DIR-R37c · Pestaña Agenda del panel del pro: tablero de citas (grid + Nueva Cita) con engranaje a la config
+// (Disponibilidad/Bloqueos/Servicios de R37a/b). La disponibilidad coarse previa sigue en ProProfileEditor.
 export function ProAgenda({ lang }: { lang: DirLang }) {
-  return <ProAgendaConfig lang={lang} />;
+  return <ProAgendaBoard lang={lang} />;
 }
