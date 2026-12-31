@@ -6,14 +6,15 @@ import { DealMessages } from "@directorio-public/presentation/DealMessages";
 import type { DealDetail } from "@shared/directorio/deal.types";
 
 // DIR-4b · Vista de la sala de trabajo, compartida por ambos lados. side define a qué contraparte mostrar.
-// Dentro: entrega/cierre + reseña (4f), hitos (4d), mensajería (4c). onChanged refresca el deal tras cerrar.
+// Dentro: hitos (4d), mensajería (4c), y entrega/cierre + reseña (4f) SIEMPRE al fondo. onChanged refresca tras cerrar.
+// DIR-4e·R2.1 · embedded = sin wrapper de página (se rinde dentro del modal del Deal Room, que ya trae su marco).
 const ROW = "flex justify-between gap-3 border-b border-border py-2 text-sm";
-export function DealRoom({ lang, side, deal, onChanged }: { lang: RoomLang; side: "tenant" | "pro"; deal: DealDetail; onChanged: () => void }) {
+export function DealRoom({ lang, side, deal, onChanged, embedded = false }: { lang: RoomLang; side: "tenant" | "pro"; deal: DealDetail; onChanged: () => void; embedded?: boolean }) {
   const c = DIR_ROOM_COPY[lang];
   const counterpart = side === "pro" ? deal.tenantName : deal.professionalName;
   const counterpartLabel = side === "pro" ? c.counterpartPro : c.counterpartTenant;
   return (
-    <div className="mx-auto w-full max-w-2xl p-4 md:p-8">
+    <div className={embedded ? "w-full" : "mx-auto w-full max-w-2xl p-4 md:p-8"}>
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold text-foreground">{deal.serviceType}</h1>
         <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-foreground">{c.stage[deal.stage] ?? deal.stage}</span>
@@ -27,9 +28,9 @@ export function DealRoom({ lang, side, deal, onChanged }: { lang: RoomLang; side
           <div className="flex justify-between gap-3 py-2 text-sm"><span className="text-muted-foreground">{c.estDays}</span><span className="text-foreground">{deal.estimatedDays} {c.days}</span></div>
         )}
       </div>
-      <DealClose lang={lang} side={side} stage={deal.stage} dealId={deal.id} onChanged={onChanged} />
       <DealMilestones lang={lang} dealId={deal.id} />
       <DealMessages lang={lang} dealId={deal.id} counterpart={counterpart} />
+      <DealClose lang={lang} side={side} stage={deal.stage} dealId={deal.id} onChanged={onChanged} />
     </div>
   );
 }
