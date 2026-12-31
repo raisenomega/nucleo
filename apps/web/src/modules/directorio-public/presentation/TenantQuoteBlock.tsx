@@ -10,7 +10,7 @@ import type { DirTenantCopy, DirTenantLang } from "@directorio-public/data/direc
 const PDF = "inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary";
 const ACC = "rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50";
 const REJ = "rounded-lg border border-destructive/40 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10 disabled:opacity-50";
-export function TenantQuoteBlock({ proposalId, proName, proLogo, lang, c, onChanged }: { proposalId: string; proName: string; proLogo: string | null; lang: DirTenantLang; c: DirTenantCopy; onChanged: () => void }) {
+export function TenantQuoteBlock({ proposalId, lang, c, onChanged }: { proposalId: string; lang: DirTenantLang; c: DirTenantCopy; onChanged: () => void }) {
   const [q, setQ] = useState<ProQuote | null>(null);
   const [busy, setBusy] = useState(false);
   const load = () => { void getProposalQuote(proposalId).then(setQ).catch(() => setQ(null)); };
@@ -24,7 +24,7 @@ export function TenantQuoteBlock({ proposalId, proName, proLogo, lang, c, onChan
     <div className="mt-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold text-foreground">{c.quoteTitle} · {q.quoteNumber} · {formatCurrency(q.total ?? 0)}</span>
-        <button type="button" onClick={() => void openProQuotePdf(q, proName, proLogo, lang)} className={PDF}><FileText className="h-3.5 w-3.5" />{c.quoteView}</button>
+        <button type="button" onClick={() => void openProQuotePdf(q, lang)} className={PDF}><FileText className="h-3.5 w-3.5" />{c.quoteView}</button>
       </div>
       {q.status === "accepted" ? <p className="mt-2 text-xs font-bold text-primary">{c.quoteAccepted}</p>
         : q.status === "rejected" ? <p className="mt-2 text-xs font-bold text-muted-foreground">{c.quoteRejected}</p>

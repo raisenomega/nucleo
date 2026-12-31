@@ -49,7 +49,7 @@ export function TenantProposalItem({ p, c, lang, request, onChanged }: { p: Tena
         <button type="button" onClick={toggleChat} className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">{c.chat}</button>
         {unread > 0 ? <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary">{unread} {unread === 1 ? c.msgOne : c.msgMany}</span> : null}
       </div>
-      <TenantQuoteBlock proposalId={p.id} proName={p.professionalName} proLogo={p.avatarUrl || null} lang={lang} c={c} onChanged={onChanged} />
+      <TenantQuoteBlock proposalId={p.id} lang={lang} c={c} onChanged={onChanged} />
       {chat ? <ProposalThread lang={lang} proposalId={p.id} counterpart={p.professionalName} /> : null}
     </li>
   );
