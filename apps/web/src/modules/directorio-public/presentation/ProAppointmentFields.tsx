@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ProService } from "@shared/directorio/directorio-services";
 import { APPOINTMENT_STATUSES, type ProAppointmentInput } from "@shared/directorio/directorio-appointments";
 import { statusLabel, type DirApptCopy } from "@directorio-public/data/directorio-appointments.copy";
+import { DirMeetingLink } from "./DirMeetingLink";
 
 const toInput = (iso: string) => { if (!iso) return ""; const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 const fromInput = (v: string) => (v ? new Date(v).toISOString() : "");
@@ -33,6 +34,7 @@ export function ProAppointmentFields({ form, set, services, c, onStart, onServic
         </select>
       ))}
       <div className="sm:col-span-2">{L(c.fNotes, <textarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} rows={2} className={inp} />)}</div>
+      <div className="sm:col-span-2"><DirMeetingLink value={form.meetingLink} onChange={(v) => set({ meetingLink: v })} label={c.fLink} genLabel={c.genLink} /></div>
     </div>
   );
 }

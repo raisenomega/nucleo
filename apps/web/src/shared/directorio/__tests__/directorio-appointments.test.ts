@@ -7,7 +7,7 @@ import { listMyAppointments, saveAppointment, deleteAppointment } from "@shared/
 
 const base = {
   serviceId: null, title: "Consulta", clientName: "Ana", clientPhone: "", clientEmail: "",
-  startsAt: "2027-01-02T14:00:00.000Z", endsAt: "2027-01-02T14:30:00.000Z", status: "agendada" as const, notes: "",
+  startsAt: "2027-01-02T14:00:00.000Z", endsAt: "2027-01-02T14:30:00.000Z", status: "agendada" as const, notes: "", meetingLink: "",
 };
 
 describe("directorio-appointments: citas del pro", () => {
@@ -15,13 +15,13 @@ describe("directorio-appointments: citas del pro", () => {
     h.rpc.mockResolvedValueOnce({ data: [{ id: "a1", title: "Cita", starts_at: "x", ends_at: "y", status: "confirmada", service_name: "Consulta" }] });
     const rows = await listMyAppointments();
     expect(h.rpc).toHaveBeenCalledWith("pro_list_my_appointments");
-    expect(rows[0]).toMatchObject({ id: "a1", title: "Cita", status: "confirmada", serviceName: "Consulta", serviceId: null });
+    expect(rows[0]).toMatchObject({ id: "a1", title: "Cita", status: "confirmada", serviceName: "Consulta", serviceId: null, meetingLink: "" });
   });
 
   it("saveAppointment devuelve null cuando el RPC responde ok", async () => {
     h.rpc.mockResolvedValueOnce({ data: "ok", error: null });
     expect(await saveAppointment(null, base)).toBeNull();
-    expect(h.rpc).toHaveBeenCalledWith("pro_save_appointment", expect.objectContaining({ _id: null, _title: "Consulta", _status: "agendada" }));
+    expect(h.rpc).toHaveBeenCalledWith("pro_save_appointment", expect.objectContaining({ _id: null, _title: "Consulta", _status: "agendada", _meeting_link: "" }));
   });
 
   it("saveAppointment propaga el código de negocio (conflict/blocked)", async () => {

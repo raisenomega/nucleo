@@ -4,6 +4,7 @@ import { CenteredModal } from "@shared/components/CenteredModal";
 import { bookAppointment } from "@shared/directorio/directorio-booking";
 import { DIR_BOOKING_COPY, bookingErr } from "@directorio-public/data/directorio-booking.copy";
 import { useProBooking } from "./useProBooking.hook";
+import { DirMeetingLink } from "./DirMeetingLink";
 import type { DirLang } from "@directorio-public/data/copy";
 
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -13,13 +14,13 @@ export function BookingModal({ lang, slug, onClose }: { lang: DirLang; slug: str
   const c = DIR_BOOKING_COPY[lang];
   const b = useProBooking(slug);
   const [slot, setSlot] = useState(""); const [name, setName] = useState(""); const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState(""); const [notes, setNotes] = useState("");
+  const [email, setEmail] = useState(""); const [notes, setNotes] = useState(""); const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null); const [done, setDone] = useState(false);
   const inp = "mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground";
   const onConfirm = async () => {
     if (!name.trim()) { setErr(c.errName); return; }
     setBusy(true); setErr(null);
-    const e = await bookAppointment(slug, b.serviceId, slot, name.trim(), phone, email, notes);
+    const e = await bookAppointment(slug, b.serviceId, slot, name.trim(), phone, email, notes, link);
     setBusy(false);
     if (e) { setErr(bookingErr(c, e)); return; }
     setDone(true);
@@ -54,6 +55,7 @@ export function BookingModal({ lang, slug, onClose }: { lang: DirLang; slug: str
               <input value={phone} placeholder={c.phone} onChange={(e) => setPhone(e.target.value)} className={inp} />
               <input value={email} placeholder={c.email} onChange={(e) => setEmail(e.target.value)} className={inp} />
               <input value={notes} placeholder={c.notes} onChange={(e) => setNotes(e.target.value)} className={inp} />
+              <div className="sm:col-span-2"><DirMeetingLink value={link} onChange={setLink} label={c.link} genLabel={c.gen} /></div>
               <div className="sm:col-span-2">
                 {err && <p className="mb-2 text-xs font-medium text-red-600">{err}</p>}
                 <button type="button" onClick={onConfirm} disabled={busy}

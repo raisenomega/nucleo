@@ -10,7 +10,7 @@ import type { DirLang } from "@directorio-public/data/copy";
 const addMin = (iso: string, min: number) => (iso ? new Date(new Date(iso).getTime() + min * 60000).toISOString() : "");
 const initial = (a: ProAppointment | null): ProAppointmentInput => ({
   serviceId: a?.serviceId ?? null, title: a?.title ?? "", clientName: a?.clientName ?? "", clientPhone: a?.clientPhone ?? "",
-  clientEmail: a?.clientEmail ?? "", startsAt: a?.startsAt ?? "", endsAt: a?.endsAt ?? "", status: a?.status ?? "agendada", notes: a?.notes ?? "",
+  clientEmail: a?.clientEmail ?? "", startsAt: a?.startsAt ?? "", endsAt: a?.endsAt ?? "", status: a?.status ?? "agendada", notes: a?.notes ?? "", meetingLink: a?.meetingLink ?? "",
 });
 
 // DIR-R37c · Modal Nueva/Editar cita del pro. Fin auto por duración del servicio; guarda con chequeo server-side.
