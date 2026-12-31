@@ -21,7 +21,7 @@ export function ProAppointmentsList({ rows, c, onEdit, onDelete }: {
           <span className="hidden w-44 shrink-0 text-muted-foreground sm:inline">{fmt(a.startsAt)}</span>
           <span className="flex-1 font-medium text-foreground">{a.title}</span>
           <span className="hidden text-xs text-muted-foreground md:inline">{a.clientName}{a.serviceName ? ` · ${a.serviceName}` : ""}</span>
-          {a.meetingLink && <a href={a.meetingLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} aria-label="Zoom/Meet" className="text-primary hover:opacity-80"><Video className="h-4 w-4" /></a>}
+          {a.meetingLink && <a href={a.meetingLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} aria-label={c.startMeeting} title={c.startMeeting} className="text-primary hover:opacity-80"><Video className="h-4 w-4" /></a>}
           <span className="rounded bg-secondary px-2 py-0.5 text-xs">{statusLabel(c, a.status)}</span>
           <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(a.id); }} aria-label={c.delete}
             className="text-muted-foreground hover:text-red-600"><Trash2 className="h-4 w-4" /></button>

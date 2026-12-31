@@ -11,11 +11,15 @@ const base = {
 };
 
 describe("directorio-appointments: citas del pro", () => {
-  it("listMyAppointments mapea filas (servicio nulo, estado válido)", async () => {
-    h.rpc.mockResolvedValueOnce({ data: [{ id: "a1", title: "Cita", starts_at: "x", ends_at: "y", status: "confirmada", service_name: "Consulta" }] });
+  it("listMyAppointments mapea filas (servicio nulo, estado válido, bookedBy por defecto 'pro')", async () => {
+    h.rpc.mockResolvedValueOnce({ data: [
+      { id: "a1", title: "Cita", starts_at: "x", ends_at: "y", status: "confirmada", service_name: "Consulta" },
+      { id: "a2", title: "Reserva", status: "agendada", booked_by: "client" },
+    ] });
     const rows = await listMyAppointments();
     expect(h.rpc).toHaveBeenCalledWith("pro_list_my_appointments");
-    expect(rows[0]).toMatchObject({ id: "a1", title: "Cita", status: "confirmada", serviceName: "Consulta", serviceId: null, meetingLink: "" });
+    expect(rows[0]).toMatchObject({ id: "a1", title: "Cita", status: "confirmada", serviceName: "Consulta", serviceId: null, meetingLink: "", bookedBy: "pro" });
+    expect(rows[1]).toMatchObject({ id: "a2", bookedBy: "client" });
   });
 
   it("saveAppointment devuelve null cuando el RPC responde ok", async () => {
