@@ -20,6 +20,18 @@ export interface ProQuote {
   readonly validUntil: string | null;
   readonly status: ProQuoteStatus;
   readonly createdAt: string;
+  // R5a · Marca congelada (snapshot) de la plantilla del pro al guardar: nombre + color + logo del PDF.
+  readonly proName: string;
+  readonly stylePrimary: string | null;
+  readonly styleAccent: string | null;
+  readonly styleLogo: string | null;
+}
+
+// R5a · Plantilla de estilo reusable del pro (vive en professionals). El editor la lee/escribe; se congela por cotización.
+export interface ProQuoteStyle {
+  readonly primaryColor: string;
+  readonly accentColor: string;
+  readonly logoUrl: string | null;
 }
 
 // DIR-4f·R4a · Cotización rica (paridad A1): líneas editables + contacto + totales. Lo que el pro guarda/envía.
