@@ -12,6 +12,7 @@ export const DIR_ROOM_COPY = {
     close: { title: "Entrega y cierre", markDelivered: "Marcar entregado", confirmClose: "Confirmar y cerrar",
       waitingClient: "Esperando que el cliente confirme la entrega.", waitingPro: "El profesional aún no marca la entrega.",
       reviewTitle: "Reseña", reviewPrompt: "¿Cómo fue tu experiencia?", reviewComment: "Comentario (opcional)", reviewSubmit: "Enviar reseña", reviewWaitTenant: "El cliente aún no dejó reseña." },
+    factura: { emit: "Crear factura", busy: "Creando…", done: "Factura creada", err: "No se pudo crear la factura" },
     stage: { awarded: "Adjudicado", in_progress: "En progreso", delivered: "Entregado", completed: "Completado", cancelled: "Cancelado" } as Record<string, string>,
   },
   en: {
@@ -25,6 +26,7 @@ export const DIR_ROOM_COPY = {
     close: { title: "Delivery & closing", markDelivered: "Mark delivered", confirmClose: "Confirm & close",
       waitingClient: "Waiting for the client to confirm delivery.", waitingPro: "The professional hasn't marked delivery yet.",
       reviewTitle: "Review", reviewPrompt: "How was your experience?", reviewComment: "Comment (optional)", reviewSubmit: "Submit review", reviewWaitTenant: "The client hasn't left a review yet." },
+    factura: { emit: "Create invoice", busy: "Creating…", done: "Invoice created", err: "Couldn't create the invoice" },
     stage: { awarded: "Awarded", in_progress: "In progress", delivered: "Delivered", completed: "Completed", cancelled: "Cancelled" } as Record<string, string>,
   },
 } as const;

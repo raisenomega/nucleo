@@ -3,10 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@shared/lib/supabase", () => ({ supabase: { rpc: h.rpc } }));
 
-import { createQuoteFromProposal, listProQuotes, getProposalQuote, respondQuote } from "@shared/directorio/directorio.pro-billing.repository";
+import { createQuoteFromProposal, listProQuotes, getProposalQuote, respondQuote, createInvoiceFromDeal, listProInvoices } from "@shared/directorio/directorio.pro-billing.repository";
 
 const ROW = { id: "q1", quote_number: "COT-0001", client_name: "Negocio X", service_type: "Cierre fiscal", scope: "Alcance", total: 850, status: "sent", created_at: "2026-12-31T00:00:00Z" };
 const MAPPED = { id: "q1", quoteNumber: "COT-0001", clientName: "Negocio X", serviceType: "Cierre fiscal", scope: "Alcance", total: 850, status: "sent", createdAt: "2026-12-31T00:00:00Z" };
+const INV_ROW = { id: "f1", invoice_number: "FAC-0001", client_name: "Negocio X", service_type: "Cierre fiscal", scope: "Alcance", total: 850, status: "draft", created_at: "2026-12-31T00:00:00Z" };
+const INV_MAPPED = { id: "f1", invoiceNumber: "FAC-0001", clientName: "Negocio X", serviceType: "Cierre fiscal", scope: "Alcance", total: 850, status: "draft", createdAt: "2026-12-31T00:00:00Z" };
 
 describe("directorio.pro-billing.repository: cotización en la propuesta (DIR-4f·R2)", () => {
   it("createQuoteFromProposal llama pro_create_quote_from_proposal; null si OK", async () => {
@@ -46,5 +48,27 @@ describe("directorio.pro-billing.repository: cotización en la propuesta (DIR-4f
   it("listProQuotes lanza si la RPC devuelve error", async () => {
     h.rpc.mockResolvedValueOnce({ error: { message: "denegado" } });
     await expect(listProQuotes()).rejects.toThrow("denegado");
+  });
+});
+
+describe("directorio.pro-billing.repository: factura desde el deal (DIR-4f·R3)", () => {
+  it("createInvoiceFromDeal llama pro_create_invoice_from_deal; null si OK", async () => {
+    h.rpc.mockResolvedValueOnce({ error: null });
+    expect(await createInvoiceFromDeal("d1")).toBeNull();
+    expect(h.rpc).toHaveBeenCalledWith("pro_create_invoice_from_deal", { _deal_id: "d1" });
+  });
+
+  it("createInvoiceFromDeal devuelve el mensaje de error", async () => {
+    h.rpc.mockResolvedValueOnce({ error: { message: "not_your_deal" } });
+    expect(await createInvoiceFromDeal("d1")).toBe("not_your_deal");
+  });
+
+  it("listProInvoices mapea snake→camel, tolera data null y lanza si hay error", async () => {
+    h.rpc.mockResolvedValueOnce({ data: [INV_ROW] });
+    expect((await listProInvoices())[0]).toEqual(INV_MAPPED);
+    h.rpc.mockResolvedValueOnce({ data: null });
+    expect(await listProInvoices()).toEqual([]);
+    h.rpc.mockResolvedValueOnce({ error: { message: "denegado" } });
+    await expect(listProInvoices()).rejects.toThrow("denegado");
   });
 });
