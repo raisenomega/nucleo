@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { UserCheck, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
 import { useToast } from "@shared/providers/toast-context";
@@ -10,9 +10,11 @@ const NEW: QuoteItem = { description: "", quantity: 1, unitPrice: 0, taxPct: 0, 
 
 // initial => modo edición (precarga + un solo botón "Guardar cambios"; el status lo preserva el repo).
 // hideMasters => oculta los buscadores de maestro (cliente + catálogo); prefill precarga el cliente (lado pro).
-export function QuoteForm({ initial, onSubmit, onCancel, hideMasters = false, prefill }: {
+// extraAction => nodo al extremo derecho de la fila de botones (el pro monta aquí [Editar estilo]); el tenant no lo pasa.
+export function QuoteForm({ initial, onSubmit, onCancel, hideMasters = false, prefill, extraAction }: {
   initial?: Quote; onSubmit: (d: QuoteInput) => Promise<QuoteResult>; onCancel: () => void;
   hideMasters?: boolean; prefill?: { clientName?: string; clientPhone?: string; clientEmail?: string; clientAddress?: string };
+  extraAction?: ReactNode;
 }) {
   const { t } = useI18n(); const toast = useToast();
   const [clientName, setClientName] = useState(initial?.clientName ?? prefill?.clientName ?? ""); const [clientPhone, setClientPhone] = useState(initial?.clientPhone ?? prefill?.clientPhone ?? "");
@@ -47,7 +49,7 @@ export function QuoteForm({ initial, onSubmit, onCancel, hideMasters = false, pr
       <textarea value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={t("terms")} className={fld} rows={2} />
       <label className="block space-y-1"><span className="text-xs font-bold text-muted-foreground">{t("validUntil")}</span>
         <input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} className={fld} /></label>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {initial
           ? <button type="submit" disabled={busy} className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50">{t("saveChanges")}</button>
           : <>
@@ -55,6 +57,7 @@ export function QuoteForm({ initial, onSubmit, onCancel, hideMasters = false, pr
               <button type="submit" disabled={busy} className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50">{t("send")}</button>
             </>}
         <button type="button" onClick={onCancel} className="rounded-lg bg-secondary px-4 py-2 text-sm">{t("cancel")}</button>
+        {extraAction ? <span className="ml-auto">{extraAction}</span> : null}
       </div>
     </form>
   );

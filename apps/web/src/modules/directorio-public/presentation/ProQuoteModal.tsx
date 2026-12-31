@@ -2,6 +2,7 @@ import { FileText } from "lucide-react";
 import { CenteredModal } from "@shared/components/CenteredModal";
 import { useToast } from "@shared/providers/toast-context";
 import { QuoteForm } from "@quotes/presentation/QuoteForm";
+import { EditStyleButton } from "./EditStyleButton";
 import { saveProQuote } from "@shared/directorio/directorio.pro-billing.repository";
 import type { QuoteInput, QuoteResult } from "@quotes/domain/quote.types";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
@@ -26,7 +27,7 @@ export function ProQuoteModal({ proposalId, clientName, c, onClose, onDone }: {
   };
   return (
     <CenteredModal title={c.quoteCreate} icon={<FileText className="h-4 w-4" />} onClose={onClose} closeLabel={c.close}>
-      <QuoteForm hideMasters prefill={{ clientName }} onSubmit={submit} onCancel={onClose} />
+      <QuoteForm hideMasters prefill={{ clientName }} onSubmit={submit} onCancel={onClose} extraAction={<EditStyleButton />} />
     </CenteredModal>
   );
 }
