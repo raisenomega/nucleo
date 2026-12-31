@@ -7,6 +7,7 @@ export interface ProQuote {
   readonly quoteNumber: string;
   readonly clientName: string;
   readonly serviceType: string;
+  readonly scope: string;
   readonly total: number | null;
   readonly status: ProQuoteStatus;
   readonly createdAt: string;

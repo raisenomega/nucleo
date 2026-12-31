@@ -1,7 +1,6 @@
 import { formatCurrency } from "@shared/lib/format";
 import { DIR_ROOM_COPY, type RoomLang } from "@directorio-public/data/directorio-room.copy";
 import { DealClose } from "@directorio-public/presentation/DealClose";
-import { DealEmitir } from "@directorio-public/presentation/DealEmitir";
 import { DealMilestones } from "@directorio-public/presentation/DealMilestones";
 import { DealMessages } from "@directorio-public/presentation/DealMessages";
 import type { DealDetail } from "@shared/directorio/deal.types";
@@ -29,7 +28,6 @@ export function DealRoom({ lang, side, deal, onChanged, embedded = false }: { la
           <div className="flex justify-between gap-3 py-2 text-sm"><span className="text-muted-foreground">{c.estDays}</span><span className="text-foreground">{deal.estimatedDays} {c.days}</span></div>
         )}
       </div>
-      <DealEmitir lang={lang} side={side} deal={deal} />
       <DealMilestones lang={lang} dealId={deal.id} />
       <DealMessages lang={lang} dealId={deal.id} counterpart={counterpart} />
       <DealClose lang={lang} side={side} stage={deal.stage} dealId={deal.id} onChanged={onChanged} />

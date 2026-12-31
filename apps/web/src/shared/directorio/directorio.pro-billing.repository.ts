@@ -1,23 +1,38 @@
-// DIR-4f·R1 · Motor de facturación del pro (cotización). RPCs definer gateadas a professional_id = auth.uid().
-// El pro emite desde un deal propio; cliente/precio se siembran server-side (nunca se expone tenant_id del cliente).
+// DIR-4f · Motor de facturación del pro (cotización). RPCs definer gateadas por identidad.
+// La cotización vive en la propuesta (antes del deal): el pro la emite, el tenant la acepta → se crea el deal.
 import { supabase } from "@shared/lib/supabase";
 import type { ProQuote } from "./pro-billing.types";
 
-interface QuoteRow { id: string; quote_number: string; client_name: string; service_type: string; total: number | null; status: string; created_at: string; }
+interface QuoteRow { id: string; quote_number: string; client_name: string; service_type: string; scope: string; total: number | null; status: string; created_at: string; }
 
 const toQuote = (r: QuoteRow): ProQuote => ({
   id: r.id, quoteNumber: r.quote_number, clientName: r.client_name, serviceType: r.service_type,
-  total: r.total, status: r.status as ProQuote["status"], createdAt: r.created_at,
+  scope: r.scope, total: r.total, status: r.status as ProQuote["status"], createdAt: r.created_at,
 });
 
-// Crea una cotización sembrada desde el deal adjudicado. null = ok · string = error.
-export async function createQuoteFromDeal(dealId: string): Promise<string | null> {
-  const { error } = await supabase.rpc("pro_create_quote_from_deal", { _deal_id: dealId });
+// R2 · El pro emite (y envía in-house) una cotización desde su propuesta enviada. null = ok · string = error.
+export async function createQuoteFromProposal(proposalId: string): Promise<string | null> {
+  const { error } = await supabase.rpc("pro_create_quote_from_proposal", { _proposal_id: proposalId });
   return error ? error.message : null;
 }
 
+// Lista las cotizaciones del pro (panel Facturación).
 export async function listProQuotes(): Promise<ProQuote[]> {
   const { data, error } = await supabase.rpc("pro_list_quotes");
   if (error) throw new Error(error.message);
   return ((data as QuoteRow[] | null) ?? []).map(toQuote);
+}
+
+// R2 · Lado tenant: la cotización (si existe) de una propuesta sobre una solicitud propia. null si no hay.
+export async function getProposalQuote(proposalId: string): Promise<ProQuote | null> {
+  const { data, error } = await supabase.rpc("tenant_get_proposal_quote", { _proposal_id: proposalId });
+  if (error) throw new Error(error.message);
+  const r = (data as QuoteRow[] | null)?.[0];
+  return r ? toQuote(r) : null;
+}
+
+// R2 · Lado tenant: aceptar (crea el deal) o rechazar la cotización. null = ok · string = error.
+export async function respondQuote(quoteId: string, accept: boolean): Promise<string | null> {
+  const { error } = await supabase.rpc("respond_quote", { _quote_id: quoteId, _accept: accept });
+  return error ? error.message : null;
 }

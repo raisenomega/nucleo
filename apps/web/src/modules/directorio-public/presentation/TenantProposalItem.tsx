@@ -6,6 +6,7 @@ import { unreadProposalMessages } from "@shared/directorio/proposal-thread.repos
 import type { TenantProposal, TenantRequest } from "@shared/directorio/professional.types";
 import type { DirTenantCopy, DirTenantLang } from "@directorio-public/data/directorio-tenant.copy";
 import { ProposalThread } from "./ProposalThread";
+import { TenantQuoteBlock } from "./TenantQuoteBlock";
 
 const initials = (name: string) =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
@@ -48,6 +49,7 @@ export function TenantProposalItem({ p, c, lang, request, onChanged }: { p: Tena
         <button type="button" onClick={toggleChat} className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">{c.chat}</button>
         {unread > 0 ? <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary">{unread} {unread === 1 ? c.msgOne : c.msgMany}</span> : null}
       </div>
+      <TenantQuoteBlock proposalId={p.id} proName={p.professionalName} proLogo={p.avatarUrl || null} lang={lang} c={c} onChanged={onChanged} />
       {chat ? <ProposalThread lang={lang} proposalId={p.id} counterpart={p.professionalName} /> : null}
     </li>
   );
