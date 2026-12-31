@@ -1,7 +1,7 @@
 // DIR-4f · Motor de facturación del pro (cotización). RPCs definer gateadas por identidad.
 // La cotización vive en la propuesta (antes del deal): el pro la emite, el tenant la acepta → se crea el deal.
 import { supabase } from "@shared/lib/supabase";
-import type { ProQuote, ProInvoice } from "./pro-billing.types";
+import type { ProQuote, ProInvoice, ProQuoteSaveInput } from "./pro-billing.types";
 
 interface QuoteRow { id: string; quote_number: string; client_name: string; service_type: string; scope: string; total: number | null; status: string; created_at: string; }
 interface InvoiceRow { id: string; invoice_number: string; client_name: string; service_type: string; scope: string; total: number | null; status: string; created_at: string; }
@@ -19,6 +19,12 @@ const toInvoice = (r: InvoiceRow): ProInvoice => ({
 // R2 · El pro emite (y envía in-house) una cotización desde su propuesta enviada. null = ok · string = error.
 export async function createQuoteFromProposal(proposalId: string): Promise<string | null> {
   const { error } = await supabase.rpc("pro_create_quote_from_proposal", { _proposal_id: proposalId });
+  return error ? error.message : null;
+}
+
+// R4a · El pro guarda la cotización rica (paridad A1): upsert borrador (status 'draft') o envía ('sent'). null = ok.
+export async function saveProQuote(proposalId: string, input: ProQuoteSaveInput, status: "draft" | "sent"): Promise<string | null> {
+  const { error } = await supabase.rpc("pro_save_quote", { _proposal_id: proposalId, _payload: input, _status: status });
   return error ? error.message : null;
 }
 
