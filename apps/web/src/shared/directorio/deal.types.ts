@@ -13,8 +13,10 @@ export interface DealDetail extends DealSummary {
 }
 
 // DIR-4c · Mensaje in-house atado al deal (mine = lo envió el caller, resuelto en el servidor).
+// DIR-4e·R2 · attachmentPath/Name = adjunto opcional (bucket privado deal-attachments); null si es solo texto.
 export interface DealMessage {
   readonly id: string; readonly body: string; readonly createdAt: string; readonly mine: boolean;
+  readonly attachmentPath: string | null; readonly attachmentName: string | null;
 }
 
 // DIR-4d · Hito/milestone de la sala (checklist de avance compartido por las partes).

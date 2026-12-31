@@ -1,6 +1,7 @@
 // DIR-4c · Mensajes de un deal: carga, reload tras enviar, estado de envío.
 import { useCallback, useEffect, useState } from "react";
 import { listDealMessages, sendDealMessage } from "@shared/directorio/directorio.messages.repository";
+import { uploadDealAttachment, sendDealAttachment } from "@shared/directorio/directorio-deal-attachments";
 import type { DealMessage } from "@shared/directorio/deal.types";
 
 export function useDealMessages(dealId: string) {
@@ -19,5 +20,15 @@ export function useDealMessages(dealId: string) {
     if (!err) await reload();
     return err;
   }, [dealId, reload]);
-  return { rows, loading, sending, send };
+  const [attaching, setAttaching] = useState(false);
+  const attach = useCallback(async (file: File): Promise<string | null> => {
+    setAttaching(true);
+    const up = await uploadDealAttachment(dealId, file);
+    if ("error" in up) { setAttaching(false); return up.error; }
+    const err = await sendDealAttachment(dealId, "", up.path, up.name);
+    setAttaching(false);
+    if (!err) await reload();
+    return err;
+  }, [dealId, reload]);
+  return { rows, loading, sending, attaching, send, attach };
 }
