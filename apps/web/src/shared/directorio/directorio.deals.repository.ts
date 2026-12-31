@@ -30,6 +30,13 @@ export async function acceptProposal(proposalId: string): Promise<string | null>
   return error ? error.message : null;
 }
 
+// DIR-4e·R1 · El pro empuja una propuesta enviada al Deal Room: crea el deal manualmente (pro-initiated)
+// desde esa propuesta. Idempotente server-side (si ya hay deal, lo devuelve). null = ok · string = error.
+export async function sendToDealRoom(proposalId: string): Promise<string | null> {
+  const { error } = await supabase.rpc("pro_send_to_deal_room", { _proposal_id: proposalId });
+  return error ? error.message : null;
+}
+
 // DIR-R14 · El tenant rechaza una propuesta (gate: dueño de la solicitud). No adjudica.
 export async function declineProposal(proposalId: string): Promise<string | null> {
   const { data, error } = await supabase.rpc("decline_proposal", { _proposal_id: proposalId });

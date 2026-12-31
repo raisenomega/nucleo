@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { currentLang } from "@shared/seo/lang";
 import { getMyProposalId, unreadProposalMessages } from "@shared/directorio/proposal-thread.repository";
 import { ProposalThread } from "./ProposalThread";
+import { ProSendToRoomChip } from "./ProSendToRoomChip";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 
 // DIR-R16 · Lado pro: fila de una propuesta ya enviada. Resuelve el proposalId, muestra el estado, el botón Responder
@@ -20,6 +21,7 @@ export function ProProposalRow({ requestId, counterpart, status, c }: { requestI
         <span className="text-xs font-bold text-muted-foreground">{c.status[status] ?? status}</span>
         <button type="button" onClick={toggleChat} className="rounded-lg border border-border px-3 py-1 text-xs font-bold text-foreground hover:bg-secondary">{c.chat}</button>
         {unread > 0 ? <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary">{unread} {unread === 1 ? c.msgOne : c.msgMany}</span> : null}
+        {status === "proposed" && pid ? <ProSendToRoomChip proposalId={pid} c={c} /> : null}
       </div>
       {chat && pid ? <ProposalThread lang={lang} proposalId={pid} counterpart={counterpart} /> : null}
     </div>
