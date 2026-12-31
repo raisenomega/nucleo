@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { UserCheck, X } from "lucide-react";
 import { useI18n } from "@shared/i18n";
+import { useToast } from "@shared/providers/toast-context";
 import { CustomerSelect, type PickedCustomer } from "@shared/customers/CustomerSelect";
 import { QuoteItemsEditor } from "@quotes/presentation/QuoteItemsEditor";
 import type { Quote, QuoteInput, QuoteItem, QuoteStatus, QuoteResult } from "@quotes/domain/quote.types";
@@ -13,7 +14,7 @@ export function QuoteForm({ initial, onSubmit, onCancel, hideMasters = false, pr
   initial?: Quote; onSubmit: (d: QuoteInput) => Promise<QuoteResult>; onCancel: () => void;
   hideMasters?: boolean; prefill?: { clientName?: string; clientPhone?: string; clientEmail?: string; clientAddress?: string };
 }) {
-  const { t } = useI18n();
+  const { t } = useI18n(); const toast = useToast();
   const [clientName, setClientName] = useState(initial?.clientName ?? prefill?.clientName ?? ""); const [clientPhone, setClientPhone] = useState(initial?.clientPhone ?? prefill?.clientPhone ?? "");
   const [clientEmail, setClientEmail] = useState(initial?.clientEmail ?? prefill?.clientEmail ?? ""); const [clientAddress, setClientAddress] = useState(initial?.clientAddress ?? prefill?.clientAddress ?? "");
   const [customerId, setCustomerId] = useState<string | null>(initial?.customerId ?? null);
@@ -27,7 +28,7 @@ export function QuoteForm({ initial, onSubmit, onCancel, hideMasters = false, pr
     if (!clientName.trim()) return; setBusy(true);
     const r = await onSubmit({ customerId, clientName: clientName.trim(), clientPhone, clientEmail, clientAddress, items,
       subtotal, taxTotal: total - subtotal, total, validUntil: validUntil || null, notes, terms, status });
-    setBusy(false); if (!r.ok) window.alert(r.error); else onCancel();
+    setBusy(false); if (!r.ok) toast.error(r.error); else onCancel();
   }
   const fld = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   return (

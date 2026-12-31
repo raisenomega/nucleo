@@ -1,5 +1,6 @@
 import { FileText } from "lucide-react";
 import { CenteredModal } from "@shared/components/CenteredModal";
+import { useToast } from "@shared/providers/toast-context";
 import { QuoteForm } from "@quotes/presentation/QuoteForm";
 import { saveProQuote } from "@shared/directorio/directorio.pro-billing.repository";
 import type { QuoteInput, QuoteResult } from "@quotes/domain/quote.types";
@@ -10,13 +11,16 @@ import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 export function ProQuoteModal({ proposalId, clientName, c, onClose, onDone }: {
   proposalId: string; clientName: string; c: ProPortalCopy; onClose: () => void; onDone: () => void;
 }) {
+  const toast = useToast();
   const submit = async (d: QuoteInput): Promise<QuoteResult> => {
+    const draft = d.status === "draft";
     const err = await saveProQuote(proposalId, {
       clientName: d.clientName, clientPhone: d.clientPhone, clientEmail: d.clientEmail, clientAddress: d.clientAddress,
       scope: "", items: d.items, subtotal: d.subtotal, taxTotal: d.taxTotal, total: d.total,
       notes: d.notes, terms: d.terms, validUntil: d.validUntil,
-    }, d.status === "draft" ? "draft" : "sent");
+    }, draft ? "draft" : "sent");
     if (err) return { ok: false, error: err };
+    toast.success(draft ? c.quoteDraftSaved : c.quoteSentOk);
     onDone();
     return { ok: true };
   };
