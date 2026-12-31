@@ -32,3 +32,15 @@ export function slotsForDate(schedule: WeeklySchedule, busy: BusyRange[], date: 
   const ranges = schedule[dayKeyOf(date)] ?? [];
   return generateSlots(ranges, busy, { date, durationMinutes, bufferMinutes, nowMs });
 }
+
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// Primer día (desde startYMD, hasta `horizon` días) con al menos un slot futuro (ignora busy: filtra el efecto real).
+export function firstAvailableDate(schedule: WeeklySchedule, durationMinutes: number, bufferMinutes: number, startYMD: string, nowMs: number, horizon = 14): string {
+  for (let i = 0; i <= horizon; i++) {
+    const d = new Date(`${startYMD}T00:00:00`); d.setDate(d.getDate() + i);
+    const day = ymd(d);
+    if (slotsForDate(schedule, [], day, durationMinutes, bufferMinutes, nowMs).length > 0) return day;
+  }
+  return startYMD;
+}

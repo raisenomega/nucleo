@@ -5,7 +5,7 @@ export const DIR_BOOKING_COPY = {
   es: {
     title: "Agendar cita", close: "Cerrar", service: "Servicio", date: "Fecha",
     pickService: "Elige un servicio", noServices: "Este profesional aún no tiene servicios reservables.",
-    slots: "Horarios disponibles", noSlots: "No hay horarios libres ese día.",
+    slots: "Horarios disponibles", noSlots: "No hay horarios libres ese día. Prueba con otra fecha.",
     name: "Tu nombre", phone: "Teléfono", email: "Email", notes: "Nota (opcional)",
     link: "Link de reunión (opcional)", gen: "Generar",
     confirm: "Confirmar reserva", booking: "Reservando…",
@@ -16,7 +16,7 @@ export const DIR_BOOKING_COPY = {
   en: {
     title: "Book appointment", close: "Close", service: "Service", date: "Date",
     pickService: "Choose a service", noServices: "This professional has no bookable services yet.",
-    slots: "Available times", noSlots: "No open times that day.",
+    slots: "Available times", noSlots: "No open times that day. Try another date.",
     name: "Your name", phone: "Phone", email: "Email", notes: "Note (optional)",
     link: "Meeting link (optional)", gen: "Generate",
     confirm: "Confirm booking", booking: "Booking…",
