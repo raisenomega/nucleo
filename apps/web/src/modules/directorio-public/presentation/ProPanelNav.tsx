@@ -1,4 +1,4 @@
-import { BarChart3, Calendar, Megaphone, Receipt, type LucideIcon } from "lucide-react";
+import { BarChart3, Calendar, Megaphone, Receipt, Images, type LucideIcon } from "lucide-react";
 import type { ProPortalCopy } from "@directorio-public/data/pro-portal.copy";
 import type { PanelSection } from "@directorio-public/presentation/ProPanelOutlet";
 
@@ -9,6 +9,7 @@ export function ProPanelNav({ active, onPick, c }: { active: PanelSection; onPic
     { key: "agenda", label: c.navAgenda, Icon: Calendar },
     { key: "oportunidades", label: c.navOportunidades, Icon: Megaphone },
     { key: "facturacion", label: c.navFacturacion, Icon: Receipt },
+    { key: "portafolio", label: c.navPortafolio, Icon: Images },
     { key: "analytics", label: c.navAnalytics, Icon: BarChart3 },
   ];
   return (
