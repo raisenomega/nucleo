@@ -7,8 +7,9 @@ import type { QuoteItem } from "@quotes/domain/quote.types";
 const NEW: QuoteItem = { description: "", quantity: 1, unitPrice: 0, taxPct: 0, discountPct: 0, lineTotal: 0 };
 const line = (m: QuoteItem) => m.quantity * m.unitPrice * (1 - m.discountPct / 100) * (1 + m.taxPct / 100);
 
-export function QuoteItemsEditor({ items, onChange }: {
-  items: readonly QuoteItem[]; onChange: (items: QuoteItem[]) => void;
+// hideCatalog => oculta el buscador del catálogo (maestro del tenant); el pro no tiene catálogo → líneas manuales.
+export function QuoteItemsEditor({ items, onChange, hideCatalog = false }: {
+  items: readonly QuoteItem[]; onChange: (items: QuoteItem[]) => void; hideCatalog?: boolean;
 }) {
   const { t } = useI18n();
   const total = items.reduce((s, i) => s + i.lineTotal, 0);
@@ -31,7 +32,7 @@ export function QuoteItemsEditor({ items, onChange }: {
         <button type="button" onClick={() => onChange([...items, NEW])}
           className="flex items-center gap-1 rounded bg-secondary px-2 py-1 text-xs font-body"><Plus className="h-3 w-3" /> {t("addItem")}</button>
       </div>
-      <ProductSelect onPick={addProduct} />
+      {!hideCatalog && <ProductSelect onPick={addProduct} />}
       {items.map((it, idx) => (
         <div key={idx} className="grid grid-cols-12 items-center gap-1">
           <div className="col-span-4">

@@ -8,12 +8,14 @@ import type { Quote, QuoteInput, QuoteItem, QuoteStatus, QuoteResult } from "@qu
 const NEW: QuoteItem = { description: "", quantity: 1, unitPrice: 0, taxPct: 0, discountPct: 0, lineTotal: 0 };
 
 // initial => modo edición (precarga + un solo botón "Guardar cambios"; el status lo preserva el repo).
-export function QuoteForm({ initial, onSubmit, onCancel }: {
+// hideMasters => oculta los buscadores de maestro (cliente + catálogo); prefill precarga el cliente (lado pro).
+export function QuoteForm({ initial, onSubmit, onCancel, hideMasters = false, prefill }: {
   initial?: Quote; onSubmit: (d: QuoteInput) => Promise<QuoteResult>; onCancel: () => void;
+  hideMasters?: boolean; prefill?: { clientName?: string; clientPhone?: string; clientEmail?: string; clientAddress?: string };
 }) {
   const { t } = useI18n();
-  const [clientName, setClientName] = useState(initial?.clientName ?? ""); const [clientPhone, setClientPhone] = useState(initial?.clientPhone ?? "");
-  const [clientEmail, setClientEmail] = useState(initial?.clientEmail ?? ""); const [clientAddress, setClientAddress] = useState(initial?.clientAddress ?? "");
+  const [clientName, setClientName] = useState(initial?.clientName ?? prefill?.clientName ?? ""); const [clientPhone, setClientPhone] = useState(initial?.clientPhone ?? prefill?.clientPhone ?? "");
+  const [clientEmail, setClientEmail] = useState(initial?.clientEmail ?? prefill?.clientEmail ?? ""); const [clientAddress, setClientAddress] = useState(initial?.clientAddress ?? prefill?.clientAddress ?? "");
   const [customerId, setCustomerId] = useState<string | null>(initial?.customerId ?? null);
   const pick = (c: PickedCustomer) => { setCustomerId(c.id); setClientName(c.name); setClientPhone(c.phone); setClientEmail(c.email); setClientAddress(c.address); };
   const [items, setItems] = useState<QuoteItem[]>(initial ? [...initial.items] : [NEW]);
@@ -30,8 +32,8 @@ export function QuoteForm({ initial, onSubmit, onCancel }: {
   const fld = "w-full rounded-lg border border-border bg-background p-2 text-sm";
   return (
     <form onSubmit={(e) => { e.preventDefault(); void submit("sent"); }} className="space-y-3 rounded-lg border border-border bg-card p-5">
-      <CustomerSelect onPick={pick} />
-      {customerId && <p className="flex items-center gap-2 text-xs font-bold text-green-600"><UserCheck className="h-3.5 w-3.5" />Cliente del maestro vinculado
+      {!hideMasters && <CustomerSelect onPick={pick} />}
+      {!hideMasters && customerId && <p className="flex items-center gap-2 text-xs font-bold text-green-600"><UserCheck className="h-3.5 w-3.5" />Cliente del maestro vinculado
         <button type="button" onClick={() => setCustomerId(null)} className="inline-flex items-center gap-0.5 text-muted-foreground hover:text-foreground"><X className="h-3 w-3" />desvincular</button></p>}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <input required value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder={t("clientName")} className={fld} />
@@ -39,7 +41,7 @@ export function QuoteForm({ initial, onSubmit, onCancel }: {
         <input value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} placeholder={t("email")} className={fld} />
         <input value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} placeholder={t("address")} className={fld} />
       </div>
-      <QuoteItemsEditor items={items} onChange={setItems} />
+      <QuoteItemsEditor items={items} onChange={setItems} hideCatalog={hideMasters} />
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("notes")} className={fld} rows={2} />
       <textarea value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={t("terms")} className={fld} rows={2} />
       <label className="block space-y-1"><span className="text-xs font-bold text-muted-foreground">{t("validUntil")}</span>
