@@ -6,9 +6,18 @@ export interface ProQuote {
   readonly id: string;
   readonly quoteNumber: string;
   readonly clientName: string;
+  readonly clientPhone: string;
+  readonly clientEmail: string;
+  readonly clientAddress: string;
   readonly serviceType: string;
   readonly scope: string;
+  readonly items: readonly ProQuoteItem[];
+  readonly subtotal: number | null;
+  readonly taxTotal: number | null;
   readonly total: number | null;
+  readonly notes: string;
+  readonly terms: string;
+  readonly validUntil: string | null;
   readonly status: ProQuoteStatus;
   readonly createdAt: string;
 }
