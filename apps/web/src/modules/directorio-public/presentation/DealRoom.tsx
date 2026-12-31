@@ -1,6 +1,7 @@
 import { formatCurrency } from "@shared/lib/format";
 import { DIR_ROOM_COPY, type RoomLang } from "@directorio-public/data/directorio-room.copy";
 import { DealClose } from "@directorio-public/presentation/DealClose";
+import { DealFactura } from "@directorio-public/presentation/DealFactura";
 import { DealMilestones } from "@directorio-public/presentation/DealMilestones";
 import { DealMessages } from "@directorio-public/presentation/DealMessages";
 import type { DealDetail } from "@shared/directorio/deal.types";
@@ -30,6 +31,7 @@ export function DealRoom({ lang, side, deal, onChanged, embedded = false }: { la
       </div>
       <DealMilestones lang={lang} dealId={deal.id} />
       <DealMessages lang={lang} dealId={deal.id} counterpart={counterpart} />
+      {side === "pro" && <DealFactura dealId={deal.id} c={c} />}
       <DealClose lang={lang} side={side} stage={deal.stage} dealId={deal.id} onChanged={onChanged} />
     </div>
   );

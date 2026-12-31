@@ -12,3 +12,16 @@ export interface ProQuote {
   readonly status: ProQuoteStatus;
   readonly createdAt: string;
 }
+
+// DIR-4f·R3 · Factura del pro, creada desde un deal (convierte la cotización aceptada si existe).
+export type ProInvoiceStatus = "draft" | "sent" | "paid" | "void";
+export interface ProInvoice {
+  readonly id: string;
+  readonly invoiceNumber: string;
+  readonly clientName: string;
+  readonly serviceType: string;
+  readonly scope: string;
+  readonly total: number | null;
+  readonly status: ProInvoiceStatus;
+  readonly createdAt: string;
+}

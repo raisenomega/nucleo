@@ -1,13 +1,19 @@
 // DIR-4f · Motor de facturación del pro (cotización). RPCs definer gateadas por identidad.
 // La cotización vive en la propuesta (antes del deal): el pro la emite, el tenant la acepta → se crea el deal.
 import { supabase } from "@shared/lib/supabase";
-import type { ProQuote } from "./pro-billing.types";
+import type { ProQuote, ProInvoice } from "./pro-billing.types";
 
 interface QuoteRow { id: string; quote_number: string; client_name: string; service_type: string; scope: string; total: number | null; status: string; created_at: string; }
+interface InvoiceRow { id: string; invoice_number: string; client_name: string; service_type: string; scope: string; total: number | null; status: string; created_at: string; }
 
 const toQuote = (r: QuoteRow): ProQuote => ({
   id: r.id, quoteNumber: r.quote_number, clientName: r.client_name, serviceType: r.service_type,
   scope: r.scope, total: r.total, status: r.status as ProQuote["status"], createdAt: r.created_at,
+});
+
+const toInvoice = (r: InvoiceRow): ProInvoice => ({
+  id: r.id, invoiceNumber: r.invoice_number, clientName: r.client_name, serviceType: r.service_type,
+  scope: r.scope, total: r.total, status: r.status as ProInvoice["status"], createdAt: r.created_at,
 });
 
 // R2 · El pro emite (y envía in-house) una cotización desde su propuesta enviada. null = ok · string = error.
@@ -35,4 +41,16 @@ export async function getProposalQuote(proposalId: string): Promise<ProQuote | n
 export async function respondQuote(quoteId: string, accept: boolean): Promise<string | null> {
   const { error } = await supabase.rpc("respond_quote", { _quote_id: quoteId, _accept: accept });
   return error ? error.message : null;
+}
+
+// R3 · El pro crea la factura desde un deal propio (convierte la cotización aceptada si existe). null = ok.
+export async function createInvoiceFromDeal(dealId: string): Promise<string | null> {
+  const { error } = await supabase.rpc("pro_create_invoice_from_deal", { _deal_id: dealId });
+  return error ? error.message : null;
+}
+
+export async function listProInvoices(): Promise<ProInvoice[]> {
+  const { data, error } = await supabase.rpc("pro_list_invoices");
+  if (error) throw new Error(error.message);
+  return ((data as InvoiceRow[] | null) ?? []).map(toInvoice);
 }
