@@ -18,6 +18,7 @@ export function ProAppointmentModal({ lang, editing, services, onClose, onSaved 
   lang: DirLang; editing: ProAppointment | null; services: ProService[]; onClose: () => void; onSaved: () => void;
 }) {
   const c = DIR_APPT_COPY[lang];
+  const sealed = editing?.bookedBy === "client"; // cita reservada por el cliente → el pro solo mira + inicia la reunión.
   const [form, setForm] = useState<ProAppointmentInput>(() => initial(editing));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -34,13 +35,14 @@ export function ProAppointmentModal({ lang, editing, services, onClose, onSaved 
     onSaved(); onClose();
   };
   return (
-    <CenteredModal title={editing ? c.edit : c.newAppt} icon={<CalendarPlus className="h-4 w-4 text-primary" />} onClose={onClose} closeLabel={c.back} widthClass="max-w-2xl">
+    <CenteredModal title={sealed ? c.sealedTitle : editing ? c.edit : c.newAppt} icon={<CalendarPlus className="h-4 w-4 text-primary" />} onClose={onClose} closeLabel={c.back} widthClass="max-w-2xl">
       <div className="space-y-3">
-        <ProAppointmentFields form={form} set={set} services={services} c={c} onStart={onStart} onService={onService} />
-        {form.serviceId && <p className="text-xs text-muted-foreground">{c.durHint}</p>}
+        {sealed && <p className="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">{c.sealedNote}</p>}
+        <ProAppointmentFields form={form} set={set} services={services} c={c} onStart={onStart} onService={onService} readOnly={sealed} />
+        {!sealed && form.serviceId && <p className="text-xs text-muted-foreground">{c.durHint}</p>}
         {err && <p className="text-xs font-medium text-red-600">{err}</p>}
-        <button type="button" onClick={onSave} disabled={busy}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-60">{busy ? c.saving : c.save}</button>
+        {!sealed && <button type="button" onClick={onSave} disabled={busy}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-60">{busy ? c.saving : c.save}</button>}
       </div>
     </CenteredModal>
   );

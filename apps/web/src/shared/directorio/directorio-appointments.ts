@@ -4,11 +4,14 @@ import { supabase } from "@shared/lib/supabase";
 // (pro_save_appointment valida contra pro_blocked_periods y otras citas). Calca appointments del tenant.
 export const APPOINTMENT_STATUSES = ["agendada", "confirmada", "completada", "cancelada", "no_show"] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+// DIR-R37i · bookedBy distingue quién creó la cita: 'client' (reservada por el tenant/cliente, el pro la ve sellada) vs 'pro'.
+export type BookedBy = "pro" | "client";
 export interface ProAppointment {
   readonly id: string; readonly serviceId: string | null; readonly title: string;
   readonly clientName: string; readonly clientPhone: string; readonly clientEmail: string;
   readonly startsAt: string; readonly endsAt: string; readonly status: AppointmentStatus;
   readonly notes: string; readonly meetingLink: string; readonly serviceName: string | null;
+  readonly bookedBy: BookedBy;
 }
 export interface ProAppointmentInput {
   serviceId: string | null; title: string; clientName: string; clientPhone: string; clientEmail: string;
@@ -22,6 +25,7 @@ const map = (r: Row): ProAppointment => ({
   startsAt: String(r.starts_at ?? ""), endsAt: String(r.ends_at ?? ""),
   status: (APPOINTMENT_STATUSES as readonly string[]).includes(String(r.status)) ? (r.status as AppointmentStatus) : "agendada",
   notes: String(r.notes ?? ""), meetingLink: String(r.meeting_link ?? ""), serviceName: r.service_name ? String(r.service_name) : null,
+  bookedBy: r.booked_by === "client" ? "client" : "pro",
 });
 
 export async function listMyAppointments(): Promise<ProAppointment[]> {
