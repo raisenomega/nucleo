@@ -9,6 +9,9 @@ export const DIR_ANALYTICS_COPY = {
     rating: "Rating promedio", reviews: "reseñas", income: "Ingresos", incomeSoon: "Próximamente",
     tIntro: "Tu actividad en el Directorio.", tPublished: "Solicitudes publicadas",
     tOpps: "Oportunidades publicadas", tProposals: "Propuestas recibidas", tAwarded: "Adjudicadas",
+    detailHint: "Haz clic en una tarjeta para ver el detalle.", noRecords: "Sin registros.",
+    awardedTo: "Adjudicado a", proposalFrom: "Propuesta de", proposalsWord: "propuestas",
+    awardedChip: "Adjudicada", loadingDetail: "Cargando…",
   },
   en: {
     title: "Analytics", intro: "Your performance in the Directory.",
@@ -17,6 +20,9 @@ export const DIR_ANALYTICS_COPY = {
     rating: "Average rating", reviews: "reviews", income: "Income", incomeSoon: "Coming soon",
     tIntro: "Your activity in the Directory.", tPublished: "Requests posted",
     tOpps: "Opportunities posted", tProposals: "Proposals received", tAwarded: "Awarded",
+    detailHint: "Click a card to see the detail.", noRecords: "No records.",
+    awardedTo: "Awarded to", proposalFrom: "Proposal from", proposalsWord: "proposals",
+    awardedChip: "Awarded", loadingDetail: "Loading…",
   },
 } as const;
 export type DirAnalyticsCopy = (typeof DIR_ANALYTICS_COPY)[DirLang];
