@@ -16,7 +16,7 @@ export function panelLabel(section: PanelSection, c: ProPortalCopy): string {
   switch (section) {
     case "solicitudes": return c.navRequests;
     case "propuestas": return c.dashProposed;
-    case "adjudicados": return c.dashAwarded;
+    case "adjudicados": return c.navDealRoom;
     case "agenda": return c.navAgenda;
     case "oportunidades": return c.navOportunidades;
     case "facturacion": return c.navFacturacion;

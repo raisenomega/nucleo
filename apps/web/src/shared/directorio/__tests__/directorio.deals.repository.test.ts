@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@shared/lib/supabase", () => ({ supabase: { rpc: h.rpc } }));
 
-import { listTenantRequests, listTenantProposals, acceptProposal, declineProposal } from "@shared/directorio/directorio.deals.repository";
+import { listTenantRequests, listTenantProposals, acceptProposal, declineProposal, sendToDealRoom } from "@shared/directorio/directorio.deals.repository";
 
 describe("directorio.deals.repository: adjudicación del tenant (DIR-4a)", () => {
   it("listTenantRequests llama tenant_list_requests y mapea snake→camel", async () => {
@@ -53,5 +53,13 @@ describe("directorio.deals.repository: adjudicación del tenant (DIR-4a)", () =>
     expect(await declineProposal("p1")).toBe("forbidden");
     h.rpc.mockResolvedValueOnce({ data: null, error: { message: "boom" } });
     expect(await declineProposal("p1")).toBe("boom");
+  });
+
+  it("sendToDealRoom (DIR-4e·R1) llama pro_send_to_deal_room; null si ok, mensaje si error", async () => {
+    h.rpc.mockResolvedValueOnce({ error: null });
+    expect(await sendToDealRoom("p1")).toBeNull();
+    expect(h.rpc).toHaveBeenCalledWith("pro_send_to_deal_room", { _proposal_id: "p1" });
+    h.rpc.mockResolvedValueOnce({ error: { message: "not_your_proposal" } });
+    expect(await sendToDealRoom("p1")).toBe("not_your_proposal");
   });
 });
