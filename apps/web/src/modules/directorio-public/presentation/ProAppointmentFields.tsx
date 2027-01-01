@@ -9,11 +9,12 @@ const fromInput = (v: string) => (v ? new Date(v).toISOString() : "");
 
 // DIR-R37c · Campos del modal Nueva Cita (presentacional). El cálculo de fin por duración vive en onStart/onService.
 // DIR-R37i · readOnly sella los campos (cita reservada por el cliente): el pro solo mira + inicia la reunión.
-export function ProAppointmentFields({ form, set, services, c, onStart, onService, readOnly }: {
+export function ProAppointmentFields({ form, set, services, c, onStart, onService, readOnly, acceptMode }: {
   form: ProAppointmentInput; set: (p: Partial<ProAppointmentInput>) => void; services: ProService[]; c: DirApptCopy;
-  onStart: (iso: string) => void; onService: (id: string | null) => void; readOnly?: boolean;
+  onStart: (iso: string) => void; onService: (id: string | null) => void; readOnly?: boolean; acceptMode?: boolean;
 }) {
   const ro = readOnly ?? false;
+  const roSN = ro && !acceptMode; // estado + notas quedan editables en acceptMode (cita sellada: el pro solo acepta/nota).
   const inp = "mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground disabled:cursor-not-allowed disabled:opacity-70";
   const L = (label: string, node: ReactNode) => <label className="block text-xs text-muted-foreground">{label}{node}</label>;
   return (
@@ -31,11 +32,11 @@ export function ProAppointmentFields({ form, set, services, c, onStart, onServic
       {L(c.fPhone, <input value={form.clientPhone} onChange={(e) => set({ clientPhone: e.target.value })} disabled={ro} className={inp} />)}
       {L(c.fEmail, <input value={form.clientEmail} onChange={(e) => set({ clientEmail: e.target.value })} disabled={ro} className={inp} />)}
       {L(c.fStatus, (
-        <select value={form.status} onChange={(e) => set({ status: e.target.value as ProAppointmentInput["status"] })} disabled={ro} className={inp}>
+        <select value={form.status} onChange={(e) => set({ status: e.target.value as ProAppointmentInput["status"] })} disabled={roSN} className={inp}>
           {APPOINTMENT_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(c, s)}</option>)}
         </select>
       ))}
-      <div className="sm:col-span-2">{L(c.fNotes, <textarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} disabled={ro} rows={2} className={inp} />)}</div>
+      <div className="sm:col-span-2">{L(c.fNotes, <textarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} disabled={roSN} rows={2} className={inp} />)}</div>
       <div className="sm:col-span-2"><DirMeetingLink value={form.meetingLink} onChange={(v) => set({ meetingLink: v })} label={c.fLink} genLabel={c.genLink}
         startLabel={c.startMeeting} regenLabel={c.regen} readOnly={ro} emptyLabel={c.noLink} /></div>
     </div>

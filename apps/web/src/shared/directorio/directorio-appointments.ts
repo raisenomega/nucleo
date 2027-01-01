@@ -44,3 +44,8 @@ export async function deleteAppointment(id: string): Promise<string | null> {
   const { data, error } = await supabase.rpc("pro_delete_appointment", { _id: id });
   return error ? error.message : data === "ok" ? null : String(data);
 }
+// DIR-D-Pay-1 · Cita reservada por el cliente: el pro solo acepta/actualiza estado + nota (no toca lo demás).
+export async function acceptAppointment(id: string, status: AppointmentStatus, notes: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("pro_accept_appointment", { _id: id, _status: status, _notes: notes });
+  return error ? error.message : data === "ok" ? null : String(data);
+}
