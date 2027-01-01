@@ -25,7 +25,7 @@ export const ECOSISTEMA_APPS: EcosistemaApp[] = [
   { id: "legado", name: "Legado", icon: Landmark, url: "https://legado.nucleoraisen.com",
     tagline: { es: "Vende tu negocio", en: "Sell your business" }, live: false },
   { id: "directorio", name: "Directorio", icon: BookUser, url: "https://directorio.nucleoraisen.com",
-    tagline: { es: "Directorio de negocios", en: "Business directory" }, live: false },
+    tagline: { es: "Directorio de negocios", en: "Business directory" }, live: true },
 ];
 
 export const ECOSISTEMA_LABELS: Record<Locale, { title: string; soon: string }> = {
