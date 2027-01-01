@@ -3,7 +3,7 @@ import { APPOINTMENT_STATUSES, type AppointmentStatus } from "@shared/directorio
 
 // DIR-R37j · Citas que el tenant reservó en la agenda de un pro (selladas, solo "Unirse"; el pro siempre inicia).
 export interface TenantBooking {
-  readonly id: string; readonly proName: string; readonly proSlug: string;
+  readonly id: string; readonly proName: string; readonly proSlug: string; readonly proAvatar: string;
   readonly serviceName: string | null; readonly startsAt: string; readonly endsAt: string;
   readonly status: AppointmentStatus; readonly meetingLink: string;
 }
@@ -11,6 +11,7 @@ type Row = Record<string, unknown>;
 
 const map = (r: Row): TenantBooking => ({
   id: String(r.id ?? ""), proName: String(r.pro_name ?? ""), proSlug: String(r.pro_slug ?? ""),
+  proAvatar: String(r.pro_avatar ?? ""),
   serviceName: r.service_name ? String(r.service_name) : null,
   startsAt: String(r.starts_at ?? ""), endsAt: String(r.ends_at ?? ""),
   status: (APPOINTMENT_STATUSES as readonly string[]).includes(String(r.status)) ? (r.status as AppointmentStatus) : "agendada",
