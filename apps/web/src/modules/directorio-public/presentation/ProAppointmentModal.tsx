@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import { CenteredModal } from "@shared/components/CenteredModal";
-import { saveAppointment, type ProAppointment, type ProAppointmentInput } from "@shared/directorio/directorio-appointments";
+import { saveAppointment, acceptAppointment, type ProAppointment, type ProAppointmentInput } from "@shared/directorio/directorio-appointments";
 import type { ProService } from "@shared/directorio/directorio-services";
 import { DIR_APPT_COPY, apptErr } from "@directorio-public/data/directorio-appointments.copy";
 import { ProAppointmentFields } from "./ProAppointmentFields";
@@ -27,9 +27,14 @@ export function ProAppointmentModal({ lang, editing, services, onClose, onSaved 
   const onStart = (iso: string) => set({ startsAt: iso, endsAt: durOf(form.serviceId) ? addMin(iso, durOf(form.serviceId)) : form.endsAt });
   const onService = (id: string | null) => set({ serviceId: id, endsAt: durOf(id) && form.startsAt ? addMin(form.startsAt, durOf(id)) : form.endsAt });
   const onSave = async () => {
-    if (!form.title.trim() || !form.startsAt || !form.endsAt) { setErr(c.errBadRange); return; }
     setBusy(true); setErr(null);
-    const e = await saveAppointment(editing?.id ?? null, form);
+    let e: string | null;
+    if (sealed && editing) {
+      e = await acceptAppointment(editing.id, form.status, form.notes);
+    } else {
+      if (!form.title.trim() || !form.startsAt || !form.endsAt) { setBusy(false); setErr(c.errBadRange); return; }
+      e = await saveAppointment(editing?.id ?? null, form);
+    }
     setBusy(false);
     if (e) { setErr(apptErr(c, e)); return; }
     onSaved(); onClose();
@@ -38,11 +43,11 @@ export function ProAppointmentModal({ lang, editing, services, onClose, onSaved 
     <CenteredModal title={sealed ? c.sealedTitle : editing ? c.edit : c.newAppt} icon={<CalendarPlus className="h-4 w-4 text-primary" />} onClose={onClose} closeLabel={c.back} widthClass="max-w-2xl">
       <div className="space-y-3">
         {sealed && <p className="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">{c.sealedNote}</p>}
-        <ProAppointmentFields form={form} set={set} services={services} c={c} onStart={onStart} onService={onService} readOnly={sealed} />
+        <ProAppointmentFields form={form} set={set} services={services} c={c} onStart={onStart} onService={onService} readOnly={sealed} acceptMode={sealed} />
         {!sealed && form.serviceId && <p className="text-xs text-muted-foreground">{c.durHint}</p>}
         {err && <p className="text-xs font-medium text-red-600">{err}</p>}
-        {!sealed && <button type="button" onClick={onSave} disabled={busy}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-60">{busy ? c.saving : c.save}</button>}
+        <button type="button" onClick={onSave} disabled={busy}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-60">{busy ? c.saving : sealed ? c.accept : c.save}</button>
       </div>
     </CenteredModal>
   );
