@@ -1,10 +1,11 @@
-import { Video } from "lucide-react";
+import { useState } from "react";
+import { Video, X } from "lucide-react";
 import { CenteredModal } from "@shared/components/CenteredModal";
 import { ProAvatar } from "./ProAvatar";
+import { cancelBooking, type TenantBooking } from "@shared/directorio/directorio-tenant-bookings";
 import { DIR_APPT_COPY, statusLabel } from "@directorio-public/data/directorio-appointments.copy";
 import { DIR_TENANT_COPY } from "@directorio-public/data/directorio-tenant.copy";
 import type { DirLang } from "@directorio-public/data/copy";
-import type { TenantBooking } from "@shared/directorio/directorio-tenant-bookings";
 
 const fmt = (s: string) => { try { return new Date(s).toLocaleString(); } catch { return s; } };
 const DetailRow = ({ k, v }: { k: string; v: string }) => (
@@ -13,9 +14,15 @@ const DetailRow = ({ k, v }: { k: string; v: string }) => (
   </div>
 );
 
-// DIR-A3·R1 · Modal de detalle (solo lectura) de una cita que el tenant reservó con un pro.
-export function TenantBookingModal({ booking: b, lang, onClose }: { booking: TenantBooking; lang: DirLang; onClose: () => void }) {
+// DIR-A3·R1/R2a · Detalle de una cita que el tenant reservó + acción Cancelar (soft).
+export function TenantBookingModal({ booking: b, lang, onClose, onChanged }: { booking: TenantBooking; lang: DirLang; onClose: () => void; onChanged: () => void }) {
   const t = DIR_TENANT_COPY[lang]; const ac = DIR_APPT_COPY[lang];
+  const [confirming, setConfirming] = useState(false); const [busy, setBusy] = useState(false);
+  const canCancel = b.status !== "cancelada" && b.status !== "completada";
+  const doCancel = async () => {
+    setBusy(true); const e = await cancelBooking(b.id); setBusy(false);
+    if (!e) { onChanged(); onClose(); }
+  };
   return (
     <CenteredModal title={t.bookingDetail} onClose={onClose} closeLabel={t.close} widthClass="max-w-md">
       <div className="flex items-center gap-3">
@@ -35,6 +42,26 @@ export function TenantBookingModal({ booking: b, lang, onClose }: { booking: Ten
           className="mt-4 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:opacity-90">
           <Video className="h-4 w-4" />{t.unirse}
         </a>
+      )}
+      {canCancel && (
+        <div className="mt-4 border-t border-border pt-3">
+          {confirming ? (
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 text-xs text-muted-foreground">{t.cancelConfirm}</span>
+              <button type="button" disabled={busy} onClick={() => void doCancel()}
+                className="shrink-0 rounded-md bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground disabled:opacity-50">
+                {busy ? t.cancelling : t.cancelBooking}
+              </button>
+              <button type="button" onClick={() => setConfirming(false)}
+                className="shrink-0 rounded-md border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">{t.keep}</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirming(true)}
+              className="inline-flex items-center gap-1 rounded-md border border-destructive/40 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10">
+              <X className="h-3.5 w-3.5" />{t.cancelBooking}
+            </button>
+          )}
+        </div>
       )}
     </CenteredModal>
   );

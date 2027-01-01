@@ -22,3 +22,8 @@ export async function listMyBookings(): Promise<TenantBooking[]> {
   const { data } = await supabase.rpc("my_directorio_bookings");
   return Array.isArray(data) ? (data as Row[]).map(map) : [];
 }
+
+export async function cancelBooking(id: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("tenant_cancel_booking", { _id: id });
+  return error ? error.message : data === "ok" ? null : String(data);
+}
