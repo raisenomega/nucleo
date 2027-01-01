@@ -1,14 +1,19 @@
-import { Video } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { useTenantBookings } from "./useTenantBookings.hook";
+import { ProAvatar } from "./ProAvatar";
+import { TenantBookingModal } from "./TenantBookingModal";
 import { DIR_APPT_COPY, statusLabel } from "@directorio-public/data/directorio-appointments.copy";
 import { DIR_TENANT_COPY } from "@directorio-public/data/directorio-tenant.copy";
 import type { DirLang } from "@directorio-public/data/copy";
+import type { TenantBooking } from "@shared/directorio/directorio-tenant-bookings";
 
 const fmt = (s: string) => { try { return new Date(s).toLocaleString(); } catch { return s; } };
 
-// DIR-R37j · Lista de citas que el tenant agendó con un pro. Sellada (solo lectura) + "Unirse" (nunca "Iniciar").
+// DIR-A3·R1 · Mis citas del tenant: fila con identidad del pro + clic → modal de detalle.
 export function TenantBookings({ lang }: { lang: DirLang }) {
   const { rows, loading } = useTenantBookings();
+  const [sel, setSel] = useState<TenantBooking | null>(null);
   const t = DIR_TENANT_COPY[lang];
   const ac = DIR_APPT_COPY[lang];
   if (loading) return <p className="py-8 text-center text-sm text-muted-foreground">{t.loading}</p>;
@@ -16,20 +21,18 @@ export function TenantBookings({ lang }: { lang: DirLang }) {
   return (
     <div className="rounded-lg border border-border">
       {rows.map((b) => (
-        <div key={b.id} className="flex items-center gap-3 border-t border-border p-3 text-sm first:border-0">
+        <button key={b.id} type="button" onClick={() => setSel(b)}
+          className="flex w-full items-center gap-3 border-t border-border p-3 text-left text-sm first:border-0 hover:bg-secondary">
+          <ProAvatar name={b.proName} src={b.proAvatar || undefined} />
           <span className="min-w-0 flex-1">
             <span className="block font-medium text-foreground">{b.proName}</span>
             <span className="block text-xs text-muted-foreground">{fmt(b.startsAt)}{b.serviceName ? ` · ${b.serviceName}` : ""}</span>
           </span>
-          <span className="shrink-0 rounded bg-secondary px-2 py-0.5 text-xs">{statusLabel(ac, b.status)}</span>
-          {b.meetingLink && (
-            <a href={b.meetingLink} target="_blank" rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:opacity-90">
-              <Video className="h-4 w-4" />{t.unirse}
-            </a>
-          )}
-        </div>
+          <span className="shrink-0 rounded border border-border px-2 py-0.5 text-xs text-foreground">{statusLabel(ac, b.status)}</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </button>
       ))}
+      {sel && <TenantBookingModal booking={sel} lang={lang} onClose={() => setSel(null)} />}
     </div>
   );
 }
