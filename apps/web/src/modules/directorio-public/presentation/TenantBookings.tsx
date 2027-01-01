@@ -30,7 +30,7 @@ export function TenantBookings({ lang }: { lang: DirLang }) {
             <span className="block font-medium text-foreground">{b.proName}</span>
             <span className="block text-xs text-muted-foreground">{fmt(b.startsAt)}{b.serviceName ? ` · ${b.serviceName}` : ""}</span>
           </span>
-          <span className="shrink-0 rounded border border-border px-2 py-0.5 text-xs text-foreground">{statusLabel(ac, b.status)}</span>
+          <span className={`shrink-0 rounded px-2 py-0.5 text-xs ${b.status === "confirmada" ? "bg-green-500/10 text-green-700 ring-1 ring-green-600/40" : "border border-border text-foreground"}`}>{b.status === "confirmada" ? t.accepted : statusLabel(ac, b.status)}</span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       ))}

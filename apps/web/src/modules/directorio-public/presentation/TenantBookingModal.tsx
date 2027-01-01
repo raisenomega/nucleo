@@ -19,6 +19,7 @@ export function TenantBookingModal({ booking: b, lang, onClose, onChanged, onRes
   const t = DIR_TENANT_COPY[lang]; const ac = DIR_APPT_COPY[lang];
   const [confirming, setConfirming] = useState(false); const [busy, setBusy] = useState(false);
   const canCancel = b.status !== "cancelada" && b.status !== "completada";
+  const accepted = b.status === "confirmada"; // el pro aceptó → verde + nota visible (D-Pay-2).
   const doCancel = async () => {
     setBusy(true); const e = await cancelBooking(b.id); setBusy(false);
     if (!e) { onChanged(); onClose(); }
@@ -29,7 +30,7 @@ export function TenantBookingModal({ booking: b, lang, onClose, onChanged, onRes
         <ProAvatar name={b.proName} src={b.proAvatar || undefined} size="h-12 w-12" />
         <span className="min-w-0">
           <span className="block font-bold text-foreground">{b.proName}</span>
-          <span className="block text-xs text-muted-foreground">{statusLabel(ac, b.status)}</span>
+          <span className={`block text-xs font-bold ${accepted ? "text-green-700" : "text-muted-foreground"}`}>{accepted ? t.accepted : statusLabel(ac, b.status)}</span>
         </span>
       </div>
       <div className="mt-4">
@@ -37,6 +38,12 @@ export function TenantBookingModal({ booking: b, lang, onClose, onChanged, onRes
         <DetailRow k={ac.fStart} v={fmt(b.startsAt)} />
         <DetailRow k={ac.fEnd} v={fmt(b.endsAt)} />
       </div>
+      {accepted && b.proNote && (
+        <div className="mt-4 rounded-md bg-green-500/10 p-3 ring-1 ring-green-600/40">
+          <p className="text-xs font-bold text-green-700">{t.proNote}</p>
+          <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{b.proNote}</p>
+        </div>
+      )}
       {b.meetingLink && (
         <a href={b.meetingLink} target="_blank" rel="noopener noreferrer"
           className="mt-4 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:opacity-90">
@@ -48,23 +55,13 @@ export function TenantBookingModal({ booking: b, lang, onClose, onChanged, onRes
           {confirming ? (
             <div className="flex items-center gap-2">
               <span className="min-w-0 flex-1 text-xs text-muted-foreground">{t.cancelConfirm}</span>
-              <button type="button" disabled={busy} onClick={() => void doCancel()}
-                className="shrink-0 rounded-md bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground disabled:opacity-50">
-                {busy ? t.cancelling : t.cancelBooking}
-              </button>
-              <button type="button" onClick={() => setConfirming(false)}
-                className="shrink-0 rounded-md border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">{t.keep}</button>
+              <button type="button" disabled={busy} onClick={() => void doCancel()} className="shrink-0 rounded-md bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground disabled:opacity-50">{busy ? t.cancelling : t.cancelBooking}</button>
+              <button type="button" onClick={() => setConfirming(false)} className="shrink-0 rounded-md border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">{t.keep}</button>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={onReschedule}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary">
-                <CalendarClock className="h-3.5 w-3.5" />{t.reschedule}
-              </button>
-              <button type="button" onClick={() => setConfirming(true)}
-                className="inline-flex items-center gap-1 rounded-md border border-destructive/40 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10">
-                <X className="h-3.5 w-3.5" />{t.cancelBooking}
-              </button>
+              <button type="button" onClick={onReschedule} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary"><CalendarClock className="h-3.5 w-3.5" />{t.reschedule}</button>
+              <button type="button" onClick={() => setConfirming(true)} className="inline-flex items-center gap-1 rounded-md border border-destructive/40 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10"><X className="h-3.5 w-3.5" />{t.cancelBooking}</button>
             </div>
           )}
         </div>
