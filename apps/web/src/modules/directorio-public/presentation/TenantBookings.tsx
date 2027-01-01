@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useTenantBookings } from "./useTenantBookings.hook";
 import { ProAvatar } from "./ProAvatar";
 import { TenantBookingModal } from "./TenantBookingModal";
+import { TenantRescheduleModal } from "./TenantRescheduleModal";
 import { DIR_APPT_COPY, statusLabel } from "@directorio-public/data/directorio-appointments.copy";
 import { DIR_TENANT_COPY } from "@directorio-public/data/directorio-tenant.copy";
 import type { DirLang } from "@directorio-public/data/copy";
@@ -14,6 +15,7 @@ const fmt = (s: string) => { try { return new Date(s).toLocaleString(); } catch 
 export function TenantBookings({ lang }: { lang: DirLang }) {
   const { rows, loading, reload } = useTenantBookings();
   const [sel, setSel] = useState<TenantBooking | null>(null);
+  const [resched, setResched] = useState<TenantBooking | null>(null);
   const t = DIR_TENANT_COPY[lang];
   const ac = DIR_APPT_COPY[lang];
   if (loading) return <p className="py-8 text-center text-sm text-muted-foreground">{t.loading}</p>;
@@ -32,7 +34,8 @@ export function TenantBookings({ lang }: { lang: DirLang }) {
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       ))}
-      {sel && <TenantBookingModal booking={sel} lang={lang} onClose={() => setSel(null)} onChanged={() => void reload()} />}
+      {sel && <TenantBookingModal booking={sel} lang={lang} onClose={() => setSel(null)} onChanged={() => void reload()} onReschedule={() => { setResched(sel); setSel(null); }} />}
+      {resched && <TenantRescheduleModal booking={resched} lang={lang} onClose={() => setResched(null)} onChanged={() => void reload()} />}
     </div>
   );
 }

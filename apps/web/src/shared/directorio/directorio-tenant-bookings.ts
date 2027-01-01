@@ -27,3 +27,8 @@ export async function cancelBooking(id: string): Promise<string | null> {
   const { data, error } = await supabase.rpc("tenant_cancel_booking", { _id: id });
   return error ? error.message : data === "ok" ? null : String(data);
 }
+
+export async function rescheduleBooking(id: string, startsAt: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("tenant_reschedule_booking", { _id: id, _starts_at: startsAt });
+  return error ? error.message : data === "ok" ? null : String(data);
+}
