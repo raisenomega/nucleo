@@ -4,6 +4,7 @@ import { currentLang } from "@shared/seo/lang";
 import { listProfessionalsByStatus, setProfessionalStatus } from "@shared/directorio/directorio-admin";
 import type { AdminProfessional } from "@shared/directorio/professional.types";
 import { SecurityDirectorioCategories } from "./SecurityDirectorioCategories";
+import { SecurityDirectorioCommission } from "./SecurityDirectorioCommission";
 
 const COPY = {
   es: { title: "Profesionales por aprobar", empty: "No hay profesionales pendientes.", approve: "Aprobar", reject: "Rechazar", lic: "Licencia", loading: "Cargando…" },
@@ -51,6 +52,7 @@ export function SecurityDirectorioTab() {
           ))}
       </div>
       <SecurityDirectorioCategories />
+      <SecurityDirectorioCommission />
     </div>
   );
 }
