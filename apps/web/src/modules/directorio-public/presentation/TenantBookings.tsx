@@ -12,7 +12,7 @@ const fmt = (s: string) => { try { return new Date(s).toLocaleString(); } catch 
 
 // DIR-A3·R1 · Mis citas del tenant: fila con identidad del pro + clic → modal de detalle.
 export function TenantBookings({ lang }: { lang: DirLang }) {
-  const { rows, loading } = useTenantBookings();
+  const { rows, loading, reload } = useTenantBookings();
   const [sel, setSel] = useState<TenantBooking | null>(null);
   const t = DIR_TENANT_COPY[lang];
   const ac = DIR_APPT_COPY[lang];
@@ -32,7 +32,7 @@ export function TenantBookings({ lang }: { lang: DirLang }) {
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       ))}
-      {sel && <TenantBookingModal booking={sel} lang={lang} onClose={() => setSel(null)} />}
+      {sel && <TenantBookingModal booking={sel} lang={lang} onClose={() => setSel(null)} onChanged={() => void reload()} />}
     </div>
   );
 }
