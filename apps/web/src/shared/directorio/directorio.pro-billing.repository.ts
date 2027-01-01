@@ -3,21 +3,23 @@
 import { supabase } from "@shared/lib/supabase";
 import type { ProQuote, ProQuoteItem, ProInvoice, ProQuoteSaveInput } from "./pro-billing.types";
 
-interface QuoteRow {
+export interface QuoteRow {
   id: string; quote_number: string; client_name: string; client_phone: string | null; client_email: string | null;
   client_address: string | null; service_type: string; scope: string; items: ProQuoteItem[] | null;
   subtotal: number | null; tax_total: number | null; total: number | null; notes: string | null;
   terms: string | null; valid_until: string | null; status: string; created_at: string;
   pro_name: string | null; style_primary: string | null; style_accent: string | null; style_logo: string | null;
+  viewed_at?: string | null;
 }
 interface InvoiceRow { id: string; invoice_number: string; client_name: string; service_type: string; scope: string; total: number | null; status: string; created_at: string; }
 
-const toQuote = (r: QuoteRow): ProQuote => ({
+export const toQuote = (r: QuoteRow): ProQuote => ({
   id: r.id, quoteNumber: r.quote_number, clientName: r.client_name, clientPhone: r.client_phone ?? "",
   clientEmail: r.client_email ?? "", clientAddress: r.client_address ?? "", serviceType: r.service_type,
   scope: r.scope, items: r.items ?? [], subtotal: r.subtotal, taxTotal: r.tax_total, total: r.total,
   notes: r.notes ?? "", terms: r.terms ?? "", validUntil: r.valid_until, status: r.status as ProQuote["status"], createdAt: r.created_at,
   proName: r.pro_name ?? "", stylePrimary: r.style_primary, styleAccent: r.style_accent, styleLogo: r.style_logo,
+  viewedAt: r.viewed_at ?? null,
 });
 
 const toInvoice = (r: InvoiceRow): ProInvoice => ({

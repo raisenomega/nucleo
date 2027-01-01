@@ -25,6 +25,8 @@ export interface ProQuote {
   readonly stylePrimary: string | null;
   readonly styleAccent: string | null;
   readonly styleLogo: string | null;
+  // R6a · Visto del tenant (captura de "entregada"). null = aún no abierta por el tenant.
+  readonly viewedAt: string | null;
 }
 
 // R5a · Plantilla de estilo reusable del pro (vive en professionals). El editor la lee/escribe; se congela por cotización.

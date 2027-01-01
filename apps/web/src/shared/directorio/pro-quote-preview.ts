@@ -9,7 +9,7 @@ const base = (lang: "es" | "en"): ProQuote => ({
   id: "preview", quoteNumber: "0001", clientName: S[lang].cl, clientPhone: "", clientEmail: "", clientAddress: "",
   serviceType: S[lang].it, scope: "", items: [{ description: S[lang].it, quantity: 1, unitPrice: 500, taxPct: 0, discountPct: 0, lineTotal: 500 }],
   subtotal: 500, taxTotal: 0, total: 500, notes: "", terms: "", validUntil: null, status: "draft", createdAt: "2026-01-01",
-  proName: "", stylePrimary: null, styleAccent: null, styleLogo: null,
+  proName: "", stylePrimary: null, styleAccent: null, styleLogo: null, viewedAt: null,
 });
 
 export async function openProStylePreview(style: ProQuoteStyle, proName: string, lang: "es" | "en"): Promise<boolean> {
