@@ -10,3 +10,10 @@ export async function getProProposalQuote(proposalId: string): Promise<ProQuote 
   const r = (data as QuoteRow[] | null)?.[0];
   return r ? toQuote(r) : null;
 }
+
+// R6b · dealId del deal ligado a la propuesta (deals.proposal_id), para convertir a factura desde la fila. null si no hay.
+export async function getProDealIdForProposal(proposalId: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("pro_get_deal_id_for_proposal", { _proposal_id: proposalId });
+  if (error) throw new Error(error.message);
+  return (data as string | null) ?? null;
+}
