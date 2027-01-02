@@ -4,7 +4,7 @@ export type ProPortalLang = "es" | "en";
 export const PRO_PORTAL_COPY = {
   es: {
     brand: "Directorio", menu: "Menú", signOut: "Cerrar sesión",
-    navCard: "Mi tarjeta", navRequests: "Solicitudes", navProfile: "Mi perfil", loading: "Cargando…",
+    navCard: "Mi oficina", navRequests: "Solicitudes", navProfile: "Mi perfil", loading: "Cargando…",
     dashHi: "Hola,", dashWelcome: "Bienvenido,", dashActive: "Tu perfil está activo en el directorio.", dashNew: "Solicitudes nuevas",
     dashProposed: "Propuestas enviadas", dashActiveTag: "Activo", dashProfile: "Perfil",
     dashAwarded: "Adjudicados", dashRejected: "Rechazados", dashBalance: "Balance",
@@ -38,7 +38,7 @@ export const PRO_PORTAL_COPY = {
   },
   en: {
     brand: "Directory", menu: "Menu", signOut: "Sign out",
-    navCard: "My card", navRequests: "Requests", navProfile: "My profile", loading: "Loading…",
+    navCard: "My office", navRequests: "Requests", navProfile: "My profile", loading: "Loading…",
     dashHi: "Hi,", dashWelcome: "Welcome,", dashActive: "Your profile is active in the directory.", dashNew: "New requests",
     dashProposed: "Proposals sent", dashActiveTag: "Active", dashProfile: "Profile",
     dashAwarded: "Awarded", dashRejected: "Rejected", dashBalance: "Balance",
