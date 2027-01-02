@@ -1,8 +1,8 @@
 import { supabase } from "@shared/lib/supabase";
 
-// DIR-R37b · Servicios reservables del pro: nombre + duración + tipo de reserva + precio (solo depósito).
+// DIR-R37b · Servicios reservables del pro: nombre + duración + tipo de reserva + monto (pago completo).
 // CRUD propio por auth.uid() (RPCs definer). Calca el patrón del tenant (tenant_landing_services reservables).
-export const RESERVE_TYPES = ["none", "free", "deposit", "full"] as const;
+export const RESERVE_TYPES = ["none", "free", "full"] as const;
 export type ReserveType = (typeof RESERVE_TYPES)[number];
 export interface ProService {
   readonly id: string; readonly name: string; readonly durationMinutes: number;

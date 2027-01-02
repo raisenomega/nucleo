@@ -12,9 +12,9 @@ export const DIR_AGENDA_COPY = {
     blkAdd: "Agregar bloqueo", blkEmpty: "Sin bloqueos.", blkErr: "No se pudo agregar.", blkDelete: "Eliminar",
     svcIntro: "Define los servicios que los clientes pueden reservar, con su duración y tipo de reserva.",
     svcName: "Nombre del servicio", svcNamePh: "Ej. Consulta inicial", svcDuration: "Duración (min)",
-    svcType: "Tipo de reserva", svcPrice: "Precio depósito", svcAdd: "Agregar servicio",
+    svcType: "Tipo de reserva", svcPrice: "Monto a cobrar", svcAdd: "Agregar servicio",
     svcEmpty: "Sin servicios reservables.", svcErr: "No se pudo guardar.",
-    reserve: { none: "Sin reserva", free: "Reserva gratis", deposit: "Depósito", full: "Pago completo" },
+    reserve: { none: "Sin reserva", free: "Reserva gratis", full: "Pago completo" },
     days: { mon: "Lunes", tue: "Martes", wed: "Miércoles", thu: "Jueves", fri: "Viernes", sat: "Sábado", sun: "Domingo" },
   },
   en: {
@@ -27,9 +27,9 @@ export const DIR_AGENDA_COPY = {
     blkAdd: "Add block", blkEmpty: "No blocks.", blkErr: "Could not add.", blkDelete: "Delete",
     svcIntro: "Define the services clients can book, with their duration and reservation type.",
     svcName: "Service name", svcNamePh: "e.g. Initial consultation", svcDuration: "Duration (min)",
-    svcType: "Reservation type", svcPrice: "Deposit price", svcAdd: "Add service",
+    svcType: "Reservation type", svcPrice: "Amount to charge", svcAdd: "Add service",
     svcEmpty: "No bookable services.", svcErr: "Could not save.",
-    reserve: { none: "No reservation", free: "Free booking", deposit: "Deposit", full: "Full payment" },
+    reserve: { none: "No reservation", free: "Free booking", full: "Full payment" },
     days: { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" },
   },
 } as const;

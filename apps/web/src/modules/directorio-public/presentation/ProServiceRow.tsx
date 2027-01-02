@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 import { RESERVE_TYPES, type ProService, type ReserveType } from "@shared/directorio/directorio-services";
 import type { DirAgendaCopy } from "@directorio-public/data/directorio-agenda.copy";
 
-// DIR-R37b · Una fila de servicio reservable: duración + tipo de reserva + precio (depósito), con borrar.
+// DIR-R37b · Una fila de servicio reservable: duración + tipo de reserva + monto (pago completo), con borrar.
 export function ProServiceRow({ svc, c, onUpdate, onDelete }: {
   svc: ProService; c: DirAgendaCopy;
   onUpdate: (durationMinutes: number, reserveType: ReserveType, reservePrice: number | null) => void;
@@ -22,9 +22,9 @@ export function ProServiceRow({ svc, c, onUpdate, onDelete }: {
       <select value={type} aria-label={c.svcType} onChange={(e) => push(dur, e.target.value as ReserveType, price)} className={fld}>
         {RESERVE_TYPES.map((v) => <option key={v} value={v}>{c.reserve[v]}</option>)}
       </select>
-      {type === "deposit" && (
+      {type === "full" && (
         <input type="number" min={0} value={price ?? ""} aria-label={c.svcPrice} placeholder="$"
-          onChange={(e) => push(dur, "deposit", e.target.value ? Number(e.target.value) : null)} className={`w-24 ${fld}`} />
+          onChange={(e) => push(dur, "full", e.target.value ? Number(e.target.value) : null)} className={`w-24 ${fld}`} />
       )}
       <button type="button" onClick={onDelete} aria-label={c.blkDelete} className="text-muted-foreground hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
     </div>

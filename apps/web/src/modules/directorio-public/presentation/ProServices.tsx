@@ -14,7 +14,7 @@ export function ProServices({ c }: { c: DirAgendaCopy }) {
   const onAdd = async () => {
     if (!name.trim()) return;
     setErr(false);
-    const e = await addMyService(name.trim(), dur, type, type === "deposit" ? price : null);
+    const e = await addMyService(name.trim(), dur, type, type === "full" ? price : null);
     if (e) { setErr(true); return; }
     setName(""); setDur(30); setType("none"); setPrice(null); void reload();
   };
@@ -27,7 +27,7 @@ export function ProServices({ c }: { c: DirAgendaCopy }) {
         <select value={type} aria-label={c.svcType} onChange={(e) => setType(e.target.value as ReserveType)} className={fld}>
           {RESERVE_TYPES.map((v) => <option key={v} value={v}>{c.reserve[v]}</option>)}
         </select>
-        {type === "deposit" && <input type="number" min={0} value={price ?? ""} aria-label={c.svcPrice} placeholder="$" onChange={(e) => setPrice(e.target.value ? Number(e.target.value) : null)} className={`w-24 ${fld}`} />}
+        {type === "full" && <input type="number" min={0} value={price ?? ""} aria-label={c.svcPrice} placeholder="$" onChange={(e) => setPrice(e.target.value ? Number(e.target.value) : null)} className={`w-24 ${fld}`} />}
         <button type="button" onClick={onAdd} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">{c.svcAdd}</button>
       </div>
       {err && <p className="text-xs font-medium text-red-600">{c.svcErr}</p>}

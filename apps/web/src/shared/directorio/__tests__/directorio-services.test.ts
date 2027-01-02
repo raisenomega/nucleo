@@ -7,10 +7,10 @@ import { listMyServices, addMyService, updateMyService, deleteMyService } from "
 
 describe("directorio-services: servicios reservables del pro", () => {
   it("listMyServices mapea filas (duración numérica, tipo válido, precio)", async () => {
-    h.rpc.mockResolvedValueOnce({ data: [{ id: "s1", name: "Consulta", duration_minutes: 45, reserve_type: "deposit", reserve_price: "25" }] });
+    h.rpc.mockResolvedValueOnce({ data: [{ id: "s1", name: "Consulta", duration_minutes: 45, reserve_type: "full", reserve_price: "25" }] });
     const rows = await listMyServices();
     expect(h.rpc).toHaveBeenCalledWith("pro_list_my_services");
-    expect(rows[0]).toEqual({ id: "s1", name: "Consulta", durationMinutes: 45, reserveType: "deposit", reservePrice: 25 });
+    expect(rows[0]).toEqual({ id: "s1", name: "Consulta", durationMinutes: 45, reserveType: "full", reservePrice: 25 });
   });
 
   it("listMyServices cae a defaults seguros (tipo inválido→none, sin precio→null)", async () => {
@@ -27,8 +27,8 @@ describe("directorio-services: servicios reservables del pro", () => {
 
   it("updateMyService propaga el mensaje de error", async () => {
     h.rpc.mockResolvedValueOnce({ error: { message: "bad_type" } });
-    expect(await updateMyService("s9", 60, "deposit", 10)).toBe("bad_type");
-    expect(h.rpc).toHaveBeenCalledWith("pro_update_service", { _id: "s9", _duration_minutes: 60, _reserve_type: "deposit", _reserve_price: 10 });
+    expect(await updateMyService("s9", 60, "full", 10)).toBe("bad_type");
+    expect(h.rpc).toHaveBeenCalledWith("pro_update_service", { _id: "s9", _duration_minutes: 60, _reserve_type: "full", _reserve_price: 10 });
   });
 
   it("deleteMyService pasa el id", async () => {
