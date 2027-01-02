@@ -7,13 +7,13 @@ import { DirectorioTopBar } from "@directorio-public/presentation/DirectorioTopB
 // 9-puntos + Biblia). Monta SessionProvider (solo auth, sin contexto de tenant) que la Biblia reusada necesita;
 // I18nProvider ya es global desde __root. El profesional tiene su propia sesión Supabase.
 export function ProShell({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   return (
     <SessionProvider>
       <div className="min-h-screen bg-background text-foreground">
         <ProSidebar title={title} open={open} onClose={() => setOpen(false)} />
-        <div className="md:pl-60">
-          <DirectorioTopBar onMenu={() => setOpen(true)} />
+        <div className={open ? "md:pl-60" : ""}>
+          <DirectorioTopBar open={open} onToggle={() => setOpen((o) => !o)} />
           {children}
         </div>
       </div>
