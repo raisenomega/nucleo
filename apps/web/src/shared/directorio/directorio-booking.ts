@@ -1,6 +1,6 @@
 import { supabase } from "@shared/lib/supabase";
 import type { WeeklySchedule } from "@shared/directorio/directorio-agenda";
-import type { ProService } from "@shared/directorio/directorio-services";
+import { RESERVE_TYPES, type ProService, type ReserveType } from "@shared/directorio/directorio-services";
 import type { BusyRange } from "@shared/directorio/booking-slots";
 
 // DIR-R37d · Reserva directa (Calendly) del tenant en la agenda del pro: config pública + free/busy + book.
@@ -9,7 +9,8 @@ type Row = Record<string, unknown>;
 
 const mapSvc = (r: Row): ProService => ({
   id: String(r.id ?? ""), name: String(r.name ?? ""), durationMinutes: Number(r.duration_minutes ?? 30),
-  reserveType: "none", reservePrice: r.reserve_price != null ? Number(r.reserve_price) : null,
+  reserveType: (RESERVE_TYPES as readonly string[]).includes(String(r.reserve_type)) ? (r.reserve_type as ReserveType) : "none",
+  reservePrice: r.reserve_price != null ? Number(r.reserve_price) : null,
 });
 
 export async function getBookingConfig(slug: string): Promise<BookingConfig | null> {
