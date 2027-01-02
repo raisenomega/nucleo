@@ -18,7 +18,8 @@ export function ProAppointmentModal({ lang, editing, services, onClose, onSaved 
   lang: DirLang; editing: ProAppointment | null; services: ProService[]; onClose: () => void; onSaved: () => void;
 }) {
   const c = DIR_APPT_COPY[lang];
-  const sealed = editing?.bookedBy === "client"; // cita reservada por el cliente → el pro solo mira + inicia la reunión.
+  const sealed = editing?.bookedBy === "client"; // cita reservada por el cliente → el pro solo acepta/nota.
+  const svc = services.find((s) => s.id === editing?.serviceId); // DIR-D-Pay-3 · monto a cobrar del servicio.
   const [form, setForm] = useState<ProAppointmentInput>(() => initial(editing));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -43,6 +44,8 @@ export function ProAppointmentModal({ lang, editing, services, onClose, onSaved 
     <CenteredModal title={sealed ? c.sealedTitle : editing ? c.edit : c.newAppt} icon={<CalendarPlus className="h-4 w-4 text-primary" />} onClose={onClose} closeLabel={c.back} widthClass="max-w-2xl">
       <div className="space-y-3">
         {sealed && <p className="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">{c.sealedNote}</p>}
+        {sealed && svc && svc.reserveType !== "none" && svc.reservePrice != null &&
+          <p className="text-xs font-bold text-green-700">{c.charge}: ${svc.reservePrice.toFixed(2)}</p>}
         <ProAppointmentFields form={form} set={set} services={services} c={c} onStart={onStart} onService={onService} readOnly={sealed} acceptMode={sealed} />
         {!sealed && form.serviceId && <p className="text-xs text-muted-foreground">{c.durHint}</p>}
         {err && <p className="text-xs font-medium text-red-600">{err}</p>}

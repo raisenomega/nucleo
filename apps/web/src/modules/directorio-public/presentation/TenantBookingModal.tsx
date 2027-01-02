@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CalendarClock, Video, X } from "lucide-react";
 import { CenteredModal } from "@shared/components/CenteredModal";
 import { ProAvatar } from "./ProAvatar";
+import { BookingPayButton } from "./BookingPayButton";
 import { cancelBooking, type TenantBooking } from "@shared/directorio/directorio-tenant-bookings";
 import { DIR_APPT_COPY, statusLabel } from "@directorio-public/data/directorio-appointments.copy";
 import { DIR_TENANT_COPY } from "@directorio-public/data/directorio-tenant.copy";
@@ -44,6 +45,8 @@ export function TenantBookingModal({ booking: b, lang, onClose, onChanged, onRes
           <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{b.proNote}</p>
         </div>
       )}
+      {accepted && (b.reserveType === "deposit" || b.reserveType === "full") && b.reservePrice != null &&
+        <BookingPayButton amount={b.reservePrice} label={t.pay} soon={t.paySoon} />}
       {b.meetingLink && (
         <a href={b.meetingLink} target="_blank" rel="noopener noreferrer"
           className="mt-4 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:opacity-90">
