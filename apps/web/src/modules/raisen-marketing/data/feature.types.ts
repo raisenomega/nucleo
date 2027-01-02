@@ -9,6 +9,7 @@ export interface MarketingFeatureRow {
   displayOrder: number; colSpan: number; isActive: boolean; comingSoon: boolean;
   mediaUrl: string | null; mediaType: MediaType | null; revealMode: RevealMode;
   longDescEs: string; longDescEn: string;
+  externalUrl: string | null;
 }
 export interface FeaturesConfig { id: string; eyebrowEs: string; eyebrowEn: string; titleEs: string; titleEn: string }
 export type FeatureDraft = Omit<MarketingFeatureRow, "id"> & { id?: string };

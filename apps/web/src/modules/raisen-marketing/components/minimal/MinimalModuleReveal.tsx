@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Lang } from "@raisen-marketing/data/copy";
 import type { MarketingFeatureRow } from "@raisen-marketing/data/feature.types";
+import { safeHref } from "@shared/lib/safe-href";
 
 const T = "1.05s cubic-bezier(.16,.84,.26,1)";
 const st = (on: boolean, x: number, delay: number) => ({ transform: on ? "none" : `translateX(${x}px)`, opacity: on ? 1 : 0, transition: `transform ${T}, opacity ${T}`, transitionDelay: `${delay}s` });
@@ -20,8 +21,10 @@ export function MinimalModuleReveal({ row, lang, nextHref, mode, anchorRef, inVi
   const media = row.mediaType === "video"
     ? <video src={row.mediaUrl ?? ""} muted loop autoPlay playsInline className="h-full w-full object-cover" />
     : <img src={row.mediaUrl ?? ""} alt={title} className="h-full w-full object-cover" />;
+  const ext = !!row.externalUrl;
+  const href = ext ? safeHref(row.externalUrl ?? "") : nextHref;
   const More = (
-    <a href={nextHref} className="rm-hover-gold mt-7 inline-flex items-center gap-2 font-semibold" style={{ color: "var(--rm-gold)" }}>
+    <a href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="rm-hover-gold mt-7 inline-flex items-center gap-2 font-semibold" style={{ color: "var(--rm-gold)" }}>
       {es ? "Conocer más" : "Learn more"}<ArrowUpRight className="h-5 w-5" />
     </a>
   );

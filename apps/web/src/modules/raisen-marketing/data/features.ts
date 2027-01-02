@@ -3,7 +3,7 @@ import type { MarketingFeatureRow, FeaturesConfig } from "@raisen-marketing/data
 // Fallback mientras carga la DB (mismo contenido que el seed de la migr 198 → sin flash). Fuente real: marketing_features.
 export const FALLBACK_CONFIG: FeaturesConfig = { id: "", eyebrowEs: "Plataforma", eyebrowEn: "Platform", titleEs: "Todo lo que NÚCLEO hace por tu negocio", titleEn: "Everything NÚCLEO does for your business" };
 
-const MEDIA = { mediaUrl: null, mediaType: null, revealMode: "none" as const, longDescEs: "", longDescEn: "" };
+const MEDIA = { mediaUrl: null, mediaType: null, revealMode: "none" as const, longDescEs: "", longDescEn: "", externalUrl: null };
 export const FALLBACK_FEATURES: MarketingFeatureRow[] = [
   { id: "1", iconName: "FileText", titleEs: "Facturación inteligente", titleEn: "Smart billing", descEs: "Cotizaciones → facturas → cobro, con aprobación pública y PDFs bajo tu marca.", descEn: "Quotes → invoices → collection, with public approval and PDFs under your brand.", bulletsEs: ["Cotizaciones con aprobación pública", "Auto-facturación", "PDFs white-label"], bulletsEn: ["Quotes with public approval", "Auto-invoicing", "White-label PDFs"], displayOrder: 1, colSpan: 1, isActive: true, comingSoon: false, ...MEDIA },
   { id: "2", iconName: "Route", titleEs: "Rutas y operaciones", titleEn: "Routes & operations", descEs: "Paradas asignadas, evidencia fotográfica y servicios completados desde el móvil.", descEn: "Assigned stops, photo evidence and services completed from mobile.", bulletsEs: ["Paradas asignadas", "Evidencia fotográfica", "Completar desde el móvil"], bulletsEn: ["Assigned stops", "Photo evidence", "Complete from mobile"], displayOrder: 2, colSpan: 1, isActive: true, comingSoon: false, ...MEDIA },
