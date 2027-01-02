@@ -61,7 +61,7 @@ export function TenantBookingModal({ booking: b, lang, onClose, onChanged, onRes
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {accepted && (b.reserveType === "deposit" || b.reserveType === "full") && b.reservePrice != null &&
+              {accepted && b.reserveType === "full" && b.reservePrice != null &&
                 <BookingPayButton amount={b.reservePrice} label={t.pay} soon={t.paySoon} />}
               <button type="button" onClick={onReschedule} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary"><CalendarClock className="h-3.5 w-3.5" />{t.reschedule}</button>
               <button type="button" onClick={() => setConfirming(true)} className="inline-flex items-center gap-1 rounded-md border border-destructive/40 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10"><X className="h-3.5 w-3.5" />{t.cancelBooking}</button>
