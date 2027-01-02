@@ -3,6 +3,7 @@ import type { Lang } from "@raisen-marketing/data/copy";
 import type { MarketingFeatureRow } from "@raisen-marketing/data/feature.types";
 import { useRevealRepeat } from "@raisen-marketing/hooks/useRevealRepeat";
 import { MinimalModuleReveal } from "@raisen-marketing/components/minimal/MinimalModuleReveal";
+import { safeHref } from "@shared/lib/safe-href";
 
 // Panel de módulo minimal (ADN olsonkundig): sticky full-screen que se monta sobre el anterior al hacer scroll.
 // Dispatcher: con media + reveal_mode (mode1/mode2) delega en MinimalModuleReveal; si no, panel simple
@@ -13,10 +14,12 @@ export function MinimalModulePanel({ row, lang, nextHref }: { row: MarketingFeat
   const title = es ? row.titleEs : row.titleEn;
   const sub = es ? row.descEs : row.descEn;
   const elevated = row.displayOrder % 2 === 0;
+  const ext = !!row.externalUrl;
+  const href = ext ? safeHref(row.externalUrl ?? "") : nextHref;
   if (row.mediaUrl)
     return <MinimalModuleReveal row={row} lang={lang} nextHref={nextHref} mode={row.revealMode === "mode2" ? "mode2" : "mode1"} anchorRef={ref} inView={inView} />;
   return (
-    <a id={`m${row.displayOrder}`} href={nextHref} className={`group sticky top-0 flex min-h-[100dvh] flex-col justify-center border-t border-border px-6 py-24 sm:px-10 ${elevated ? "bg-card" : "bg-background"}`}>
+    <a id={`m${row.displayOrder}`} href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={`group sticky top-0 flex min-h-[100dvh] flex-col justify-center border-t border-border px-6 py-24 sm:px-10 ${elevated ? "bg-card" : "bg-background"}`}>
       <div className="mx-auto w-full max-w-7xl">
         <p className="text-sm uppercase tracking-[0.15em] text-muted-foreground">{sub}</p>
         <div className="mt-3 flex items-center gap-5">
